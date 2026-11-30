@@ -226,28 +226,29 @@ ARFF (MOA reads it inside the loop), so the fair comparison is the
 **end-to-end** one: fugaxml's reading + evaluation against CapyMOA's
 time.
 
-| Dataset (rows) | Model | Threads | fugaxml, end to end | CapyMOA | River | × CapyMOA | × River | Accuracy fugaxml / MOA mode / CapyMOA / River |
+| Dataset (rows) | Model | Threads | Time fugaxml (end to end) | Time CapyMOA | Time River | fugaxml is N times faster than CapyMOA | fugaxml is N times faster than River | Accuracy fugaxml / CapyMOA / River |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| rbf20 (200k) | Naive Bayes | 1 | 0.52 s | 2.17 s | 21.8 s | 4.2 | 41.8 | 0.4375 / – / 0.4375 / 0.4375 |
-| rbf20 (200k) | Hoeffding Tree | 1 | 0.55 s | 2.83 s | 15.5 s | 5.1 | 28.0 | 0.8607 / 0.8604 / 0.8603 / 0.8508 |
-| rbf20 (100k) | OzaBag ×10 | 1 | 1.12 s | 5.79 s | 75.6 s | 5.2 | 67.5 | 0.9183 / 0.9181 / 0.9186 / 0.9213 |
-| rbf20 (100k) | ARF ×100 | 1 | 25.7 s | 114.3 s | 122.9 s | 4.4 | 4.8 | 0.9934 / 0.9916 / 0.9878 / 0.9521 |
-| rbf20 (100k) | ARF ×100 | 4 | 7.41 s | 65.9 s | – | 8.9 | – | 0.9934 / – / 0.9878 / – |
-| sea (200k) | Naive Bayes | 1 | 0.10 s | 0.91 s | 14.8 s | 8.9 | 145 | 0.8368 / – / 0.8368 / 0.8368 |
-| sea (200k) | Hoeffding Tree | 1 | 0.11 s | 1.02 s | 4.27 s | 9.1 | 38.1 | 0.8473 / 0.8472 / 0.8472 / 0.8462 |
-| sea (100k) | OzaBag ×10 | 1 | 0.23 s | 0.82 s | 20.1 s | 3.6 | 87.6 | 0.8754 / 0.8752 / 0.8751 / 0.8739 |
-| sea (100k) | ARF ×100 | 1 | 6.94 s | 46.1 s | 56.9 s | 6.6 | 8.2 | 0.8929 / 0.8922 / 0.8922 / 0.8919 |
-| sea (100k) | ARF ×100 | 4 | 2.01 s | 29.6 s | – | 14.7 | – | 0.8929 / – / 0.8922 / – |
-| mixed (200k) | Naive Bayes | 1 | 0.15 s | 0.40 s | 16.6 s | 2.6 | 110 | 0.7831 / – / 0.7831 / 0.7951 |
-| mixed (200k) | Hoeffding Tree | 1 | 0.20 s | 0.49 s | 8.01 s | 2.5 | 40.8 | 0.9190 / 0.9062 / 0.9062 / 0.9090 |
+| rbf20 (200k) | Naive Bayes | 1 | 0.52 s | 2.17 s | 21.8 s | 4.2 | 41.8 | 0.4375 / 0.4375 / 0.4375 |
+| rbf20 (200k) | Hoeffding Tree | 1 | 0.55 s | 2.83 s | 15.5 s | 5.1 | 28.0 | 0.8607 / 0.8603 / 0.8508 |
+| rbf20 (100k) | OzaBag (10 models) | 1 | 1.12 s | 5.79 s | 75.6 s | 5.2 | 67.5 | 0.9183 / 0.9186 / 0.9213 |
+| rbf20 (100k) | ARF (100 trees) | 1 | 25.7 s | 114.3 s | 122.9 s | 4.4 | 4.8 | 0.9934 / 0.9878 / 0.9521 |
+| rbf20 (100k) | ARF (100 trees) | 4 | 7.41 s | 65.9 s | – | 8.9 | – | 0.9934 / 0.9878 / – |
+| sea (200k) | Naive Bayes | 1 | 0.10 s | 0.91 s | 14.8 s | 8.9 | 145 | 0.8368 / 0.8368 / 0.8368 |
+| sea (200k) | Hoeffding Tree | 1 | 0.11 s | 1.02 s | 4.27 s | 9.1 | 38.1 | 0.8473 / 0.8472 / 0.8462 |
+| sea (100k) | OzaBag (10 models) | 1 | 0.23 s | 0.82 s | 20.1 s | 3.6 | 87.6 | 0.8754 / 0.8751 / 0.8739 |
+| sea (100k) | ARF (100 trees) | 1 | 6.94 s | 46.1 s | 56.9 s | 6.6 | 8.2 | 0.8929 / 0.8922 / 0.8919 |
+| sea (100k) | ARF (100 trees) | 4 | 2.01 s | 29.6 s | – | 14.7 | – | 0.8929 / 0.8922 / – |
+| mixed (200k) | Naive Bayes | 1 | 0.15 s | 0.40 s | 16.6 s | 2.6 | 110 | 0.7831 / 0.7831 / 0.7951 |
+| mixed (200k) | Hoeffding Tree | 1 | 0.20 s | 0.49 s | 8.01 s | 2.5 | 40.8 | 0.9190 / 0.9062 / 0.9090 |
 
-The River columns also use end-to-end times (they include
-converting each row to a `dict`).
+"N times faster" = the other library's time divided by fugaxml's: 4.2
+means fugaxml takes 4.2 times less time. The River columns also use
+end-to-end times (they include converting each row to a `dict`).
 
 * **Speed**: 2.5 to 9.1 times faster than CapyMOA with one thread and
   8.9 to 14.7 with four threads on ARF. Counting only the evaluation loop
-  (without data reading), the advantage on NB and HT rises to 8.7–46×; on ARF it barely
-  changes. The tightest case is single-threaded ARF (4.6×), dominated by the
+  (without data reading), the advantage on NB and HT rises to 8.7–46 times faster; on ARF it barely
+  changes. The tightest case is single-threaded ARF (4.6 times faster), dominated by the
   evaluation of split candidates, which uses the same formulas as MOA.
 * **Quality**: equal to or better than CapyMOA and River in every row except
   two, explained below.
@@ -273,7 +274,7 @@ converting each row to a `dict`).
     CapyMOA on 100 % of the instances.
 * **Per-sample latency** (predict + train from Python, `rbf20`):
   Hoeffding Tree p50 1.2 µs / p99 1.3 µs (CapyMOA 12.7 / 23.3 µs; River
-  67.5 / 77.7 µs); ARF ×100 p50 347 µs / p99 504 µs (CapyMOA 1,496 / 3,855 µs;
+  67.5 / 77.7 µs); ARF (100 trees) p50 347 µs / p99 504 µs (CapyMOA 1,496 / 3,855 µs;
   River 1,182 / 1,515 µs).
 * **Startup**: importing fugaxml is instantaneous; CapyMOA takes 1.30 s
   (JVM startup) and River 0.47 s.
@@ -287,18 +288,18 @@ live in the same process. "Busy cores" = CPU / wall-clock time. Max RSS
 = peak resident memory of the whole process (interpreter, data,
 runtime and model).
 
-| Dataset | Model | Threads | CPU fugaxml | CPU CapyMOA | CPU River | × less CPU than CapyMOA | × less CPU than River | Busy cores (fugaxml / CapyMOA) | Max RSS fugaxml | Max RSS CapyMOA | Max RSS River |
+| Dataset | Model | Threads | CPU fugaxml | CPU CapyMOA | CPU River | fugaxml uses N times less CPU than CapyMOA | fugaxml uses N times less CPU than River | Busy cores (fugaxml / CapyMOA) | Max RSS fugaxml | Max RSS CapyMOA | Max RSS River |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
 | rbf20 | Naive Bayes | 1 | 0.52 s | 3.52 s | 21.8 s | 6.7 | 41.8 | 1.00 / 1.62 | 133 MiB | 618 MiB | 407 MiB |
 | rbf20 | Hoeffding Tree | 1 | 0.55 s | 4.40 s | 15.5 s | 8.0 | 28.0 | 1.00 / 1.56 | 134 MiB | 594 MiB | 412 MiB |
-| rbf20 | OzaBag ×10 | 1 | 1.12 s | 7.64 s | 75.6 s | 6.8 | 67.5 | 1.00 / 1.32 | 134 MiB | 614 MiB | 316 MiB |
-| rbf20 | ARF ×100 | 1 | 25.7 s | 135.1 s | 122.9 s | 5.3 | 4.8 | 1.00 / 1.18 | 134 MiB | 1,162 MiB | 279 MiB |
-| rbf20 | ARF ×100 | 4 | 27.5 s | 155.7 s | – | 5.7 | – | 3.71 / 2.36 | 160 MiB | 1,509 MiB | – |
+| rbf20 | OzaBag (10 models) | 1 | 1.12 s | 7.64 s | 75.6 s | 6.8 | 67.5 | 1.00 / 1.32 | 134 MiB | 614 MiB | 316 MiB |
+| rbf20 | ARF (100 trees) | 1 | 25.7 s | 135.1 s | 122.9 s | 5.3 | 4.8 | 1.00 / 1.18 | 134 MiB | 1,162 MiB | 279 MiB |
+| rbf20 | ARF (100 trees) | 4 | 27.5 s | 155.7 s | – | 5.7 | – | 3.71 / 2.36 | 160 MiB | 1,509 MiB | – |
 | sea | Naive Bayes | 1 | 0.10 s | 1.98 s | 14.8 s | 19.3 | 145 | 1.00 / 2.18 | 46 MiB | 771 MiB | 197 MiB |
 | sea | Hoeffding Tree | 1 | 0.11 s | 2.12 s | 4.27 s | 19.0 | 38.1 | 1.00 / 2.09 | 44 MiB | 818 MiB | 198 MiB |
-| sea | OzaBag ×10 | 1 | 0.23 s | 1.79 s | 20.1 s | 7.8 | 87.6 | 1.00 / 2.17 | 46 MiB | 767 MiB | 167 MiB |
-| sea | ARF ×100 | 1 | 6.94 s | 55.7 s | 56.9 s | 8.0 | 8.2 | 1.00 / 1.21 | 88 MiB | 1,312 MiB | 188 MiB |
-| sea | ARF ×100 | 4 | 7.39 s | 68.3 s | – | 9.2 | – | 3.67 / 2.31 | 144 MiB | 1,707 MiB | – |
+| sea | OzaBag (10 models) | 1 | 0.23 s | 1.79 s | 20.1 s | 7.8 | 87.6 | 1.00 / 2.17 | 46 MiB | 767 MiB | 167 MiB |
+| sea | ARF (100 trees) | 1 | 6.94 s | 55.7 s | 56.9 s | 8.0 | 8.2 | 1.00 / 1.21 | 88 MiB | 1,312 MiB | 188 MiB |
+| sea | ARF (100 trees) | 4 | 7.39 s | 68.3 s | – | 9.2 | – | 3.67 / 2.31 | 144 MiB | 1,707 MiB | – |
 | mixed | Naive Bayes | 1 | 0.15 s | 1.35 s | 16.6 s | 8.9 | 110 | 1.00 / 3.39 | 52 MiB | 639 MiB | 235 MiB |
 | mixed | Hoeffding Tree | 1 | 0.20 s | 1.51 s | 8.01 s | 7.7 | 40.8 | 1.00 / 3.04 | 52 MiB | 616 MiB | 240 MiB |
 
