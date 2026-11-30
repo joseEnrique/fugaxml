@@ -1,0 +1,939 @@
+# Technical decisions
+
+A brief record of the decisions that affect behavior, performance or
+equivalence with MOA/CapyMOA. The reference for each algorithm is the MOA
+source code (branch `master`, commit `35dbb1f`, read on 2026‑11‑27) and, where
+applicable, the original paper.
+
+## 1. Architecture
+
+```
+crates/fugaxml        Rust core (no unsafe: #![forbid(unsafe_code)])
+  schema.rs               explicit Schema: Numeric | Categorical(cardinality), n_classes
+  rng.rs                  own xoshiro256++, one generator per component
+  observers.rs            GaussCell + ObserverSet: statistics per (attribute, class)
+  naive_bayes.rs          NB = class weights + one ObserverSet
+  tree.rs                 Hoeffding Tree; leaves reuse ObserverSet and the NB
+  drift.rs                DriftDetector trait, Adwin, AdwinChangeDetector
+  ensemble.rs             OzaBag<C: Classifier>, AdaptiveRandomForest
+  eval.rs                 metrics and prequential evaluation
+  data.rs                 ARFF/CSV and synthetic generators
+  bin/fugaxml.rs      experiment CLI
+  persist.rs              model saving and loading (serde + postcard)
+crates/fugaxml-py     PyO3 0.30 + rust-numpy 0.30 bindings (abi3, Python >= 3.9)
+python/fugaxml        Python package: array API + CapyMOA-style layer
+```
+
+* **A single `Classifier` trait** (`learn`, `votes_into`, `predict_proba_into`,
+  `predict`, `test_then_train`, `prequential_block`, `reset`, `model_bytes`) and
+  a `DriftDetector` trait. Predictions are written into a caller-provided
+  buffer: the hot path does not allocate.
+* **Reuse**: `ObserverSet` is the only implementation of per-attribute
+  statistics; it is used by NB and by the tree leaves. The tree is the base
+  learner of OzaBag (generic) and of ARF. ADWIN is ARF's detector.
+* **Instances**: dense `&[f64]`; categoricals as an integer index stored in
+  `f64`; `NaN` = missing. `f64` precision throughout.
+* **Arena tree with indices**: `Vec<Node>` (32 bytes per node, contiguous
+  children) for routing and a separate `Vec<Leaf>` for the statistics. Each
+  leaf has three pools (distribution, numeric cells, categorical tables)
+  instead of one object per (attribute, class) as in MOA.
+* **Validation at the boundary**: per-sample methods do not validate (the
+  trait documents this); `Schema::validate_block` validates once per block and
+  is used by the evaluator and the bindings. Since there is no `unsafe`, an
+  invalid input can cause a `panic`, never undefined behavior.
+* **Per-component RNG**: each ensemble member derives its generator from
+  `(seed, index)`. Consequence: results do not depend on the number of threads
+  or on how the stream is split into blocks.
+
+## 2. Prediction and training semantics in ensembles
+
+OzaBag and ARF members do not read each other's state (vote, Poisson weight,
+detectors and hit counter are per tree). Therefore "for each sample, for each
+tree" and "for each tree, for each sample" produce exactly the same states and
+votes. `prequential_block` uses the second order in blocks of 256 rows: each
+tree walks through the block (votes and then trains, sample by sample) with
+its hot nodes in cache, optionally on its own thread (rayon), and then the
+votes are summed per sample in tree order.
+
+Guarantee checked by tests (`tests/ensembles.rs`): the probabilities are
+**bit-for-bit identical** between the per-sample API, the block API with one
+thread and with several threads, and with any splitting of the stream. Temporal
+order is respected: the vote for sample *t* only uses labels `< t`.
+
+MOA, by contrast, synchronizes all trees at every instance (`invokeAll`),
+which limits its scaling with threads.
+
+## 3. Fidelity to MOA
+
+Deliberately replicated:
+
+| Aspect | Replicated detail |
+|---|---|
+| Gaussian estimator | weighted recurrence of `GaussianEstimator`; variance `var_sum/(w-1)`; density 1 at the mean and 0 elsewhere if the variance is 0 |
+| Numeric observer | `GaussianNumericAttributeClassObserver`: 10 equally spaced candidates between the observed minimum and maximum, split by normal CDF with the per-class shortcuts `thr < min` / `thr >= max` |
+| Nominal observer | multiway split and binary `value == v`; the first candidate wins ties within an attribute |
+| Criteria | information gain (with `minBranchFrac = 0.01`, range `log2(number of classes seen)`) and Gini, same formulas |
+| Split decision | null candidate (pre-pruning), stable order ⇒ the last candidate wins ties, Hoeffding bound with the leaf weight, `tieThreshold` |
+| Leaves | MC, NB (`nbThreshold`), adaptive NB with weighted counters; children inherit the estimated distribution of the split |
+| Missing values | observers ignore `NaN`; an instance without the value of the test stays at the internal node: it is predicted with that node's distribution and not used for training |
+| Memory | `enforceTrackerLimit`/`estimateModelByteSizes`: deactivate the least promising leaves, `stopMemManagement` |
+| ADWIN | port of `ADWIN.java`: 6 buckets per row, `clock = 32`, minimum window 10, minimum subwindows 5, same cut expression; `AdwinChangeDetector` only signals increases of the mean, like `ADWINChangeDetector` |
+| Poisson | algorithm of `MiscUtils.poisson` |
+| ARF | order test → Poisson → train → (background tree with weight without Poisson) → warning detector → drift detector, using the prediction *after* training; vote weighted by accuracy in percent (unscaled if it is 0); rounding rules of `mFeaturesMode` |
+
+### Known functional differences
+
+1. **NB in the log domain.** MOA multiplies densities; with many attributes
+   the product underflows to 0 for every class. Here logarithms are
+   accumulated and normalized with a stable softmax. Same argmax except in the
+   underflow cases.
+2. **Zero likelihood for every class** (typical in young leaves with variance
+   0). MOA returns all-zero votes: a lone tree then predicts class 0, an
+   ensemble ignores the tree, and the adaptive-NB counter records "NB
+   predicted 0". By default this library falls back to the leaf's majority
+   class (`nb_zero_fallback = true`). With `nb_zero_fallback = false` you get
+   MOA's behavior. Measured on `rbf20` (200k): HT default 0.8607, MOA mode
+   0.8604, CapyMOA 0.8603; on `sea` and `mixed` MOA mode matches CapyMOA to
+   four decimals (0.8472 and 0.9062).
+3. **ARF subspaces.** In MOA all the trees in the forest (and their
+   replacements) are copies of one prototype and start with **the same
+   `classifierRandom` state**: they all draw the same sequence of attribute
+   subspaces (verified by reflection: the roots of all trees observe exactly
+   the same attributes, with any seed). The trees differ only by their Poisson
+   weights. Here each tree has its own generator, as described in the ARF
+   paper. The forest is more diverse and, on `rbf20`, noticeably more accurate
+   during the first few thousand instances.
+4. **Random streams.** The same seed does not produce the same numbers in Java
+   (`java.util.Random`) and in Rust (xoshiro256++). Poisson draws and
+   subspaces are statistically equivalent but not identical: ensembles are
+   compared by means over several seeds, not instance by instance. OzaBag also
+   uses one generator per member (MOA, a shared one).
+5. **Categorical smoothing.** Per-class Laplace:
+   `(n+s)/(total + s·k_c)`, where `k_c` is the number of categories seen with
+   that class (if the class has not seen any yet, `s·schema cardinality`) and
+   `s` is configurable.
+   **Uninformative leaves in forests.** In ARF a leaf whose Naive Bayes has no
+   usable information (all likelihoods zero) abstains instead of voting its
+   majority class (`nb_zero_fallback=False` by default in the forest; the
+   standalone Hoeffding Tree still votes the majority class): the other trees
+   decide. Measured against CapyMOA: Airlines 50k, mean of 3 seeds, 0.6666 vs
+   0.6605; Electricity 0.9081 vs 0.9009; full Covertype, 1 seed, 0.9518 vs
+   0.9480.
+6. **Memory budget.** Same algorithm, but using the size in bytes of our
+   structures (MOA measures Java objects with `SizeOf`). The same 32 MiB
+   budget allows larger trees here. The counter for `memory_estimate_period`
+   counts instances (MOA: exact accumulated weight).
+   **Fix of 2026‑11‑28 (fidelity, not a difference).** The range of the
+   information gain in the Hoeffding bound is `log2` of the length of the
+   leaf's class vector. MOA creates each child leaf with a vector as long as
+   the highest class index present in its branch; here the parent's length was
+   inherited, so branches with few classes took longer to split. On synthetic
+   data this was not noticeable; on Covertype (7 very unevenly distributed
+   classes) the tree stayed at 17 nodes vs MOA's 41 at 100,000 instances, with
+   0.7706 accuracy vs 0.8058 on the full dataset. Fixed (`branch_dist_lens`):
+   341 nodes vs 339 and 0.8074 (MOA mode) / 0.8078 (default). It was caught by
+   the comparison on real data, not by the tests.
+7. **Missing value in the attribute of a split node** (`missing_split`).
+   MOA stops the instance at the node: it predicts with the class distribution
+   the node had when it split and **does not use it for training**. By default
+   here (`Weighted`) the prediction averages those of all branches, weighted by
+   the weight each one received when the split was made (as in C4.5), and
+   training follows the heaviest branch (as in River). `MostCommon` also uses
+   the heaviest branch for prediction; `Stop` is MOA. It only affects instances
+   with missing values in a split attribute: on data without missing values the
+   result is bit-for-bit identical and the fast path does not change. Measured
+   with the Hoeffding Tree on `mixed` (200k rows, 5 % missing cells): `Stop`
+   0.9065, `MostCommon` 0.9163, `Weighted` 0.9190 (CapyMOA 0.9062, River
+   0.9090). With other seeds and 2 %, 15 % and 30 % missing values, the
+   improvement of `Weighted` over `Stop` was 0.006, 0.025 and 0.041. In `Stop`
+   mode (plus `nb_zero_fallback = false`) the predictions match CapyMOA's 100 %
+   in the test with 10 % missing values (`test_compat.py`).
+8. **Naive Bayes and nominal attributes vs River.** River's `GaussianNB` does
+   not distinguish nominals: it treats the category code as a normally
+   distributed number. fugaxml and MOA use smoothed frequencies. On
+   `mixed` this gives River 0.7951 accuracy vs 0.7831; declaring the same
+   columns as numeric, fugaxml gets exactly 0.7951, but with worse log loss
+   (0.610 vs 0.568). It is not a better model, it is a different assumption
+   that happens to be right slightly more often on that dataset; it is chosen
+   through the schema.
+9. **Not implemented:** `removePoorAtts`, instance weights in ARFF,
+   sparse ARFF, regression.
+10. **Macro-F1.** Mean of the per-class F1 over the classes present in labels
+   or predictions. MOA reports something else (F1 of macro precision and macro
+   recall), so in the benchmarks it is recomputed the same way for all
+   libraries from the predictions.
+
+## 4. Evaluation
+
+* Strict prequential: predict → metrics → train, per sample, inside Rust
+  (`PrequentialEvaluator::process`), with the GIL released from Python.
+* Before receiving any examples a model returns the uniform distribution and
+  class 0; that prediction counts in the metrics like any other.
+* Log loss in nats with the probability of the true class clipped to
+  `[1e-15, 1 − 1e-15]`.
+* Fixed-size *tumbling* windows; each instance counts 1 regardless of its
+  training weight.
+* `elapsed` includes block validation.
+
+## 5. Optimizations and how they were justified
+
+The machine has no `perf`, so profiling was done with Criterion
+(`cargo bench`, baseline saved before optimizing) and by elimination with the
+CLI. RBF stream with 20 attributes and 5 classes; instances per second, one
+thread:
+
+| Benchmark | Initial | Final | Change |
+|---|---:|---:|---|
+| `naive_bayes/predict` | 1.15 M | 2.31 M | ×2.0 |
+| `naive_bayes/learn` | 14.6 M | 9.8 M | ×0.67 |
+| `naive_bayes/prequential` | 1.06 M | 1.88 M | ×1.8 |
+| `hoeffding_tree_nba/prequential` | 0.91 M | 2.00 M | ×2.2 |
+| `ozabag_10/prequential` | 62 k | 142 k | ×2.3 |
+| `arf_10/prequential` | 54 k | 70 k | ×1.3 |
+
+1. **Gaussian likelihood without per-cell divisions or logarithms.** The
+   profile showed that NB prediction (which in an adaptive-NB tree is also
+   evaluated at every training step) dominated: one `ln` and two divisions per
+   (attribute, class). Now each cell stores `1/variance` (8 more bytes, one
+   division per update) and the factors are multiplied into a per-class
+   product from which a single logarithm is taken (with folding if the product
+   leaves `[1e-100, 1e100]`). Cost: NB `learn` is 33 % slower and the cell
+   grows from 40 to 48 bytes; in exchange prediction, which is far more
+   frequent, is twice as fast. Equivalence test against the term-by-term sum.
+2. **A single leaf evaluation for voting and training**
+   (`Classifier::test_then_train`): in prequential mode the tree routes the
+   instance and computes the NB once, and reuses it for the vote and for the
+   adaptive-NB counter. Bit-for-bit identity test against `votes_into` +
+   `learn`.
+3. **Split candidate evaluation.** Measuring ARF with 10, 5 and 1 candidates
+   per attribute (46k, 66k and 107k inst/s) confirmed that split attempts
+   dominate ARF (with λ = 6 and `grace_period = 50` there is one attempt every
+   ~8 instances per leaf). One `exp` per (candidate, class) was removed —MOA's
+   split `lt+eq`, `gt` is algebraically equivalent to `cdf·w`, `w − cdf·w`—
+   and the prior entropy is computed once per attempt. The rest are exact
+   `log2` (entropy) and `erfc` (CDF); they have not been replaced by
+   approximations so as not to alter the decisions.
+4. **Per-tree, block-wise execution** (section 2): improves locality on one
+   thread and avoids synchronizing threads at every instance.
+
+No `unsafe` is used: no measurement justified it.
+
+## 6. Python API
+
+* PyO3 0.30 (`Bound`, `PyClassInitializer`, `Python::detach`) and rust‑numpy
+  0.30; `abi3` wheel built with maturin.
+* `X` must be a `float64`, 2‑D, C‑contiguous `ndarray`; `y` a 1‑D integer
+  array (`uint32` is used without copying, other integer types are converted
+  with a range check). Dtype, dimensions, contiguity, shapes, labels,
+  categories and weights are validated on every call with explicit messages;
+  no silent copies of `X` are made.
+* Buffers are taken with rust‑numpy's read-only *borrow guards* and held for
+  the whole call, including the stretch with the GIL released.
+* No Python object per sample inside the loops.
+
+## 7. Model persistence
+
+* `serde` + [postcard](https://docs.rs/postcard) (compact binary). All models
+  implement the `Persist` trait (`to_bytes`, `from_bytes`, `save`, `load`);
+  the complete state is saved (configuration, statistics, random generators,
+  detectors and background trees), so a restored model continues the stream
+  **bit for bit** like the original (test `tests/persist.rs`).
+* Header: magic number, format version, type name (`hoeffding_tree`,
+  `ozabag<naive_bayes>`…) and FNV‑1a checksum of the contents. Loading a file
+  of another type, of another version, truncated or corrupt gives an explicit
+  error.
+* The checksum detects accidental corruption, not tampering: only trusted
+  files should be loaded (a tampered file can cause a later `panic`, never
+  undefined behavior).
+* Vote buffers and the thread *pool* are not saved (it is rebuilt with the
+  same number of threads). Custom drift detectors are not serializable and
+  `to_bytes` reports this with an error.
+* Python: `model.save(path)` / `fugaxml.load(path)`, `to_bytes` /
+  `from_bytes`, and support for `pickle` and `copy.deepcopy`. Classifiers of
+  the CapyMOA-style layer are saved with pickle (schema + parameters + native
+  model).
+* The format version must be incremented on any change to a persisted struct;
+  there is no migration between versions.
+
+## 8. CapyMOA compatibility layer
+
+Pure Python package (`python/fugaxml/`) on top of the native module
+`fugaxml._core`: `stream`, `core`, `classifier`, `evaluation`,
+`evaluation.visualization`, `drift.detectors`, with CapyMOA 0.15's names,
+signatures and default values.
+
+* **Metrics**: the formulas of MOA's
+  `BasicClassificationPerformanceEvaluator` and
+  `WindowClassificationPerformanceEvaluator` are replicated, including their
+  quirks: kappa M uses as reference the majority class *including the current
+  instance*; temporal kappa assumes class 0 before the first instance;
+  undefined precision/recall count as 0 and the macro averages run over all
+  classes; `f1_score`, `precision` and `recall` without suffix are the micro
+  versions (= accuracy); the windowed evaluator uses a sliding window (also
+  for the majority class) recorded every `window_size` instances and appends
+  the final partial window; its `instances` column counts all instances seen.
+  The tests compare the values against real CapyMOA with tolerance 1e‑9.
+* **Fast evaluation**: with a fugaxml classifier and stream,
+  `prequential_evaluation` makes a single call to the Rust evaluator, which
+  returns snapshots of the cumulative and windowed metrics every
+  `window_size` instances. The slow path (Python loop) gives exactly the same
+  metrics (test).
+* **Deliberate differences**:
+  * Classification only, and only the algorithms listed in §10.
+  * Streams are loaded fully into memory (no lazy reading or MOA generators);
+    `get_moa_stream()` returns `None`.
+  * MOA CLI strings, `minibatch_size`, `remove_poor_attrs` and numeric
+    observers other than the Gaussian one are not supported
+    (`NotImplementedError`).
+  * `predict` returns `None` when the model does not vote (like CapyMOA), but
+    on the fast path the stored predictions use 0 in that case; the score is
+    identical (CapyMOA also scores `None` as class 0).
+  * `roc_auc` is computed from the hard predictions (same as CapyMOA's
+    evaluator when used instance by instance; its optimized Java loop uses the
+    votes).
+  * A non-existent metric name raises `AttributeError` (CapyMOA returns
+    `None`).
+  * `ADWIN` only signals increases of the mean, like MOA's
+    `ADWINChangeDetector` that CapyMOA wraps (same detection indices in the
+    tests).
+  * NB vs CapyMOA: same predictions except in the first instances with zero
+    likelihood for every class (2 of 6000 in the comparison test).
+* **CSV**: a column is numeric if all its non-missing values are numbers;
+  otherwise nominal. Categories and class labels are indexed in alphabetical
+  order. Options: `class_index`, columns forced to nominal, delimiter.
+
+## 9. Known limitations
+
+* Classification only.
+* `OzaBag` from Python accepts `hoeffding_tree` or `naive_bayes` as base
+  learner (in Rust it is generic over any `Classifier + Clone`).
+* Ensemble parallelism lives in the block operations; sample-by-sample
+  `learn` is sequential on purpose (distributing per instance costs more than
+  it saves).
+* The memory attributed to the model (`model_bytes`) is our own accounting
+  (vector capacities and struct sizes), not an allocator measurement.
+* Wheels: built and tested on Linux x86‑64; macOS wheels are produced by
+  cross-compilation and Windows wheels only in CI, untested on this machine.
+  Not published on PyPI.
+
+## 10. Coverage against CapyMOA and later algorithm batches
+
+This section records, block by block, the algorithms added after the initial
+core (§1–§9): status against CapyMOA, the decisions taken and the measured
+equivalence with CapyMOA.
+
+### 10.1 Status against CapyMOA 0.15.1
+
+Status against CapyMOA 0.15.1 (what each module exports):
+
+| CapyMOA module | Done | Pending |
+|---|---|---|
+| `classifier` (27) | NaiveBayes, HoeffdingTree, OnlineBagging, AdaptiveRandomForestClassifier, MajorityClass, NoChange, KNN, OnlineAdwinBagging, LeveragingBagging, OzaBoost, DynamicWeightedMajority, OnlineSmoothBoost, StreamingRandomPatches, SGDClassifier, PassiveAggressiveClassifier, EFDT, HoeffdingAdaptiveTree | WeightedkNN, SAMkNN, StreamingGradientBoostedTrees, StochasticGradientTree, ShrubsClassifier, LAST, PLASTIC, CSMOTE, DynamicEnsembleMemberSelection, Finetune |
+| `drift.detectors` | ADWIN, DDM, EDDM, RDDM, PageHinkley, CUSUM, HDDMAverage, HDDMWeighted, GeometricMovingAverage, EWMAChart, STEPD, SEED, OPTWIN, STUDD, KolmogorovSmirnov, CramerVonMises, AndersonDarling, ChiSquare, PSI, KLDivergence, JensenShannon, Hellinger, Wasserstein, EnergyDistance, MMD, BNDM, D3 | ABCD (PyTorch) |
+| `regressor` (15) | TargetMean, FadingTargetMean, NoChange, KNNRegressor, SGDRegressor, PassiveAggressiveRegressor, FIMTDD, ORTO, ARFFIMTDD, AdaptiveRandomForestRegressor | SOKNL, SOKNLBT, StochasticGradientTree, StreamingGradientBoostedRegression, ShrubsRegressor |
+| `anomaly` (10) | HalfSpaceTrees, OnlineIsolationForest, StreamingIsolationForest, RSHash, Loda, RobustRandomCutForest, StreamRHF, IForestASD, AdaptiveIsolationForest | Autoencoder (PyTorch) |
+| `cluster` (4) | Clustream, Clustream_with_kmeans, ClusTree, Denstream_with_dbscan | – |
+| `ssl`, `automl`, `ocl` | – | all |
+
+### 10.2 Second batch: ensembles, detectors, linear models, trees, regression and anomaly detection
+
+Decisions of the second batch:
+
+* **Detectors** (`detectors.rs`). Written from the description of the
+  algorithms and validated as a black box: on the same error streams they give
+  **exactly the same detection positions** as CapyMOA's
+  (`test_detectors_give_capymoa_detections`). After signalling a change they
+  reset at the next value, as in MOA.
+* **`AdwinBagging`** covers OzaBagAdwin (Poisson(1)) and Leveraging Bagging
+  (Poisson(6), without output codes). Each member's error is measured *after*
+  training it on the instance, as in MOA. It is sequential: a detection in any
+  member resets the worst one, so members are not independent within a block
+  and it cannot be parallelized like `OzaBag` without changing the result.
+* **`OzaBoost`**: same weighting scheme as MOA; a member votes with
+  `ln((1-e)/e)` and does not vote if its error is 0 or greater than 0.5.
+* **`Knn`**: Euclidean distance with each numeric attribute scaled by its
+  range in the window (plus the query), nominals 0/1 and missing values with
+  the maximum difference. On numeric data it matches CapyMOA on
+  99.97–100 % of the predictions; with nominals and missing values (`mixed`)
+  it matches on 96.6 % (and is slightly more accurate: 0.757 vs 0.750).
+* **Measured equivalence** (20,000 instances, means of 5 seeds, accuracy
+  fugaxml / CapyMOA): OzaBagAdwin 0.887/0.885 (Electricity),
+  0.905/0.891 (`mixed`), 0.868/0.874 (`rbf20`); Leveraging Bagging
+  0.916/0.914, 0.914/0.905, 0.936/0.937; OzaBoost 0.898/0.893, 0.896/0.882,
+  0.896/0.906. The negative differences are within one or two standard
+  deviations across seeds (up to 0.010); the advantage on `mixed` comes from
+  the tree's handling of missing values (item 7 of §3).
+* **`DynamicWeightedMajority`** (Naive Bayes experts by default, as in MOA):
+  deterministic; matches CapyMOA on 99.92–100 % of the predictions on four
+  datasets (the few differences come from Naive Bayes in the first instances,
+  item 2 of §3).
+* **`OnlineSmoothBoost`**: deterministic given the base tree. With trees in
+  MOA mode it matches CapyMOA on 98.8–99.6 %; with fugaxml's default trees,
+  94.8–99.5 % and equal or higher accuracy on three of four datasets
+  (0.8736/0.8715, 0.8985/0.8803, 0.8710/0.8703, 0.8730/0.8740).
+* **Control-chart detectors** (`GeometricMovingAverage`, `EwmaChart`,
+  `Stepd`): same detections as CapyMOA on the six streams tested. Two usage
+  warnings, which also apply to MOA: with its default `lambda = 1` the
+  geometric moving average can never fire on 0/1 errors, and the EWMA chart
+  gives many false alarms (171 on 20 stationary streams of 3000 values).
+* **`StreamingRandomPatches`** is the ARF forest with one attribute subspace
+  per tree instead of per leaf (`subspace_per_tree`) and ADWIN with delta
+  1e‑5 / 1e‑4. When the attribute combinations can be enumerated (up to
+  5000), they are shuffled and dealt round-robin to the trees, as MOA does:
+  with an independent draw per tree the informative subsets can end up
+  under-represented (measured on `sea`, 3 attributes: 0.8705 with random
+  draws, 0.8867 with round-robin dealing; CapyMOA 0.8855). Accuracy
+  fugaxml / CapyMOA with 30 trees and 20,000 instances (means of 5 and 3
+  seeds): Electricity 0.9150/0.9129, `mixed` 0.9177/0.9140, `rbf20`
+  0.9854/0.9849, `sea` 0.8867/0.8855. As in ARF, the error for the detector
+  is measured after training the tree on the instance.
+* **`LinearClassifier`** (`SGDClassifier`, `PassiveAggressiveClassifier`).
+  CapyMOA wraps scikit‑learn's `SGDClassifier.partial_fit`; here it is the
+  same update rule in Rust (classification losses, L2 or no penalty,
+  `optimal`, `constant`, `invscaling` learning rates, PA‑I and PA‑II,
+  one-vs-rest). The weights are stored divided by a scale factor, as in
+  scikit‑learn. On 20,000 instances of four datasets: identical predictions
+  and weights equal up to 1e‑14 in every variant except the logistic loss.
+  With `log_loss` the formulas are the same (both are bit-for-bit identical
+  for about 500 instances), but afterwards they diverge numerically: identical
+  on Electricity and Covertype, 91–97 % identical predictions and accuracy
+  within 0.002 on `sea` and `rbf20`. I have not found the origin of that first
+  rounding difference. Not included: regression losses, L1/elastic net
+  penalty, `class_weight` or averaging. In time, the difference is very large
+  because CapyMOA calls scikit‑learn instance by instance: 12–45 s vs
+  1–15 ms on those 20,000 instances.
+* **`Efdt`** (EFDT / Hoeffding Anytime Tree). Tree with linked nodes (not the
+  Hoeffding Tree's arena) in which split nodes also keep statistics. A leaf
+  splits when the mean merit of its best attribute exceeds the Hoeffding bound
+  against not splitting, or when the bound drops below the tie threshold;
+  every `min_samples_reevaluate` instances the split nodes are re-evaluated
+  and replaced if another attribute is better. It is not identical to MOA's (I
+  do not have its exact details): on six datasets, accuracy fugaxml /
+  CapyMOA 0.8330/0.8226 (Electricity), 0.8932/0.8856 (Covertype 100k),
+  0.6543/0.6536 (Airlines 50k), 0.9363/0.9346 (`rbf20`), 0.9085/0.9085
+  (`mixed`), 0.8696/0.8700 (`sea`); prediction agreement 91.4–99.96 %; the
+  trees differ in size (e.g. 89 nodes vs 165 on Electricity, 193 vs 113 on
+  `sea`). No memory management or pruning to a leaf.
+* **`HoeffdingAdaptiveTree`**. ADWIN at every node on the prediction error;
+  an alternate subtree when an increase in error is detected; replacement or
+  discarding with MOA's bound when both exceed 300 instances. The Poisson(1)
+  weight is applied only at the leaves: applying it at every level (first
+  version) inflated the weights and gave 0.850 on `sea` vs CapyMOA's 0.879.
+  Mean accuracy over 5 seeds / CapyMOA (whose result does not change with the
+  seed): 0.8446/0.8391 (Electricity), 0.8795/0.8754 (Covertype 100k),
+  0.6518/0.6460 (Airlines 50k), 0.9053/0.9075 (`rbf20`), 0.9048/0.8821
+  (`mixed`), 0.8780/0.8790 (`sea`); deviation across seeds up to 0.003. The
+  trees are considerably smaller than MOA's on Electricity and Covertype
+  (about 20 nodes vs 187 and 232); I have not found out why. No memory
+  management.
+* **Regression** (`regression.rs`, `fugaxml.regressor`). `Regressor`
+  interface (`f64` target), schema without classes (`Schema::regression`),
+  streams with `target_type="numeric"` and `prequential_evaluation` for
+  regression. The six regressors implemented give **the same predictions as
+  CapyMOA up to 1e‑9** in the 12 configurations tested, and the cumulative and
+  windowed metrics are equal up to 1e‑9 (`test_regressors_match_capymoa`). MOA
+  details that had to be reproduced and that are not the usual ones:
+  * `rmae`, `rrmse` and `r2` compare against the **mean of the targets seen
+    before each instance** (a prequential mean predictor), not against the
+    mean of the whole stream;
+  * the adjusted R² counts the target among the attributes (`p = n_features +
+    1`) and, in the windowed evaluator, uses the total number of instances,
+    not that of the window;
+  * in the windowed evaluator, while the window is not full the mean is
+    divided by the number of instances including the incoming one.
+* **kNN** (classification and regression): MOA scales each attribute by its
+  range in the window, without including the queried instance. With that, the
+  regression kNN is identical to CapyMOA's and the classification kNN goes
+  from 99.97 % to 100 % identical predictions on numeric data (96.6 % on
+  `mixed`, with nominals and missing values).
+* **`Rddm`**: same detections and same warnings as CapyMOA on 10 streams (up
+  to 160,000 values) with two configurations. A detail that is not in the
+  description of the algorithm and that was hard to find: when the concept
+  exceeds `max_size_concept` and the statistics are rebuilt from the latest
+  predictions, MOA **keeps the previous minima**, so right after that rebuild
+  the detector is very sensitive and usually signals a change within a few
+  values.
+* **Anomaly detection** (`anomaly.rs`, `fugaxml.anomaly`).
+  `AnomalyDetector` interface (`learn`, `score`), AUC and
+  `prequential_evaluation_anomaly`. The AUC matches CapyMOA's up to 1e‑12 for
+  the same scores; the other columns of its evaluator (s_auc, Accuracy, Kappa,
+  G‑Mean...) are not included.
+* **`HalfSpaceTrees` and two defects in MOA.** Inspecting by reflection the
+  trees built by `moa.classifiers.oneclass.HSTrees` shows that:
+  1. **it counts the class attribute as one more dimension** (with 2
+     attributes it uses `dimensions = 3` and nodes splitting on attribute 2,
+     the label, appear): when scoring an instance it can use its true label;
+  2. when building a tree it does not restore the lower bound of the work
+     space after the right subtree, so the bound propagates to everything
+     built afterwards and the trees partition the data much less.
+  Here the detector follows the paper and never sees the label. It gives AUC
+  0.972 / 0.971 / 0.945 on three synthetic datasets vs 0.982 / 0.966 / 0.979
+  for CapyMOA: that is, up to 0.034 less than a figure that in CapyMOA is
+  inflated by using the label. Depths are counted as in MOA (root = 1).
+* **`WeightedkNN` is not done.** A kNN with votes weighted by 1/distance
+  (`Knn::weighted`) only matches CapyMOA's on 72–99 % of the predictions
+  depending on the dataset, so it is not offered under that name until we
+  understand how it differs.
+* **License.** The project is distributed under **GPL‑3.0‑or‑later**
+  (`LICENSE`), the same family as MOA (GPL‑3), because several parts (ADWIN,
+  the Hoeffding Tree, ARF) closely follow its implementation. The modules
+  ported from CapyMOA (BSD‑3) and the Robust Random Cut Forest (derived from
+  the `rrcf` package, MIT) keep their notices in `THIRD_PARTY_NOTICES`; both
+  licenses are compatible with GPL‑3.
+
+### 10.3 Drift detectors: SEED, OPTWIN, STUDD and data drift detectors
+
+* **`Seed`** (`seed.rs`). Written from the paper (Huang et al. 2014) and validated
+  against MOA as a black box. What the paper does not pin down and had to be found out by
+  reflection: the variance increment uses a mean that already includes the new value;
+  the variance of a block is the sum of the window's increments while it was the most
+  recent block (merging or dropping blocks adds or subtracts those amounts);
+  compression runs when a new block is opened if more than `compress_term` blocks have
+  been opened since the previous compression and the window has at least two blocks; the
+  tolerance for merging the k-th pair counting from the most recent one is
+  `epsilon_prime · alpha · k`. Same detection positions as CapyMOA in 72
+  combinations (12 streams of up to 166,770 values, with abrupt and gradual changes,
+  real values and a stationary stream of 160,000, times 6 configurations). MOA only
+  accepts `block_size` 32–256, `epsilon_prime` 0.0025–0.01, `alpha` 0.2–0.8 and
+  `compress_term` 50–100; outside those ranges there is nothing to compare against. Time on
+  501,251 values: 0.33 s vs 2.51 s.
+* **`Optwin`** (`optwin.rs`), port of CapyMOA's Python code (BSD‑3) with our own t and F
+  quantiles (`stats.rs`). The precomputed tables match: identical cuts in 7
+  configurations (501–3001 window lengths) and thresholds within 2.1e‑12
+  relative; they are built in 1.95 s vs 6.6 s. Two deliberate differences:
+  1. **CapyMOA defect with a full window.** Its circular list writes the new value
+     over the oldest one before reading it, so the sums subtract the value that has
+     just entered and move the wrong element between subwindows; from then on its
+     statistics do not describe the window (measured: historical sum 117 with 101 actual
+     after 3000 values). Here the sums are correct; until the window fills up for the
+     first time the detections match CapyMOA's. Effect measured on 20 streams
+     (600,379 values, 78 error increases): changes found within 500 values, 62 with the
+     correct sums vs 29 with the defect; detections outside that band, 51 vs 14; median
+     delay 55 vs 70. In the test (`test_optwin_tables_match_and_detection_against_capymoa`,
+     10 streams, 22 increases ≥ 0.1, band of 1000): default configuration, 19 increases
+     detected vs 6 and 149 detections outside the band vs 14. **Trade-off:** on
+     stationary streams with a low error rate CapyMOA gives fewer false alarms, because
+     with a full window it stops detecting (Bernoulli streams of 40,000 values, rate
+     0.05 / 0.1: 116 / 19 vs 45 / 14).
+  2. **Optimal cut.** The largest root of the test equation is taken, found by
+     bracketing. CapyMOA's `fsolve` starts from `(L − 30)/L` and gives that same root when
+     `w_length_min ≥ 30`; with `w_length_min = 10` it lands on the smaller root or does not
+     converge (14 of 301 cuts differ).
+  `empty_w=False` raises `NotImplementedError` (CapyMOA accepts and ignores it).
+* **`STUDD`**: Python wrapper (student + detector). Agreement signal, detections and
+  warnings identical to CapyMOA in 72 of 72 runs with the same student (a test
+  classifier in Python and Naive Bayes). With Hoeffding Tree as the student, 0 of 36: the
+  two trees are not identical (the signal matches on 99.4–99.8 % of the elements).
+* **Data drift detectors** (`fugaxml.drift.detectors`, implemented in
+  `drift/data_drift.py`): same interface as CapyMOA (`fit`, `auto_fit_samples`,
+  `add_element`, `compare`, `DataDriftResult`, Bonferroni correction). No SciPy:
+  KS, Cramér‑von Mises, Anderson‑Darling, chi-squared, Wasserstein and energy distance
+  are computed in Rust (`stats.rs`); PSI, KL, Jensen‑Shannon, Hellinger, MMD and BNDM
+  with NumPy only; D3 uses scikit‑learn like CapyMOA's (lazy import, not a
+  dependency). Comparing every result at every step (6,592–9,968 per detector):
+  statistic within 1.2e‑12 and p-value within 8.7e‑13 in absolute value, and **all**
+  decisions (global and per attribute) and detection positions equal. Against SciPy
+  directly, the exact KS p-values are bit-for-bit identical with samples of the same
+  size and differ by at most 3.6e‑13 relative with different sizes, including p-values
+  of 1e‑72. Times: KS 2.0 s vs 23.3 s, BNDM 8.9 s vs 139 s, Anderson‑Darling 0.43 s vs
+  2.69 s; the histogram-based ones take the same time. In MMD the statistic is identical
+  and the p-value is a permutation estimate that CapyMOA does not seed (over 4944
+  results: mean difference 0.00015, maximum 0.228, 98.3 % identical decisions);
+  `seed=` makes it reproducible. The two-sided asymptotic KS p-value (samples of more
+  than 10,000 observations) is not included: `NotImplementedError`.
+* **`ABCD` is not done**: its encoder is a PyTorch model.
+
+### 10.4 Remaining anomaly detectors
+
+* **Remaining anomaly detectors** (`oifor.rs`, `iforest.rs`, `rshash.rs`, `loda.rs`, `rrcf.rs`,
+  `rhf.rs`; native class `fugaxml.AnomalyDetector(kind, ...)` and wrappers in `fugaxml.anomaly`).
+  The eight missing from `capymoa.anomaly` are in: `OnlineIsolationForest`, `StreamingIsolationForest`,
+  `RSHash`, `Loda`, `RobustRandomCutForest`, `StreamRHF`, `IForestASD` and `AdaptiveIsolationForest` (only
+  `Autoencoder`, which requires PyTorch, is missing). None of them wraps MOA: they are CapyMOA's own Python
+  code (BSD‑3) and have been ported faithfully. `prequential_evaluation_anomaly` has not changed: its fast path
+  already worked for any native object with `score_then_learn`.
+* **Label.** Running each CapyMOA detector twice on the same attributes, with the true
+  labels and with shifted labels, the eight give identical scores: they do not use the
+  label. Only `HalfSpaceTrees` (MOA) changes (maximum difference 0.20), as was already known. Ours
+  never see it and there is a test that checks this.
+* **Comparison with CapyMOA.** They are randomized algorithms and the random numbers cannot be
+  shared, so means over 5 seeds are compared on 4 streams of 4000 instances with 5 %
+  outliers (`three`, `wide`, `mix8` with 8 attributes and CapyMOA's `TinyBlobs`), with the same parameters
+  (CapyMOA's defaults, except `RobustRandomCutForest(tree_size=256, n_trees=40)` and
+  `IForestASD(window_size=512)`). AUC after the first 1024 instances, CapyMOA / ours, on
+  `three`, `wide`, `mix8`, `blobs`:
+  `OnlineIsolationForest` 0.933/0.928, 0.948/0.950, 0.985/0.988, 0.953/0.941;
+  `StreamingIsolationForest` 0.9971/0.9972, 0.9722/0.9721, 0.9998/0.9999, 0.9955/0.9959;
+  `RSHash` 0.9986/0.9985, 0.9757/0.9756, 1.0000/1.0000, 0.9980/0.9982;
+  `Loda` 0.9976/0.9977, 0.9738/0.9747, 0.9994/0.9994, 0.9949/0.9963;
+  `RobustRandomCutForest` 0.9975/0.9976, 0.9617/0.9631, 0.9993/0.9992, 0.9947/0.9950;
+  `IForestASD` 0.9968/0.9969, 0.9713/0.9712, 0.9997/0.9997, 0.9952/0.9952;
+  `AdaptiveIsolationForest` 0.9972/0.9972, 0.9705/0.9709, 0.9998/0.9999, 0.9958/0.9941;
+  `StreamRHF` 0.826/0.815, 0.927/0.920, 0.920/0.923, 0.892/0.887. All differences are below one standard
+  deviation across seeds (the largest, −0.012, is 0.6 deviations). The scale of the scores (5th/50th/95th
+  percentiles of inliers and outliers) matches for all of them; for example `RobustRandomCutForest` on `three`: inliers
+  2.58/4.32/11.80 vs 2.57/4.37/12.02. Moreover, with the same data and 5 seeds per side, the
+  instance-by-instance correlation of the mean score is 0.971–0.999, the same (±0.004) as that of
+  our implementation with itself using another 5 seeds. With very small ensembles (5 trees,
+  250 instances, test `test_detector_against_capymoa`) `StreamRHF` falls below CapyMOA:
+  AUC 0.823 vs 0.878 with 3 seeds, 0.806 vs 0.847 with 10 (standard deviation of the per-seed
+  difference 0.10); with 25 trees and 600 instances it is better (0.896 vs 0.889).
+* **Speed** (an informal measurement, 4000 instances; CapyMOA measured with the machine under load):
+  `OnlineIsolationForest` 150 s vs 0.04 s; `StreamingIsolationForest` 121 s / 0.51 s; `RSHash`
+  37 s / 0.34 s; `Loda` 12 s / 0.16 s; `RobustRandomCutForest` 143 s / 0.42 s; `StreamRHF` 893 s / 1.9 s;
+  `IForestASD` 5.6 s / 0.04 s; `AdaptiveIsolationForest` 4.8 s / 0.03 s.
+* **Deliberate differences from CapyMOA.**
+  1. `RobustRandomCutForest`: CapyMOA scores by inserting the instance into each tree and deleting it afterwards,
+     which advances its random generator (scoring alters later results). Here the
+     displacement the insertion would cause is computed without touching the tree; scoring twice gives the same result.
+  2. `StreamRHF`: CapyMOA has two defects that are not reproduced here. On insertion it recomputes the kurtosis using only the incoming instance (internal
+     nodes do not store data), so the "new" split attribute is always the last one and almost
+     every insertion rebuilds the tree from the first node that does not split on it; and the instance that
+     completes a window is inserted twice. By default we use the kurtosis of the node's data plus
+     the instance, which is what CapyMOA's code intends (it could not be checked against the paper).
+     Measured effect: the median inlier score rises by about 0.03 (0.810 vs 0.782 on `three`) and the AUC
+     changes by between −0.011 and +0.003.
+     In addition, its `predict` is inverted (it returns 0 when the score exceeds 0.5); ours
+     returns 1.
+  3. `IForestASD`: CapyMOA reseeds the generator with the same seed at every rebuild
+     (all windows sample the same positions); here each rebuild uses fresh numbers.
+     As in CapyMOA, there is no change detection: the forest is rebuilt at every window.
+  4. `RSHash`: CapyMOA uses Python's `hash()`, which is salted per process, so its scores
+     change from one run to the next with the same seed; here the hash function is fixed. With the
+     default parameters it takes 48 MB, as in CapyMOA.
+  5. `seed=None` is equivalent to seed 1 (in CapyMOA, `StreamingIsolationForest` and `IForestASD` are not
+     reproducible without a seed). `OnlineIsolationForest(n_jobs != 1)` raises `NotImplementedError`.
+  6. Missing values: the native class rejects non-finite values with `ValueError`; these algorithms do not
+     define what to do with them.
+* In the coverage table (§10.1), the `anomaly` row becomes: implemented `HalfSpaceTrees`,
+  `AdaptiveIsolationForest`, `IForestASD`, `Loda`, `OnlineIsolationForest`, `RSHash`,
+  `RobustRandomCutForest`, `StreamRHF`, `StreamingIsolationForest`; `Autoencoder` is missing.
+
+### 10.5 Regression trees: FIMT-DD, ORTO, ARFFIMTDD and Adaptive Random Forest for regression
+
+* **What is there.** `fimtdd.rs` (`Fimtdd`, `Orto`, `ArfFimtdd`) and `arf_reg.rs`
+  (`AdaptiveRandomForestRegressor`); in Python, `FIMTDD`, `ORTO`, `ARFFIMTDD` and
+  `AdaptiveRandomForestRegressor` with CapyMOA's signatures. A single tree serves
+  all three: ORTO adds option nodes and ARFFIMTDD adds leaves that predict the
+  mean and observe a random subspace of attributes. SOKNL has not been done.
+* **How the rules were found out.** Without reading MOA's code: reflection with
+  JPype on the live object, direct calls to the E-BST observer and to the criterion
+  with hand-made data, and state dumps compared node by node. That is how, among
+  others, the following came out: the criterion is *variance* reduction (not standard
+  deviation reduction) and is 0 if either side weighs less than 5; with a single
+  candidate attribute the node always splits; children inherit the perceptron weights
+  but reset the learning rate; the E-BST "bad splits" pruning does nothing in MOA; the
+  rule that discards the alternate tree when the mean of Q drops never fires.
+* **MOA defects fixed.** CapyMOA (MOA) has real defects that are not reproduced
+  here: (1) the leaf accumulates the normalized absolute error as if it were a
+  target value, subtracting the mean from it; (2) a new leaf of a regression tree
+  predicts 0 until it sees an example; (3) the E-BST ignores the instance weight;
+  (4) a promoted alternate subtree is left without a pointer to its parent and MOA
+  takes it for the root: when its leaf splits, or when its own alternate wins, the
+  new subtree replaces the **whole tree**; (5) in the forest, the ADWIN detectors
+  receive the tree's prediction instead of its error, and since they only react to
+  increases, the forest adapts if the mean of the target rises but not if it falls;
+  (6) all trees in the forest start from the same seed.
+* **Equal to or better than CapyMOA in the tests** (`test_trees_equal_or_better_than_capymoa`,
+  cumulative RMSE, 9000 instances): FIMTDD is identical on the streams without change
+  alarms and better with alarms (e.g. 11.30 vs 3.99 on recurring concepts with
+  aggressive parameters); ARFFIMTDD, between 0.36 and 0.995 times CapyMOA's RMSE.
+  Forest of 10 trees, mean of 2 seeds (`test_forest_equal_or_better_than_capymoa`):
+  between 0.36 and 0.87 times.
+* **Effect of the fixes (default values vs CapyMOA).** Forest of 100 trees, mean
+  RMSE over 5 seeds: linear 0.731 vs 1.773; non-linear 2.704 vs 3.384; abrupt change
+  with the mean falling 3.025 vs 4.504 (MOA replaces between 3 and 11 trees out of
+  100; we replace all 100); recurring concepts 2.879 vs 7.941; target shifted by
+  +1000, 11.35 vs 56.86. In the standalone FIMTDD tree the difference is small (7.265
+  vs 7.273 with abrupt change; 15.63 vs 16.71 with the shifted target) and zero on
+  four of the seven streams. Standalone ARFFIMTDD improves on six streams (6.67 vs
+  11.75 with abrupt change) and is 1.3 % worse on one (4.525 vs 4.466). How much each
+  fix contributes separately has not been measured.
+* **ORTO is not compared with MOA.** MOA's ORTO returns exactly 0 for every instance
+  that reaches an option node (98 % of the predictions on one stream) and its R² is
+  negative on the seven streams tested, even when it creates no option at all. Ours
+  follows the paper (Ikonomovska et al., ICML 2011): when the Hoeffding bound does not
+  separate the best attribute, options are created with the attributes whose merit
+  ratio is ≥ 1 − ε, at most `floor(candidates · decay^level)` and without exceeding
+  `max_trees`. That rule is our reading of the paper. Result: compared with our
+  FIMTDD it improves on one stream (4.58 vs 4.65), ties on three and is worse on
+  three (1.31 vs 1.21 on the linear one).
+* **Limits.** FIMTDD with instance weights other than 1 does not match MOA (its
+  perceptron weights differently; this is not reachable from CapyMOA). Nominal
+  attributes are ignored, as in MOA. Missing values are accepted (MOA throws an
+  exception). The forest is sequential: 1.3–2.0 s vs CapyMOA's 3.7–8.7 s per
+  10,000 instances with 100 trees.
+
+### 10.6 Stream clustering: CluStream, DenStream and ClusTree
+
+* **What is there.** `Clusterer` trait (`cluster.rs`: learn one instance; micro- and macro-clusters as centers, radii and weights) and three algorithms implemented from the papers, without translating MOA: CluStream with offline k-means (Aggarwal et al. 2003), DenStream with offline DBSCAN (Cao et al. 2006) and ClusTree (Kranen et al. 2011). Native class `fugaxml.Clusterer(kind, n_features, **params)` with `learn_snapshots(X, every)` that learns the block in Rust; `fugaxml.cluster` layer with CapyMOA's four classes (same names, signatures and default values) and `ClusteringEvaluator` in `fugaxml.evaluation` (like CapyMOA's, it stores snapshots and computes no metrics).
+* **CapyMOA uses the label as an attribute.** `MOAClusterer.train` passes the instance with its class to MOA and MOA treats it as one more coordinate (CapyMOA removes it from the centers afterwards). Measured: with the same attributes and different labels the micro-clusters of all four algorithms change and DenStream's DBSCAN separates the clusters by label. Ours only see the attributes. For the comparison, CapyMOA is given a constant label; there is no compatibility option. CapyMOA is deterministic and its seed has no effect (no wrapper accepts it and `setRandomSeed` is commented out).
+* **Protocol.** CapyMOA provides no metrics, so the same ones are computed for both from the clusters they expose: every 1000 instances, the last 1000 points are assigned to the nearest center and SSQ, purity, ARI (labels are only used here) and number of clusters are measured. For the algorithms that only have micro-clusters, the same scikit-learn k-means is added on top of each library's micro-clusters (row `+km`), because the purity and ARI of hundreds of micro-clusters mostly measure how many there are. 3 synthetic families × 5 streams of 20,000 points, electricity and covtype (20,000 rows); 5 seeds for the k-means.
+* **Results (ours vs CapyMOA).** *Clustream_with_kmeans*: equal or better on everything; ARI 1.000 vs 0.859 (blobs), 1.000 vs 0.710 (10 % noise), 0.927 vs 0.836 (moving clusters); covtype SSQ 2.996e5 vs 3.329e5; electricity equal. *Clustream* (micro): equal (SSQ within ±1 %); with `+km`, equal or better except the covtype ARI (0.130 vs 0.139). *ClusTree*: more micro-clusters (758 vs 487 on blobs), hence better SSQ and purity but lower micro-cluster ARI; with `+km`, equal or better on everything. *Denstream_with_dbscan*: mixed; better SSQ and purity on electricity (0.027 vs 0.524; 0.798 vs 0.670) and better ARI with noise (0.919 vs 0.812); worse ARI with moving clusters (0.950 vs 0.966) and more clusters than the real ones on electricity (117 vs 28, real 2); on covtype neither finds clusters with ε = 0.02 on the unnormalized attributes.
+* **Measured decisions.** CluStream: the boundary is t × the RMS deviation taken over the N·d per-coordinate deviations; the other reading (RMS distance, √d larger) gave worse SSQ on 4 of 5 streams. m = `max_num_kernels` (the paper gives no value). Offline k-means: k-means++ with 10 restarts, seed `random_seed` (extra parameter). DenStream: time n/speed; T_p from the paper if βμ > 1 and otherwise 1 unit; DBSCAN core = neighborhood weight ≥ μ (requiring the point's own weight, as the paper says, gave more spurious clusters: ARI 0.946 vs 0.950 with movement and 0.893 vs 0.919 with noise). `horizon` is not used (nor in MOA, measured). ClusTree: fan-out 3; λ = log2(20)/horizon (weight 0.05 after `horizon` instances); obsolete entries are reused and not returned; no *anytime* buffers; `breadth_first_strategy=True` raises `NotImplementedError`.
+* **Speed** (one measurement, 20,000 2-D points): CluStream 0.14 s vs 2.69 s; ClusTree 0.02 s vs 0.41 s; DenStream 0.007 s vs 1.99 s.
+* **Limits.** No pyramidal time frame in CluStream and no *anytime* part in ClusTree; missing values are not accepted; nominal attributes are used as an index (as in MOA).
+
+### 10.7 Synthetic generators and drifting streams (`fugaxml.stream.generator`, `fugaxml.stream.drift`)
+
+- **Generators.** CapyMOA's 14 generators (SEA, Agrawal, classification and regression
+  HyperPlane, LED ± drift, Waveform ± drift, RandomRBF ± drift, RandomTree, STAGGER,
+  Sine, Mixed) are in Rust (`generators.rs`), implemented from their papers. The Python
+  classes have CapyMOA's name, signature and default values. They are infinite streams
+  and `_take(n)` generates `n` rows in Rust; that is the fast path of
+  `prequential_evaluation`.
+- **Conventions.** What the papers do not pin down (attribute names and order, label
+  order, which class corresponds to the rule, Waveform labeling, attributes swapped by
+  LEDDrift) was observed in CapyMOA as a black box. No MOA code was used.
+- **Statistical validation.**
+  - Method: 10 seeds, 20,000 rows per seed. The reference for "equivalent" is
+    CapyMOA's variation against itself (seed s vs s+100).
+  - Identical schema in all 25 configurations.
+  - Maximum per-attribute KS equal to the reference (e.g. SEA 0.012 vs 0.011;
+    Waveform 0.014 vs 0.013).
+  - Accuracy of NaiveBayes and HoeffdingTree (ours and CapyMOA's HT) with no
+    significant difference almost everywhere (e.g. SEA HT 87.31 vs 87.41;
+    LED 72.51 vs 72.31; RTG 80.85 vs 78.26 with p=0.24).
+  - Documented exceptions:
+    - Agrawal with perturbation: hvalue differs because of a MOA defect.
+    - Hyperplane: differences of ±0.4 points due to MOA's biased weights.
+    - RBFDrift: same difficulty, but KS 0.091 vs 0.058.
+- **MOA defects that are not copied** (measured):
+  - Agrawal clips the perturbed hvalue to 135,000 (88 % of the values with p=0.05) and
+    uses 2/3 instead of the paper's 0.67.
+  - HyperPlane: the first weight is 0.731 for every seed 1..30 (seeding of
+    `java.util.Random`), and `number_of_classes>2` declares classes it never generates
+    (here it gives `NotImplementedError`).
+  - HyperPlaneRegression's "noise" multiplies the target by the constant
+    1+1/Σw. Here a random factor per row is used.
+  - The size of Agrawal's perturbation (±p·range) was tuned to MOA's measured
+    behavior: F1 agreement 95.16 % vs 95.07 %.
+- **Drift.**
+  - `DriftStream`, `AbruptDrift`, `GradualDrift`, `Concept` and
+    `RecurrentConceptDriftStream` were ported from CapyMOA's BSD-3 Python code.
+  - The "sigmoid" ramp is the one from the literature, `1/(1+e^{-4(n-p)/w})`; CapyMOA 0.15.1
+    implements a different, steeper one clipped to the window. Effect measured with w=2000:
+    0.285 vs 0.149 of instances from the new concept in the 1000 before the
+    center. With CapyMOA's ramp passed as a function, the proportions match
+    (0.147 vs 0.149).
+  - `position` is the number of instances before the drift; CapyMOA switches one
+    instance earlier.
+  - Routing is decided in advance and vectorized (it does not depend on the data), so
+    drifting streams also use the fast path.
+  - Abrupt drift: equivalent drop and recovery (Agrawal f1→f2: drop 41.0
+    vs 39.9; STAGGER: 59.2 vs 58.6).
+- **Speed (informal).** Between 1.7 and 64 M rows/s in blocks, vs CapyMOA's
+  0.3-0.5 M rows/s instance by instance.
+
+### 10.8 Gradient trees: StochasticGradientTree, SGBT and SGBR
+
+* **What is there.** `sgt.rs` (`StochasticGradientTree` classifier and `SgtRegressor`) and
+  `sgbt.rs` (`StreamingGradientBoostedTrees`, `StreamingGradientBoostedRegression`);
+  in Python, CapyMOA's four classes with their signatures and default values. SGBT's
+  base learner is given as a MOA command line, as in CapyMOA (FIMTDD, OzaBag of
+  FIMTDD or StochasticGradientTree); anything else raises `NotImplementedError`.
+* **How the rules were found out.** Without reading MOA's code: reflection with JPype,
+  direct calls to the internal methods with hand-made data (`results/probe/`).
+* **MOA defects not reproduced in SGT.** (1) A single discretizer shared by all
+  attributes (they all use the global minimum and maximum of the warm-up
+  instances); here one per attribute. (2) The pooled variance of a split uses n·M
+  instead of n·M². (3) It uses the normal distribution; here Student's t. In addition:
+  a single logit for two classes (with two outputs: SEA 85.32 vs 86.27), an explicit
+  update step when there is no valid split, and the mean loss of each candidate
+  corrected for the optimism of fitting δ with the same gradients (airlines 63.10 →
+  66.35; covtype 73.38 → 74.81). MOA's re-split rule was not identified; ours replaces
+  the subtree if the best split at a level beats it (t-test on the difference, summed
+  variances).
+* **MOA defect in SGBT.** It trains with the learning rate but predicts Σ f_i without
+  it: the class does not change, the probabilities come out exaggerated and in
+  regression with lr ≠ 1 the scale is wrong. Here lr·Σ f_i is predicted. As in MOA,
+  attribute subsets are dealt Streaming Random Patches-style (all combinations equally
+  if they fit; otherwise, distinct combinations) and binary nominals take a single 0/1
+  column (two complementary columns always tie in the FIMT-DD test: covtype 68.44 vs
+  72.16).
+* **Equal to or better than CapyMOA (measured).** SGT classifier, 50,000 rows: better on
+  rbf20 (83.70 vs 76.79), sea (86.27/85.89), mixed (89.64/54.02), electricity
+  (74.25/68.96) and covtype (74.81/74.04); **worse on airlines (66.35/66.95)** and on the
+  first 20,000 rows of covtype (55.07/55.69). SGT regressor, 5 seeds: RMSE
+  0.937/1.011 (linear), 4.765/4.773 (Friedman), 5.668/5.846 (abrupt change). Default
+  SGBR, 5 seeds: 0.290/0.337, 1.489/1.774, 1.801/2.099. Default SGBT (5 seeds): sea
+  86.80/86.57 and electricity 90.01/89.90 with 20,000 rows; with 3000 rows covtype
+  76.71/76.40, rbf20 88.09/88.30 and airlines 72.77/72.87 (these two worse within one
+  standard deviation). SGBT with 10 iterations and 20,000 rows (10 seeds; sea 30): sea
+  86.21/85.86, electricity 88.27/88.02, rbf20 96.93/97.00, covtype 79.18/79.23,
+  airlines 66.52/66.70 (the last three worse by less than one standard deviation). On
+  `mixed` (missing values) MOA's FIMTDD throws NullPointerException; ours works
+  (91.48).
+* **Limits.** CapyMOA cannot run the default SGBT on more than ~4500 rows of rbf20 on
+  a 7.7 GB machine (the JVM dies from lack of memory); that is why part of the
+  comparison uses 3000 rows. Shrubs and `use_squared_loss` have not been done.
+  Speed (informal): SGT 5 to 15 times faster; SGBT 3 to 10 times in wall-clock time
+  (both parallelize the per-class chains).
+
+### 10.9 SOKNL, SOKNLBT and ShrubsRegressor
+
+* **What is there.**
+  * `SOKNLBT` is our `ArfFimtdd`: CapyMOA's SOKNLBT gives exactly the same predictions as its ARFFIMTDD (maximum difference 0.0 on 4 streams of 5000).
+  * `soknl.rs` is SOKNL (Sun et al., DMKD 2022): our regression ARF forest. Each leaf stores the centroid of its instances, once per instance and without the Poisson weight.
+  * To predict, SOKNL sorts the leaves by Euclidean distance (unnormalized attributes) and averages the k nearest. k is chosen by the lowest cumulative sum of squared errors; on a tie the smallest k wins.
+  * `cart.rs` is a batch CART (regression and classification) and `shrubs.rs` is ShrubsRegressor, ported from CapyMOA's Python code (BSD-3). ShrubsClassifier has not been done; the classification CART is already in place.
+* **What MOA's SOKNL is like** (black box, with JPype reflection and calls to its private methods with hand-made data):
+  * leaves predict the mean;
+  * the centroid is unweighted and includes the target;
+  * the prediction from k leaves is the mean of the target of their centroids, and an empty leaf contributes 0;
+  * the per-k errors use the prediction stored in the last call to `predict`.
+* **What we do differently in SOKNL.** We follow the paper:
+  * the errors for each k are measured with the prediction made before learning the instance;
+  * each leaf contributes its own prediction;
+  * an empty leaf goes last and contributes its tree's prediction.
+* **CapyMOA wrapper defect.** The default `tree_learner`, `SOKNLBT(grace_period=50, split_confidence=0.01)`, reaches MOA without options, so MOA uses 200 and 1e-7. Our defaults are the documented ones, 50 and 0.01.
+* **SOKNL results** (mean RMSE over 5 seeds, 100 trees, same tree parameters):
+  * better than CapyMOA on all 8 streams, with ratios from 0.69 (abrupt_up 3.41 vs 4.91; bike 57.5 vs 81.8) to 0.92 (friedman 2.175 vs 2.370);
+  * also better with each library's defaults (0.60–0.92), with 200 and 1e-7 on both (0.71–0.91) and with fixed k = 10 (0.69–0.89);
+  * against our own regression ARF: better on 3 streams (bike 57.5 vs 67.9), equal on 4 and worse on abrupt_up (+1.3 %). Almost all the advantage over CapyMOA comes from the forest fixes.
+  * Speed: about 5–7 times faster (1.2–2.6 s vs 11–17 s per 10,000 rows).
+* **SOKNLBT results:** equal on 5 streams and better on 3 (recurring 5.13 vs 6.67).
+* **Defects of CapyMOA's ShrubsRegressor:**
+  1. the target is stored as `int32`;
+  2. the window is considered full one instance too early;
+  3. `output` (B,1) − `target` (B,) forms a (B,B) matrix, so the gradient uses the mean target of the window;
+  4. `l_tree_reg` fails in regression and `update_leaves` does nothing;
+  5. the steps are taken on the target's scale: the weights overflow and CapyMOA throws an exception on abrupt, abrupt_up, recurring and bike (in all 5 seeds).
+* **Check of the Shrubs port.** With a single attribute, our port matches CapyMOA's code with defects 1–3 fixed up to 4e-8. With several attributes, ties between splits are broken with different random orders; the means over 5 seeds come out equal or slightly better on all 8 streams.
+* **Our own change in Shrubs (scale).** The weights are optimized with the target mapped to [0, 1] using the minimum and maximum seen so far, because the algorithm and its 1/(trees+1) step come from classification. In addition, the CART centers the target at each node; thus an affine change of the target changes nothing (maximum difference 8e-10).
+* **Shrubs results:** RMSE 0.39–0.50 times CapyMOA's where CapyMOA works (linear 1.08 vs 2.64; friedman 2.50 vs 5.04; fried 2.49 vs 5.14). On the other 4 streams CapyMOA fails. Fixing only defects 1–3 makes CapyMOA worse (linear 3.98): the gradient with the mean acted as regularization, and what makes the algorithm work is the [0, 1] scale.
+
+### 10.10 Online AutoML (`fugaxml.automl`): SuccessiveHalving, Bandit (epsilon-greedy) and AutoClass
+
+* **What it is.** The three classes of `capymoa.automl` with their API (names,
+  constructors, default values, `get_model_info()`, `best_model`,
+  `base_classifiers` as classes or instances, JSON files).
+  `SuccessiveHalvingClassifier` and `BanditClassifier`/`EpsilonGreedy` are a port of
+  CapyMOA's Python code (BSD-3); `AutoClass` is written from the paper (Bahri and
+  Georgantas, BigData 2023) and from confStream (Carnein et al., LION 2020): MOA was
+  only observed as a black box (JPype reflection).
+* **Performance.** All the selection runs in Rust (`automl.rs`): the three selectors
+  are core `Classifier`s and go through the fast path of `prequential_evaluation`.
+  When it is known which models learn (SH between two rungs, AutoClass between two
+  window ends) each candidate walks through the block with its own
+  `prequential_block` (one thread per candidate with
+  `number_of_jobs`/`numberOfCores`) and the selection logic is replayed row by row:
+  the result is bit-for-bit identical to the per-instance API and with any number of
+  threads. AutoClass creates configurations with a Python factory called only at the
+  end of each window. The candidates are copies of the given models.
+* **Exact validation.** CapyMOA's code (its `SuccessiveHalvingClassifier` and its
+  `BanditClassifier` with epsilon = 0) run on fugaxml learners gives exactly the
+  same predictions and the same state as the Rust port (`test_automl.py`).
+* **CapyMOA defects fixed** (no compatibility mode):
+  `burn_in` counted *pulls* and not rounds (with 75 arms and 150 the burn-in lasted
+  2 instances; measured on Electricity, 5 seeds: 87.32 % with 150 rounds vs 85.56 %
+  with 2 rounds and 85.43 % for CapyMOA); the bandit used the global unseeded
+  `random`; `create_capymoa_classifier` turned `moa.classifiers.lazy.kNN` into
+  SAMkNN, did not find ARF or LeveragingBag and, with MOA option letters, silently
+  built the default configuration (now an explicit table and translation of the
+  letters); division by zero with single-value integer ranges; `model_performances`
+  collapsed all configurations of a class into one entry.
+* **AutoClass: rules** (detailed in `automl.rs`). It predicts with the member with
+  the most hits in the last window; every `windowSize` instances: prequential
+  accuracy over the window, the trial ensemble is incorporated, `newConfigurations`
+  children are created (parent chosen in proportion to its accuracy, same algorithm,
+  truncated normal centered on the parent with standard deviation
+  `sigma·2^-lambda`, restart with `resetProbability`, integers rounded, warm start
+  with the window if `keepCurrentModel`); a child replaces a worse unprotected
+  member, chosen with probability proportional to 1 - accuracy. Differences from MOA
+  observed on live objects: MOA ignores the seed (two identical runs give different
+  configurations), ignores `-b`, scores the candidates after training them on the
+  same window (label leakage: kNN k = 2 with 0.93-0.97 vs 0.77 prequential) and trains
+  the child, a copy of the parent, again on instances already seen. Here:
+  prequential-only scoring, seed, `base_classifiers` selects algorithms from the
+  JSON. `kNNwithPAWandADWIN` does not exist in fugaxml and is skipped with a
+  warning.
+* **Measured** (CapyMOA's AutoML notebook reproduced on this machine, same files;
+  accuracy %, mean (min-max), wall-clock time of `prequential_evaluation`;
+  ours/CapyMOA): Electricity 20k AutoClass 89.35 (89.04-89.73) / 88.27
+  (88.06-88.43), 2.0 s / 26.0 s; SH over 75 HT 88.25 / 87.23 (the notebook's
+  figure), 0.015 s / 99 s; Bandit 87.32 / 85.43, 0.016 s / 58 s. Electricity 8k with
+  14 models: AutoClass 91.50 / 91.54 (equal within the spread), 6.0 s / 74 s; SH
+  91.73 / 91.30 (with 5 candidate seeds 91.46 / 91.50); Bandit 90.29 / 89.85. SEA
+  with drifts 8k: AutoClass 86.95 / 87.01 (equal within the noise); Bandit 85.42 /
+  84.71; **SH worse**: 86.25 / 86.78 (5 seeds: 86.23 / 86.67), because of the
+  candidates (the first rung lasts 428 instances and decides which ensemble
+  survives), not because of the selector. Agrawal with drifts 40k: AutoClass 89.16 /
+  85.37 (although our HAT alone gives 90.49). With 16 threads AutoClass drops to
+  0.8 s (Electricity 20k) and 2.5 s (8k, 14 models), with identical results.
+* **AutoML selection metrics** (`evaluation_metric` in SuccessiveHalving, `metric`
+  in Bandit): `accuracy` (default), `kappa`, `kappa_t`, `kappa_m`, `f1_score`,
+  `precision`, `recall`. In CapyMOA 0.15.1 the bandit fails with any metric other
+  than accuracy and SuccessiveHalving ignores the parameter. Effect measured with 75
+  Hoeffding Trees and 20,000 instances: on Covertype the bandit goes from 60.47 % to
+  70.15 % accuracy when selecting by kappa; on Electricity accuracy remains the best
+  (kappa_m drops 2.4 points); SuccessiveHalving barely changes. Details in
+  `docs/reports/automl-metrics/`.
+
+### 10.11 AdaptiveModelSelection (our own online model selector) and AutoML for regression
+
+* **What.** `fugaxml.automl.AdaptiveModelSelectionClassifier` (core
+  `AdaptiveModelSelection<C>`, `automl_adaptive.rs`) is a new selector with no
+  CapyMOA counterpart. Every candidate is tested and trained on **every** instance
+  (in Rust, one thread per candidate with `number_of_jobs`), with no bandit
+  sampling or racing. A *policy* (window w, vote size m) predicts with the best
+  candidate (m = 1) on a sliding window of the last w instances, or with the
+  window-metric-weighted average of the m best. By default all 12 policies
+  {250, 500, 1000, 2000} x {1, 3, 5} run on the same candidate predictions, and
+  the selector predicts with the policy whose own predictions scored best over
+  the last 2000 instances. An ADWIN (delta 0.002) on the selector's 0/1 error
+  cuts every window to the instances it kept when the error rises. Optional:
+  `reset_worst` resets the worst candidates at each drift. The selection metric
+  is accuracy, kappa, kappa_t, kappa_m, f1_score, precision or recall over the
+  window, kept as exact incremental counts. Results are bit-identical between the
+  block fast path, the instance API and any thread count; a reset at row t is
+  replayed exactly by re-running only the reset candidates on the rest of the
+  block.
+* **Regression** (CapyMOA has none): `SuccessiveHalvingRegressor`,
+  `BanditRegressor` and `AdaptiveModelSelectionRegressor` (`automl_reg.rs`). They
+  select by `rmse` (default), `mae` (lower is better) or `r2` (higher is better);
+  internally every score is "higher is better", and an untested candidate counts
+  as -infinity. Specific rules:
+  * SH and Bandit keep CapyMOA's rules (with our bandit fixes: burn-in in rounds,
+    seeded generator). The best bandit arm ignores never-pulled arms: with
+    negative rewards their empty mean 0 would win.
+  * AMS weights its vote by inverse MSE / MAE.
+  * Its ADWIN watches the scale-free error `|e| / (|e| + r)`, where r is a fading
+    mean of past |e|.
+  * Its first `min_window` (50) predictions are the median of the candidates. A
+    FIMTDD candidate 477 off at row 3 had been chosen on a 2-row window, and that
+    one row made the whole run's RMSE worse than the best single candidate's
+    (linear_abrupt seed 1: 3.89 before the fix, 1.955 after; PA alone 1.956).
+  * `Regressor` got a default `prequential_block` (predict then learn), used by
+    `RegressionEvaluator`, so that the regressors run in parallel in the fast path.
+* **Validation.** CapyMOA's own SuccessiveHalvingClassifier and BanditClassifier
+  code (epsilon 0), run over fugaxml regressors with -RMSE as its
+  "accuracy", gives exactly our predictions and state.
+* **Measured, classification** (accuracy %, AMS defaults; "_bs" = randomised
+  candidates with random_seed 1..5, mean (min-max); CapyMOA's best method in
+  brackets; all on this machine):
+  * Electricity 20k, 75 HT: 89.80 [AutoClass HT-only 88.35, SH 87.23], best single HT 88.26.
+  * Electricity 8k, 14 models: 91.89, _bs 91.94 (91.79-92.15) [AutoClass 91.54, SH_bs 91.50], best single SRP 91.80.
+  * SEA drift: 86.86, _bs 86.98 (86.86-87.09) [AutoClass 87.01 (86.91-87.05)], best single ARF 86.71. Equal to AutoClass within its spread with seeds; 0.15 pp below with default seeds.
+  * Agrawal drift 40k: 90.98, _bs 91.56 [AutoClass 89.27 (89.06-89.61), 4 runs; SH 80.75], best single HAT 90.49.
+  * RBF abrupt: 91.93 [SH 92.03], **0.09 pp worse**. KNN(k=3) is the best candidate for the whole stream (92.03), and SH commits to it; AMS loses about 0.1 pp switching between near-equal choices after the drifts.
+  * Sine gradual: 91.91 [AutoClass 91.92 (91.84-91.98)], equal; best single ARF 91.59.
+
+  AMS is 10-100x faster than every CapyMOA method (e.g. Agrawal 23.8 s one thread
+  / 5.8 s 16 threads against AutoClass ~500 s per run). It is slower than our own
+  SH and Bandit, because it trains every candidate.
+* **Measured, regression** (RMSE, mean over 5 data seeds, 10-regressor pool; AMS /
+  best single / our SH):
+  * Friedman: 2.046 / 2.065 (ARF30) / 2.071.
+  * Friedman with abrupt + gradual drift: 2.657 / 2.806 (ARF30) / 2.811.
+  * Linear abrupt: 2.205 / 2.246 (PA) / 2.702.
+  * HyperPlaneRegression with drift: 13.84 / 16.23 (PA) / 24.95.
+
+  AMS beats the best single candidate on all four streams (-0.9 %, -5.3 %, -1.8 %,
+  -14.7 %). The bandit is far behind (it trains one arm per instance).
+* **Not changed / caveats.**
+  * The defaults come from a sweep on these same streams (`docs/reports/automl-adaptive/raw/explore_ams.csv`).
+  * ADWIN contributes little (at most 0.06 pp); the policy choice and the voting
+    matter most.
+  * `reset_worst=2` was equal or better in every classification experiment, but
+    it is not the default.

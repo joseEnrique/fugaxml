@@ -1,0 +1,37 @@
+[package]
+name = "fugaxml"
+description = "Fast online machine learning for data streams: Hoeffding trees, adaptive random forests, drift detectors, AutoML"
+readme = "../../README.md"
+keywords = ["online-learning", "data-streams", "concept-drift", "machine-learning", "incremental"]
+categories = ["science", "algorithms"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+bench = false
+
+[[bin]]
+name = "fugaxml"
+path = "src/bin/fugaxml.rs"
+bench = false
+
+[dependencies]
+libm = "0.2"
+serde = { version = "1", features = ["derive", "rc"] }
+postcard = { version = "1", default-features = false, features = ["use-std"] }
+rayon = { version = "1.10", optional = true }
+
+[features]
+default = ["parallel"]
+parallel = ["dep:rayon"]
+
+[dev-dependencies]
+criterion = "0.8"
+
+
+[[bench]]
+name = "micro"
+harness = false

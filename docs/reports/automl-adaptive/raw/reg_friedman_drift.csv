@@ -1,0 +1,496 @@
+experiment,stream,method,library,seed,instances,metric,value,wall_s,cpu_s,n_jobs,note
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,1,20000,rmse,2.833877,1.4495,1.4493,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,1,20000,mae,2.191001,1.4495,1.4493,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,1,20000,r2,0.680263,1.4495,1.4493,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit,rustystream,1,20000,rmse,2.953290,0.6944,0.6943,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,1,20000,mae,2.307676,0.6944,0.6943,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,1,20000,r2,0.652750,0.6944,0.6943,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,1,20000,rmse,4.378991,0.0367,0.0367,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,1,20000,mae,3.330789,0.0367,0.0367,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,1,20000,r2,0.236553,0.0367,0.0367,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,1,20000,rmse,3.486037,0.0319,0.0319,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,1,20000,mae,2.558840,0.0319,0.0319,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,1,20000,r2,0.516168,0.0319,0.0319,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,1,20000,rmse,3.160865,0.6180,0.6179,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,1,20000,mae,2.461794,0.6180,0.6179,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,1,20000,r2,0.602220,0.6180,0.6179,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,1,20000,rmse,2.938312,0.5801,0.5800,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,1,20000,mae,2.302673,0.5801,0.5800,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,1,20000,r2,0.656263,0.5801,0.5800,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,1,20000,rmse,3.065760,0.5816,0.5816,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,1,20000,mae,2.431700,0.5816,0.5816,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,1,20000,r2,0.625797,0.5816,0.5816,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,1,20000,rmse,3.989363,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,1,20000,mae,3.132016,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,1,20000,r2,0.366367,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,1,20000,rmse,2.889996,0.2465,0.2465,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,1,20000,mae,2.240069,0.2465,0.2465,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,1,20000,r2,0.667474,0.2465,0.2465,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,1,20000,rmse,2.828468,0.9682,0.9681,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,1,20000,mae,2.190744,0.9682,0.9681,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,1,20000,r2,0.681483,0.9682,0.9681,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,1,20000,rmse,2.882327,0.4156,0.4156,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,1,20000,mae,2.233258,0.4156,0.4156,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,1,20000,r2,0.669237,0.4156,0.4156,1,
+friedman_drift,friedman_drift,single:PA,rustystream,1,20000,rmse,3.732422,0.0009,0.0009,1,
+friedman_drift,friedman_drift,single:PA,rustystream,1,20000,mae,2.903258,0.0009,0.0009,1,
+friedman_drift,friedman_drift,single:PA,rustystream,1,20000,r2,0.445359,0.0009,0.0009,1,
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,2,20000,rmse,2.822093,1.4743,1.4742,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,2,20000,mae,2.186140,1.4743,1.4742,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,2,20000,r2,0.678334,1.4743,1.4742,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit,rustystream,2,20000,rmse,3.139011,0.6048,0.6048,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,2,20000,mae,2.452120,0.6048,0.6048,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,2,20000,r2,0.602032,0.6048,0.6048,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,2,20000,rmse,3.816416,0.0341,0.0341,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,2,20000,mae,2.868900,0.0341,0.0341,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,2,20000,r2,0.411733,0.0341,0.0341,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,2,20000,rmse,3.435321,0.0353,0.0353,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,2,20000,mae,2.525360,0.0353,0.0353,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,2,20000,r2,0.523352,0.0353,0.0353,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,2,20000,rmse,3.115685,0.5812,0.5812,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,2,20000,mae,2.442253,0.5812,0.5812,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,2,20000,r2,0.607924,0.5812,0.5812,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,2,20000,rmse,2.914974,0.6346,0.6346,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,2,20000,mae,2.289696,0.6346,0.6346,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,2,20000,r2,0.656812,0.6346,0.6346,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,2,20000,rmse,3.064166,0.5824,0.5823,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,2,20000,mae,2.428599,0.5824,0.5823,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,2,20000,r2,0.620783,0.5824,0.5823,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,2,20000,rmse,3.978150,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,2,20000,mae,3.127499,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,2,20000,r2,0.360817,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,2,20000,rmse,2.912016,0.2215,0.2215,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,2,20000,mae,2.259051,0.2215,0.2215,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,2,20000,r2,0.657508,0.2215,0.2215,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,2,20000,rmse,2.820258,0.9525,0.9524,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,2,20000,mae,2.184104,0.9525,0.9524,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,2,20000,r2,0.678752,0.9525,0.9524,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,2,20000,rmse,2.912140,0.2682,0.2681,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,2,20000,mae,2.259099,0.2682,0.2681,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,2,20000,r2,0.657479,0.2682,0.2681,1,
+friedman_drift,friedman_drift,single:PA,rustystream,2,20000,rmse,3.729404,0.0008,0.0008,1,
+friedman_drift,friedman_drift,single:PA,rustystream,2,20000,mae,2.911866,0.0008,0.0008,1,
+friedman_drift,friedman_drift,single:PA,rustystream,2,20000,r2,0.438252,0.0008,0.0008,1,
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,3,20000,rmse,2.820491,1.4649,1.4648,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,3,20000,mae,2.184320,1.4649,1.4648,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,3,20000,r2,0.679493,1.4649,1.4648,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit,rustystream,3,20000,rmse,3.172812,0.8591,0.8590,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,3,20000,mae,2.464439,0.8591,0.8590,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,3,20000,r2,0.594419,0.8591,0.8590,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,3,20000,rmse,4.335014,0.0341,0.0341,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,3,20000,mae,3.279051,0.0341,0.0341,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,3,20000,r2,0.242871,0.0341,0.0341,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,3,20000,rmse,3.660704,0.0320,0.0320,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,3,20000,mae,2.694624,0.0320,0.0320,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,3,20000,r2,0.460094,0.0320,0.0320,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,3,20000,rmse,3.165344,0.5948,0.5948,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,3,20000,mae,2.467199,0.5948,0.5948,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,3,20000,r2,0.596326,0.5948,0.5948,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,3,20000,rmse,2.928997,0.5739,0.5739,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,3,20000,mae,2.291171,0.5739,0.5739,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,3,20000,r2,0.654358,0.5739,0.5739,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,3,20000,rmse,3.076839,0.5755,0.5754,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,3,20000,mae,2.429583,0.5755,0.5754,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,3,20000,r2,0.618585,0.5755,0.5754,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,3,20000,rmse,3.994836,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,3,20000,mae,3.133843,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,3,20000,r2,0.357036,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,3,20000,rmse,2.922690,0.2340,0.2340,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,3,20000,mae,2.256848,0.2340,0.2340,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,3,20000,r2,0.655845,0.2340,0.2340,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,3,20000,rmse,2.817612,1.4038,1.4037,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,3,20000,mae,2.182256,1.4038,1.4037,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,3,20000,r2,0.680147,1.4038,1.4037,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,3,20000,rmse,2.926553,0.3073,0.3073,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,3,20000,mae,2.257924,0.3073,0.3073,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,3,20000,r2,0.654935,0.3073,0.3073,1,
+friedman_drift,friedman_drift,single:PA,rustystream,3,20000,rmse,3.738482,0.0009,0.0009,1,
+friedman_drift,friedman_drift,single:PA,rustystream,3,20000,mae,2.910639,0.0009,0.0009,1,
+friedman_drift,friedman_drift,single:PA,rustystream,3,20000,r2,0.436908,0.0009,0.0009,1,
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,4,20000,rmse,2.785690,1.4172,1.4170,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,4,20000,mae,2.153053,1.4172,1.4170,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,4,20000,r2,0.687825,1.4172,1.4170,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit,rustystream,4,20000,rmse,2.928416,0.6013,0.6013,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,4,20000,mae,2.294506,0.6013,0.6013,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,4,20000,r2,0.655017,0.6013,0.6013,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,4,20000,rmse,4.331494,0.0360,0.0360,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,4,20000,mae,3.189323,0.0360,0.0360,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,4,20000,r2,0.245242,0.0360,0.0360,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,4,20000,rmse,3.523443,0.0330,0.0330,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,4,20000,mae,2.475058,0.0330,0.0330,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,4,20000,r2,0.500579,0.0330,0.0330,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,4,20000,rmse,3.158511,0.6293,0.6293,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,4,20000,mae,2.466229,0.6293,0.6293,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,4,20000,r2,0.598674,0.6293,0.6293,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,4,20000,rmse,2.916908,0.7158,0.7156,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,4,20000,mae,2.284023,0.7158,0.7156,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,4,20000,r2,0.657723,0.7158,0.7156,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,4,20000,rmse,3.038637,0.5721,0.5720,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,4,20000,mae,2.402035,0.5721,0.5720,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,4,20000,r2,0.628559,0.5721,0.5720,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,4,20000,rmse,3.957682,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,4,20000,mae,3.112186,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,4,20000,r2,0.369894,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,4,20000,rmse,2.881017,0.2345,0.2345,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,4,20000,mae,2.240225,0.2345,0.2345,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,4,20000,r2,0.666094,0.2345,0.2345,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,4,20000,rmse,2.776342,1.0127,1.0126,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,4,20000,mae,2.150794,1.0127,1.0126,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,4,20000,r2,0.689917,1.0127,1.0126,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,4,20000,rmse,2.881700,0.2852,0.2852,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,4,20000,mae,2.240470,0.2852,0.2852,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,4,20000,r2,0.665936,0.2852,0.2852,1,
+friedman_drift,friedman_drift,single:PA,rustystream,4,20000,rmse,3.692845,0.0009,0.0009,1,
+friedman_drift,friedman_drift,single:PA,rustystream,4,20000,mae,2.876614,0.0009,0.0009,1,
+friedman_drift,friedman_drift,single:PA,rustystream,4,20000,r2,0.451402,0.0009,0.0009,1,
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,5,20000,rmse,2.792986,1.5340,1.5339,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,5,20000,mae,2.159571,1.5340,1.5339,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,5,20000,r2,0.686574,1.5340,1.5339,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit,rustystream,5,20000,rmse,3.149836,0.5992,0.5992,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,5,20000,mae,2.448969,0.5992,0.5992,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit,rustystream,5,20000,r2,0.601367,0.5992,0.5992,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,5,20000,rmse,4.143891,0.0337,0.0337,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,5,20000,mae,3.070840,0.0337,0.0337,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=50),rustystream,5,20000,r2,0.310056,0.0337,0.0337,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,5,20000,rmse,3.763091,0.0325,0.0325,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,5,20000,mae,2.725162,0.0325,0.0325,1,
+friedman_drift,friedman_drift,single:FIMTDD(g=200),rustystream,5,20000,r2,0.431033,0.0325,0.0325,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,5,20000,rmse,3.161497,0.5715,0.5714,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,5,20000,mae,2.461214,0.5715,0.5714,1,
+friedman_drift,friedman_drift,single:KNN(k=3),rustystream,5,20000,r2,0.598410,0.5715,0.5714,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,5,20000,rmse,2.937376,0.5723,0.5723,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,5,20000,mae,2.301320,0.5723,0.5723,1,
+friedman_drift,friedman_drift,single:KNN(k=10),rustystream,5,20000,r2,0.653330,0.5723,0.5723,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,5,20000,rmse,3.074462,0.6477,0.6476,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,5,20000,mae,2.432792,0.6477,0.6476,1,
+friedman_drift,friedman_drift,single:KNN(k=30),rustystream,5,20000,r2,0.620217,0.6477,0.6476,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,5,20000,rmse,3.963753,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,5,20000,mae,3.108373,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:SGD,rustystream,5,20000,r2,0.368737,0.0010,0.0010,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,5,20000,rmse,2.861304,0.2347,0.2347,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,5,20000,mae,2.213120,0.2347,0.2347,1,
+friedman_drift,friedman_drift,single:ARF(10),rustystream,5,20000,r2,0.671053,0.2347,0.2347,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,5,20000,rmse,2.787228,0.9465,0.9464,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,5,20000,mae,2.154361,0.9465,0.9464,1,
+friedman_drift,friedman_drift,single:ARF(30),rustystream,5,20000,r2,0.687865,0.9465,0.9464,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,5,20000,rmse,2.866320,0.2744,0.2744,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,5,20000,mae,2.216608,0.2744,0.2744,1,
+friedman_drift,friedman_drift,single:SOKNL(10),rustystream,5,20000,r2,0.669899,0.2744,0.2744,1,
+friedman_drift,friedman_drift,single:PA,rustystream,5,20000,rmse,3.718884,0.0008,0.0008,1,
+friedman_drift,friedman_drift,single:PA,rustystream,5,20000,mae,2.892291,0.0008,0.0008,1,
+friedman_drift,friedman_drift,single:PA,rustystream,5,20000,r2,0.444323,0.0008,0.0008,1,
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,1,20000,rmse,2.833877,1.0554,1.5639,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,1,20000,mae,2.191001,1.0554,1.5639,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,1,20000,r2,0.680263,1.0554,1.5639,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,2,20000,rmse,2.822093,1.0703,1.6100,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,2,20000,mae,2.186140,1.0703,1.6100,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,2,20000,r2,0.678334,1.0703,1.6100,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,3,20000,rmse,2.820491,1.1738,1.7098,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,3,20000,mae,2.184320,1.1738,1.7098,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,3,20000,r2,0.679493,1.1738,1.7098,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,4,20000,rmse,2.785690,1.0041,1.4772,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,4,20000,mae,2.153053,1.0041,1.4772,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,4,20000,r2,0.687825,1.0041,1.4772,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,5,20000,rmse,2.792986,1.2303,2.0182,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,5,20000,mae,2.159571,1.2303,2.0182,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving,rustystream,5,20000,r2,0.686574,1.2303,2.0182,16,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,1,20000,rmse,2.838034,1.9469,1.9464,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,1,20000,mae,2.193614,1.9469,1.9464,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,1,20000,r2,0.679324,1.9469,1.9464,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,1,20000,rmse,2.954935,0.6190,0.6189,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,1,20000,mae,2.308532,0.6190,0.6189,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,1,20000,r2,0.652363,0.6190,0.6189,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,2,20000,rmse,2.821563,1.5720,1.5719,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,2,20000,mae,2.185296,1.5720,1.5719,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,2,20000,r2,0.678455,1.5720,1.5719,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,2,20000,rmse,3.139003,0.7560,0.7557,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,2,20000,mae,2.452116,0.7560,0.7557,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,2,20000,r2,0.602034,0.7560,0.7557,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,3,20000,rmse,2.821306,1.6470,1.6469,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,3,20000,mae,2.184127,1.6470,1.6469,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,3,20000,r2,0.679307,1.6470,1.6469,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,3,20000,rmse,3.172812,0.6114,0.6114,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,3,20000,mae,2.464439,0.6114,0.6114,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,3,20000,r2,0.594419,0.6114,0.6114,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,4,20000,rmse,2.786560,1.5755,1.5754,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,4,20000,mae,2.153705,1.5755,1.5754,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,4,20000,r2,0.687630,1.5755,1.5754,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,4,20000,rmse,2.786741,1.1507,1.1505,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,4,20000,mae,2.155012,1.1507,1.1505,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,4,20000,r2,0.687590,1.1507,1.1505,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,5,20000,rmse,2.787710,2.2889,2.2885,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,5,20000,mae,2.156754,2.2889,2.2885,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[mae],rustystream,5,20000,r2,0.687757,2.2889,2.2885,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,5,20000,rmse,3.148622,0.6519,0.6518,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,5,20000,mae,2.448689,0.6519,0.6518,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[mae],rustystream,5,20000,r2,0.601674,0.6519,0.6518,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,1,20000,rmse,2.833847,1.5402,1.5401,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,1,20000,mae,2.190976,1.5402,1.5401,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,1,20000,r2,0.680270,1.5402,1.5401,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,1,20000,rmse,2.953290,0.6413,0.6412,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,1,20000,mae,2.307676,0.6413,0.6412,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,1,20000,r2,0.652750,0.6413,0.6412,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,2,20000,rmse,2.821918,1.7838,1.7837,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,2,20000,mae,2.186053,1.7838,1.7837,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,2,20000,r2,0.678374,1.7838,1.7837,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,2,20000,rmse,3.139011,0.6410,0.6410,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,2,20000,mae,2.452120,0.6410,0.6410,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,2,20000,r2,0.602031,0.6410,0.6410,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,3,20000,rmse,2.820411,1.6438,1.6437,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,3,20000,mae,2.184266,1.6438,1.6437,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,3,20000,r2,0.679511,1.6438,1.6437,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,3,20000,rmse,3.172812,0.6150,0.6149,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,3,20000,mae,2.464439,0.6150,0.6149,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,3,20000,r2,0.594419,0.6150,0.6149,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,4,20000,rmse,2.785867,2.0961,2.0959,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,4,20000,mae,2.153118,2.0961,2.0959,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,4,20000,r2,0.687786,2.0961,2.0959,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,4,20000,rmse,2.928826,0.6475,0.6475,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,4,20000,mae,2.294833,0.6475,0.6475,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,4,20000,r2,0.654921,0.6475,0.6475,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,5,20000,rmse,2.792521,1.4504,1.4503,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,5,20000,mae,2.159412,1.4504,1.4503,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,SuccessiveHalving[r2],rustystream,5,20000,r2,0.686678,1.4504,1.4503,1,"budget 2n, eta 2"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,5,20000,rmse,3.149936,0.6181,0.6180,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,5,20000,mae,2.449134,0.6181,0.6180,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,Bandit[r2],rustystream,5,20000,r2,0.601342,0.6181,0.6180,1,"epsilon 0.1, burn-in 150"
+friedman_drift,friedman_drift,AMS,rustystream,1,20000,rmse,2.674563,4.0975,4.0971,1,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,1,20000,mae,2.063978,4.0975,4.0971,1,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,1,20000,r2,0.715202,4.0975,4.0971,1,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,1,20000,rmse,2.689652,3.8738,3.8734,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,1,20000,mae,2.077062,3.8738,3.8734,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,1,20000,r2,0.711980,3.8738,3.8734,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,1,20000,rmse,2.677398,3.9357,3.9354,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,1,20000,mae,2.065355,3.9357,3.9354,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,1,20000,r2,0.714598,3.9357,3.9354,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,1,20000,rmse,2.730912,3.8313,3.8309,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,1,20000,mae,2.112025,3.8313,3.8309,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,1,20000,r2,0.703076,3.8313,3.8309,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,1,20000,rmse,2.701559,3.9604,3.9600,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,1,20000,mae,2.088192,3.9604,3.9600,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,1,20000,r2,0.709424,3.9604,3.9600,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,2,20000,rmse,2.628000,3.8639,3.8636,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,2,20000,mae,2.032116,3.8639,3.8636,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,2,20000,r2,0.721058,3.8639,3.8636,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,2,20000,rmse,2.643771,3.9767,3.9762,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,2,20000,mae,2.045626,3.9767,3.9762,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,2,20000,r2,0.717700,3.9767,3.9762,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,2,20000,rmse,2.632591,4.0429,4.0425,1,"drifts=0 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,2,20000,mae,2.034804,4.0429,4.0425,1,"drifts=0 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,2,20000,r2,0.720083,4.0429,4.0425,1,"drifts=0 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,2,20000,rmse,2.693755,3.8248,3.8244,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,2,20000,mae,2.082847,3.8248,3.8244,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,2,20000,r2,0.706925,3.8248,3.8244,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,2,20000,rmse,2.660495,3.9760,3.9756,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,2,20000,mae,2.059133,3.9760,3.9756,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,2,20000,r2,0.714117,3.9760,3.9756,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,3,20000,rmse,2.686109,3.6248,3.6245,1,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,3,20000,mae,2.075364,3.6248,3.6245,1,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,3,20000,r2,0.709306,3.6248,3.6245,1,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,3,20000,rmse,2.687454,4.1667,4.1663,1,"drifts=19 chosen=(500, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,3,20000,mae,2.076518,4.1667,4.1663,1,"drifts=19 chosen=(500, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,3,20000,r2,0.709015,4.1667,4.1663,1,"drifts=19 chosen=(500, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,3,20000,rmse,2.690498,3.6331,3.6327,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,3,20000,mae,2.079666,3.6331,3.6327,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,3,20000,r2,0.708355,3.6331,3.6327,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,3,20000,rmse,2.728372,4.1504,4.1500,1,"drifts=20 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,3,20000,mae,2.107351,4.1504,4.1500,1,"drifts=20 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,3,20000,r2,0.700087,4.1504,4.1500,1,"drifts=20 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,3,20000,rmse,2.709006,3.7908,3.7904,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,3,20000,mae,2.094152,3.7908,3.7904,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,3,20000,r2,0.704329,3.7908,3.7904,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,4,20000,rmse,2.633545,4.1732,4.1729,1,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,4,20000,mae,2.025991,4.1732,4.1729,1,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,4,20000,r2,0.720994,4.1732,4.1729,1,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,4,20000,rmse,2.635005,3.7071,3.7068,1,"drifts=27 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,4,20000,mae,2.031456,3.7071,3.7068,1,"drifts=27 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,4,20000,r2,0.720685,3.7071,3.7068,1,"drifts=27 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,4,20000,rmse,2.637214,4.0197,4.0193,1,"drifts=0 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,4,20000,mae,2.029105,4.0197,4.0193,1,"drifts=0 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,4,20000,r2,0.720216,4.0197,4.0193,1,"drifts=0 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,4,20000,rmse,2.701470,3.8176,3.8174,1,"drifts=29 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,4,20000,mae,2.082157,3.8176,3.8174,1,"drifts=29 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,4,20000,r2,0.706416,3.8176,3.8174,1,"drifts=29 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,4,20000,rmse,2.658268,4.0484,4.0480,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,4,20000,mae,2.051391,4.0484,4.0480,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,4,20000,r2,0.715731,4.0484,4.0480,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,5,20000,rmse,2.661741,3.7931,3.7928,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,5,20000,mae,2.052155,3.7931,3.7928,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,5,20000,r2,0.715338,3.7931,3.7928,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,5,20000,rmse,2.664017,4.0205,4.0200,1,"drifts=20 chosen=(250, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,5,20000,mae,2.055324,4.0205,4.0200,1,"drifts=20 chosen=(250, 5)"
+friedman_drift,friedman_drift,AMS_reset2,rustystream,5,20000,r2,0.714851,4.0205,4.0200,1,"drifts=20 chosen=(250, 5)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,5,20000,rmse,2.662382,3.7739,3.7736,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,5,20000,mae,2.052855,3.7739,3.7736,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift,rustystream,5,20000,r2,0.715201,3.7739,3.7736,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,5,20000,rmse,2.723016,3.9128,3.9125,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,5,20000,mae,2.099712,3.9128,3.9125,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1,rustystream,5,20000,r2,0.702081,3.9128,3.9125,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,5,20000,rmse,2.682666,3.8634,3.8630,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,5,20000,mae,2.069646,3.8634,3.8630,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3,rustystream,5,20000,r2,0.710845,3.8634,3.8630,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,1,20000,rmse,2.674563,1.2708,4.3704,16,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,1,20000,mae,2.063978,1.2708,4.3704,16,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,1,20000,r2,0.715202,1.2708,4.3704,16,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,2,20000,rmse,2.628000,1.6229,4.8400,16,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,2,20000,mae,2.032116,1.6229,4.8400,16,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,2,20000,r2,0.721058,1.6229,4.8400,16,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,3,20000,rmse,2.686109,1.4899,4.9171,16,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,3,20000,mae,2.075364,1.4899,4.9171,16,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,3,20000,r2,0.709306,1.4899,4.9171,16,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS,rustystream,4,20000,rmse,2.633545,1.3610,4.4764,16,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,4,20000,mae,2.025991,1.3610,4.4764,16,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,4,20000,r2,0.720994,1.3610,4.4764,16,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,5,20000,rmse,2.661741,1.6057,4.8432,16,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,5,20000,mae,2.052155,1.6057,4.8432,16,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS,rustystream,5,20000,r2,0.715338,1.6057,4.8432,16,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,1,20000,rmse,2.664041,3.8985,3.8981,1,"drifts=27 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,1,20000,mae,2.052643,3.8985,3.8981,1,"drifts=27 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,1,20000,r2,0.717439,3.8985,3.8981,1,"drifts=27 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,1,20000,rmse,2.679882,4.0392,4.0389,1,"drifts=27 chosen=(500, 5)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,1,20000,mae,2.067848,4.0392,4.0389,1,"drifts=27 chosen=(500, 5)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,1,20000,r2,0.714069,4.0392,4.0389,1,"drifts=27 chosen=(500, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,1,20000,rmse,2.667664,3.7740,3.7737,1,"drifts=0 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,1,20000,mae,2.054342,3.7740,3.7737,1,"drifts=0 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,1,20000,r2,0.716670,3.7740,3.7737,1,"drifts=0 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,1,20000,rmse,2.753881,4.0208,4.0204,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,1,20000,mae,2.116243,4.0208,4.0204,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,1,20000,r2,0.698060,4.0208,4.0204,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,1,20000,rmse,2.692393,3.7746,3.7743,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,1,20000,mae,2.077656,3.7746,3.7743,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,1,20000,r2,0.711393,3.7746,3.7743,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,2,20000,rmse,2.620734,3.8091,3.8088,1,"drifts=20 chosen=(2000, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,2,20000,mae,2.023013,3.8091,3.8088,1,"drifts=20 chosen=(2000, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,2,20000,r2,0.722598,3.8091,3.8088,1,"drifts=20 chosen=(2000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,2,20000,rmse,2.636096,3.9217,3.9214,1,"drifts=19 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,2,20000,mae,2.036655,3.9217,3.9214,1,"drifts=19 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,2,20000,r2,0.719337,3.9217,3.9214,1,"drifts=19 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,2,20000,rmse,2.628057,3.6186,3.6183,1,"drifts=0 chosen=(2000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,2,20000,mae,2.026848,3.6186,3.6183,1,"drifts=0 chosen=(2000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,2,20000,r2,0.721046,3.6186,3.6183,1,"drifts=0 chosen=(2000, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,2,20000,rmse,2.710395,4.1374,4.1370,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,2,20000,mae,2.085914,4.1374,4.1370,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,2,20000,r2,0.703293,4.1374,4.1370,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,2,20000,rmse,2.655671,3.7289,3.7287,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,2,20000,mae,2.050967,3.7289,3.7287,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,2,20000,r2,0.715153,3.7289,3.7287,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,3,20000,rmse,2.682179,3.9164,3.9161,1,"drifts=18 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,3,20000,mae,2.070000,3.9164,3.9161,1,"drifts=18 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,3,20000,r2,0.710156,3.9164,3.9161,1,"drifts=18 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,3,20000,rmse,2.681727,3.7406,3.7403,1,"drifts=20 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,3,20000,mae,2.064564,3.7406,3.7403,1,"drifts=20 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,3,20000,r2,0.710254,3.7406,3.7403,1,"drifts=20 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,3,20000,rmse,2.688005,4.1231,4.1227,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,3,20000,mae,2.075095,4.1231,4.1227,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,3,20000,r2,0.708896,4.1231,4.1227,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,3,20000,rmse,2.728505,3.8480,3.8477,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,3,20000,mae,2.106903,3.8480,3.8477,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,3,20000,r2,0.700057,3.8480,3.8477,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,3,20000,rmse,2.711052,4.1238,4.1235,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,3,20000,mae,2.094159,4.1238,4.1235,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,3,20000,r2,0.703882,4.1238,4.1235,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,4,20000,rmse,2.639784,3.9281,3.9278,1,"drifts=27 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,4,20000,mae,2.019587,3.9281,3.9278,1,"drifts=27 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,4,20000,r2,0.719670,3.9281,3.9278,1,"drifts=27 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,4,20000,rmse,2.645597,3.9952,3.9949,1,"drifts=24 chosen=(250, 1)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,4,20000,mae,2.031147,3.9952,3.9949,1,"drifts=24 chosen=(250, 1)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,4,20000,r2,0.718435,3.9952,3.9949,1,"drifts=24 chosen=(250, 1)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,4,20000,rmse,2.644141,3.7593,3.7590,1,"drifts=0 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,4,20000,mae,2.023228,3.7593,3.7590,1,"drifts=0 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,4,20000,r2,0.718744,3.7593,3.7590,1,"drifts=0 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,4,20000,rmse,2.724496,4.1130,4.1127,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,4,20000,mae,2.083217,4.1130,4.1127,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,4,20000,r2,0.701390,4.1130,4.1127,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,4,20000,rmse,2.653216,3.7660,3.7657,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,4,20000,mae,2.044438,3.7660,3.7657,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,4,20000,r2,0.716810,3.7660,3.7657,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,5,20000,rmse,2.664127,4.1233,4.1230,1,"drifts=21 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,5,20000,mae,2.050737,4.1233,4.1230,1,"drifts=21 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[mae],rustystream,5,20000,r2,0.714828,4.1233,4.1230,1,"drifts=21 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,5,20000,rmse,2.657258,3.8159,3.8156,1,"drifts=21 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,5,20000,mae,2.045320,3.8159,3.8156,1,"drifts=21 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[mae],rustystream,5,20000,r2,0.716296,3.8159,3.8156,1,"drifts=21 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,5,20000,rmse,2.665177,4.0963,4.0959,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,5,20000,mae,2.052041,4.0963,4.0959,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[mae],rustystream,5,20000,r2,0.714603,4.0963,4.0959,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,5,20000,rmse,2.733673,3.9388,3.9385,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,5,20000,mae,2.100835,3.9388,3.9385,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[mae],rustystream,5,20000,r2,0.699745,3.9388,3.9385,1,"drifts=21 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,5,20000,rmse,2.688666,4.1835,4.1832,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,5,20000,mae,2.066989,4.1835,4.1832,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[mae],rustystream,5,20000,r2,0.709550,4.1835,4.1832,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,1,20000,rmse,2.674635,3.8528,3.8524,1,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,1,20000,mae,2.064296,3.8528,3.8524,1,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,1,20000,r2,0.715187,3.8528,3.8524,1,"drifts=28 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,1,20000,rmse,2.691750,4.0056,4.0051,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,1,20000,mae,2.078152,4.0056,4.0051,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,1,20000,r2,0.711530,4.0056,4.0051,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,1,20000,rmse,2.677568,3.8836,3.8831,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,1,20000,mae,2.065096,3.8836,3.8831,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,1,20000,r2,0.714562,3.8836,3.8831,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,1,20000,rmse,2.730912,4.1336,4.1332,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,1,20000,mae,2.112025,4.1336,4.1332,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,1,20000,r2,0.703076,4.1336,4.1332,1,"drifts=25 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,1,20000,rmse,2.701886,3.9213,3.9210,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,1,20000,mae,2.088594,3.9213,3.9210,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,1,20000,r2,0.709354,3.9213,3.9210,1,"drifts=27 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,2,20000,rmse,2.627224,4.0445,4.0439,1,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,2,20000,mae,2.031138,4.0445,4.0439,1,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,2,20000,r2,0.721223,4.0445,4.0439,1,"drifts=20 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,2,20000,rmse,2.643582,3.8462,3.8458,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,2,20000,mae,2.045035,3.8462,3.8458,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,2,20000,r2,0.717740,3.8462,3.8458,1,"drifts=20 chosen=(1000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,2,20000,rmse,2.633170,3.7779,3.7769,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,2,20000,mae,2.034596,3.7779,3.7769,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,2,20000,r2,0.719960,3.7779,3.7769,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,2,20000,rmse,2.693755,4.0104,4.0100,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,2,20000,mae,2.082847,4.0104,4.0100,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,2,20000,r2,0.706925,4.0104,4.0100,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,2,20000,rmse,2.661821,3.6697,3.6694,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,2,20000,mae,2.060357,3.6697,3.6694,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,2,20000,r2,0.713832,3.6697,3.6694,1,"drifts=18 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,3,20000,rmse,2.684119,4.2619,4.2613,1,"drifts=21 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,3,20000,mae,2.073811,4.2619,4.2613,1,"drifts=21 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,3,20000,r2,0.709737,4.2619,4.2613,1,"drifts=21 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,3,20000,rmse,2.667191,3.6254,3.6251,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,3,20000,mae,2.058247,3.6254,3.6251,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,3,20000,r2,0.713386,3.6254,3.6251,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,3,20000,rmse,2.688875,4.1649,4.1625,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,3,20000,mae,2.078082,4.1649,4.1625,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,3,20000,r2,0.708707,4.1649,4.1625,1,"drifts=0 chosen=(2000, 5)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,3,20000,rmse,2.728372,3.5741,3.5738,1,"drifts=20 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,3,20000,mae,2.107351,3.5741,3.5738,1,"drifts=20 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,3,20000,r2,0.700087,3.5741,3.5738,1,"drifts=20 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,3,20000,rmse,2.708506,4.0445,4.0442,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,3,20000,mae,2.093683,4.0445,4.0442,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,3,20000,r2,0.704438,4.0445,4.0442,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,4,20000,rmse,2.635954,3.7584,3.7580,1,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,4,20000,mae,2.027458,3.7584,3.7580,1,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,4,20000,r2,0.720483,3.7584,3.7580,1,"drifts=28 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,4,20000,rmse,2.635414,4.0500,4.0494,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,4,20000,mae,2.031035,4.0500,4.0494,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,4,20000,r2,0.720598,4.0500,4.0494,1,"drifts=26 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,4,20000,rmse,2.641085,3.7758,3.7753,1,"drifts=0 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,4,20000,mae,2.031363,3.7758,3.7753,1,"drifts=0 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,4,20000,r2,0.719394,3.7758,3.7753,1,"drifts=0 chosen=(250, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,4,20000,rmse,2.701470,4.1105,4.1098,1,"drifts=29 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,4,20000,mae,2.082157,4.1105,4.1098,1,"drifts=29 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,4,20000,r2,0.706416,4.1105,4.1098,1,"drifts=29 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,4,20000,rmse,2.659119,3.8321,3.8318,1,"drifts=26 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,4,20000,mae,2.052150,3.8321,3.8318,1,"drifts=26 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,4,20000,r2,0.715549,3.8321,3.8318,1,"drifts=26 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,5,20000,rmse,2.662291,3.9760,3.9754,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,5,20000,mae,2.052135,3.9760,3.9754,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS[r2],rustystream,5,20000,r2,0.715221,3.9760,3.9754,1,"drifts=20 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,5,20000,rmse,2.665584,3.8099,3.8095,1,"drifts=21 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,5,20000,mae,2.056962,3.8099,3.8095,1,"drifts=21 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_reset2[r2],rustystream,5,20000,r2,0.714516,3.8099,3.8095,1,"drifts=21 chosen=(1000, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,5,20000,rmse,2.662741,4.1041,4.1030,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,5,20000,mae,2.052662,4.1041,4.1030,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_nodrift[r2],rustystream,5,20000,r2,0.715124,4.1041,4.1030,1,"drifts=0 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,5,20000,rmse,2.723016,3.8084,3.8080,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,5,20000,mae,2.099712,3.8084,3.8080,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w1000_m1[r2],rustystream,5,20000,r2,0.702081,3.8084,3.8080,1,"drifts=19 chosen=(1000, 1)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,5,20000,rmse,2.682316,4.0329,4.0325,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,5,20000,mae,2.069589,4.0329,4.0325,1,"drifts=19 chosen=(500, 3)"
+friedman_drift,friedman_drift,AMS_w500_m3[r2],rustystream,5,20000,r2,0.710920,4.0329,4.0325,1,"drifts=19 chosen=(500, 3)"

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fugaxml"
+description = "Fast online machine learning for data streams: a Rust core with a CapyMOA-style Python API"
+readme = "README.md"
+keywords = ["online learning", "data streams", "stream learning", "concept drift", "incremental learning", "machine learning", "capymoa", "moa"]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22"]
+dynamic = ["version"]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/joseEnrique/fugaxml"
+Repository = "https://github.com/joseEnrique/fugaxml"
+Issues = "https://github.com/joseEnrique/fugaxml/issues"
+
+[project.optional-dependencies]
+test = ["pytest", "pandas", "matplotlib"]
+compat = ["pandas", "matplotlib"]
+bench = ["capymoa", "river", "psutil"]
+
+[tool.maturin]
+manifest-path = "crates/fugaxml-py/Cargo.toml"
+module-name = "fugaxml._core"
+python-source = "python"
+profile = "release"
+strip = true
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

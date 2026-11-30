@@ -1,0 +1,5 @@
+[moa threads=1 reps=3]
+  moa rep 0: 235.3 s, acc 0.8053
+  moa rep 1: 233.3 s, acc 0.8053
+  moa rep 2: 233.3 s, acc 0.8053
+results in benchmarks/results/2026-11-29-arf-rtg

@@ -1,0 +1,104 @@
+[1/51] prequential/real/electricity/nb/j1/rustystream n=45312 reps=5
+       0.1s  median 0.008s  acc 0.7338
+[2/51] prequential/real/electricity/nb/j1/capymoa n=45312 reps=3
+       2.9s  median 0.129s  acc 0.7336
+[3/51] prequential/real/electricity/nb/j1/river n=45312 reps=1
+       4.1s  median 3.453s  acc 0.7288
+[4/51] prequential/real/electricity/ht/j1/rustystream n=45312 reps=5
+       0.2s  median 0.011s  acc 0.7921
+[5/51] prequential/real/electricity/ht/j1/rustystream-moa n=45312 reps=5
+       0.1s  median 0.011s  acc 0.7919
+[6/51] prequential/real/electricity/ht/j1/capymoa n=45312 reps=3
+       3.3s  median 0.173s  acc 0.7920
+[7/51] prequential/real/electricity/ht/j1/river n=45312 reps=1
+       1.9s  median 1.279s  acc 0.7865
+[8/51] prequential/real/electricity/ozabag/j1/rustystream n=45312 reps=5
+       0.6s  median 0.107s  acc 0.8243
+[9/51] prequential/real/electricity/ozabag/j1/rustystream-moa n=45312 reps=5
+       0.6s  median 0.103s  acc 0.8221
+[10/51] prequential/real/electricity/ozabag/j1/capymoa n=45312 reps=3
+       5.2s  median 0.594s  acc 0.8261
+[11/51] prequential/real/electricity/ozabag/j1/river n=45312 reps=1
+      14.4s  median 13.768s  acc 0.8187
+[12/51] prequential/real/electricity/arf/j1/rustystream n=45312 reps=5
+      16.8s  median 3.344s  acc 0.9090
+[13/51] prequential/real/electricity/arf/j1/rustystream-moa n=45312 reps=5
+      15.5s  median 3.069s  acc 0.9105
+[14/51] prequential/real/electricity/arf/j1/capymoa n=45312 reps=3
+     185.8s  median 45.568s  acc 0.9008
+[15/51] prequential/real/electricity/arf/j1/river n=45312 reps=1
+     369.5s  median 368.300s  acc 0.9067
+[16/51] prequential/real/electricity/arf/j4/rustystream n=45312 reps=5
+       5.0s  median 0.967s  acc 0.9090
+[17/51] prequential/real/electricity/arf/j4/capymoa n=45312 reps=3
+      98.1s  median 23.670s  acc 0.9008
+[18/51] prequential/real/covtype/nb/j1/rustystream n=581012 reps=5
+      10.6s  median 1.864s  acc 0.6053
+[19/51] prequential/real/covtype/nb/j1/capymoa n=581012 reps=3
+      40.9s  median 5.518s  acc 0.6052
+[20/51] prequential/real/covtype/nb/j1/river n=581012 reps=1
+     118.6s  median 113.100s  acc 0.4877
+[21/51] prequential/real/covtype/ht/j1/rustystream n=581012 reps=5
+       7.4s  median 1.221s  acc 0.8078
+[22/51] prequential/real/covtype/ht/j1/rustystream-moa n=581012 reps=5
+       7.3s  median 1.205s  acc 0.8074
+[23/51] prequential/real/covtype/ht/j1/capymoa n=581012 reps=3
+      46.5s  median 6.921s  acc 0.8058
+[24/51] prequential/real/covtype/ht/j1/river n=581012 reps=1
+      74.6s  median 69.117s  acc 0.7544
+[25/51] prequential/real/covtype/ozabag/j1/rustystream n=581012 reps=5
+      49.9s  median 9.718s  acc 0.8344
+[26/51] prequential/real/covtype/ozabag/j1/rustystream-moa n=581012 reps=5
+      51.4s  median 10.046s  acc 0.8335
+[27/51] prequential/real/covtype/ozabag/j1/capymoa n=581012 reps=3
+     157.4s  median 35.312s  acc 0.8364
+[28/51] prequential/real/covtype/ozabag/j1/river n=581012 reps=1
+     769.7s  median 763.014s  acc 0.8130
+[29/51] prequential/real/covtype/arf/j1/rustystream n=581012 reps=5
+     931.3s  median 186.188s  acc 0.9529
+[30/51] prequential/real/covtype/arf/j1/rustystream-moa n=581012 reps=5
+     907.3s  median 181.925s  acc 0.9481
+[31/51] prequential/real/covtype/arf/j1/capymoa n=581012 reps=3
+    4863.9s  median 1222.117s  acc 0.9477
+[32/51] prequential/real/covtype/arf/j1/river n=581012 reps=1
+    10620.8s  median 10615.176s  acc 0.9230
+[33/51] prequential/real/covtype/arf/j4/rustystream n=581012 reps=5
+     262.1s  median 52.308s  acc 0.9529
+[34/51] prequential/real/covtype/arf/j4/capymoa n=581012 reps=3
+    3031.9s  median 756.944s  acc 0.9477
+[35/51] prequential/real/airlines/nb/j1/rustystream n=539383 reps=5
+       1.1s  median 0.110s  acc 0.6456
+[36/51] prequential/real/airlines/nb/j1/capymoa n=539383 reps=3
+      41.1s  median 5.994s  acc 0.6455
+[37/51] prequential/real/airlines/nb/j1/river n=539383 reps=1
+      44.6s  median 42.847s  acc 0.6067
+[38/51] prequential/real/airlines/ht/j1/rustystream n=539383 reps=5
+       1.6s  median 0.213s  acc 0.6492
+[39/51] prequential/real/airlines/ht/j1/rustystream-moa n=539383 reps=5
+       1.6s  median 0.212s  acc 0.6488
+[40/51] prequential/real/airlines/ht/j1/capymoa n=539383 reps=3
+      47.9s  median 7.233s  acc 0.6508
+[41/51] prequential/real/airlines/ht/j1/river n=539383 reps=1
+      18.6s  median 16.685s  acc 0.6388
+[42/51] prequential/real/airlines/ozabag/j1/rustystream n=539383 reps=5
+      17.8s  median 3.457s  acc 0.6477
+[43/51] prequential/real/airlines/ozabag/j1/rustystream-moa n=539383 reps=5
+      17.9s  median 3.460s  acc 0.6477
+[44/51] prequential/real/airlines/ozabag/j1/capymoa n=539383 reps=3
+     108.1s  median 21.991s  acc 0.6492
+[45/51] prequential/real/airlines/ozabag/j1/river n=539383 reps=1
+     187.4s  median 182.393s  acc 0.6399
+[46/51] prequential/real/airlines/arf/j1/rustystream n=50000 reps=5
+      61.9s  median 12.039s  acc 0.6464
+[47/51] prequential/real/airlines/arf/j1/rustystream-moa n=50000 reps=5
+      60.7s  median 11.817s  acc 0.6617
+[48/51] prequential/real/airlines/arf/j1/capymoa n=50000 reps=3
+     738.5s  median 184.299s  acc 0.6605
+[49/51] prequential/real/airlines/arf/j1/river n=50000 reps=1
+     955.6s  median 940.720s  acc 0.6527
+[50/51] prequential/real/airlines/arf/j4/rustystream n=50000 reps=5
+      24.4s  median 4.380s  acc 0.6464
+[51/51] prequential/real/airlines/arf/j4/capymoa n=50000 reps=3
+    FAILED (exit -9): []
+
+results in benchmarks/results/2026-11-28-real-full

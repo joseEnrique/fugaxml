@@ -1,0 +1,3 @@
+agrawal_mixed14 capymoa AutoClass seed=run1 acc=89.060 wall=498.859s seed ignored by MOA
+agrawal_mixed14 capymoa AutoClass seed=run2 acc=89.252 wall=393.844s seed ignored by MOA
+agrawal_mixed14 capymoa AutoClass seed=run3 acc=89.150 wall=508.850s seed ignored by MOA

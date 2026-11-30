@@ -1,0 +1,22 @@
+experiment,stream,method,library,seed,instances,accuracy,wall_s,cpu_s,n_jobs,note
+exp5,agrawal_drift,AutoClass,rustystream,0,40000,88.7600,3.0866,3.0863,1,
+exp5,agrawal_drift,AutoClass,rustystream,1,40000,89.1425,4.9002,4.8998,1,
+exp5,agrawal_drift,AutoClass,rustystream,2,40000,88.7050,2.8241,2.8238,1,
+exp5,agrawal_drift,AutoClass,rustystream,3,40000,91.0300,5.0043,5.0039,1,
+exp5,agrawal_drift,AutoClass,rustystream,4,40000,88.1575,3.3549,3.3546,1,
+exp5,agrawal_drift,HoeffdingTree,rustystream,,40000,78.9350,0.0126,0.0127,1,
+exp5,agrawal_drift,HoeffdingAdaptiveTree,rustystream,,40000,90.4875,0.0440,0.0440,1,
+exp5,agrawal_drift,KNN,rustystream,,40000,67.1400,1.1119,1.1118,1,
+exp5,agrawal_drift,NaiveBayes,rustystream,,40000,60.2950,0.0101,0.0101,1,
+exp5,agrawal_drift,AutoClass,capymoa,run0,40000,85.2025,48.8185,61.7301,1,seed ignored by MOA
+exp5,agrawal_drift,AutoClass,capymoa,run1,40000,85.2350,52.9401,57.2640,1,seed ignored by MOA
+exp5,agrawal_drift,AutoClass,capymoa,run2,40000,85.6775,58.2979,61.2379,1,seed ignored by MOA
+exp5,agrawal_drift,HoeffdingTree,capymoa,,40000,78.8225,0.1931,0.3481,1,
+exp5,agrawal_drift,HoeffdingAdaptiveTree,capymoa,,40000,78.2375,0.2503,0.3491,1,
+exp5,agrawal_drift,KNN,capymoa,,40000,67.1400,4.0835,4.0985,1,
+exp5,agrawal_drift,NaiveBayes,capymoa,,40000,60.2900,0.1484,0.2334,1,
+exp5,agrawal_drift,AutoClass,rustystream,0,40000,88.7600,1.4740,3.7081,16,
+exp5,agrawal_drift,AutoClass,rustystream,1,40000,89.1425,1.6001,5.8075,16,
+exp5,agrawal_drift,AutoClass,rustystream,2,40000,88.7050,1.6677,3.8300,16,
+exp5,agrawal_drift,AutoClass,rustystream,3,40000,91.0300,1.5137,5.7823,16,
+exp5,agrawal_drift,AutoClass,rustystream,4,40000,88.1575,1.4948,3.9987,16,

@@ -1,0 +1,72 @@
+exp1 capymoa AutoClass seed=run0 acc=88.210 wall=23.271s seed ignored by MOA
+exp1 capymoa AutoClass seed=run1 acc=88.430 wall=26.153s seed ignored by MOA
+exp1 capymoa AutoClass seed=run2 acc=88.055 wall=31.061s seed ignored by MOA
+exp1 capymoa AutoClass seed=run3 acc=88.400 wall=29.332s seed ignored by MOA
+exp1 capymoa AutoClass seed=run4 acc=88.260 wall=20.009s seed ignored by MOA
+exp1 capymoa HoeffdingTree seed= acc=85.615 wall=0.078s 
+exp1 capymoa HoeffdingAdaptiveTree seed= acc=87.075 wall=0.143s 
+exp1 capymoa KNN seed= acc=85.470 wall=1.334s 
+exp1 capymoa NaiveBayes seed= acc=77.235 wall=0.061s 
+exp1b capymoa AutoClass seed=run0 acc=88.655 wall=12.557s seed ignored by MOA
+exp1b capymoa AutoClass seed=run1 acc=88.285 wall=5.533s seed ignored by MOA
+exp1b capymoa AutoClass seed=run2 acc=88.265 wall=12.397s seed ignored by MOA
+exp1b capymoa AutoClass seed=run3 acc=88.190 wall=10.694s seed ignored by MOA
+exp1b capymoa AutoClass seed=run4 acc=88.500 wall=9.045s seed ignored by MOA
+exp2 capymoa SuccessiveHalving seed= acc=87.225 wall=99.113s 
+exp2 capymoa Bandit seed=run1 acc=85.130 wall=58.971s seed ignored (global random)
+exp2 capymoa Bandit seed=run2 acc=86.405 wall=57.370s seed ignored (global random)
+exp2 capymoa Bandit seed=run3 acc=85.945 wall=56.835s seed ignored (global random)
+exp2 capymoa Bandit seed=run4 acc=84.255 wall=57.846s seed ignored (global random)
+exp2 capymoa Bandit seed=run5 acc=85.405 wall=57.786s seed ignored (global random)
+exp2 capymoa HoeffdingTree seed= acc=85.615 wall=0.085s 
+exp3 capymoa AutoClass seed=run0 acc=91.275 wall=100.867s seed ignored by MOA
+exp3 capymoa AutoClass seed=run1 acc=91.638 wall=62.700s seed ignored by MOA
+exp3 capymoa AutoClass seed=run2 acc=91.487 wall=75.119s seed ignored by MOA
+exp3 capymoa AutoClass seed=run3 acc=91.612 wall=67.123s seed ignored by MOA
+exp3 capymoa AutoClass seed=run4 acc=91.663 wall=63.575s seed ignored by MOA
+exp3 capymoa SuccessiveHalving seed= acc=91.300 wall=57.720s 
+exp3 capymoa Bandit seed=run1 acc=89.800 wall=28.460s seed ignored (global random)
+exp3 capymoa Bandit seed=run2 acc=90.250 wall=31.779s seed ignored (global random)
+exp3 capymoa Bandit seed=run3 acc=89.888 wall=29.105s seed ignored (global random)
+exp3 capymoa Bandit seed=run4 acc=89.825 wall=29.687s seed ignored (global random)
+exp3 capymoa Bandit seed=run5 acc=89.475 wall=29.703s seed ignored (global random)
+exp3 capymoa HoeffdingTree seed= acc=86.462 wall=0.047s 
+exp3 capymoa KNN seed= acc=84.775 wall=0.504s 
+exp3 capymoa AdaptiveRandomForest seed= acc=90.112 wall=10.043s 
+exp3 capymoa HoeffdingAdaptiveTree seed= acc=87.525 wall=0.045s 
+exp3 capymoa LeveragingBagging seed= acc=90.188 wall=4.001s 
+exp3 capymoa StreamingRandomPatches seed= acc=91.325 wall=10.462s 
+exp4 capymoa AutoClass seed=run0 acc=87.037 wall=23.875s seed ignored by MOA
+exp4 capymoa AutoClass seed=run1 acc=86.913 wall=22.578s seed ignored by MOA
+exp4 capymoa AutoClass seed=run2 acc=87.050 wall=27.158s seed ignored by MOA
+exp4 capymoa AutoClass seed=run3 acc=87.025 wall=24.373s seed ignored by MOA
+exp4 capymoa AutoClass seed=run4 acc=87.013 wall=24.536s seed ignored by MOA
+exp4 capymoa SuccessiveHalving seed= acc=86.775 wall=54.501s 
+exp4 capymoa Bandit seed=run1 acc=85.025 wall=22.203s seed ignored (global random)
+exp4 capymoa Bandit seed=run2 acc=85.325 wall=22.420s seed ignored (global random)
+exp4 capymoa Bandit seed=run3 acc=83.800 wall=22.723s seed ignored (global random)
+exp4 capymoa Bandit seed=run4 acc=84.112 wall=22.133s seed ignored (global random)
+exp4 capymoa Bandit seed=run5 acc=85.275 wall=22.498s seed ignored (global random)
+exp4 capymoa HoeffdingTree seed= acc=85.088 wall=0.023s 
+exp4 capymoa KNN seed= acc=84.362 wall=0.330s 
+exp4 capymoa AdaptiveRandomForest seed= acc=86.913 wall=3.917s 
+exp4 capymoa HoeffdingAdaptiveTree seed= acc=84.800 wall=0.031s 
+exp4 capymoa LeveragingBagging seed= acc=86.375 wall=1.535s 
+exp4 capymoa StreamingRandomPatches seed= acc=86.638 wall=4.160s 
+exp5 capymoa AutoClass seed=run0 acc=85.203 wall=48.819s seed ignored by MOA
+exp5 capymoa AutoClass seed=run1 acc=85.235 wall=52.940s seed ignored by MOA
+exp5 capymoa AutoClass seed=run2 acc=85.677 wall=58.298s seed ignored by MOA
+exp5 capymoa HoeffdingTree seed= acc=78.822 wall=0.193s 
+exp5 capymoa HoeffdingAdaptiveTree seed= acc=78.238 wall=0.250s 
+exp5 capymoa KNN seed= acc=67.140 wall=4.084s 
+exp5 capymoa NaiveBayes seed= acc=60.290 wall=0.148s 
+exp3 capymoa SuccessiveHalving_baseseeds seed=1 acc=91.400 wall=60.237s random_seed of the ARF/LB/SRP candidates
+exp3 capymoa SuccessiveHalving_baseseeds seed=2 acc=91.513 wall=58.542s random_seed of the ARF/LB/SRP candidates
+exp3 capymoa SuccessiveHalving_baseseeds seed=3 acc=91.638 wall=58.161s random_seed of the ARF/LB/SRP candidates
+exp3 capymoa SuccessiveHalving_baseseeds seed=4 acc=91.588 wall=56.983s random_seed of the ARF/LB/SRP candidates
+exp3 capymoa SuccessiveHalving_baseseeds seed=5 acc=91.362 wall=57.894s random_seed of the ARF/LB/SRP candidates
+exp4 capymoa SuccessiveHalving_baseseeds seed=1 acc=86.787 wall=60.211s random_seed of the ARF/LB/SRP candidates
+exp4 capymoa SuccessiveHalving_baseseeds seed=2 acc=86.675 wall=59.770s random_seed of the ARF/LB/SRP candidates
+exp4 capymoa SuccessiveHalving_baseseeds seed=3 acc=86.800 wall=59.897s random_seed of the ARF/LB/SRP candidates
+exp4 capymoa SuccessiveHalving_baseseeds seed=4 acc=86.300 wall=54.019s random_seed of the ARF/LB/SRP candidates
+exp4 capymoa SuccessiveHalving_baseseeds seed=5 acc=86.775 wall=58.182s random_seed of the ARF/LB/SRP candidates

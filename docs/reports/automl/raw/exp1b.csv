@@ -1,0 +1,16 @@
+experiment,stream,method,library,seed,instances,accuracy,wall_s,cpu_s,n_jobs,note
+exp1b,electricity,AutoClass,capymoa,run0,20000,88.6550,12.5572,20.6319,1,seed ignored by MOA
+exp1b,electricity,AutoClass,capymoa,run1,20000,88.2850,5.5331,7.0941,1,seed ignored by MOA
+exp1b,electricity,AutoClass,capymoa,run2,20000,88.2650,12.3972,13.3289,1,seed ignored by MOA
+exp1b,electricity,AutoClass,capymoa,run3,20000,88.1900,10.6940,11.8207,1,seed ignored by MOA
+exp1b,electricity,AutoClass,capymoa,run4,20000,88.5000,9.0455,10.6247,1,seed ignored by MOA
+exp1b,electricity,AutoClass,rustystream,0,20000,89.0350,1.7271,1.7254,1,
+exp1b,electricity,AutoClass,rustystream,1,20000,89.2550,2.2691,2.2689,1,
+exp1b,electricity,AutoClass,rustystream,2,20000,89.7250,1.6887,1.6885,1,
+exp1b,electricity,AutoClass,rustystream,3,20000,89.5600,2.5008,2.5005,1,
+exp1b,electricity,AutoClass,rustystream,4,20000,89.1550,1.7679,1.7678,1,
+exp1b,electricity,AutoClass,rustystream,0,20000,89.0350,0.7487,2.0005,16,
+exp1b,electricity,AutoClass,rustystream,1,20000,89.2550,0.7887,2.7315,16,
+exp1b,electricity,AutoClass,rustystream,2,20000,89.7250,0.7128,1.8769,16,
+exp1b,electricity,AutoClass,rustystream,3,20000,89.5600,0.8394,3.0601,16,
+exp1b,electricity,AutoClass,rustystream,4,20000,89.1550,0.7510,2.1224,16,

@@ -1,0 +1,815 @@
+"""Evaluation with CapyMOA's interface: evaluators, `prequential_evaluation`
+and its results object.
+
+Metric values follow MOA's `BasicClassificationPerformanceEvaluator`
+(percentages, same names and order as `capymoa.evaluation`).
+"""
+from __future__ import annotations
+
+import csv
+import os
+import time
+from itertools import islice
+
+import numpy as np
+
+from .. import _core
+from ..classifier import Classifier
+from ..regressor import Regressor
+from ..stream import Schema, Stream
+
+
+def _values(m: _core.Metrics, instances: int, roc_auc: float) -> list[float]:
+    k = m.n_classes
+    acc = m.accuracy() * 100.0
+    out = [float(instances), acc, m.kappa() * 100.0, m.kappa_t() * 100.0, m.kappa_m() * 100.0]
+    out += [acc, m.macro_f1_all_classes() * 100.0] + [m.f1(c) * 100.0 for c in range(k)]
+    out += [acc, m.macro_precision() * 100.0] + [m.precision(c) * 100.0 for c in range(k)]
+    out += [acc, m.macro_recall() * 100.0] + [m.recall(c) * 100.0 for c in range(k)]
+    out.append(roc_auc)
+    return out
+
+
+def _header(k: int) -> list[str]:
+    out = ["instances", "accuracy", "kappa", "kappa_t", "kappa_m"]
+    out += ["f1_score", "F1 Score macro (percent)"] + [f"f1_score_{c}" for c in range(k)]
+    out += ["precision", "Precision macro (percent)"] + [f"precision_{c}" for c in range(k)]
+    out += ["recall", "Recall macro (percent)"] + [f"recall_{c}" for c in range(k)]
+    out.append("roc_auc")
+    return out
+
+
+def _data_frame(rows: list[list[float]], columns: list[str]):
+    try:
+        import pandas as pd
+    except ImportError as e:  # pragma: no cover
+        raise ImportError("metrics_per_window() needs pandas: pip install pandas") from e
+    return pd.DataFrame(rows, columns=columns)
+
+
+class ClassificationEvaluator:
+    """Cumulative classification metrics (`capymoa.evaluation.ClassificationEvaluator`).
+
+    With `window_size`, a copy of the cumulative metrics is recorded every
+    `window_size` instances (`metrics_per_window()`).
+    """
+
+    def __init__(self, schema: Schema = None, window_size=None, allow_abstaining=True, moa_evaluator=None):
+        if moa_evaluator is not None:
+            raise NotImplementedError("MOA evaluators are not supported")
+        if schema is None:
+            raise ValueError("Schema is None, please define a proper Schema.")
+        self.schema = schema
+        self.window_size = window_size
+        self.allow_abstaining = allow_abstaining
+        self.instances_seen = 0
+        self.result_windows: list[list[float]] = []
+        self._k = schema.get_num_classes()
+        self._metrics = _core.Metrics(self._k)
+
+    # -- updates ------------------------------------------------------------
+    def _check(self, y_target_index, y_pred_index):
+        if not isinstance(y_target_index, (np.integer, int)):
+            raise TypeError(f"y_target_index must be an integer, not {type(y_target_index)}")
+        if not (y_pred_index is None or isinstance(y_pred_index, (np.integer, int))):
+            raise TypeError(f"y_pred_index must be an integer, not {type(y_pred_index)}")
+        if y_pred_index is not None and not self.schema.is_y_index_in_range(y_pred_index):
+            if self.allow_abstaining:
+                y_pred_index = None
+            else:
+                raise ValueError(f"Invalid prediction y_pred_index = {y_pred_index}")
+        # An abstention is scored as a prediction of class 0, as in CapyMOA.
+        return int(y_target_index), 0 if y_pred_index is None else int(y_pred_index)
+
+    def update(self, y_target_index: int, y_pred_index: int | None):
+        y, p = self._check(y_target_index, y_pred_index)
+        self._metrics.update(y, p)
+        self.instances_seen += 1
+        if self.window_size is not None and self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    # -- reading ------------------------------------------------------------
+    def get_instances_seen(self):
+        return self.instances_seen
+
+    def metrics_header(self):
+        return _header(self._k)
+
+    def metrics(self):
+        return _values(self._metrics, self.instances_seen, self._metrics.roc_auc_hard())
+
+    def metrics_dict(self):
+        return dict(zip(self.metrics_header(), self.metrics()))
+
+    def metrics_per_window(self):
+        return _data_frame(self.result_windows, self.metrics_header())
+
+    def confusion_matrix(self) -> np.ndarray:
+        """`[truth, predicted]` counts (fugaxml extra)."""
+        return self._metrics.confusion_matrix
+
+    def __getitem__(self, key):
+        try:
+            return getattr(self, key)()
+        except AttributeError:
+            raise KeyError(key) from None
+
+    def __getattr__(self, metric):
+        # Only called for names that are not real attributes: per-class and
+        # long-named metrics such as `recall_0` or `F1 Score macro (percent)`.
+        if metric.startswith("_"):
+            raise AttributeError(metric)
+        header = _header(self.__dict__.get("_k", 0))
+        if metric in header:
+            index = header.index(metric)
+            return lambda: float(self.metrics()[index])
+        raise AttributeError(metric)
+
+    def accuracy(self):
+        return self.metrics()[1]
+
+    def kappa(self):
+        return self.metrics()[2]
+
+    def kappa_t(self):
+        return self.metrics()[3]
+
+    def kappa_m(self):
+        return self.metrics()[4]
+
+    def f1_score(self):
+        return self.metrics()[5]
+
+    def precision(self):
+        return self.metrics()[_header(self._k).index("precision")]
+
+    def recall(self):
+        return self.metrics()[_header(self._k).index("recall")]
+
+    def roc_auc(self):
+        return self.metrics()[-1]
+
+    def __repr__(self):
+        return str(self)
+
+    def __str__(self):
+        return str(self.metrics_dict())
+
+
+class ClassificationWindowedEvaluator(ClassificationEvaluator):
+    """Metrics over the last `window_size` instances, recorded every
+    `window_size` instances (`capymoa.evaluation.ClassificationWindowedEvaluator`).
+
+    As in CapyMOA, `accuracy()`, `kappa()`... return one value per recorded
+    window, `metrics()` describes the current window, and the `instances`
+    column counts all instances seen so far.
+    """
+
+    def __init__(self, schema=None, window_size=1000):
+        super().__init__(schema=schema, window_size=window_size)
+        self._sliding = _core.SlidingMetrics(self._k, int(window_size))
+        self._frozen = None  # window metrics handed over by the native evaluator
+
+    def update(self, y_target_index: int, y_pred_index: int | None):
+        if self._frozen is not None:
+            raise RuntimeError("this evaluator was produced by a finished evaluation and cannot be updated")
+        y, p = self._check(y_target_index, y_pred_index)
+        self._metrics.update(y, p)
+        self._sliding.update(y, p)
+        self.instances_seen += 1
+        if self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def metrics(self):
+        # MOA's windowed evaluator keeps a cumulative AUC estimator.
+        window = self._frozen if self._frozen is not None else self._sliding.snapshot()
+        return _values(window, self.instances_seen, self._metrics.roc_auc_hard())
+
+    def __getattr__(self, metric):
+        if metric.startswith("_"):
+            raise AttributeError(metric)
+        if metric in _header(self.__dict__.get("_k", 0)):
+            return lambda: self._column(metric)
+        raise AttributeError(metric)
+
+    def _column(self, name):
+        i = _header(self._k).index(name)
+        return [row[i] for row in self.result_windows]
+
+    def accuracy(self):
+        return self._column("accuracy")
+
+    def kappa(self):
+        return self._column("kappa")
+
+    def kappa_t(self):
+        return self._column("kappa_t")
+
+    def kappa_m(self):
+        return self._column("kappa_m")
+
+    def f1_score(self):
+        return self._column("f1_score")
+
+    def precision(self):
+        return self._column("precision")
+
+    def recall(self):
+        return self._column("recall")
+
+    def roc_auc(self):
+        return self._column("roc_auc")
+
+
+class PrequentialResults:
+    """Outcome of `prequential_evaluation` (`capymoa.evaluation.results.PrequentialResults`)."""
+
+    def __init__(
+        self,
+        learner: str | None = None,
+        stream: Stream = None,
+        wallclock: float | None = None,
+        cpu_time: float | None = None,
+        max_instances: int | None = None,
+        cumulative_evaluator=None,
+        windowed_evaluator=None,
+        ground_truth_y: np.ndarray | None = None,
+        predictions: np.ndarray | None = None,
+        other_metrics: dict | None = None,
+    ):
+        self.learner = learner
+        self.stream = stream
+        self._wallclock = wallclock
+        self._cpu_time = cpu_time
+        self._max_instances = max_instances
+        self.cumulative = cumulative_evaluator
+        self.windowed = windowed_evaluator
+        self._ground_truth_y = ground_truth_y
+        self._predictions = predictions
+        self._other_metrics = other_metrics
+
+    def __getitem__(self, key):
+        if key in ("learner", "stream", "cumulative", "windowed"):
+            return getattr(self, key)
+        if key in ("wallclock", "cpu_time", "max_instances", "ground_truth_y", "predictions", "other_metrics", "metrics_per_window"):
+            return getattr(self, key)()
+        attr = getattr(self.cumulative, key, None)
+        if callable(attr):
+            return attr()
+        raise KeyError(f"Key {key} not found")
+
+    def __getattr__(self, attribute):
+        # Forward unknown names (accuracy, kappa, ...) to the cumulative evaluator.
+        if attribute.startswith("_") or attribute in ("cumulative", "windowed"):
+            raise AttributeError(attribute)
+        try:
+            return getattr(self.cumulative, attribute)
+        except AttributeError:
+            raise AttributeError(f"Attribute {attribute} not found") from None
+
+    def wallclock(self):
+        return self._wallclock
+
+    def cpu_time(self):
+        return self._cpu_time
+
+    def max_instances(self):
+        return self._max_instances
+
+    def ground_truth_y(self) -> np.ndarray | None:
+        return self._ground_truth_y
+
+    def predictions(self) -> np.ndarray | None:
+        return self._predictions
+
+    def other_metrics(self):
+        return self._other_metrics
+
+    def metrics_per_window(self):
+        return self.windowed.metrics_per_window()
+
+    def write_to_file(self, path: str = "./", directory_name: str | None = None):
+        """Write `cumulative_results.csv`, `windowed_results.csv` and, when
+        stored, `ground_truth_y_and_predictions.csv` into a new directory."""
+        if directory_name is None:
+            directory_name = f"{time.strftime('%Y%m%d_%H%M%S')}_{self.learner}"
+        write_results_to_files(path=path, results=self, directory_name=directory_name)
+
+
+def write_results_to_files(path: str | None = None, results=None, file_name: str | None = None, directory_name: str | None = None):
+    if results is None:
+        raise ValueError("The results object is None")
+    path = "./" if path is None else path
+    if isinstance(results, ClassificationWindowedEvaluator):
+        results.metrics_per_window().to_csv(os.path.join(path, file_name or "windowed_results.csv"), index=False)
+    elif isinstance(results, ClassificationEvaluator):
+        data = results.metrics_dict()
+        with open(os.path.join(path, file_name or "cumulative_results.csv"), "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(data.keys())
+            writer.writerow(data.values())
+    elif isinstance(results, PrequentialResults):
+        target = os.path.join(path, directory_name or "prequential_results")
+        if os.path.exists(target):
+            raise ValueError(f"Directory {directory_name} already exists, please use another name")
+        os.makedirs(target)
+        write_results_to_files(path=target, results=results.cumulative)
+        if results.windowed is not None:
+            write_results_to_files(path=target, results=results.windowed)
+        if results.ground_truth_y() is not None and results.predictions() is not None:
+            with open(os.path.join(target, "ground_truth_y_and_predictions.csv"), "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["ground_truth_y", "predictions"])
+                writer.writerows(zip(results.ground_truth_y().tolist(), results.predictions().tolist()))
+    else:
+        raise TypeError(f"cannot write results of type {type(results).__name__}")
+
+
+def _from_native(schema: Schema, window_size: int | None, ev: _core.PrequentialEvaluator):
+    """Builds the two CapyMOA-style evaluators from a native evaluation."""
+    n = ev.instances
+    cumulative = ClassificationEvaluator(schema=schema, window_size=window_size)
+    cumulative._metrics = ev.cumulative_metrics
+    cumulative.instances_seen = n
+    windowed = None
+    if window_size is not None:
+        snaps = ev.cumulative_snapshots
+        cumulative.result_windows = [
+            _values(m, (i + 1) * window_size, m.roc_auc_hard()) for i, m in enumerate(snaps)
+        ]
+        windowed = ClassificationWindowedEvaluator(schema=schema, window_size=window_size)
+        windowed._metrics = ev.cumulative_metrics
+        windowed.instances_seen = n
+        windowed.result_windows = [
+            _values(s, (i + 1) * window_size, c.roc_auc_hard())
+            for i, (s, c) in enumerate(zip(ev.sliding_snapshots, snaps))
+        ]
+        windowed._frozen = ev.sliding_now
+        if n % window_size != 0:
+            windowed.result_windows.append(windowed.metrics())
+    return cumulative, windowed
+
+
+class AnomalyDetectionEvaluator:
+    """AUC of anomaly scores (`capymoa.evaluation.AnomalyDetectionEvaluator`).
+
+    `update(y_target_index, score)` takes the true label index (1 = anomaly)
+    and the detector's score. Only `instances` and `auc` are computed (the
+    same AUC value as CapyMOA's, ties counted as half); CapyMOA's other
+    columns (s_auc, Accuracy, Kappa, G-Mean, ...) are not implemented."""
+
+    def __init__(self, schema: Schema = None, window_size=None):
+        if schema is None:
+            raise ValueError("Schema is None, please define a proper Schema.")
+        self.schema = schema
+        self.window_size = window_size
+        self.instances_seen = 0
+        self.result_windows: list[list[float]] = []
+        self._scores: list[float] = []
+        self._labels: list[int] = []
+
+    def update(self, y_target_index: int, score: float) -> None:
+        if not isinstance(y_target_index, (int, np.integer)) or not self.schema.is_y_index_in_range(int(y_target_index)):
+            raise ValueError(f"Invalid ground-truth y_target_index = {y_target_index}")
+        self._labels.append(int(y_target_index))
+        self._scores.append(float(score))
+        self.instances_seen += 1
+        if self.window_size is not None and self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def get_instances_seen(self) -> int:
+        return self.instances_seen
+
+    def metrics_header(self) -> list[str]:
+        return ["instances", "auc"]
+
+    def _window(self):
+        return self._scores, self._labels
+
+    def metrics(self) -> list[float]:
+        scores, labels = self._window()
+        if not scores:
+            return [float(self.instances_seen), float("nan")]
+        a = _core.auc(np.asarray(scores, dtype=np.float64), np.asarray(labels, dtype=np.uint32))
+        return [float(self.instances_seen), a]
+
+    def metrics_dict(self) -> dict:
+        return dict(zip(self.metrics_header(), self.metrics()))
+
+    def metrics_per_window(self):
+        return _data_frame(self.result_windows, self.metrics_header())
+
+    def auc(self):
+        return self.metrics()[1]
+
+    def __str__(self) -> str:
+        return str(self.metrics_dict())
+
+
+class AnomalyDetectionWindowedEvaluator(AnomalyDetectionEvaluator):
+    """AUC over the last `window_size` instances, recorded every `window_size`."""
+
+    def __init__(self, schema: Schema = None, window_size=1000):
+        super().__init__(schema, window_size)
+
+    def _window(self):
+        return self._scores[-self.window_size:], self._labels[-self.window_size:]
+
+    def auc(self):
+        return [row[1] for row in self.result_windows]
+
+
+def prequential_evaluation_anomaly(
+    stream: Stream,
+    learner,
+    max_instances: int | None = None,
+    window_size: int | None = 1000,
+    optimise: bool = True,
+    store_predictions: bool = False,
+    store_y: bool = False,
+    progress_bar: bool = False,
+) -> "PrequentialResults":
+    """Score each instance, then train on it (`capymoa.evaluation.prequential_evaluation_anomaly`).
+    The stream's class (index 1 = anomaly) is used only for the AUC."""
+    if window_size is not None and window_size <= 0:
+        raise ValueError("window_size must be positive or None")
+    stream.restart()
+    schema = stream.get_schema()
+    cumulative = AnomalyDetectionEvaluator(schema=schema, window_size=window_size)
+    windowed = AnomalyDetectionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+    start_wall, start_cpu = time.perf_counter(), time.process_time()
+    native = getattr(learner, "native", None)
+    if optimise and native is not None and hasattr(native, "score_then_learn") and hasattr(stream, "_take"):
+        X, y = stream._take(max_instances)
+        scores = native.score_then_learn(X).tolist() if len(y) else []
+        labels = y.astype(np.int64).tolist()
+    else:
+        scores, labels = [], []
+        for instance in islice(stream, max_instances):
+            scores.append(float(learner.score_instance(instance)))
+            learner.train(instance)
+            labels.append(instance.y_index)
+    wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
+    for yi, si in zip(labels, scores):
+        cumulative.update(yi, si)
+        if windowed is not None:
+            windowed.update(yi, si)
+    return PrequentialResults(
+        learner=str(learner), stream=stream, wallclock=wall, cpu_time=cpu, max_instances=max_instances,
+        cumulative_evaluator=cumulative, windowed_evaluator=windowed,
+        ground_truth_y=np.array(labels) if store_y and labels else None,
+        predictions=np.array(scores) if store_predictions and scores else None,
+    )
+
+
+_REGRESSION_HEADER = ["instances", "mae", "rmse", "rmae", "rrmse", "r2", "adjusted_r2"]
+
+
+class RegressionEvaluator:
+    """Cumulative regression metrics (`capymoa.evaluation.RegressionEvaluator`).
+
+    Definitions are MOA's: `rmae`, `rrmse` and `r2` compare the model with
+    the mean of the targets seen before each instance, and `adjusted_r2`
+    counts the target among the attributes."""
+
+    def __init__(self, schema: Schema = None, window_size=None):
+        self.schema = schema
+        self.window_size = window_size
+        self.instances_seen = 0
+        self.result_windows: list[list[float]] = []
+        self._abs = self._sq = self._abs_t = self._sq_t = self._sum = 0.0
+
+    def _mean_before(self) -> float:
+        return self._sum / self.instances_seen if self.instances_seen else 0.0
+
+    def update(self, y: float, y_pred: float | None) -> None:
+        y = float(y)
+        if not np.isfinite(y):
+            raise ValueError(f"Invalid ground-truth y = {y}")
+        p = 0.0 if y_pred is None else float(y_pred)
+        mean = self._mean_before()
+        self._add(y, p, mean)
+        if self.window_size is not None and self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def _add(self, y: float, p: float, mean: float, sign: float = 1.0) -> None:
+        self._abs += sign * abs(y - p)
+        self._sq += sign * (y - p) ** 2
+        self._abs_t += sign * abs(mean - y)
+        self._sq_t += sign * (mean - y) ** 2
+        self._sum += sign * y
+        self.instances_seen += int(sign)
+
+    def get_instances_seen(self) -> int:
+        return self.instances_seen
+
+    def metrics_header(self) -> list[str]:
+        return list(_REGRESSION_HEADER)
+
+    def _count(self) -> float:
+        return float(self.instances_seen)
+
+    def metrics(self) -> list[float]:
+        n = self._count()
+        with np.errstate(divide="ignore", invalid="ignore"):
+            mae = float(np.float64(self._abs) / n) if n else 0.0
+            rmse = float(np.sqrt(np.float64(self._sq) / n)) if n else 0.0
+            rmae = float(np.float64(self._abs) / self._abs_t)
+            rrmse = float(np.sqrt(np.float64(self._sq) / self._sq_t))
+            r2 = float(1.0 - np.float64(self._sq) / self._sq_t)
+            p = self.schema.get_num_attributes() + 1 if self.schema is not None else 1
+            total = float(self.get_instances_seen())  # also for the windowed evaluator, as in MOA
+            adj = float(1.0 - (1.0 - r2) * np.float64(total - 1.0) / (total - 1.0 - p))
+        return [n, mae, rmse, rmae, rrmse, r2, adj]
+
+    def metrics_dict(self) -> dict:
+        return dict(zip(self.metrics_header(), self.metrics()))
+
+    def metrics_per_window(self):
+        return _data_frame(self.result_windows, self.metrics_header())
+
+    def __getitem__(self, key):
+        return self.metrics_dict()[key]
+
+    def mae(self):
+        return self.metrics()[1]
+
+    def rmse(self):
+        return self.metrics()[2]
+
+    def rmae(self):
+        return self.metrics()[3]
+
+    def rrmse(self):
+        return self.metrics()[4]
+
+    def r2(self):
+        return self.metrics()[5]
+
+    def adjusted_r2(self):
+        return self.metrics()[6]
+
+    def __str__(self) -> str:
+        return str(self.metrics_dict())
+
+
+class RegressionWindowedEvaluator(RegressionEvaluator):
+    """Regression metrics over a sliding window of the last `window_size`
+    instances (`capymoa.evaluation.RegressionWindowedEvaluator`); one row is
+    recorded every `window_size` instances."""
+
+    def __init__(self, schema: Schema = None, window_size=1000):
+        super().__init__(schema, window_size)
+        self._buffer: list[tuple[float, float, float]] = []
+        self._total = 0
+
+    def _mean_before(self) -> float:
+        # MOA's windowed evaluator counts the incoming instance in the
+        # denominator (but not in the sum) until the window is full.
+        return self._sum / min(len(self._buffer) + 1, self.window_size)
+
+    def update(self, y: float, y_pred: float | None) -> None:
+        y = float(y)
+        if not np.isfinite(y):
+            raise ValueError(f"Invalid ground-truth y = {y}")
+        p = 0.0 if y_pred is None else float(y_pred)
+        mean = self._mean_before()
+        if len(self._buffer) == self.window_size:
+            self._add(*self._buffer.pop(0), sign=-1.0)
+        self._buffer.append((y, p, mean))
+        self._add(y, p, mean)
+        self._total += 1
+        if self._total % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def get_instances_seen(self) -> int:
+        return self._total
+
+    def _count(self) -> float:
+        return float(len(self._buffer))
+
+    def metrics(self) -> list[float]:
+        m = super().metrics()
+        m[0] = float(self._total)
+        return m
+
+    def _column(self, name):
+        i = self.metrics_header().index(name)
+        return [row[i] for row in self.result_windows]
+
+    def mae(self):
+        return self._column("mae")
+
+    def rmse(self):
+        return self._column("rmse")
+
+    def rmae(self):
+        return self._column("rmae")
+
+    def rrmse(self):
+        return self._column("rrmse")
+
+    def r2(self):
+        return self._column("r2")
+
+    def adjusted_r2(self):
+        return self._column("adjusted_r2")
+
+
+def _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise):
+    schema = stream.get_schema()
+    cumulative = RegressionEvaluator(schema=schema, window_size=window_size)
+    windowed = RegressionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+    start_wall, start_cpu = time.perf_counter(), time.process_time()
+    if optimise and isinstance(learner, Regressor) and hasattr(stream, "_take"):
+        if not schema.is_compatible_with(learner.schema):
+            raise ValueError("the learner's schema is not compatible with the stream's schema")
+        X, y = stream._take(max_instances)
+        preds = learner.native.prequential(X, y, store_predictions=True)["predictions"] if len(y) else np.zeros(0)
+        wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
+        truth = y
+    else:
+        pl, tl = [], []
+        for instance in islice(stream, max_instances):
+            y_pred = learner.predict(instance)
+            learner.train(instance)
+            pl.append(0.0 if y_pred is None else float(y_pred))
+            tl.append(instance.y_value)
+        wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
+        preds, truth = np.array(pl, dtype=np.float64), np.array(tl, dtype=np.float64)
+    for yi, pi in zip(truth.tolist(), preds.tolist()):
+        cumulative.update(yi, pi)
+        if windowed is not None:
+            windowed.update(yi, pi)
+    if windowed is not None and len(truth) % window_size != 0:
+        windowed.result_windows.append(windowed.metrics())
+    return PrequentialResults(
+        learner=str(learner), stream=stream, wallclock=wall, cpu_time=cpu, max_instances=max_instances,
+        cumulative_evaluator=cumulative, windowed_evaluator=windowed,
+        ground_truth_y=np.array(truth) if store_y and len(truth) else None,
+        predictions=np.array(preds) if store_predictions and len(preds) else None,
+    )
+
+
+def prequential_evaluation(
+    stream: Stream,
+    learner,
+    max_instances: int | None = None,
+    window_size: int | None = 1000,
+    store_predictions: bool = False,
+    store_y: bool = False,
+    optimise: bool = True,
+    restart_stream: bool = True,
+    progress_bar: bool = False,
+    batch_size: int = 1,
+) -> PrequentialResults:
+    """Test-then-train evaluation with cumulative and windowed metrics
+    (same signature as `capymoa.evaluation.prequential_evaluation`).
+
+    With `optimise=True`, a fugaxml learner and an in-memory stream, the
+    whole loop runs in Rust; otherwise instances are processed one by one in
+    Python (any object with `predict(instance)` and `train(instance)` works).
+    Both paths give the same metrics. In the fast path a model that casts no
+    vote is recorded as predicting class 0 (the slow path stores `None`);
+    both are scored identically. `progress_bar` and `batch_size` are accepted
+    for compatibility and ignored.
+    """
+    if window_size is not None and window_size <= 0:
+        raise ValueError("window_size must be positive or None")
+    if restart_stream:
+        stream.restart()
+    schema = stream.get_schema()
+    if schema.is_regression():
+        return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise)
+    fast = optimise and isinstance(learner, Classifier) and hasattr(stream, "_take")
+    if fast and not schema.is_compatible_with(learner.schema):
+        raise ValueError("the learner's schema is not compatible with the stream's schema")
+
+    start_wall, start_cpu = time.perf_counter(), time.process_time()
+    if fast:
+        X, y = stream._take(max_instances)
+        ev = _core.PrequentialEvaluator(
+            schema.get_num_classes(), store_predictions=store_predictions, snapshot_every=window_size or 0
+        )
+        if len(y):
+            ev.process(learner.native, X, y)
+        wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
+        cumulative, windowed = _from_native(schema, window_size, ev)
+        predictions = ev.predictions.astype(np.int64) if store_predictions and len(y) else None
+        ground_truth = y.astype(np.int64) if store_y and len(y) else None
+    else:
+        cumulative = ClassificationEvaluator(schema=schema, window_size=window_size)
+        windowed = ClassificationWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+        preds, truth = ([] if store_predictions else None), ([] if store_y else None)
+        for instance in islice(stream, max_instances):
+            y_pred = learner.predict(instance)
+            learner.train(instance)
+            cumulative.update(instance.y_index, y_pred)
+            if windowed is not None:
+                windowed.update(instance.y_index, y_pred)
+            if preds is not None:
+                preds.append(y_pred)
+            if truth is not None:
+                truth.append(instance.y_index)
+        wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
+        if windowed is not None and windowed.get_instances_seen() % window_size != 0:
+            windowed.result_windows.append(windowed.metrics())
+        predictions = np.array(preds) if preds else None
+        ground_truth = np.array(truth) if truth else None
+
+    return PrequentialResults(
+        learner=str(learner),
+        stream=stream,
+        wallclock=wall,
+        cpu_time=cpu,
+        max_instances=max_instances,
+        cumulative_evaluator=cumulative,
+        windowed_evaluator=windowed,
+        ground_truth_y=ground_truth,
+        predictions=predictions,
+    )
+
+
+def prequential_evaluation_multiple_learners(
+    stream: Stream,
+    learners: dict,
+    max_instances: int | None = None,
+    window_size: int | None = 1000,
+    store_predictions: bool = False,
+    store_y: bool = False,
+) -> dict[str, PrequentialResults]:
+    """Evaluate several learners on the same stream; returns `{name: results}`."""
+    return {
+        name: prequential_evaluation(
+            stream, learner, max_instances=max_instances, window_size=window_size,
+            store_predictions=store_predictions, store_y=store_y, restart_stream=True,
+        )
+        for name, learner in learners.items()
+    }
+
+
+class ClusteringEvaluator:
+    """Stores the clusterer's macro- and micro-clustering results every
+    `update_interval` instances (`capymoa.evaluation.ClusteringEvaluator`,
+    ported from CapyMOA, BSD-3-Clause). Like CapyMOA's, it computes no
+    quality metric. Call `update(clusterer)` once per trained instance."""
+
+    def __init__(self, update_interval=1000):
+        self.instances_seen = 0
+        self.update_interval = update_interval
+        self.measurements = {name: [] for name in self.metrics_header()}
+        self.clusterer_name = None
+
+    def __str__(self):
+        return str(self.measurements)
+
+    def get_instances_seen(self):
+        return self.instances_seen
+
+    def get_update_interval(self):
+        return self.update_interval
+
+    def get_clusterer_name(self):
+        return self.clusterer_name
+
+    def update(self, clusterer):
+        if self.clusterer_name is None:
+            self.clusterer_name = str(clusterer)
+        self.instances_seen += 1
+        if self.instances_seen % self.update_interval == 0:
+            self._update_measurements(clusterer)
+
+    def _update_measurements(self, clusterer):
+        if clusterer.implements_macro_clusters():
+            macro = clusterer.get_clustering_result()
+            if len(macro.get_centers()) > 0:
+                self.measurements["macro"].append(macro)
+        if clusterer.implements_micro_clusters():
+            micro = clusterer.get_micro_clustering_result()
+            if len(micro.get_centers()) > 0:
+                self.measurements["micro"].append(micro)
+
+    def metrics_header(self):
+        return ["macro", "micro"]
+
+    def metrics(self):
+        return [self.measurements[key] for key in self.metrics_header()]
+
+    def get_measurements(self):
+        return self.measurements
+
+
+__all__ = [
+    "ClassificationEvaluator",
+    "ClassificationWindowedEvaluator",
+    "RegressionEvaluator",
+    "RegressionWindowedEvaluator",
+    "AnomalyDetectionEvaluator",
+    "ClusteringEvaluator",
+    "AnomalyDetectionWindowedEvaluator",
+    "prequential_evaluation_anomaly",
+    "PrequentialResults",
+    "prequential_evaluation",
+    "prequential_evaluation_multiple_learners",
+    "write_results_to_files",
+]

@@ -1,0 +1,161 @@
+case,stream,n,seed,metric,ours,capymoa,secs_ours,secs_capymoa,note
+ShrubsRegressor,linear,10000,1,rmse,1.0853120639582365,2.4184668491999917,0.73,12.17,
+ShrubsRegressor,linear,10000,1,r2,0.9165358237924569,0.5855509698317185,0.73,12.17,
+ShrubsRegressor,linear,10000,2,rmse,1.0788669765128938,2.72475345744577,0.868,13.172,
+ShrubsRegressor,linear,10000,2,r2,0.9175241785361767,0.47392789381517586,0.868,13.172,
+ShrubsRegressor,linear,10000,3,rmse,1.081567336618221,2.7147466233288213,0.94,13.774,
+ShrubsRegressor,linear,10000,3,r2,0.9171107945966391,0.4777848662791997,0.94,13.774,
+ShrubsRegressor,linear,10000,4,rmse,1.0842499508615577,2.622786202861754,0.856,12.768,
+ShrubsRegressor,linear,10000,4,r2,0.916699104052293,0.5125650889019506,0.856,12.768,
+ShrubsRegressor,linear,10000,5,rmse,1.0800266577076547,2.7290745408574506,0.864,11.851,
+ShrubsRegressor,linear,10000,5,r2,0.917346775637894,0.47225801506908105,0.864,11.851,
+ShrubsRegressor,nonlinear,10000,1,rmse,3.1100293490439004,8.513349481001882,1.142,11.935,
+ShrubsRegressor,nonlinear,10000,1,r2,0.7510013590173771,-0.865816484630757,1.142,11.935,
+ShrubsRegressor,nonlinear,10000,2,rmse,3.237027474137858,8.2842127912425,0.876,12.279,
+ShrubsRegressor,nonlinear,10000,2,r2,0.7302504226946293,-0.7667312604305878,0.876,12.279,
+ShrubsRegressor,nonlinear,10000,3,rmse,3.1057864977334826,7.552051055704711,0.862,12.28,
+ShrubsRegressor,nonlinear,10000,3,r2,0.751680287382422,-0.4682426538035782,0.862,12.28,
+ShrubsRegressor,nonlinear,10000,4,rmse,3.0453008163564865,7.847789018617645,0.876,12.851,
+ShrubsRegressor,nonlinear,10000,4,r2,0.7612582352990386,-0.5854868327629332,0.876,12.851,
+ShrubsRegressor,nonlinear,10000,5,rmse,3.097288944542074,7.682785633966571,0.886,12.022,
+ShrubsRegressor,nonlinear,10000,5,r2,0.7530372533530894,-0.5195165447372572,0.886,12.022,
+ShrubsRegressor,friedman,10000,1,rmse,2.477304498423983,5.054083609917703,1.007,12.431,
+ShrubsRegressor,friedman,10000,1,r2,0.7516190094195025,-0.0338187787795563,1.007,12.431,
+ShrubsRegressor,friedman,10000,2,rmse,2.5460310042512124,5.029955735444686,1.098,12.21,
+ShrubsRegressor,friedman,10000,2,r2,0.7376464481846638,-0.023971569487068134,1.098,12.21,
+ShrubsRegressor,friedman,10000,3,rmse,2.4734543536750655,4.977029823788051,1.01,12.014,
+ShrubsRegressor,friedman,10000,3,r2,0.7523904605189945,-0.0025361891958943783,1.01,12.014,
+ShrubsRegressor,friedman,10000,4,rmse,2.4962978818062886,5.13143557384022,1.004,12.371,
+ShrubsRegressor,friedman,10000,4,r2,0.7477957570264802,-0.0657058100734973,1.004,12.371,
+ShrubsRegressor,friedman,10000,5,rmse,2.504315821207145,5.029229432338852,1.001,12.138,
+ShrubsRegressor,friedman,10000,5,r2,0.746173029331007,-0.023675877009500024,1.001,12.138,
+ShrubsRegressor,abrupt,10000,1,rmse,2.5258113233885737,nan,0.868,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,1,r2,0.974279570987034,nan,0.868,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,2,rmse,2.5671598622578653,nan,0.72,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,2,r2,0.973430570805488,nan,0.72,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,3,rmse,2.5442128610271117,nan,0.733,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,3,r2,0.973903438763138,nan,0.733,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,4,rmse,2.545275589858533,nan,0.816,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,4,r2,0.9738816329145248,nan,0.816,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,5,rmse,2.5555807755617117,nan,0.74,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt,10000,5,r2,0.9736697112710646,nan,0.74,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,1,rmse,2.722088050780186,nan,0.719,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,1,r2,0.9701729997638303,nan,0.719,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,2,rmse,2.7402963859955847,nan,0.748,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,2,r2,0.9697726332544654,nan,0.748,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,3,rmse,2.7271688244066095,nan,0.731,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,3,r2,0.9700615517416646,nan,0.731,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,4,rmse,2.7337455506730235,nan,0.769,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,4,r2,0.9699169810120997,nan,0.769,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,5,rmse,2.7215728309617546,nan,0.724,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,abrupt_up,10000,5,r2,0.9701842896317778,nan,0.724,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,1,rmse,1.9010970714897932,nan,0.692,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,1,r2,0.9589752092275161,nan,0.692,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,2,rmse,1.8535414293878651,nan,0.672,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,2,r2,0.9610019955659432,nan,0.672,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,3,rmse,1.8657412055373133,nan,0.686,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,3,r2,0.9604869462276567,nan,0.686,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,4,rmse,1.8793999598940734,nan,0.686,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,4,r2,0.9599062926905533,nan,0.686,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,5,rmse,1.851604184576075,nan,0.965,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,recurring,10000,5,r2,0.9610834711676047,nan,0.965,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,fried,20000,1,rmse,2.520449641026604,5.248782216858334,2.006,23.613,
+ShrubsRegressor,fried,20000,1,r2,0.7449040278391523,-0.10627897558990007,2.006,23.613,
+ShrubsRegressor,fried,20000,2,rmse,2.4621324526952564,4.955403635421082,2.105,23.811,
+ShrubsRegressor,fried,20000,2,r2,0.756572086184828,0.01393482189057016,2.105,23.811,
+ShrubsRegressor,fried,20000,3,rmse,2.474692244050589,5.2299089460816734,2.188,24.232,
+ShrubsRegressor,fried,20000,3,r2,0.7540822103909057,-0.09833748979056978,2.188,24.232,
+ShrubsRegressor,fried,20000,4,rmse,2.494044024374667,5.2051038418364035,2.026,24.173,
+ShrubsRegressor,fried,20000,4,r2,0.7502210803972762,-0.08794351655119104,2.026,24.173,
+ShrubsRegressor,fried,20000,5,rmse,2.5067953751015337,5.0623702779004205,2.058,24.61,
+ShrubsRegressor,fried,20000,5,r2,0.7476604514490723,-0.029094761612299624,2.058,24.61,
+ShrubsRegressor,bike,17379,1,rmse,103.13198873550263,nan,1.382,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,1,r2,0.6767523556024152,nan,1.382,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,2,rmse,97.54607578891998,nan,1.671,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,2,r2,0.7108200427724428,nan,1.671,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,3,rmse,102.50538848984893,nan,1.386,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,3,r2,0.6806683422346246,nan,1.386,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,4,rmse,102.42563884874914,nan,1.411,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,4,r2,0.6811650318021929,nan,1.411,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,5,rmse,100.51554782308101,nan,1.5,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor,bike,17379,5,r2,0.6929457791832929,nan,1.5,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,linear,10000,1,rmse,1.0853120639582365,3.982545177766645,0.738,9.226,
+ShrubsRegressor_vs_patched,linear,10000,1,r2,0.9165358237924569,-0.12386015065007694,0.738,9.226,
+ShrubsRegressor_vs_patched,linear,10000,2,rmse,1.0788669765128938,3.982545177766645,1.016,9.224,
+ShrubsRegressor_vs_patched,linear,10000,2,r2,0.9175241785361767,-0.12386015065007694,1.016,9.224,
+ShrubsRegressor_vs_patched,linear,10000,3,rmse,1.081567336618221,3.982545177766645,0.731,9.812,
+ShrubsRegressor_vs_patched,linear,10000,3,r2,0.9171107945966391,-0.12386015065007694,0.731,9.812,
+ShrubsRegressor_vs_patched,linear,10000,4,rmse,1.0842499508615577,3.982545177766645,1.019,10.525,
+ShrubsRegressor_vs_patched,linear,10000,4,r2,0.916699104052293,-0.12386015065007694,1.019,10.525,
+ShrubsRegressor_vs_patched,linear,10000,5,rmse,1.0800266577076547,3.982545177766645,0.834,10.291,
+ShrubsRegressor_vs_patched,linear,10000,5,r2,0.917346775637894,-0.12386015065007694,0.834,10.291,
+ShrubsRegressor_vs_patched,nonlinear,10000,1,rmse,3.1100293490439004,6.654297973535771,0.931,9.76,
+ShrubsRegressor_vs_patched,nonlinear,10000,1,r2,0.7510013590173771,-0.1399150575466841,0.931,9.76,
+ShrubsRegressor_vs_patched,nonlinear,10000,2,rmse,3.237027474137858,6.654297973535771,0.86,9.997,
+ShrubsRegressor_vs_patched,nonlinear,10000,2,r2,0.7302504226946293,-0.1399150575466841,0.86,9.997,
+ShrubsRegressor_vs_patched,nonlinear,10000,3,rmse,3.1057864977334826,6.654297973535771,0.92,9.847,
+ShrubsRegressor_vs_patched,nonlinear,10000,3,r2,0.751680287382422,-0.1399150575466841,0.92,9.847,
+ShrubsRegressor_vs_patched,nonlinear,10000,4,rmse,3.0453008163564865,6.654297973535771,0.867,10.445,
+ShrubsRegressor_vs_patched,nonlinear,10000,4,r2,0.7612582352990386,-0.1399150575466841,0.867,10.445,
+ShrubsRegressor_vs_patched,nonlinear,10000,5,rmse,3.097288944542074,6.654297973535771,0.874,9.843,
+ShrubsRegressor_vs_patched,nonlinear,10000,5,r2,0.7530372533530894,-0.1399150575466841,0.874,9.843,
+ShrubsRegressor_vs_patched,friedman,10000,1,rmse,2.477304498423983,5.252788517947339,1.141,10.163,
+ShrubsRegressor_vs_patched,friedman,10000,1,r2,0.7516190094195025,-0.11670742653347732,1.141,10.163,
+ShrubsRegressor_vs_patched,friedman,10000,2,rmse,2.5460310042512124,5.252788517947339,1.035,10.107,
+ShrubsRegressor_vs_patched,friedman,10000,2,r2,0.7376464481846638,-0.11670742653347732,1.035,10.107,
+ShrubsRegressor_vs_patched,friedman,10000,3,rmse,2.4734543536750655,5.252788517947339,1.297,10.24,
+ShrubsRegressor_vs_patched,friedman,10000,3,r2,0.7523904605189945,-0.11670742653347732,1.297,10.24,
+ShrubsRegressor_vs_patched,friedman,10000,4,rmse,2.4962978818062886,5.252788517947339,1.054,10.332,
+ShrubsRegressor_vs_patched,friedman,10000,4,r2,0.7477957570264802,-0.11670742653347732,1.054,10.332,
+ShrubsRegressor_vs_patched,friedman,10000,5,rmse,2.504315821207145,5.252788517947339,1.049,10.151,
+ShrubsRegressor_vs_patched,friedman,10000,5,r2,0.746173029331007,-0.11670742653347732,1.049,10.151,
+ShrubsRegressor_vs_patched,abrupt,10000,1,rmse,2.5258113233885737,16.357835970876778,0.763,10.12,
+ShrubsRegressor_vs_patched,abrupt,10000,1,r2,0.974279570987034,-0.07876809721557443,0.763,10.12,
+ShrubsRegressor_vs_patched,abrupt,10000,2,rmse,2.5671598622578653,16.357835970876778,0.741,10.015,
+ShrubsRegressor_vs_patched,abrupt,10000,2,r2,0.973430570805488,-0.07876809721557443,0.741,10.015,
+ShrubsRegressor_vs_patched,abrupt,10000,3,rmse,2.5442128610271117,16.357835970876778,0.845,9.957,
+ShrubsRegressor_vs_patched,abrupt,10000,3,r2,0.973903438763138,-0.07876809721557443,0.845,9.957,
+ShrubsRegressor_vs_patched,abrupt,10000,4,rmse,2.545275589858533,16.357835970876778,0.803,9.742,
+ShrubsRegressor_vs_patched,abrupt,10000,4,r2,0.9738816329145248,-0.07876809721557443,0.803,9.742,
+ShrubsRegressor_vs_patched,abrupt,10000,5,rmse,2.5555807755617117,16.357835970876778,0.75,10.261,
+ShrubsRegressor_vs_patched,abrupt,10000,5,r2,0.9736697112710646,-0.07876809721557443,0.75,10.261,
+ShrubsRegressor_vs_patched,abrupt_up,10000,1,rmse,2.722088050780186,nan,0.748,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,1,r2,0.9701729997638303,nan,0.748,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,2,rmse,2.7402963859955847,nan,0.755,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,2,r2,0.9697726332544654,nan,0.755,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,3,rmse,2.7271688244066095,nan,0.735,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,3,r2,0.9700615517416646,nan,0.735,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,4,rmse,2.7337455506730235,nan,0.865,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,4,r2,0.9699169810120997,nan,0.865,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,5,rmse,2.7215728309617546,nan,0.757,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,abrupt_up,10000,5,r2,0.9701842896317778,nan,0.757,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,1,rmse,1.9010970714897932,nan,0.741,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,1,r2,0.9589752092275161,nan,0.741,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,2,rmse,1.8535414293878651,nan,0.709,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,2,r2,0.9610019955659432,nan,0.709,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,3,rmse,1.8657412055373133,nan,0.692,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,3,r2,0.9604869462276567,nan,0.692,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,4,rmse,1.8793999598940734,nan,0.715,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,4,r2,0.9599062926905533,nan,0.715,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,5,rmse,1.851604184576075,nan,0.871,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,recurring,10000,5,r2,0.9610834711676047,nan,0.871,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,fried,20000,1,rmse,2.520449641026604,6.117020443709075,2.244,20.302,
+ShrubsRegressor_vs_patched,fried,20000,1,r2,0.7449040278391523,-0.5025447525143822,2.244,20.302,
+ShrubsRegressor_vs_patched,fried,20000,2,rmse,2.4621324526952564,6.117020443709075,2.158,20.873,
+ShrubsRegressor_vs_patched,fried,20000,2,r2,0.756572086184828,-0.5025447525143822,2.158,20.873,
+ShrubsRegressor_vs_patched,fried,20000,3,rmse,2.474692244050589,6.117020443709075,2.176,20.381,
+ShrubsRegressor_vs_patched,fried,20000,3,r2,0.7540822103909057,-0.5025447525143822,2.176,20.381,
+ShrubsRegressor_vs_patched,fried,20000,4,rmse,2.494044024374667,6.117020443709075,2.322,20.594,
+ShrubsRegressor_vs_patched,fried,20000,4,r2,0.7502210803972762,-0.5025447525143822,2.322,20.594,
+ShrubsRegressor_vs_patched,fried,20000,5,rmse,2.5067953751015337,6.117020443709075,2.097,20.565,
+ShrubsRegressor_vs_patched,fried,20000,5,r2,0.7476604514490723,-0.5025447525143822,2.097,20.565,
+ShrubsRegressor_vs_patched,bike,17379,1,rmse,103.13198873550263,nan,1.436,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,1,r2,0.6767523556024152,nan,1.436,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,2,rmse,97.54607578891998,nan,1.529,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,2,r2,0.7108200427724428,nan,1.529,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,3,rmse,102.50538848984893,nan,1.459,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,3,r2,0.6806683422346246,nan,1.459,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,4,rmse,102.42563884874914,nan,1.45,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,4,r2,0.6811650318021929,nan,1.45,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,5,rmse,100.51554782308101,nan,1.737,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+ShrubsRegressor_vs_patched,bike,17379,5,r2,0.6929457791832929,nan,1.737,nan,capymoa raised TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'

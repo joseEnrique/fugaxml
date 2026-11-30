@@ -1,0 +1,286 @@
+experiment,stream,method,library,seed,instances,metric,value,wall_s,cpu_s,n_jobs,note
+hyperplane,hyperplane,SuccessiveHalving,rustystream,1,20000,rmse,23.849778,1.2974,1.2972,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,1,20000,mae,17.826623,1.2974,1.2972,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,1,20000,r2,0.829890,1.2974,1.2972,1,"budget 2n, eta 2"
+hyperplane,hyperplane,Bandit,rustystream,1,20000,rmse,23.857137,0.6176,0.6176,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,1,20000,mae,17.857397,0.6176,0.6176,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,1,20000,r2,0.829785,0.6176,0.6176,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,1,20000,rmse,27.258668,0.0396,0.0396,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,1,20000,mae,18.572601,0.0396,0.0396,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,1,20000,r2,0.777787,0.0396,0.0396,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,1,20000,rmse,25.367947,0.0380,0.0380,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,1,20000,mae,16.718211,0.0380,0.0380,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,1,20000,r2,0.807544,0.0380,0.0380,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,1,20000,rmse,26.279085,0.5855,0.5854,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,1,20000,mae,20.180913,0.5855,0.5854,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,1,20000,r2,0.793471,0.5855,0.5854,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,1,20000,rmse,23.740090,0.6020,0.6020,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,1,20000,mae,17.799822,0.6020,0.6020,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,1,20000,r2,0.831451,0.6020,0.6020,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,1,20000,rmse,25.517672,0.7743,0.7737,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,1,20000,mae,19.197891,0.7743,0.7737,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,1,20000,r2,0.805266,0.7743,0.7737,1,
+hyperplane,hyperplane,single:SGD,rustystream,1,20000,rmse,24.662572,0.0020,0.0020,1,
+hyperplane,hyperplane,single:SGD,rustystream,1,20000,mae,17.608499,0.0020,0.0020,1,
+hyperplane,hyperplane,single:SGD,rustystream,1,20000,r2,0.818098,0.0020,0.0020,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,1,20000,rmse,26.184296,0.3596,0.3596,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,1,20000,mae,19.932283,0.3596,0.3596,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,1,20000,r2,0.794958,0.3596,0.3596,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,1,20000,rmse,24.659842,1.3289,1.3288,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,1,20000,mae,18.591271,1.3289,1.3288,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,1,20000,r2,0.818138,1.3289,1.3288,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,1,20000,rmse,25.886505,0.4281,0.4281,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,1,20000,mae,19.688646,0.4281,0.4281,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,1,20000,r2,0.799596,0.4281,0.4281,1,
+hyperplane,hyperplane,single:PA,rustystream,1,20000,rmse,15.038428,0.0017,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,1,20000,mae,3.930440,0.0017,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,1,20000,r2,0.932366,0.0017,0.0017,1,
+hyperplane,hyperplane,SuccessiveHalving,rustystream,2,20000,rmse,27.068705,1.3550,1.3548,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,2,20000,mae,19.591084,1.3550,1.3548,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,2,20000,r2,0.785260,1.3550,1.3548,1,"budget 2n, eta 2"
+hyperplane,hyperplane,Bandit,rustystream,2,20000,rmse,27.116297,0.6538,0.6538,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,2,20000,mae,19.652751,0.6538,0.6538,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,2,20000,r2,0.784504,0.6538,0.6538,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,2,20000,rmse,28.007399,0.0453,0.0453,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,2,20000,mae,16.005629,0.0453,0.0453,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,2,20000,r2,0.770108,0.0453,0.0453,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,2,20000,rmse,25.544865,0.0370,0.0370,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,2,20000,mae,13.677067,0.0370,0.0370,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,2,20000,r2,0.808757,0.0370,0.0370,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,2,20000,rmse,29.441320,0.5941,0.5940,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,2,20000,mae,21.970857,0.5941,0.5940,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,2,20000,r2,0.745966,0.5941,0.5940,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,2,20000,rmse,26.939990,0.6605,0.6604,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,2,20000,mae,19.573119,0.6605,0.6604,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,2,20000,r2,0.787298,0.6605,0.6604,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,2,20000,rmse,28.539890,0.5901,0.5896,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,2,20000,mae,20.880623,0.5901,0.5896,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,2,20000,r2,0.761284,0.5901,0.5896,1,
+hyperplane,hyperplane,single:SGD,rustystream,2,20000,rmse,23.619052,0.0018,0.0018,1,
+hyperplane,hyperplane,single:SGD,rustystream,2,20000,mae,14.343066,0.0018,0.0018,1,
+hyperplane,hyperplane,single:SGD,rustystream,2,20000,r2,0.836506,0.0018,0.0018,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,2,20000,rmse,32.147964,0.3232,0.3232,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,2,20000,mae,24.145853,0.3232,0.3232,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,2,20000,r2,0.697110,0.3232,0.3232,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,2,20000,rmse,31.029342,1.2424,1.2423,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,2,20000,mae,23.132422,1.2424,1.2423,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,2,20000,r2,0.717822,1.2424,1.2423,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,2,20000,rmse,30.879452,0.3770,0.3770,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,2,20000,mae,23.001526,0.3770,0.3770,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,2,20000,r2,0.720542,0.3770,0.3770,1,
+hyperplane,hyperplane,single:PA,rustystream,2,20000,rmse,19.109653,0.0016,0.0016,1,
+hyperplane,hyperplane,single:PA,rustystream,2,20000,mae,4.824659,0.0016,0.0016,1,
+hyperplane,hyperplane,single:PA,rustystream,2,20000,r2,0.892975,0.0016,0.0016,1,
+hyperplane,hyperplane,SuccessiveHalving,rustystream,3,20000,rmse,23.683417,1.3410,1.3408,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,3,20000,mae,17.367522,1.3410,1.3408,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,3,20000,r2,0.793293,1.3410,1.3408,1,"budget 2n, eta 2"
+hyperplane,hyperplane,Bandit,rustystream,3,20000,rmse,25.945385,0.6998,0.6997,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,3,20000,mae,19.493699,0.6998,0.6997,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,3,20000,r2,0.751923,0.6998,0.6997,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,3,20000,rmse,27.333445,0.0454,0.0454,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,3,20000,mae,18.272712,0.0454,0.0454,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,3,20000,r2,0.724669,0.0454,0.0454,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,3,20000,rmse,26.193622,0.0435,0.0435,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,3,20000,mae,16.976075,0.0435,0.0435,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,3,20000,r2,0.747154,0.0435,0.0435,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,3,20000,rmse,25.792898,0.5884,0.5883,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,3,20000,mae,19.346302,0.5884,0.5883,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,3,20000,r2,0.754831,0.5884,0.5883,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,3,20000,rmse,23.632602,0.7465,0.7461,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,3,20000,mae,17.348114,0.7465,0.7461,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,3,20000,r2,0.794179,0.7465,0.7461,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,3,20000,rmse,25.309505,0.6154,0.6151,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,3,20000,mae,18.767574,0.6154,0.6151,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,3,20000,r2,0.763934,0.6154,0.6151,1,
+hyperplane,hyperplane,single:SGD,rustystream,3,20000,rmse,23.057116,0.0018,0.0018,1,
+hyperplane,hyperplane,single:SGD,rustystream,3,20000,mae,15.734459,0.0018,0.0018,1,
+hyperplane,hyperplane,single:SGD,rustystream,3,20000,r2,0.804081,0.0018,0.0018,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,3,20000,rmse,25.920321,0.3565,0.3565,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,3,20000,mae,19.495972,0.3565,0.3565,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,3,20000,r2,0.752402,0.3565,0.3565,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,3,20000,rmse,25.180372,1.3469,1.3468,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,3,20000,mae,18.843426,1.3469,1.3468,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,3,20000,r2,0.766337,1.3469,1.3468,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,3,20000,rmse,25.391880,0.4047,0.4046,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,3,20000,mae,18.962775,0.4047,0.4046,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,3,20000,r2,0.762395,0.4047,0.4046,1,
+hyperplane,hyperplane,single:PA,rustystream,3,20000,rmse,15.011777,0.0017,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,3,20000,mae,4.000944,0.0017,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,3,20000,r2,0.916952,0.0017,0.0017,1,
+hyperplane,hyperplane,SuccessiveHalving,rustystream,4,20000,rmse,25.380200,1.3927,1.3925,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,4,20000,mae,18.552049,1.3927,1.3925,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,4,20000,r2,0.785707,1.3927,1.3925,1,"budget 2n, eta 2"
+hyperplane,hyperplane,Bandit,rustystream,4,20000,rmse,27.530830,0.6426,0.6426,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,4,20000,mae,20.627528,0.6426,0.6426,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,4,20000,r2,0.747852,0.6426,0.6426,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,4,20000,rmse,51.635147,0.0410,0.0410,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,4,20000,mae,16.162022,0.0410,0.0410,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,4,20000,r2,0.113032,0.0410,0.0410,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,4,20000,rmse,49.883417,0.0349,0.0349,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,4,20000,mae,11.468163,0.0349,0.0349,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,4,20000,r2,0.172192,0.0349,0.0349,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,4,20000,rmse,27.518303,0.6224,0.6223,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,4,20000,mae,20.629560,0.6224,0.6223,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,4,20000,r2,0.748081,0.6224,0.6223,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,4,20000,rmse,25.302145,0.5916,0.5915,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,4,20000,mae,18.525582,0.5916,0.5915,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,4,20000,r2,0.787023,0.5916,0.5915,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,4,20000,rmse,26.896505,0.6066,0.6065,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,4,20000,mae,19.834460,0.6066,0.6065,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,4,20000,r2,0.759337,0.6066,0.6065,1,
+hyperplane,hyperplane,single:SGD,rustystream,4,20000,rmse,22.991608,0.0018,0.0018,1,
+hyperplane,hyperplane,single:SGD,rustystream,4,20000,mae,14.677975,0.0018,0.0018,1,
+hyperplane,hyperplane,single:SGD,rustystream,4,20000,r2,0.824145,0.0018,0.0018,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,4,20000,rmse,28.275040,0.3168,0.3167,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,4,20000,mae,21.048317,0.3168,0.3167,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,4,20000,r2,0.734036,0.3168,0.3167,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,4,20000,rmse,26.982647,1.2474,1.2473,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,4,20000,mae,19.839499,1.2474,1.2473,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,4,20000,r2,0.757793,1.2474,1.2473,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,4,20000,rmse,27.614343,0.3874,0.3873,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,4,20000,mae,20.481030,0.3874,0.3873,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,4,20000,r2,0.746320,0.3874,0.3873,1,
+hyperplane,hyperplane,single:PA,rustystream,4,20000,rmse,17.177779,0.0017,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,4,20000,mae,4.424404,0.0017,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,4,20000,r2,0.901836,0.0017,0.0017,1,
+hyperplane,hyperplane,SuccessiveHalving,rustystream,5,20000,rmse,24.780270,1.4888,1.4886,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,5,20000,mae,18.355154,1.4888,1.4886,1,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,5,20000,r2,0.803677,1.4888,1.4886,1,"budget 2n, eta 2"
+hyperplane,hyperplane,Bandit,rustystream,5,20000,rmse,24.745742,0.6189,0.6189,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,5,20000,mae,18.330474,0.6189,0.6189,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,Bandit,rustystream,5,20000,r2,0.804223,0.6189,0.6189,1,"epsilon 0.1, burn-in 150"
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,5,20000,rmse,25.612008,0.0440,0.0440,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,5,20000,mae,17.473287,0.0440,0.0440,1,
+hyperplane,hyperplane,single:FIMTDD(g=50),rustystream,5,20000,r2,0.790276,0.0440,0.0440,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,5,20000,rmse,22.369738,0.0377,0.0377,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,5,20000,mae,13.993037,0.0377,0.0377,1,
+hyperplane,hyperplane,single:FIMTDD(g=200),rustystream,5,20000,r2,0.840014,0.0377,0.0377,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,5,20000,rmse,26.881848,0.5862,0.5861,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,5,20000,mae,20.403685,0.5862,0.5861,1,
+hyperplane,hyperplane,single:KNN(k=3),rustystream,5,20000,r2,0.768965,0.5862,0.5861,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,5,20000,rmse,24.714159,0.6138,0.6138,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,5,20000,mae,18.342689,0.6138,0.6138,1,
+hyperplane,hyperplane,single:KNN(k=10),rustystream,5,20000,r2,0.804723,0.6138,0.6138,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,5,20000,rmse,26.514829,0.6105,0.6104,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,5,20000,mae,19.789527,0.6105,0.6104,1,
+hyperplane,hyperplane,single:KNN(k=30),rustystream,5,20000,r2,0.775230,0.6105,0.6104,1,
+hyperplane,hyperplane,single:SGD,rustystream,5,20000,rmse,23.633874,0.0019,0.0019,1,
+hyperplane,hyperplane,single:SGD,rustystream,5,20000,mae,16.582829,0.0019,0.0019,1,
+hyperplane,hyperplane,single:SGD,rustystream,5,20000,r2,0.821421,0.0019,0.0019,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,5,20000,rmse,26.044372,0.3752,0.3752,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,5,20000,mae,19.347653,0.3752,0.3752,1,
+hyperplane,hyperplane,single:ARF(10),rustystream,5,20000,r2,0.783136,0.3752,0.3752,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,5,20000,rmse,24.952192,1.3481,1.3479,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,5,20000,mae,18.308197,1.3481,1.3479,1,
+hyperplane,hyperplane,single:ARF(30),rustystream,5,20000,r2,0.800943,1.3481,1.3479,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,5,20000,rmse,25.888962,0.4539,0.4539,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,5,20000,mae,19.234933,0.4539,0.4539,1,
+hyperplane,hyperplane,single:SOKNL(10),rustystream,5,20000,r2,0.785716,0.4539,0.4539,1,
+hyperplane,hyperplane,single:PA,rustystream,5,20000,rmse,14.802473,0.0018,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,5,20000,mae,3.840233,0.0018,0.0017,1,
+hyperplane,hyperplane,single:PA,rustystream,5,20000,r2,0.929947,0.0018,0.0017,1,
+hyperplane,hyperplane,SuccessiveHalving,rustystream,1,20000,rmse,23.849778,0.8027,1.7173,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,1,20000,mae,17.826623,0.8027,1.7173,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,1,20000,r2,0.829890,0.8027,1.7173,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,2,20000,rmse,27.068705,0.6586,1.3424,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,2,20000,mae,19.591084,0.6586,1.3424,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,2,20000,r2,0.785260,0.6586,1.3424,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,3,20000,rmse,23.683417,0.6645,1.3619,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,3,20000,mae,17.367522,0.6645,1.3619,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,3,20000,r2,0.793293,0.6645,1.3619,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,4,20000,rmse,25.380200,0.6682,1.3603,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,4,20000,mae,18.552049,0.6682,1.3603,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,4,20000,r2,0.785707,0.6682,1.3603,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,5,20000,rmse,24.780270,0.6653,1.3752,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,5,20000,mae,18.355154,0.6653,1.3752,16,"budget 2n, eta 2"
+hyperplane,hyperplane,SuccessiveHalving,rustystream,5,20000,r2,0.803677,0.6653,1.3752,16,"budget 2n, eta 2"
+hyperplane,hyperplane,AMS,rustystream,1,20000,rmse,12.446863,4.1128,4.1125,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,1,20000,mae,3.687868,4.1128,4.1125,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,1,20000,r2,0.953668,4.1128,4.1125,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,1,20000,rmse,12.446863,4.1807,4.1756,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,1,20000,mae,3.687868,4.1807,4.1756,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,1,20000,r2,0.953668,4.1807,4.1756,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,1,20000,rmse,12.446863,4.2766,4.2762,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,1,20000,mae,3.687868,4.2766,4.2762,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,1,20000,r2,0.953668,4.2766,4.2762,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,1,20000,rmse,12.979839,4.3310,4.3305,1,"drifts=17 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,1,20000,mae,4.001103,4.3310,4.3305,1,"drifts=17 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,1,20000,r2,0.949615,4.3310,4.3305,1,"drifts=17 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,1,20000,rmse,13.742172,4.1380,4.1376,1,"drifts=23 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,1,20000,mae,7.224193,4.1380,4.1376,1,"drifts=23 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,1,20000,r2,0.943523,4.1380,4.1376,1,"drifts=23 chosen=(500, 3)"
+hyperplane,hyperplane,AMS,rustystream,2,20000,rmse,16.096175,4.2908,4.2903,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,2,20000,mae,4.666721,4.2908,4.2903,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,2,20000,r2,0.924068,4.2908,4.2903,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,2,20000,rmse,16.096175,3.7824,3.7821,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,2,20000,mae,4.666721,3.7824,3.7821,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,2,20000,r2,0.924068,3.7824,3.7821,1,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,2,20000,rmse,16.072819,4.2854,4.2851,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,2,20000,mae,4.556551,4.2854,4.2851,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,2,20000,r2,0.924289,4.2854,4.2851,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,2,20000,rmse,16.521093,4.1336,4.1332,1,"drifts=18 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,2,20000,mae,4.875429,4.1336,4.1332,1,"drifts=18 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,2,20000,r2,0.920006,4.1336,4.1332,1,"drifts=18 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,2,20000,rmse,16.942253,4.3604,4.3601,1,"drifts=19 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,2,20000,mae,7.910503,4.3604,4.3601,1,"drifts=19 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,2,20000,r2,0.915876,4.3604,4.3601,1,"drifts=19 chosen=(500, 3)"
+hyperplane,hyperplane,AMS,rustystream,3,20000,rmse,13.174844,4.2608,4.2605,1,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,3,20000,mae,3.790396,4.2608,4.2605,1,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,3,20000,r2,0.936033,4.2608,4.2605,1,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,3,20000,rmse,13.174844,4.3109,4.3105,1,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,3,20000,mae,3.790396,4.3109,4.3105,1,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,3,20000,r2,0.936033,4.3109,4.3105,1,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,3,20000,rmse,13.174844,4.3232,4.3229,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,3,20000,mae,3.790396,4.3232,4.3229,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,3,20000,r2,0.936033,4.3232,4.3229,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,3,20000,rmse,13.596332,4.3754,4.3749,1,"drifts=12 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,3,20000,mae,4.052592,4.3754,4.3749,1,"drifts=12 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,3,20000,r2,0.931875,4.3754,4.3749,1,"drifts=12 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,3,20000,rmse,14.434880,4.1338,4.1334,1,"drifts=21 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,3,20000,mae,7.381722,4.1338,4.1334,1,"drifts=21 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,3,20000,r2,0.923212,4.1338,4.1334,1,"drifts=21 chosen=(500, 3)"
+hyperplane,hyperplane,AMS,rustystream,4,20000,rmse,14.656877,4.5364,4.5360,1,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,4,20000,mae,4.268081,4.5364,4.5360,1,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,4,20000,r2,0.928534,4.5364,4.5360,1,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,4,20000,rmse,14.656877,3.8688,3.8685,1,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,4,20000,mae,4.268081,3.8688,3.8685,1,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,4,20000,r2,0.928534,3.8688,3.8685,1,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,4,20000,rmse,14.646308,4.3091,4.3087,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,4,20000,mae,4.223798,4.3091,4.3087,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,4,20000,r2,0.928637,4.3091,4.3087,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,4,20000,rmse,15.050759,4.0045,4.0041,1,"drifts=20 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,4,20000,mae,4.487260,4.0045,4.0041,1,"drifts=20 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,4,20000,r2,0.924641,4.0045,4.0041,1,"drifts=20 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,4,20000,rmse,15.331144,4.5654,4.5649,1,"drifts=26 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,4,20000,mae,7.094261,4.5654,4.5649,1,"drifts=26 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,4,20000,r2,0.921807,4.5654,4.5649,1,"drifts=26 chosen=(500, 3)"
+hyperplane,hyperplane,AMS,rustystream,5,20000,rmse,12.841756,4.3425,4.3421,1,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,5,20000,mae,3.629871,4.3425,4.3421,1,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,5,20000,r2,0.947276,4.3425,4.3421,1,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,5,20000,rmse,12.841756,3.9822,3.9819,1,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,5,20000,mae,3.629871,3.9822,3.9819,1,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_reset2,rustystream,5,20000,r2,0.947276,3.9822,3.9819,1,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,5,20000,rmse,12.841756,4.3697,4.3693,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,5,20000,mae,3.629871,4.3697,4.3693,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_nodrift,rustystream,5,20000,r2,0.947276,4.3697,4.3693,1,"drifts=0 chosen=(250, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,5,20000,rmse,13.267142,4.1885,4.1882,1,"drifts=19 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,5,20000,mae,3.921610,4.1885,4.1882,1,"drifts=19 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w1000_m1,rustystream,5,20000,r2,0.943725,4.1885,4.1882,1,"drifts=19 chosen=(1000, 1)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,5,20000,rmse,14.038140,4.5250,4.5246,1,"drifts=22 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,5,20000,mae,6.890459,4.5250,4.5246,1,"drifts=22 chosen=(500, 3)"
+hyperplane,hyperplane,AMS_w500_m3,rustystream,5,20000,r2,0.936994,4.5250,4.5246,1,"drifts=22 chosen=(500, 3)"
+hyperplane,hyperplane,AMS,rustystream,1,20000,rmse,12.446863,1.6429,4.8994,16,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,1,20000,mae,3.687868,1.6429,4.8994,16,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,1,20000,r2,0.953668,1.6429,4.8994,16,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,2,20000,rmse,16.096175,1.7443,5.2543,16,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,2,20000,mae,4.666721,1.7443,5.2543,16,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,2,20000,r2,0.924068,1.7443,5.2543,16,"drifts=21 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,3,20000,rmse,13.174844,1.6263,4.8669,16,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,3,20000,mae,3.790396,1.6263,4.8669,16,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,3,20000,r2,0.936033,1.6263,4.8669,16,"drifts=14 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,4,20000,rmse,14.656877,1.5145,4.7632,16,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,4,20000,mae,4.268081,1.5145,4.7632,16,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,4,20000,r2,0.928534,1.5145,4.7632,16,"drifts=28 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,5,20000,rmse,12.841756,2.1158,6.1290,16,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,5,20000,mae,3.629871,2.1158,6.1290,16,"drifts=20 chosen=(250, 1)"
+hyperplane,hyperplane,AMS,rustystream,5,20000,r2,0.947276,2.1158,6.1290,16,"drifts=20 chosen=(250, 1)"

@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/fugaxml", "crates/fugaxml-py"]
+default-members = ["crates/fugaxml", "crates/fugaxml-py"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+rust-version = "1.80"
+repository = "https://github.com/joseEnrique/fugaxml"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 1
+
+[profile.bench]
+inherits = "release"

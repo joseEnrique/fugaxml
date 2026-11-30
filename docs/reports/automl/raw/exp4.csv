@@ -1,0 +1,51 @@
+experiment,stream,method,library,seed,instances,accuracy,wall_s,cpu_s,n_jobs,note
+exp4,sea_drift,AutoClass,rustystream,0,8000,86.9500,4.9991,4.9987,1,
+exp4,sea_drift,AutoClass,rustystream,1,8000,86.8750,5.0147,5.0142,1,
+exp4,sea_drift,AutoClass,rustystream,2,8000,86.9875,5.3219,5.3214,1,
+exp4,sea_drift,AutoClass,rustystream,3,8000,87.0000,4.4997,4.4993,1,
+exp4,sea_drift,AutoClass,rustystream,4,8000,86.9500,4.6484,4.6480,1,
+exp4,sea_drift,SuccessiveHalving,rustystream,,8000,86.2500,0.4898,0.4898,1,
+exp4,sea_drift,Bandit,rustystream,1,8000,85.7125,0.2017,0.2017,1,
+exp4,sea_drift,Bandit,rustystream,2,8000,85.2375,0.1966,0.1966,1,
+exp4,sea_drift,Bandit,rustystream,3,8000,85.1375,0.1959,0.1959,1,
+exp4,sea_drift,Bandit,rustystream,4,8000,85.5875,0.1978,0.1977,1,
+exp4,sea_drift,Bandit,rustystream,5,8000,85.4125,0.1938,0.1937,1,
+exp4,sea_drift,HoeffdingTree,rustystream,,8000,85.2125,0.0014,0.0014,1,
+exp4,sea_drift,KNN,rustystream,,8000,84.3625,0.1439,0.1439,1,
+exp4,sea_drift,AdaptiveRandomForest,rustystream,,8000,86.7625,0.4893,0.4892,1,
+exp4,sea_drift,HoeffdingAdaptiveTree,rustystream,,8000,84.9750,0.0042,0.0042,1,
+exp4,sea_drift,LeveragingBagging,rustystream,,8000,86.5750,0.3695,0.3694,1,
+exp4,sea_drift,StreamingRandomPatches,rustystream,,8000,86.6375,0.4432,0.4432,1,
+exp4,sea_drift,AutoClass,capymoa,run0,8000,87.0375,23.8746,36.6549,1,seed ignored by MOA
+exp4,sea_drift,AutoClass,capymoa,run1,8000,86.9125,22.5784,27.1053,1,seed ignored by MOA
+exp4,sea_drift,AutoClass,capymoa,run2,8000,87.0500,27.1583,32.1575,1,seed ignored by MOA
+exp4,sea_drift,AutoClass,capymoa,run3,8000,87.0250,24.3731,28.8386,1,seed ignored by MOA
+exp4,sea_drift,AutoClass,capymoa,run4,8000,87.0125,24.5358,29.6570,1,seed ignored by MOA
+exp4,sea_drift,SuccessiveHalving,capymoa,,8000,86.7750,54.5006,55.0266,1,
+exp4,sea_drift,Bandit,capymoa,run1,8000,85.0250,22.2029,22.2567,1,seed ignored (global random)
+exp4,sea_drift,Bandit,capymoa,run2,8000,85.3250,22.4200,22.5002,1,seed ignored (global random)
+exp4,sea_drift,Bandit,capymoa,run3,8000,83.8000,22.7229,22.8197,1,seed ignored (global random)
+exp4,sea_drift,Bandit,capymoa,run4,8000,84.1125,22.1326,22.1864,1,seed ignored (global random)
+exp4,sea_drift,Bandit,capymoa,run5,8000,85.2750,22.4979,22.5443,1,seed ignored (global random)
+exp4,sea_drift,HoeffdingTree,capymoa,,8000,85.0875,0.0233,0.0234,1,
+exp4,sea_drift,KNN,capymoa,,8000,84.3625,0.3296,0.3300,1,
+exp4,sea_drift,AdaptiveRandomForest,capymoa,,8000,86.9125,3.9175,4.4483,1,
+exp4,sea_drift,HoeffdingAdaptiveTree,capymoa,,8000,84.8000,0.0306,0.0306,1,
+exp4,sea_drift,LeveragingBagging,capymoa,,8000,86.3750,1.5350,1.6803,1,
+exp4,sea_drift,StreamingRandomPatches,capymoa,,8000,86.6375,4.1596,4.9958,1,
+exp4,sea_drift,AutoClass,rustystream,0,8000,86.9500,2.2400,6.2540,16,
+exp4,sea_drift,AutoClass,rustystream,1,8000,86.8750,1.9839,5.9405,16,
+exp4,sea_drift,AutoClass,rustystream,2,8000,86.9875,2.5005,7.1901,16,
+exp4,sea_drift,AutoClass,rustystream,3,8000,87.0000,1.7568,5.4794,16,
+exp4,sea_drift,AutoClass,rustystream,4,8000,86.9500,1.9845,5.9597,16,
+exp4,sea_drift,SuccessiveHalving,rustystream,,8000,86.2500,0.2935,0.5231,16,
+exp4,sea_drift,SuccessiveHalving_baseseeds,rustystream,1,8000,86.2500,0.4804,0.8993,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,rustystream,2,8000,86.4625,0.4742,0.4742,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,rustystream,3,8000,85.4625,0.2402,0.2402,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,rustystream,4,8000,86.3625,0.4744,0.4744,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,rustystream,5,8000,86.6250,0.5790,0.5790,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,capymoa,1,8000,86.7875,60.2107,64.4245,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,capymoa,2,8000,86.6750,59.7704,60.9917,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,capymoa,3,8000,86.8000,59.8968,61.3809,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,capymoa,4,8000,86.3000,54.0189,54.4367,1,random_seed of the ARF/LB/SRP candidates
+exp4,sea_drift,SuccessiveHalving_baseseeds,capymoa,5,8000,86.7750,58.1817,58.7115,1,random_seed of the ARF/LB/SRP candidates

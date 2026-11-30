@@ -1,0 +1,1068 @@
+elec20k_ht75 rustystream AutoClass seed=0 acc=89.180 wall=0.160s 
+elec20k_ht75 rustystream AutoClass seed=1 acc=89.520 wall=0.157s 
+elec20k_ht75 rustystream AutoClass seed=2 acc=89.475 wall=0.146s 
+elec20k_ht75 rustystream AutoClass seed=3 acc=89.450 wall=0.145s 
+elec20k_ht75 rustystream AutoClass seed=4 acc=89.190 wall=0.157s 
+elec20k_ht75 rustystream SuccessiveHalving seed= acc=88.245 wall=0.016s 
+elec20k_ht75 rustystream Bandit seed=1 acc=87.505 wall=0.013s 
+elec20k_ht75 rustystream Bandit seed=2 acc=87.030 wall=0.014s 
+elec20k_ht75 rustystream Bandit seed=3 acc=87.450 wall=0.053s 
+elec20k_ht75 rustystream Bandit seed=4 acc=87.635 wall=0.023s 
+elec20k_ht75 rustystream Bandit seed=5 acc=86.995 wall=0.025s 
+elec20k_ht75 rustystream AMS seed= acc=89.795 wall=0.673s deterministic
+elec20k_ht75 rustystream AMS_reset2 seed= acc=90.220 wall=0.603s deterministic
+elec20k_ht75 rustystream AMS_nodrift seed= acc=89.795 wall=0.634s deterministic
+elec20k_ht75 rustystream AMS_w1000_m1 seed= acc=88.145 wall=0.426s deterministic
+elec20k_ht75 rustystream AMS_w500_m3 seed= acc=89.425 wall=0.462s deterministic
+elec20k_ht75 rustystream single:HT(g=50,c=0.001,t=0.05) seed= acc=85.405 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.001,t=0.1) seed= acc=86.515 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.001,t=0.2) seed= acc=87.685 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.01,t=0.05) seed= acc=85.370 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.01,t=0.1) seed= acc=86.575 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.01,t=0.2) seed= acc=88.060 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.05,t=0.05) seed= acc=85.895 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.05,t=0.1) seed= acc=87.455 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.05,t=0.2) seed= acc=88.255 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.1,t=0.05) seed= acc=86.830 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.1,t=0.1) seed= acc=87.480 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.1,t=0.2) seed= acc=88.255 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.2,t=0.05) seed= acc=87.255 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.2,t=0.1) seed= acc=87.815 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=50,c=0.2,t=0.2) seed= acc=88.255 wall=0.007s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.001,t=0.05) seed= acc=85.700 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.001,t=0.1) seed= acc=86.335 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.001,t=0.2) seed= acc=87.805 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.01,t=0.05) seed= acc=85.490 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.01,t=0.1) seed= acc=87.095 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.01,t=0.2) seed= acc=87.805 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.05,t=0.05) seed= acc=86.000 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.05,t=0.1) seed= acc=87.465 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.05,t=0.2) seed= acc=87.805 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.1,t=0.05) seed= acc=86.120 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.1,t=0.1) seed= acc=87.515 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.1,t=0.2) seed= acc=87.805 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.2,t=0.05) seed= acc=86.820 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.2,t=0.1) seed= acc=87.805 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=100,c=0.2,t=0.2) seed= acc=87.805 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.001,t=0.05) seed= acc=85.925 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.001,t=0.1) seed= acc=85.540 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.001,t=0.2) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.01,t=0.05) seed= acc=85.925 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.01,t=0.1) seed= acc=85.900 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.01,t=0.2) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.05,t=0.05) seed= acc=85.585 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.05,t=0.1) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.05,t=0.2) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.1,t=0.05) seed= acc=85.930 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.1,t=0.1) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.1,t=0.2) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.2,t=0.05) seed= acc=85.735 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.2,t=0.1) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=200,c=0.2,t=0.2) seed= acc=86.040 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.001,t=0.05) seed= acc=85.730 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.001,t=0.1) seed= acc=85.485 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.001,t=0.2) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.01,t=0.05) seed= acc=85.480 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.01,t=0.1) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.01,t=0.2) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.05,t=0.05) seed= acc=85.190 wall=0.006s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.05,t=0.1) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.05,t=0.2) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.1,t=0.05) seed= acc=86.440 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.1,t=0.1) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.1,t=0.2) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.2,t=0.05) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.2,t=0.1) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=300,c=0.2,t=0.2) seed= acc=86.395 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.001,t=0.05) seed= acc=85.455 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.001,t=0.1) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.001,t=0.2) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.01,t=0.05) seed= acc=85.035 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.01,t=0.1) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.01,t=0.2) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.05,t=0.05) seed= acc=85.315 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.05,t=0.1) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.05,t=0.2) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.1,t=0.05) seed= acc=85.435 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.1,t=0.1) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.1,t=0.2) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.2,t=0.05) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.2,t=0.1) seed= acc=85.975 wall=0.005s default seed
+elec20k_ht75 rustystream single:HT(g=400,c=0.2,t=0.2) seed= acc=85.975 wall=0.005s default seed
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+elec20k_ht75 rustystream AutoClass seed=0 acc=89.180 wall=0.085s 
+elec20k_ht75 rustystream AutoClass seed=1 acc=89.520 wall=0.112s 
+elec20k_ht75 rustystream AutoClass seed=2 acc=89.475 wall=0.111s 
+elec20k_ht75 rustystream AutoClass seed=3 acc=89.450 wall=0.088s 
+elec20k_ht75 rustystream AutoClass seed=4 acc=89.190 wall=0.092s 
+elec20k_ht75 rustystream SuccessiveHalving seed= acc=88.245 wall=0.012s 
+elec20k_ht75 rustystream AMS seed= acc=89.795 wall=0.290s deterministic
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+Warning: no rustystream implementation of moa.classifiers.lazy.kNNwithPAWandADWIN; it is not used
+elec8k_mixed14 rustystream AutoClass seed=0 acc=91.538 wall=6.916s 
+elec8k_mixed14 rustystream AutoClass seed=1 acc=91.475 wall=6.235s 
+elec8k_mixed14 rustystream AutoClass seed=2 acc=91.412 wall=6.294s 
+elec8k_mixed14 rustystream AutoClass seed=3 acc=91.675 wall=5.926s 
+elec8k_mixed14 rustystream AutoClass seed=4 acc=91.412 wall=6.049s 
+elec8k_mixed14 rustystream SuccessiveHalving seed= acc=91.725 wall=0.922s 
+elec8k_mixed14 rustystream Bandit seed=1 acc=90.425 wall=1.097s 
+elec8k_mixed14 rustystream Bandit seed=2 acc=90.212 wall=0.614s 
+elec8k_mixed14 rustystream Bandit seed=3 acc=90.338 wall=0.702s 
+elec8k_mixed14 rustystream Bandit seed=4 acc=89.950 wall=0.614s 
+elec8k_mixed14 rustystream Bandit seed=5 acc=90.525 wall=0.512s 
+elec8k_mixed14 rustystream SuccessiveHalving_bs seed=1 acc=91.525 wall=1.037s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream SuccessiveHalving_bs seed=2 acc=91.525 wall=0.791s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream SuccessiveHalving_bs seed=3 acc=91.388 wall=0.918s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream SuccessiveHalving_bs seed=4 acc=91.450 wall=0.889s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream SuccessiveHalving_bs seed=5 acc=91.388 wall=0.982s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS seed= acc=91.888 wall=3.259s default candidate seeds
+elec8k_mixed14 rustystream AMS_bs seed=1 acc=91.850 wall=3.007s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=2 acc=91.963 wall=3.216s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=3 acc=92.150 wall=2.852s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=4 acc=91.787 wall=2.914s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=5 acc=91.963 wall=3.187s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_reset2 seed= acc=92.025 wall=3.030s default candidate seeds
+elec8k_mixed14 rustystream AMS_reset2_bs seed=1 acc=91.963 wall=2.879s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_reset2_bs seed=2 acc=92.112 wall=3.192s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_reset2_bs seed=3 acc=92.112 wall=2.977s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_reset2_bs seed=4 acc=91.987 wall=3.092s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_reset2_bs seed=5 acc=91.963 wall=3.641s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_nodrift seed= acc=91.900 wall=3.418s default candidate seeds
+elec8k_mixed14 rustystream AMS_nodrift_bs seed=1 acc=91.862 wall=3.250s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_nodrift_bs seed=2 acc=91.950 wall=3.634s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_nodrift_bs seed=3 acc=92.125 wall=3.377s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_nodrift_bs seed=4 acc=91.787 wall=3.281s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_nodrift_bs seed=5 acc=91.963 wall=3.747s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w1000_m1 seed= acc=91.588 wall=3.432s default candidate seeds
+elec8k_mixed14 rustystream AMS_w1000_m1_bs seed=1 acc=91.675 wall=3.209s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w1000_m1_bs seed=2 acc=91.475 wall=3.813s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w1000_m1_bs seed=3 acc=91.575 wall=4.496s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w1000_m1_bs seed=4 acc=91.400 wall=4.287s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w1000_m1_bs seed=5 acc=91.412 wall=3.202s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w500_m3 seed= acc=91.663 wall=3.325s default candidate seeds
+elec8k_mixed14 rustystream AMS_w500_m3_bs seed=1 acc=91.750 wall=3.778s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w500_m3_bs seed=2 acc=91.875 wall=3.104s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w500_m3_bs seed=3 acc=91.975 wall=3.173s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w500_m3_bs seed=4 acc=91.712 wall=3.321s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_w500_m3_bs seed=5 acc=91.812 wall=3.114s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream single:HT(g=100,c=0.001) seed= acc=86.062 wall=0.002s default seed
+elec8k_mixed14 rustystream single:HT(g=100,c=0.01) seed= acc=85.612 wall=0.002s default seed
+elec8k_mixed14 rustystream single:HT(g=200,c=0.001) seed= acc=86.612 wall=0.002s default seed
+elec8k_mixed14 rustystream single:HT(g=200,c=0.01) seed= acc=86.887 wall=0.002s default seed
+elec8k_mixed14 rustystream single:KNN(k=3) seed= acc=84.775 wall=0.227s default seed
+elec8k_mixed14 rustystream single:KNN(k=5) seed= acc=82.812 wall=0.247s default seed
+elec8k_mixed14 rustystream single:ARF(60) seed= acc=91.300 wall=0.344s default seed
+elec8k_mixed14 rustystream single_bs:ARF(60) seed=1 acc=91.300 wall=0.363s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(60) seed=2 acc=91.600 wall=0.332s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(60) seed=3 acc=91.338 wall=0.386s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(60) seed=4 acc=91.475 wall=0.363s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(60) seed=5 acc=91.275 wall=0.362s random_seed of the candidate
+elec8k_mixed14 rustystream single:ARF(80) seed= acc=91.350 wall=0.462s default seed
+elec8k_mixed14 rustystream single_bs:ARF(80) seed=1 acc=91.350 wall=0.521s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(80) seed=2 acc=91.538 wall=0.719s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(80) seed=3 acc=91.412 wall=0.468s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(80) seed=4 acc=91.525 wall=0.465s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:ARF(80) seed=5 acc=91.362 wall=0.457s random_seed of the candidate
+elec8k_mixed14 rustystream single:HAT(g=100) seed= acc=88.263 wall=0.012s default seed
+elec8k_mixed14 rustystream single:HAT(g=200) seed= acc=88.050 wall=0.010s default seed
+elec8k_mixed14 rustystream single:LB(60) seed= acc=90.725 wall=0.343s default seed
+elec8k_mixed14 rustystream single_bs:LB(60) seed=1 acc=90.725 wall=0.329s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(60) seed=2 acc=90.738 wall=0.327s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(60) seed=3 acc=90.612 wall=0.328s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(60) seed=4 acc=90.738 wall=0.377s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(60) seed=5 acc=90.612 wall=0.471s random_seed of the candidate
+elec8k_mixed14 rustystream single:LB(80) seed= acc=90.438 wall=0.452s default seed
+elec8k_mixed14 rustystream single_bs:LB(80) seed=1 acc=90.438 wall=0.495s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(80) seed=2 acc=90.612 wall=0.460s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(80) seed=3 acc=90.512 wall=0.467s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(80) seed=4 acc=90.625 wall=0.448s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:LB(80) seed=5 acc=90.538 wall=0.435s random_seed of the candidate
+elec8k_mixed14 rustystream single:SRP(60) seed= acc=91.650 wall=0.358s default seed
+elec8k_mixed14 rustystream single_bs:SRP(60) seed=1 acc=91.463 wall=0.327s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(60) seed=2 acc=91.538 wall=0.337s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(60) seed=3 acc=91.475 wall=0.614s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(60) seed=4 acc=91.362 wall=0.398s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(60) seed=5 acc=91.450 wall=0.375s random_seed of the candidate
+elec8k_mixed14 rustystream single:SRP(80) seed= acc=91.800 wall=0.460s default seed
+elec8k_mixed14 rustystream single_bs:SRP(80) seed=1 acc=91.562 wall=0.468s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(80) seed=2 acc=91.562 wall=0.515s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(80) seed=3 acc=91.588 wall=0.489s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(80) seed=4 acc=91.475 wall=0.489s random_seed of the candidate
+elec8k_mixed14 rustystream single_bs:SRP(80) seed=5 acc=91.438 wall=0.571s random_seed of the candidate
+elec8k_mixed14 rustystream AutoClass seed=0 acc=91.538 wall=3.233s 
+elec8k_mixed14 rustystream AutoClass seed=1 acc=91.475 wall=3.156s 
+elec8k_mixed14 rustystream AutoClass seed=2 acc=91.412 wall=3.162s 
+elec8k_mixed14 rustystream AutoClass seed=3 acc=91.675 wall=2.634s 
+elec8k_mixed14 rustystream AutoClass seed=4 acc=91.412 wall=3.167s 
+elec8k_mixed14 rustystream SuccessiveHalving seed= acc=91.725 wall=0.527s 
+elec8k_mixed14 rustystream AMS seed= acc=91.888 wall=0.746s default candidate seeds
+elec8k_mixed14 rustystream AMS_bs seed=1 acc=91.850 wall=0.760s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=2 acc=91.963 wall=0.766s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=3 acc=92.150 wall=0.926s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=4 acc=91.787 wall=0.758s random_seed of the ARF/LB/SRP candidates
+elec8k_mixed14 rustystream AMS_bs seed=5 acc=91.963 wall=0.797s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AutoClass seed=0 acc=86.950 wall=5.531s 
+sea_mixed14 rustystream AutoClass seed=1 acc=86.875 wall=5.338s 
+sea_mixed14 rustystream AutoClass seed=2 acc=86.987 wall=5.528s 
+sea_mixed14 rustystream AutoClass seed=3 acc=87.000 wall=4.996s 
+sea_mixed14 rustystream AutoClass seed=4 acc=86.950 wall=4.542s 
+sea_mixed14 rustystream SuccessiveHalving seed= acc=86.250 wall=0.508s 
+sea_mixed14 rustystream Bandit seed=1 acc=85.713 wall=0.200s 
+sea_mixed14 rustystream Bandit seed=2 acc=85.237 wall=0.204s 
+sea_mixed14 rustystream Bandit seed=3 acc=85.138 wall=0.200s 
+sea_mixed14 rustystream Bandit seed=4 acc=85.588 wall=0.402s 
+sea_mixed14 rustystream Bandit seed=5 acc=85.413 wall=0.389s 
+sea_mixed14 rustystream SuccessiveHalving_bs seed=1 acc=86.250 wall=0.510s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream SuccessiveHalving_bs seed=2 acc=86.462 wall=0.509s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream SuccessiveHalving_bs seed=3 acc=85.462 wall=0.256s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream SuccessiveHalving_bs seed=4 acc=86.362 wall=0.514s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream SuccessiveHalving_bs seed=5 acc=86.625 wall=0.621s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS seed= acc=86.862 wall=2.198s default candidate seeds
+sea_mixed14 rustystream AMS_bs seed=1 acc=86.862 wall=2.089s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=2 acc=87.013 wall=2.330s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=3 acc=87.087 wall=2.155s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=4 acc=86.987 wall=2.053s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=5 acc=86.962 wall=2.434s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_reset2 seed= acc=86.862 wall=2.059s default candidate seeds
+sea_mixed14 rustystream AMS_reset2_bs seed=1 acc=86.862 wall=2.165s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_reset2_bs seed=2 acc=87.013 wall=2.005s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_reset2_bs seed=3 acc=87.087 wall=2.364s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_reset2_bs seed=4 acc=86.987 wall=2.256s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_reset2_bs seed=5 acc=86.962 wall=2.116s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_nodrift seed= acc=86.862 wall=2.355s default candidate seeds
+sea_mixed14 rustystream AMS_nodrift_bs seed=1 acc=86.862 wall=2.186s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_nodrift_bs seed=2 acc=87.013 wall=2.285s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_nodrift_bs seed=3 acc=87.087 wall=2.178s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_nodrift_bs seed=4 acc=86.987 wall=2.493s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_nodrift_bs seed=5 acc=86.962 wall=2.141s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w1000_m1 seed= acc=86.600 wall=2.234s default candidate seeds
+sea_mixed14 rustystream AMS_w1000_m1_bs seed=1 acc=86.550 wall=2.124s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w1000_m1_bs seed=2 acc=86.662 wall=2.486s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w1000_m1_bs seed=3 acc=86.825 wall=2.168s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w1000_m1_bs seed=4 acc=86.775 wall=2.048s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w1000_m1_bs seed=5 acc=86.625 wall=2.250s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w500_m3 seed= acc=86.925 wall=2.244s default candidate seeds
+sea_mixed14 rustystream AMS_w500_m3_bs seed=1 acc=86.875 wall=2.170s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w500_m3_bs seed=2 acc=86.925 wall=2.097s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w500_m3_bs seed=3 acc=87.087 wall=2.444s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w500_m3_bs seed=4 acc=87.175 wall=2.019s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_w500_m3_bs seed=5 acc=87.037 wall=2.145s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream single:HT(g=100,c=0.001) seed= acc=85.300 wall=0.002s default seed
+sea_mixed14 rustystream single:HT(g=100,c=0.01) seed= acc=85.525 wall=0.002s default seed
+sea_mixed14 rustystream single:HT(g=200,c=0.001) seed= acc=85.213 wall=0.002s default seed
+sea_mixed14 rustystream single:HT(g=200,c=0.01) seed= acc=85.375 wall=0.002s default seed
+sea_mixed14 rustystream single:KNN(k=3) seed= acc=84.362 wall=0.119s default seed
+sea_mixed14 rustystream single:KNN(k=5) seed= acc=85.713 wall=0.119s default seed
+sea_mixed14 rustystream single:ARF(60) seed= acc=86.713 wall=0.259s default seed
+sea_mixed14 rustystream single_bs:ARF(60) seed=1 acc=86.713 wall=0.264s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(60) seed=2 acc=86.737 wall=0.261s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(60) seed=3 acc=86.825 wall=0.266s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(60) seed=4 acc=86.787 wall=0.263s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(60) seed=5 acc=86.850 wall=0.265s random_seed of the candidate
+sea_mixed14 rustystream single:ARF(80) seed= acc=86.688 wall=0.358s default seed
+sea_mixed14 rustystream single_bs:ARF(80) seed=1 acc=86.688 wall=0.586s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(80) seed=2 acc=86.775 wall=0.463s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(80) seed=3 acc=86.950 wall=0.356s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(80) seed=4 acc=86.812 wall=0.355s random_seed of the candidate
+sea_mixed14 rustystream single_bs:ARF(80) seed=5 acc=86.700 wall=0.357s random_seed of the candidate
+sea_mixed14 rustystream single:HAT(g=100) seed= acc=85.413 wall=0.005s default seed
+sea_mixed14 rustystream single:HAT(g=200) seed= acc=84.975 wall=0.004s default seed
+sea_mixed14 rustystream single:LB(60) seed= acc=86.537 wall=0.222s default seed
+sea_mixed14 rustystream single_bs:LB(60) seed=1 acc=86.537 wall=0.214s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(60) seed=2 acc=86.638 wall=0.214s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(60) seed=3 acc=86.550 wall=0.219s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(60) seed=4 acc=86.612 wall=0.217s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(60) seed=5 acc=86.500 wall=0.227s random_seed of the candidate
+sea_mixed14 rustystream single:LB(80) seed= acc=86.525 wall=0.294s default seed
+sea_mixed14 rustystream single_bs:LB(80) seed=1 acc=86.525 wall=0.442s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(80) seed=2 acc=86.700 wall=0.295s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(80) seed=3 acc=86.525 wall=0.295s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(80) seed=4 acc=86.625 wall=0.306s random_seed of the candidate
+sea_mixed14 rustystream single_bs:LB(80) seed=5 acc=86.525 wall=0.318s random_seed of the candidate
+sea_mixed14 rustystream single:SRP(60) seed= acc=86.537 wall=0.268s default seed
+sea_mixed14 rustystream single_bs:SRP(60) seed=1 acc=86.525 wall=0.266s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(60) seed=2 acc=86.750 wall=0.266s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(60) seed=3 acc=86.587 wall=0.262s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(60) seed=4 acc=86.462 wall=0.257s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(60) seed=5 acc=86.513 wall=0.261s random_seed of the candidate
+sea_mixed14 rustystream single:SRP(80) seed= acc=86.662 wall=0.356s default seed
+sea_mixed14 rustystream single_bs:SRP(80) seed=1 acc=86.475 wall=0.353s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(80) seed=2 acc=86.600 wall=0.359s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(80) seed=3 acc=86.612 wall=0.649s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(80) seed=4 acc=86.438 wall=0.389s random_seed of the candidate
+sea_mixed14 rustystream single_bs:SRP(80) seed=5 acc=86.562 wall=0.357s random_seed of the candidate
+sea_mixed14 rustystream AutoClass seed=0 acc=86.950 wall=2.400s 
+sea_mixed14 rustystream AutoClass seed=1 acc=86.875 wall=2.242s 
+sea_mixed14 rustystream AutoClass seed=2 acc=86.987 wall=2.768s 
+sea_mixed14 rustystream AutoClass seed=3 acc=87.000 wall=1.935s 
+sea_mixed14 rustystream AutoClass seed=4 acc=86.950 wall=2.137s 
+sea_mixed14 rustystream SuccessiveHalving seed= acc=86.250 wall=0.347s 
+sea_mixed14 rustystream AMS seed= acc=86.862 wall=0.580s default candidate seeds
+sea_mixed14 rustystream AMS_bs seed=1 acc=86.862 wall=0.576s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=2 acc=87.013 wall=0.563s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=3 acc=87.087 wall=0.562s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=4 acc=86.987 wall=0.556s random_seed of the ARF/LB/SRP candidates
+sea_mixed14 rustystream AMS_bs seed=5 acc=86.962 wall=0.554s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AutoClass seed=0 acc=90.710 wall=35.915s 
+agrawal_mixed14 rustystream AutoClass seed=1 acc=89.965 wall=31.748s 
+agrawal_mixed14 rustystream AutoClass seed=2 acc=91.635 wall=28.766s 
+agrawal_mixed14 rustystream AutoClass seed=3 acc=90.502 wall=39.016s 
+agrawal_mixed14 rustystream AutoClass seed=4 acc=90.320 wall=38.009s 
+agrawal_mixed14 rustystream SuccessiveHalving seed= acc=90.475 wall=1.149s 
+agrawal_mixed14 rustystream Bandit seed=1 acc=87.508 wall=1.077s 
+agrawal_mixed14 rustystream Bandit seed=2 acc=85.667 wall=0.709s 
+agrawal_mixed14 rustystream Bandit seed=3 acc=73.067 wall=0.676s 
+agrawal_mixed14 rustystream Bandit seed=4 acc=88.625 wall=0.702s 
+agrawal_mixed14 rustystream Bandit seed=5 acc=82.195 wall=0.660s 
+agrawal_mixed14 rustystream SuccessiveHalving_bs seed=1 acc=90.475 wall=1.350s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream SuccessiveHalving_bs seed=2 acc=90.475 wall=1.147s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream SuccessiveHalving_bs seed=3 acc=90.475 wall=1.124s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream SuccessiveHalving_bs seed=4 acc=90.475 wall=1.526s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream SuccessiveHalving_bs seed=5 acc=90.475 wall=1.128s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS seed= acc=90.975 wall=23.843s default candidate seeds
+agrawal_mixed14 rustystream AMS_bs seed=1 acc=91.412 wall=22.919s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=2 acc=91.802 wall=23.881s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=3 acc=91.525 wall=23.692s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=4 acc=91.612 wall=22.792s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=5 acc=91.443 wall=22.533s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_reset2 seed= acc=91.020 wall=22.647s default candidate seeds
+agrawal_mixed14 rustystream AMS_reset2_bs seed=1 acc=91.422 wall=22.754s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_reset2_bs seed=2 acc=91.858 wall=22.819s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_reset2_bs seed=3 acc=91.665 wall=22.677s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_reset2_bs seed=4 acc=91.657 wall=22.680s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_reset2_bs seed=5 acc=91.463 wall=22.487s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_nodrift seed= acc=90.953 wall=23.119s default candidate seeds
+agrawal_mixed14 rustystream AMS_nodrift_bs seed=1 acc=91.370 wall=22.763s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_nodrift_bs seed=2 acc=91.820 wall=22.760s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_nodrift_bs seed=3 acc=91.530 wall=22.769s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_nodrift_bs seed=4 acc=91.582 wall=22.752s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_nodrift_bs seed=5 acc=91.385 wall=22.914s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w1000_m1 seed= acc=90.597 wall=22.571s default candidate seeds
+agrawal_mixed14 rustystream AMS_w1000_m1_bs seed=1 acc=90.875 wall=22.354s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w1000_m1_bs seed=2 acc=91.722 wall=22.599s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w1000_m1_bs seed=3 acc=90.697 wall=22.719s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w1000_m1_bs seed=4 acc=90.870 wall=22.585s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w1000_m1_bs seed=5 acc=90.943 wall=22.273s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w500_m3 seed= acc=90.550 wall=22.755s default candidate seeds
+agrawal_mixed14 rustystream AMS_w500_m3_bs seed=1 acc=91.248 wall=22.510s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w500_m3_bs seed=2 acc=91.705 wall=22.577s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w500_m3_bs seed=3 acc=91.453 wall=22.686s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w500_m3_bs seed=4 acc=91.502 wall=22.489s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_w500_m3_bs seed=5 acc=91.333 wall=22.532s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream single:HT(g=100,c=0.001) seed= acc=76.170 wall=0.015s default seed
+agrawal_mixed14 rustystream single:HT(g=100,c=0.01) seed= acc=81.005 wall=0.015s default seed
+agrawal_mixed14 rustystream single:HT(g=200,c=0.001) seed= acc=78.935 wall=0.013s default seed
+agrawal_mixed14 rustystream single:HT(g=200,c=0.01) seed= acc=75.902 wall=0.013s default seed
+agrawal_mixed14 rustystream single:KNN(k=3) seed= acc=67.140 wall=1.192s default seed
+agrawal_mixed14 rustystream single:KNN(k=5) seed= acc=66.748 wall=1.135s default seed
+agrawal_mixed14 rustystream single:ARF(60) seed= acc=75.460 wall=3.215s default seed
+agrawal_mixed14 rustystream single_bs:ARF(60) seed=1 acc=75.460 wall=3.052s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(60) seed=2 acc=76.985 wall=2.844s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(60) seed=3 acc=76.373 wall=3.195s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(60) seed=4 acc=77.590 wall=3.002s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(60) seed=5 acc=75.995 wall=3.181s random_seed of the candidate
+agrawal_mixed14 rustystream single:ARF(80) seed= acc=75.627 wall=4.026s default seed
+agrawal_mixed14 rustystream single_bs:ARF(80) seed=1 acc=75.627 wall=4.222s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(80) seed=2 acc=76.725 wall=3.932s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(80) seed=3 acc=76.032 wall=4.138s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(80) seed=4 acc=77.640 wall=3.915s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:ARF(80) seed=5 acc=76.400 wall=4.135s random_seed of the candidate
+agrawal_mixed14 rustystream single:HAT(g=100) seed= acc=86.763 wall=0.047s default seed
+agrawal_mixed14 rustystream single:HAT(g=200) seed= acc=90.487 wall=0.045s default seed
+agrawal_mixed14 rustystream single:LB(60) seed= acc=80.802 wall=2.611s default seed
+agrawal_mixed14 rustystream single_bs:LB(60) seed=1 acc=80.802 wall=2.349s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(60) seed=2 acc=82.002 wall=2.979s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(60) seed=3 acc=80.297 wall=2.707s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(60) seed=4 acc=82.315 wall=2.420s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(60) seed=5 acc=81.938 wall=2.939s random_seed of the candidate
+agrawal_mixed14 rustystream single:LB(80) seed= acc=82.337 wall=3.719s default seed
+agrawal_mixed14 rustystream single_bs:LB(80) seed=1 acc=82.337 wall=4.130s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(80) seed=2 acc=81.407 wall=3.777s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(80) seed=3 acc=81.588 wall=3.996s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(80) seed=4 acc=81.195 wall=3.656s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:LB(80) seed=5 acc=81.595 wall=3.920s random_seed of the candidate
+agrawal_mixed14 rustystream single:SRP(60) seed= acc=84.953 wall=2.654s default seed
+agrawal_mixed14 rustystream single_bs:SRP(60) seed=1 acc=88.672 wall=2.410s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(60) seed=2 acc=91.382 wall=2.712s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(60) seed=3 acc=89.618 wall=2.591s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(60) seed=4 acc=89.038 wall=2.370s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(60) seed=5 acc=88.192 wall=2.823s random_seed of the candidate
+agrawal_mixed14 rustystream single:SRP(80) seed= acc=85.377 wall=3.443s default seed
+agrawal_mixed14 rustystream single_bs:SRP(80) seed=1 acc=88.648 wall=3.547s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(80) seed=2 acc=90.690 wall=3.341s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(80) seed=3 acc=89.500 wall=3.240s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(80) seed=4 acc=89.412 wall=3.546s random_seed of the candidate
+agrawal_mixed14 rustystream single_bs:SRP(80) seed=5 acc=88.787 wall=3.366s random_seed of the candidate
+agrawal_mixed14 rustystream AutoClass seed=0 acc=90.710 wall=15.288s 
+agrawal_mixed14 rustystream AutoClass seed=1 acc=89.965 wall=13.997s 
+agrawal_mixed14 rustystream AutoClass seed=2 acc=91.635 wall=12.679s 
+agrawal_mixed14 rustystream AutoClass seed=3 acc=90.502 wall=16.439s 
+agrawal_mixed14 rustystream AutoClass seed=4 acc=90.320 wall=16.705s 
+agrawal_mixed14 rustystream SuccessiveHalving seed= acc=90.475 wall=0.480s 
+agrawal_mixed14 rustystream AMS seed= acc=90.975 wall=5.814s default candidate seeds
+agrawal_mixed14 rustystream AMS_bs seed=1 acc=91.412 wall=5.624s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=2 acc=91.802 wall=6.355s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=3 acc=91.525 wall=6.042s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=4 acc=91.612 wall=5.744s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 rustystream AMS_bs seed=5 acc=91.443 wall=6.094s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AutoClass seed=0 acc=90.300 wall=15.752s 
+rbf_mixed14 rustystream AutoClass seed=1 acc=90.113 wall=18.666s 
+rbf_mixed14 rustystream AutoClass seed=2 acc=90.260 wall=18.316s 
+rbf_mixed14 rustystream AutoClass seed=3 acc=90.713 wall=18.207s 
+rbf_mixed14 rustystream AutoClass seed=4 acc=90.213 wall=16.602s 
+rbf_mixed14 rustystream SuccessiveHalving seed= acc=92.013 wall=2.749s 
+rbf_mixed14 rustystream Bandit seed=1 acc=91.373 wall=0.847s 
+rbf_mixed14 rustystream Bandit seed=2 acc=91.260 wall=0.844s 
+rbf_mixed14 rustystream Bandit seed=3 acc=91.393 wall=0.802s 
+rbf_mixed14 rustystream Bandit seed=4 acc=91.480 wall=0.920s 
+rbf_mixed14 rustystream Bandit seed=5 acc=91.400 wall=0.809s 
+rbf_mixed14 rustystream SuccessiveHalving_bs seed=1 acc=92.007 wall=2.517s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream SuccessiveHalving_bs seed=2 acc=92.013 wall=2.643s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream SuccessiveHalving_bs seed=3 acc=92.007 wall=2.641s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream SuccessiveHalving_bs seed=4 acc=92.007 wall=2.390s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream SuccessiveHalving_bs seed=5 acc=92.013 wall=2.657s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS seed= acc=91.933 wall=9.269s default candidate seeds
+rbf_mixed14 rustystream AMS_bs seed=1 acc=91.893 wall=9.247s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=2 acc=91.940 wall=9.075s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=3 acc=91.887 wall=9.586s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=4 acc=91.960 wall=10.065s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=5 acc=91.880 wall=9.644s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_reset2 seed= acc=91.933 wall=9.364s default candidate seeds
+rbf_mixed14 rustystream AMS_reset2_bs seed=1 acc=91.893 wall=9.380s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_reset2_bs seed=2 acc=91.940 wall=9.643s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_reset2_bs seed=3 acc=91.887 wall=9.429s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_reset2_bs seed=4 acc=91.973 wall=9.490s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_reset2_bs seed=5 acc=91.880 wall=9.360s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_nodrift seed= acc=91.880 wall=9.333s default candidate seeds
+rbf_mixed14 rustystream AMS_nodrift_bs seed=1 acc=91.807 wall=9.582s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_nodrift_bs seed=2 acc=91.820 wall=9.484s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_nodrift_bs seed=3 acc=91.787 wall=9.518s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_nodrift_bs seed=4 acc=91.880 wall=9.510s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_nodrift_bs seed=5 acc=91.827 wall=9.652s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w1000_m1 seed= acc=91.947 wall=9.482s default candidate seeds
+rbf_mixed14 rustystream AMS_w1000_m1_bs seed=1 acc=91.940 wall=9.405s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w1000_m1_bs seed=2 acc=91.933 wall=9.433s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w1000_m1_bs seed=3 acc=91.953 wall=9.352s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w1000_m1_bs seed=4 acc=91.933 wall=9.310s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w1000_m1_bs seed=5 acc=91.940 wall=9.344s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w500_m3 seed= acc=91.967 wall=9.297s default candidate seeds
+rbf_mixed14 rustystream AMS_w500_m3_bs seed=1 acc=91.927 wall=9.348s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w500_m3_bs seed=2 acc=91.893 wall=9.328s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w500_m3_bs seed=3 acc=91.887 wall=9.292s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w500_m3_bs seed=4 acc=91.947 wall=9.101s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_w500_m3_bs seed=5 acc=91.873 wall=9.192s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream single:HT(g=100,c=0.001) seed= acc=61.627 wall=0.007s default seed
+rbf_mixed14 rustystream single:HT(g=100,c=0.01) seed= acc=65.387 wall=0.007s default seed
+rbf_mixed14 rustystream single:HT(g=200,c=0.001) seed= acc=64.027 wall=0.006s default seed
+rbf_mixed14 rustystream single:HT(g=200,c=0.01) seed= acc=65.507 wall=0.006s default seed
+rbf_mixed14 rustystream single:KNN(k=3) seed= acc=92.033 wall=0.496s default seed
+rbf_mixed14 rustystream single:KNN(k=5) seed= acc=91.267 wall=0.493s default seed
+rbf_mixed14 rustystream single:ARF(60) seed= acc=86.960 wall=1.191s default seed
+rbf_mixed14 rustystream single_bs:ARF(60) seed=1 acc=86.960 wall=1.109s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(60) seed=2 acc=86.473 wall=1.096s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(60) seed=3 acc=86.307 wall=1.109s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(60) seed=4 acc=86.907 wall=1.407s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(60) seed=5 acc=86.627 wall=1.095s random_seed of the candidate
+rbf_mixed14 rustystream single:ARF(80) seed= acc=87.007 wall=1.503s default seed
+rbf_mixed14 rustystream single_bs:ARF(80) seed=1 acc=87.007 wall=1.501s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(80) seed=2 acc=86.587 wall=1.477s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(80) seed=3 acc=86.427 wall=1.592s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(80) seed=4 acc=86.827 wall=1.508s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:ARF(80) seed=5 acc=86.667 wall=1.480s random_seed of the candidate
+rbf_mixed14 rustystream single:HAT(g=100) seed= acc=65.633 wall=0.017s default seed
+rbf_mixed14 rustystream single:HAT(g=200) seed= acc=65.633 wall=0.016s default seed
+rbf_mixed14 rustystream single:LB(60) seed= acc=80.800 wall=1.177s default seed
+rbf_mixed14 rustystream single_bs:LB(60) seed=1 acc=80.800 wall=1.058s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(60) seed=2 acc=81.033 wall=1.038s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(60) seed=3 acc=81.033 wall=1.271s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(60) seed=4 acc=80.947 wall=1.228s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(60) seed=5 acc=80.913 wall=1.056s random_seed of the candidate
+rbf_mixed14 rustystream single:LB(80) seed= acc=80.787 wall=1.530s default seed
+rbf_mixed14 rustystream single_bs:LB(80) seed=1 acc=80.787 wall=1.432s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(80) seed=2 acc=81.027 wall=1.418s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(80) seed=3 acc=80.820 wall=1.831s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(80) seed=4 acc=80.773 wall=1.436s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:LB(80) seed=5 acc=81.040 wall=1.421s random_seed of the candidate
+rbf_mixed14 rustystream single:SRP(60) seed= acc=86.180 wall=1.207s default seed
+rbf_mixed14 rustystream single_bs:SRP(60) seed=1 acc=86.380 wall=1.153s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(60) seed=2 acc=86.167 wall=1.113s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(60) seed=3 acc=86.413 wall=1.362s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(60) seed=4 acc=86.473 wall=1.184s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(60) seed=5 acc=86.927 wall=1.129s random_seed of the candidate
+rbf_mixed14 rustystream single:SRP(80) seed= acc=86.307 wall=1.602s default seed
+rbf_mixed14 rustystream single_bs:SRP(80) seed=1 acc=86.420 wall=1.523s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(80) seed=2 acc=86.487 wall=1.512s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(80) seed=3 acc=86.420 wall=1.815s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(80) seed=4 acc=86.607 wall=1.513s random_seed of the candidate
+rbf_mixed14 rustystream single_bs:SRP(80) seed=5 acc=86.833 wall=1.606s random_seed of the candidate
+rbf_mixed14 rustystream AutoClass seed=0 acc=90.300 wall=6.412s 
+rbf_mixed14 rustystream AutoClass seed=1 acc=90.113 wall=7.407s 
+rbf_mixed14 rustystream AutoClass seed=2 acc=90.260 wall=7.507s 
+rbf_mixed14 rustystream AutoClass seed=3 acc=90.713 wall=6.745s 
+rbf_mixed14 rustystream AutoClass seed=4 acc=90.213 wall=6.784s 
+rbf_mixed14 rustystream SuccessiveHalving seed= acc=92.013 wall=0.956s 
+rbf_mixed14 rustystream AMS seed= acc=91.933 wall=2.516s default candidate seeds
+rbf_mixed14 rustystream AMS_bs seed=1 acc=91.893 wall=2.029s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=2 acc=91.940 wall=2.208s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=3 acc=91.887 wall=2.078s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=4 acc=91.960 wall=2.085s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 rustystream AMS_bs seed=5 acc=91.880 wall=2.486s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AutoClass seed=0 acc=91.900 wall=10.418s 
+sine_mixed14 rustystream AutoClass seed=1 acc=91.613 wall=10.086s 
+sine_mixed14 rustystream AutoClass seed=2 acc=91.927 wall=10.137s 
+sine_mixed14 rustystream AutoClass seed=3 acc=91.793 wall=9.662s 
+sine_mixed14 rustystream AutoClass seed=4 acc=92.047 wall=10.293s 
+sine_mixed14 rustystream SuccessiveHalving seed= acc=91.500 wall=1.806s 
+sine_mixed14 rustystream Bandit seed=1 acc=74.707 wall=0.133s 
+sine_mixed14 rustystream Bandit seed=2 acc=75.113 wall=0.136s 
+sine_mixed14 rustystream Bandit seed=3 acc=75.267 wall=0.133s 
+sine_mixed14 rustystream Bandit seed=4 acc=74.273 wall=0.135s 
+sine_mixed14 rustystream Bandit seed=5 acc=72.847 wall=0.132s 
+sine_mixed14 rustystream SuccessiveHalving_bs seed=1 acc=91.487 wall=2.006s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream SuccessiveHalving_bs seed=2 acc=91.420 wall=1.626s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream SuccessiveHalving_bs seed=3 acc=91.533 wall=1.783s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream SuccessiveHalving_bs seed=4 acc=91.700 wall=1.604s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream SuccessiveHalving_bs seed=5 acc=91.327 wall=1.681s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS seed= acc=91.907 wall=4.353s default candidate seeds
+sine_mixed14 rustystream AMS_bs seed=1 acc=91.840 wall=4.471s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=2 acc=91.853 wall=4.267s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=3 acc=91.827 wall=4.513s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=4 acc=91.933 wall=4.270s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=5 acc=91.887 wall=4.383s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_reset2 seed= acc=91.907 wall=4.284s default candidate seeds
+sine_mixed14 rustystream AMS_reset2_bs seed=1 acc=91.847 wall=4.506s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_reset2_bs seed=2 acc=91.840 wall=4.168s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_reset2_bs seed=3 acc=91.893 wall=4.749s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_reset2_bs seed=4 acc=91.933 wall=4.386s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_reset2_bs seed=5 acc=91.840 wall=4.364s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_nodrift seed= acc=91.900 wall=4.450s default candidate seeds
+sine_mixed14 rustystream AMS_nodrift_bs seed=1 acc=91.820 wall=4.282s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_nodrift_bs seed=2 acc=91.880 wall=4.433s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_nodrift_bs seed=3 acc=91.727 wall=4.246s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_nodrift_bs seed=4 acc=91.947 wall=4.524s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_nodrift_bs seed=5 acc=91.933 wall=4.180s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w1000_m1 seed= acc=91.767 wall=4.453s default candidate seeds
+sine_mixed14 rustystream AMS_w1000_m1_bs seed=1 acc=91.727 wall=4.262s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w1000_m1_bs seed=2 acc=91.720 wall=4.285s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w1000_m1_bs seed=3 acc=91.660 wall=4.416s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w1000_m1_bs seed=4 acc=91.873 wall=4.127s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w1000_m1_bs seed=5 acc=91.687 wall=4.310s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w500_m3 seed= acc=91.960 wall=4.080s default candidate seeds
+sine_mixed14 rustystream AMS_w500_m3_bs seed=1 acc=91.900 wall=4.404s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w500_m3_bs seed=2 acc=91.747 wall=4.162s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w500_m3_bs seed=3 acc=91.867 wall=4.576s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w500_m3_bs seed=4 acc=91.900 wall=4.206s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_w500_m3_bs seed=5 acc=91.820 wall=4.372s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream single:HT(g=100,c=0.001) seed= acc=74.587 wall=0.003s default seed
+sine_mixed14 rustystream single:HT(g=100,c=0.01) seed= acc=78.113 wall=0.003s default seed
+sine_mixed14 rustystream single:HT(g=200,c=0.001) seed= acc=72.933 wall=0.003s default seed
+sine_mixed14 rustystream single:HT(g=200,c=0.01) seed= acc=76.227 wall=0.003s default seed
+sine_mixed14 rustystream single:KNN(k=3) seed= acc=87.700 wall=0.278s default seed
+sine_mixed14 rustystream single:KNN(k=5) seed= acc=88.460 wall=0.264s default seed
+sine_mixed14 rustystream single:ARF(60) seed= acc=91.533 wall=0.426s default seed
+sine_mixed14 rustystream single_bs:ARF(60) seed=1 acc=91.533 wall=0.421s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(60) seed=2 acc=91.367 wall=0.424s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(60) seed=3 acc=91.667 wall=0.431s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(60) seed=4 acc=91.567 wall=0.438s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(60) seed=5 acc=91.340 wall=0.616s random_seed of the candidate
+sine_mixed14 rustystream single:ARF(80) seed= acc=91.593 wall=0.753s default seed
+sine_mixed14 rustystream single_bs:ARF(80) seed=1 acc=91.593 wall=0.597s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(80) seed=2 acc=91.487 wall=0.599s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(80) seed=3 acc=91.627 wall=0.595s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(80) seed=4 acc=91.767 wall=0.597s random_seed of the candidate
+sine_mixed14 rustystream single_bs:ARF(80) seed=5 acc=91.453 wall=0.710s random_seed of the candidate
+sine_mixed14 rustystream single:HAT(g=100) seed= acc=88.307 wall=0.013s default seed
+sine_mixed14 rustystream single:HAT(g=200) seed= acc=87.480 wall=0.013s default seed
+sine_mixed14 rustystream single:LB(60) seed= acc=90.200 wall=0.485s default seed
+sine_mixed14 rustystream single_bs:LB(60) seed=1 acc=90.200 wall=0.510s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(60) seed=2 acc=90.040 wall=0.498s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(60) seed=3 acc=89.887 wall=0.480s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(60) seed=4 acc=90.213 wall=0.483s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(60) seed=5 acc=90.260 wall=0.478s random_seed of the candidate
+sine_mixed14 rustystream single:LB(80) seed= acc=89.580 wall=0.777s default seed
+sine_mixed14 rustystream single_bs:LB(80) seed=1 acc=89.580 wall=0.887s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(80) seed=2 acc=89.507 wall=0.677s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(80) seed=3 acc=89.487 wall=0.701s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(80) seed=4 acc=89.600 wall=0.678s random_seed of the candidate
+sine_mixed14 rustystream single_bs:LB(80) seed=5 acc=89.720 wall=0.790s random_seed of the candidate
+sine_mixed14 rustystream single:SRP(60) seed= acc=88.387 wall=0.493s default seed
+sine_mixed14 rustystream single_bs:SRP(60) seed=1 acc=88.287 wall=0.465s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(60) seed=2 acc=87.293 wall=0.521s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(60) seed=3 acc=88.553 wall=0.479s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(60) seed=4 acc=88.880 wall=0.479s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(60) seed=5 acc=88.020 wall=0.491s random_seed of the candidate
+sine_mixed14 rustystream single:SRP(80) seed= acc=88.707 wall=0.662s default seed
+sine_mixed14 rustystream single_bs:SRP(80) seed=1 acc=88.247 wall=0.998s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(80) seed=2 acc=87.740 wall=0.681s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(80) seed=3 acc=88.793 wall=0.690s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(80) seed=4 acc=89.187 wall=0.667s random_seed of the candidate
+sine_mixed14 rustystream single_bs:SRP(80) seed=5 acc=88.673 wall=0.674s random_seed of the candidate
+sine_mixed14 rustystream AutoClass seed=0 acc=91.900 wall=4.261s 
+sine_mixed14 rustystream AutoClass seed=1 acc=91.613 wall=4.572s 
+sine_mixed14 rustystream AutoClass seed=2 acc=91.927 wall=4.272s 
+sine_mixed14 rustystream AutoClass seed=3 acc=91.793 wall=4.111s 
+sine_mixed14 rustystream AutoClass seed=4 acc=92.047 wall=4.552s 
+sine_mixed14 rustystream SuccessiveHalving seed= acc=91.500 wall=0.730s 
+sine_mixed14 rustystream AMS seed= acc=91.907 wall=0.972s default candidate seeds
+sine_mixed14 rustystream AMS_bs seed=1 acc=91.840 wall=0.984s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=2 acc=91.853 wall=1.143s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=3 acc=91.827 wall=0.971s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=4 acc=91.933 wall=0.971s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 rustystream AMS_bs seed=5 acc=91.887 wall=0.980s random_seed of the ARF/LB/SRP candidates
+friedman seed=1 SuccessiveHalving rmse=2.0248 wall=1.998s 
+friedman seed=1 Bandit rmse=2.7130 wall=0.602s 
+friedman seed=1 AMS rmse=2.0175 wall=3.988s drifts=19 chosen=(500, 1)
+friedman seed=1 AMS_reset2 rmse=2.0175 wall=4.122s drifts=19 chosen=(500, 1)
+friedman seed=1 AMS_nodrift rmse=2.0186 wall=3.992s drifts=0 chosen=(500, 1)
+friedman seed=1 AMS_w1000_m1 rmse=2.0251 wall=4.273s drifts=18 chosen=(1000, 1)
+friedman seed=1 AMS_w500_m3 rmse=2.0382 wall=3.933s drifts=19 chosen=(500, 3)
+friedman seed=1 single:FIMTDD(g=50) rmse=3.7524 wall=0.039s 
+friedman seed=1 single:FIMTDD(g=200) rmse=2.9570 wall=0.034s 
+friedman seed=1 single:KNN(k=3) rmse=2.8867 wall=0.652s 
+friedman seed=1 single:KNN(k=10) rmse=2.7040 wall=0.597s 
+friedman seed=1 single:KNN(k=30) rmse=2.8864 wall=0.578s 
+friedman seed=1 single:SGD rmse=3.1092 wall=0.001s 
+friedman seed=1 single:ARF(10) rmse=2.0959 wall=0.337s 
+friedman seed=1 single:ARF(30) rmse=2.0174 wall=1.243s 
+friedman seed=1 single:SOKNL(10) rmse=2.0983 wall=0.524s 
+friedman seed=1 single:PA rmse=3.5732 wall=0.001s 
+friedman seed=2 SuccessiveHalving rmse=2.0453 wall=1.638s 
+friedman seed=2 Bandit rmse=2.8896 wall=0.604s 
+friedman seed=2 AMS rmse=2.0203 wall=4.275s drifts=11 chosen=(500, 1)
+friedman seed=2 AMS_reset2 rmse=2.0211 wall=3.914s drifts=11 chosen=(500, 1)
+friedman seed=2 AMS_nodrift rmse=2.0205 wall=4.095s drifts=0 chosen=(500, 1)
+friedman seed=2 AMS_w1000_m1 rmse=2.0420 wall=3.931s drifts=10 chosen=(1000, 1)
+friedman seed=2 AMS_w500_m3 rmse=2.0454 wall=4.355s drifts=12 chosen=(500, 3)
+friedman seed=2 single:FIMTDD(g=50) rmse=2.9702 wall=0.036s 
+friedman seed=2 single:FIMTDD(g=200) rmse=2.8748 wall=0.041s 
+friedman seed=2 single:KNN(k=3) rmse=2.8782 wall=0.594s 
+friedman seed=2 single:KNN(k=10) rmse=2.6966 wall=0.576s 
+friedman seed=2 single:KNN(k=30) rmse=2.8743 wall=0.574s 
+friedman seed=2 single:SGD rmse=3.1202 wall=0.001s 
+friedman seed=2 single:ARF(10) rmse=2.1076 wall=0.310s 
+friedman seed=2 single:ARF(30) rmse=2.0416 wall=1.629s 
+friedman seed=2 single:SOKNL(10) rmse=2.1109 wall=0.382s 
+friedman seed=2 single:PA rmse=3.5561 wall=0.001s 
+friedman seed=3 SuccessiveHalving rmse=2.1050 wall=1.796s 
+friedman seed=3 Bandit rmse=2.8848 wall=0.686s 
+friedman seed=3 AMS rmse=2.0750 wall=4.157s drifts=12 chosen=(500, 1)
+friedman seed=3 AMS_reset2 rmse=2.0750 wall=3.953s drifts=12 chosen=(500, 1)
+friedman seed=3 AMS_nodrift rmse=2.0772 wall=4.119s drifts=0 chosen=(500, 1)
+friedman seed=3 AMS_w1000_m1 rmse=2.0846 wall=3.978s drifts=12 chosen=(1000, 1)
+friedman seed=3 AMS_w500_m3 rmse=2.0998 wall=4.154s drifts=12 chosen=(500, 3)
+friedman seed=3 single:FIMTDD(g=50) rmse=3.2930 wall=0.036s 
+friedman seed=3 single:FIMTDD(g=200) rmse=3.0974 wall=0.036s 
+friedman seed=3 single:KNN(k=3) rmse=2.8876 wall=0.576s 
+friedman seed=3 single:KNN(k=10) rmse=2.6901 wall=0.575s 
+friedman seed=3 single:KNN(k=30) rmse=2.8663 wall=0.654s 
+friedman seed=3 single:SGD rmse=3.1244 wall=0.001s 
+friedman seed=3 single:ARF(10) rmse=2.1716 wall=0.319s 
+friedman seed=3 single:ARF(30) rmse=2.1018 wall=1.174s 
+friedman seed=3 single:SOKNL(10) rmse=2.1776 wall=0.358s 
+friedman seed=3 single:PA rmse=3.5528 wall=0.001s 
+friedman seed=4 SuccessiveHalving rmse=2.1027 wall=2.110s 
+friedman seed=4 Bandit rmse=2.7165 wall=0.602s 
+friedman seed=4 AMS rmse=2.0846 wall=4.013s drifts=21 chosen=(2000, 1)
+friedman seed=4 AMS_reset2 rmse=2.0846 wall=4.237s drifts=21 chosen=(2000, 1)
+friedman seed=4 AMS_nodrift rmse=2.0850 wall=4.093s drifts=0 chosen=(2000, 1)
+friedman seed=4 AMS_w1000_m1 rmse=2.1024 wall=4.223s drifts=21 chosen=(1000, 1)
+friedman seed=4 AMS_w500_m3 rmse=2.1082 wall=4.120s drifts=22 chosen=(500, 3)
+friedman seed=4 single:FIMTDD(g=50) rmse=3.6157 wall=0.036s 
+friedman seed=4 single:FIMTDD(g=200) rmse=3.0058 wall=0.037s 
+friedman seed=4 single:KNN(k=3) rmse=2.9178 wall=0.739s 
+friedman seed=4 single:KNN(k=10) rmse=2.7094 wall=0.664s 
+friedman seed=4 single:KNN(k=30) rmse=2.8685 wall=0.577s 
+friedman seed=4 single:SGD rmse=3.1312 wall=0.001s 
+friedman seed=4 single:ARF(10) rmse=2.1591 wall=0.350s 
+friedman seed=4 single:ARF(30) rmse=2.0930 wall=1.241s 
+friedman seed=4 single:SOKNL(10) rmse=2.1615 wall=0.429s 
+friedman seed=4 single:PA rmse=3.5873 wall=0.001s 
+friedman seed=5 SuccessiveHalving rmse=2.0771 wall=1.632s 
+friedman seed=5 Bandit rmse=2.9131 wall=0.602s 
+friedman seed=5 AMS rmse=2.0505 wall=4.256s drifts=15 chosen=(250, 1)
+friedman seed=5 AMS_reset2 rmse=2.0505 wall=3.999s drifts=15 chosen=(250, 1)
+friedman seed=5 AMS_nodrift rmse=2.0508 wall=4.389s drifts=0 chosen=(250, 1)
+friedman seed=5 AMS_w1000_m1 rmse=2.0709 wall=4.035s drifts=14 chosen=(1000, 1)
+friedman seed=5 AMS_w500_m3 rmse=2.0896 wall=4.035s drifts=15 chosen=(500, 3)
+friedman seed=5 single:FIMTDD(g=50) rmse=3.2889 wall=0.035s 
+friedman seed=5 single:FIMTDD(g=200) rmse=3.1585 wall=0.035s 
+friedman seed=5 single:KNN(k=3) rmse=2.9142 wall=0.577s 
+friedman seed=5 single:KNN(k=10) rmse=2.7198 wall=0.575s 
+friedman seed=5 single:KNN(k=30) rmse=2.8862 wall=0.574s 
+friedman seed=5 single:SGD rmse=3.1144 wall=0.001s 
+friedman seed=5 single:ARF(10) rmse=2.1673 wall=0.306s 
+friedman seed=5 single:ARF(30) rmse=2.0705 wall=1.601s 
+friedman seed=5 single:SOKNL(10) rmse=2.1707 wall=0.416s 
+friedman seed=5 single:PA rmse=3.5615 wall=0.001s 
+friedman seed=1 SuccessiveHalving rmse=2.0248 wall=1.322s 
+friedman seed=1 AMS rmse=2.0175 wall=1.646s drifts=19 chosen=(500, 1)
+friedman seed=2 SuccessiveHalving rmse=2.0453 wall=1.265s 
+friedman seed=2 AMS rmse=2.0203 wall=1.607s drifts=11 chosen=(500, 1)
+friedman seed=3 SuccessiveHalving rmse=2.1050 wall=1.428s 
+friedman seed=3 AMS rmse=2.0750 wall=1.470s drifts=12 chosen=(500, 1)
+friedman seed=4 SuccessiveHalving rmse=2.1027 wall=1.440s 
+friedman seed=4 AMS rmse=2.0846 wall=1.470s drifts=21 chosen=(2000, 1)
+friedman seed=5 SuccessiveHalving rmse=2.0771 wall=1.274s 
+friedman seed=5 AMS rmse=2.0505 wall=1.967s drifts=15 chosen=(250, 1)
+friedman_drift seed=1 SuccessiveHalving rmse=2.8339 wall=1.450s 
+friedman_drift seed=1 Bandit rmse=2.9533 wall=0.694s 
+friedman_drift seed=1 AMS rmse=2.6796 wall=3.456s drifts=28 chosen=(2000, 5)
+friedman_drift seed=1 AMS_reset2 rmse=2.6946 wall=4.096s drifts=26 chosen=(250, 3)
+friedman_drift seed=1 AMS_nodrift rmse=2.6824 wall=3.448s drifts=0 chosen=(2000, 5)
+friedman_drift seed=1 AMS_w1000_m1 rmse=2.7365 wall=4.020s drifts=25 chosen=(1000, 1)
+friedman_drift seed=1 AMS_w500_m3 rmse=2.7039 wall=3.487s drifts=27 chosen=(500, 3)
+friedman_drift seed=1 single:FIMTDD(g=50) rmse=4.3790 wall=0.037s 
+friedman_drift seed=1 single:FIMTDD(g=200) rmse=3.4860 wall=0.032s 
+friedman_drift seed=1 single:KNN(k=3) rmse=3.1609 wall=0.618s 
+friedman_drift seed=1 single:KNN(k=10) rmse=2.9383 wall=0.580s 
+friedman_drift seed=1 single:KNN(k=30) rmse=3.0658 wall=0.582s 
+friedman_drift seed=1 single:SGD rmse=3.9894 wall=0.001s 
+friedman_drift seed=1 single:ARF(10) rmse=2.8900 wall=0.247s 
+friedman_drift seed=1 single:ARF(30) rmse=2.8285 wall=0.968s 
+friedman_drift seed=1 single:SOKNL(10) rmse=2.8823 wall=0.416s 
+friedman_drift seed=1 single:PA rmse=3.7324 wall=0.001s 
+friedman_drift seed=2 SuccessiveHalving rmse=2.8221 wall=1.474s 
+friedman_drift seed=2 Bandit rmse=3.1390 wall=0.605s 
+friedman_drift seed=2 AMS rmse=2.6281 wall=3.850s drifts=20 chosen=(1000, 5)
+friedman_drift seed=2 AMS_reset2 rmse=2.6439 wall=3.655s drifts=20 chosen=(1000, 5)
+friedman_drift seed=2 AMS_nodrift rmse=2.6327 wall=3.914s drifts=0 chosen=(1000, 5)
+friedman_drift seed=2 AMS_w1000_m1 rmse=2.6932 wall=3.618s drifts=19 chosen=(1000, 1)
+friedman_drift seed=2 AMS_w500_m3 rmse=2.6598 wall=3.851s drifts=18 chosen=(500, 3)
+friedman_drift seed=2 single:FIMTDD(g=50) rmse=3.8164 wall=0.034s 
+friedman_drift seed=2 single:FIMTDD(g=200) rmse=3.4353 wall=0.035s 
+friedman_drift seed=2 single:KNN(k=3) rmse=3.1157 wall=0.581s 
+friedman_drift seed=2 single:KNN(k=10) rmse=2.9150 wall=0.635s 
+friedman_drift seed=2 single:KNN(k=30) rmse=3.0642 wall=0.582s 
+friedman_drift seed=2 single:SGD rmse=3.9781 wall=0.001s 
+friedman_drift seed=2 single:ARF(10) rmse=2.9120 wall=0.222s 
+friedman_drift seed=2 single:ARF(30) rmse=2.8203 wall=0.953s 
+friedman_drift seed=2 single:SOKNL(10) rmse=2.9121 wall=0.268s 
+friedman_drift seed=2 single:PA rmse=3.7294 wall=0.001s 
+friedman_drift seed=3 SuccessiveHalving rmse=2.8205 wall=1.465s 
+friedman_drift seed=3 Bandit rmse=3.1728 wall=0.859s 
+friedman_drift seed=3 AMS rmse=2.6880 wall=3.789s drifts=20 chosen=(2000, 5)
+friedman_drift seed=3 AMS_reset2 rmse=2.6894 wall=3.893s drifts=19 chosen=(500, 5)
+friedman_drift seed=3 AMS_nodrift rmse=2.6924 wall=3.663s drifts=0 chosen=(2000, 5)
+friedman_drift seed=3 AMS_w1000_m1 rmse=2.7304 wall=3.818s drifts=20 chosen=(1000, 1)
+friedman_drift seed=3 AMS_w500_m3 rmse=2.7101 wall=3.598s drifts=19 chosen=(500, 3)
+friedman_drift seed=3 single:FIMTDD(g=50) rmse=4.3350 wall=0.034s 
+friedman_drift seed=3 single:FIMTDD(g=200) rmse=3.6607 wall=0.032s 
+friedman_drift seed=3 single:KNN(k=3) rmse=3.1653 wall=0.595s 
+friedman_drift seed=3 single:KNN(k=10) rmse=2.9290 wall=0.574s 
+friedman_drift seed=3 single:KNN(k=30) rmse=3.0768 wall=0.575s 
+friedman_drift seed=3 single:SGD rmse=3.9948 wall=0.001s 
+friedman_drift seed=3 single:ARF(10) rmse=2.9227 wall=0.234s 
+friedman_drift seed=3 single:ARF(30) rmse=2.8176 wall=1.404s 
+friedman_drift seed=3 single:SOKNL(10) rmse=2.9266 wall=0.307s 
+friedman_drift seed=3 single:PA rmse=3.7385 wall=0.001s 
+friedman_drift seed=4 SuccessiveHalving rmse=2.7857 wall=1.417s 
+friedman_drift seed=4 Bandit rmse=2.9284 wall=0.601s 
+friedman_drift seed=4 AMS rmse=2.6388 wall=3.623s drifts=28 chosen=(250, 3)
+friedman_drift seed=4 AMS_reset2 rmse=2.6402 wall=3.997s drifts=27 chosen=(250, 3)
+friedman_drift seed=4 AMS_nodrift rmse=2.6424 wall=3.618s drifts=0 chosen=(250, 3)
+friedman_drift seed=4 AMS_w1000_m1 rmse=2.7075 wall=3.885s drifts=29 chosen=(1000, 1)
+friedman_drift seed=4 AMS_w500_m3 rmse=2.6612 wall=3.550s drifts=27 chosen=(500, 3)
+friedman_drift seed=4 single:FIMTDD(g=50) rmse=4.3315 wall=0.036s 
+friedman_drift seed=4 single:FIMTDD(g=200) rmse=3.5234 wall=0.033s 
+friedman_drift seed=4 single:KNN(k=3) rmse=3.1585 wall=0.629s 
+friedman_drift seed=4 single:KNN(k=10) rmse=2.9169 wall=0.716s 
+friedman_drift seed=4 single:KNN(k=30) rmse=3.0386 wall=0.572s 
+friedman_drift seed=4 single:SGD rmse=3.9577 wall=0.001s 
+friedman_drift seed=4 single:ARF(10) rmse=2.8810 wall=0.234s 
+friedman_drift seed=4 single:ARF(30) rmse=2.7763 wall=1.013s 
+friedman_drift seed=4 single:SOKNL(10) rmse=2.8817 wall=0.285s 
+friedman_drift seed=4 single:PA rmse=3.6928 wall=0.001s 
+friedman_drift seed=5 SuccessiveHalving rmse=2.7930 wall=1.534s 
+friedman_drift seed=5 Bandit rmse=3.1498 wall=0.599s 
+friedman_drift seed=5 AMS rmse=2.6644 wall=3.893s drifts=20 chosen=(500, 3)
+friedman_drift seed=5 AMS_reset2 rmse=2.6666 wall=3.622s drifts=20 chosen=(250, 5)
+friedman_drift seed=5 AMS_nodrift rmse=2.6650 wall=3.845s drifts=0 chosen=(500, 3)
+friedman_drift seed=5 AMS_w1000_m1 rmse=2.7260 wall=3.725s drifts=19 chosen=(1000, 1)
+friedman_drift seed=5 AMS_w500_m3 rmse=2.6836 wall=3.772s drifts=19 chosen=(500, 3)
+friedman_drift seed=5 single:FIMTDD(g=50) rmse=4.1439 wall=0.034s 
+friedman_drift seed=5 single:FIMTDD(g=200) rmse=3.7631 wall=0.032s 
+friedman_drift seed=5 single:KNN(k=3) rmse=3.1615 wall=0.571s 
+friedman_drift seed=5 single:KNN(k=10) rmse=2.9374 wall=0.572s 
+friedman_drift seed=5 single:KNN(k=30) rmse=3.0745 wall=0.648s 
+friedman_drift seed=5 single:SGD rmse=3.9638 wall=0.001s 
+friedman_drift seed=5 single:ARF(10) rmse=2.8613 wall=0.235s 
+friedman_drift seed=5 single:ARF(30) rmse=2.7872 wall=0.947s 
+friedman_drift seed=5 single:SOKNL(10) rmse=2.8663 wall=0.274s 
+friedman_drift seed=5 single:PA rmse=3.7189 wall=0.001s 
+friedman_drift seed=1 SuccessiveHalving rmse=2.8339 wall=1.055s 
+friedman_drift seed=1 AMS rmse=2.6796 wall=1.690s drifts=28 chosen=(2000, 5)
+friedman_drift seed=2 SuccessiveHalving rmse=2.8221 wall=1.070s 
+friedman_drift seed=2 AMS rmse=2.6281 wall=1.227s drifts=20 chosen=(1000, 5)
+friedman_drift seed=3 SuccessiveHalving rmse=2.8205 wall=1.174s 
+friedman_drift seed=3 AMS rmse=2.6880 wall=1.226s drifts=20 chosen=(2000, 5)
+friedman_drift seed=4 SuccessiveHalving rmse=2.7857 wall=1.004s 
+friedman_drift seed=4 AMS rmse=2.6388 wall=1.387s drifts=28 chosen=(250, 3)
+friedman_drift seed=5 SuccessiveHalving rmse=2.7930 wall=1.230s 
+friedman_drift seed=5 AMS rmse=2.6644 wall=1.247s drifts=20 chosen=(500, 3)
+linear_abrupt seed=1 SuccessiveHalving rmse=3.9075 wall=0.709s 
+linear_abrupt seed=1 Bandit rmse=5.6318 wall=0.636s 
+linear_abrupt seed=1 AMS rmse=3.8945 wall=3.573s drifts=8 chosen=(2000, 3)
+linear_abrupt seed=1 AMS_reset2 rmse=3.9009 wall=3.557s drifts=8 chosen=(2000, 3)
+linear_abrupt seed=1 AMS_nodrift rmse=3.9004 wall=3.343s drifts=0 chosen=(2000, 3)
+linear_abrupt seed=1 AMS_w1000_m1 rmse=3.9074 wall=3.745s drifts=9 chosen=(1000, 1)
+linear_abrupt seed=1 AMS_w500_m3 rmse=3.0111 wall=3.485s drifts=6 chosen=(500, 3)
+linear_abrupt seed=1 single:FIMTDD(g=50) rmse=8.1103 wall=0.044s 
+linear_abrupt seed=1 single:FIMTDD(g=200) rmse=6.4214 wall=0.034s 
+linear_abrupt seed=1 single:KNN(k=3) rmse=4.8424 wall=0.573s 
+linear_abrupt seed=1 single:KNN(k=10) rmse=4.4412 wall=0.802s 
+linear_abrupt seed=1 single:KNN(k=30) rmse=4.6912 wall=0.577s 
+linear_abrupt seed=1 single:SGD rmse=7.1786 wall=0.001s 
+linear_abrupt seed=1 single:ARF(10) rmse=4.2548 wall=0.235s 
+linear_abrupt seed=1 single:ARF(30) rmse=4.0809 wall=0.985s 
+linear_abrupt seed=1 single:SOKNL(10) rmse=4.1869 wall=0.282s 
+linear_abrupt seed=1 single:PA rmse=1.9563 wall=0.001s 
+linear_abrupt seed=2 SuccessiveHalving rmse=2.0212 wall=0.689s 
+linear_abrupt seed=2 Bandit rmse=5.9931 wall=0.604s 
+linear_abrupt seed=2 AMS rmse=2.0039 wall=3.720s drifts=27 chosen=(2000, 3)
+linear_abrupt seed=2 AMS_reset2 rmse=2.0177 wall=3.519s drifts=24 chosen=(500, 3)
+linear_abrupt seed=2 AMS_nodrift rmse=2.0042 wall=3.607s drifts=0 chosen=(2000, 3)
+linear_abrupt seed=2 AMS_w1000_m1 rmse=2.0208 wall=3.640s drifts=28 chosen=(1000, 1)
+linear_abrupt seed=2 AMS_w500_m3 rmse=2.0876 wall=3.319s drifts=26 chosen=(500, 3)
+linear_abrupt seed=2 single:FIMTDD(g=50) rmse=7.3404 wall=0.037s 
+linear_abrupt seed=2 single:FIMTDD(g=200) rmse=5.9618 wall=0.035s 
+linear_abrupt seed=2 single:KNN(k=3) rmse=5.8269 wall=0.619s 
+linear_abrupt seed=2 single:KNN(k=10) rmse=5.4122 wall=0.573s 
+linear_abrupt seed=2 single:KNN(k=30) rmse=5.5758 wall=0.572s 
+linear_abrupt seed=2 single:SGD rmse=6.6873 wall=0.001s 
+linear_abrupt seed=2 single:ARF(10) rmse=4.3096 wall=0.257s 
+linear_abrupt seed=2 single:ARF(30) rmse=4.1845 wall=0.935s 
+linear_abrupt seed=2 single:SOKNL(10) rmse=4.2499 wall=0.272s 
+linear_abrupt seed=2 single:PA rmse=2.0169 wall=0.001s 
+linear_abrupt seed=3 SuccessiveHalving rmse=2.9260 wall=0.826s 
+linear_abrupt seed=3 Bandit rmse=6.7393 wall=0.617s 
+linear_abrupt seed=3 AMS rmse=2.7508 wall=3.771s drifts=41 chosen=(500, 3)
+linear_abrupt seed=3 AMS_reset2 rmse=2.6481 wall=3.553s drifts=41 chosen=(250, 1)
+linear_abrupt seed=3 AMS_nodrift rmse=2.7250 wall=3.769s drifts=0 chosen=(500, 3)
+linear_abrupt seed=3 AMS_w1000_m1 rmse=3.0271 wall=3.552s drifts=44 chosen=(1000, 1)
+linear_abrupt seed=3 AMS_w500_m3 rmse=2.8793 wall=3.605s drifts=37 chosen=(500, 3)
+linear_abrupt seed=3 single:FIMTDD(g=50) rmse=9.3544 wall=0.053s 
+linear_abrupt seed=3 single:FIMTDD(g=200) rmse=8.2084 wall=0.035s 
+linear_abrupt seed=3 single:KNN(k=3) rmse=7.0262 wall=0.571s 
+linear_abrupt seed=3 single:KNN(k=10) rmse=6.5244 wall=0.572s 
+linear_abrupt seed=3 single:KNN(k=30) rmse=6.7244 wall=0.572s 
+linear_abrupt seed=3 single:SGD rmse=9.7139 wall=0.001s 
+linear_abrupt seed=3 single:ARF(10) rmse=4.9593 wall=0.260s 
+linear_abrupt seed=3 single:ARF(30) rmse=4.7225 wall=1.080s 
+linear_abrupt seed=3 single:SOKNL(10) rmse=4.8997 wall=0.266s 
+linear_abrupt seed=3 single:PA rmse=2.9089 wall=0.001s 
+linear_abrupt seed=4 SuccessiveHalving rmse=2.2642 wall=0.639s 
+linear_abrupt seed=4 Bandit rmse=9.8450 wall=0.599s 
+linear_abrupt seed=4 AMS rmse=2.2598 wall=3.656s drifts=25 chosen=(1000, 1)
+linear_abrupt seed=4 AMS_reset2 rmse=2.2376 wall=3.495s drifts=24 chosen=(500, 1)
+linear_abrupt seed=4 AMS_nodrift rmse=2.2634 wall=3.756s drifts=0 chosen=(1000, 1)
+linear_abrupt seed=4 AMS_w1000_m1 rmse=2.2656 wall=3.470s drifts=27 chosen=(1000, 1)
+linear_abrupt seed=4 AMS_w500_m3 rmse=2.4397 wall=3.697s drifts=26 chosen=(500, 3)
+linear_abrupt seed=4 single:FIMTDD(g=50) rmse=9.7483 wall=0.036s 
+linear_abrupt seed=4 single:FIMTDD(g=200) rmse=8.0696 wall=0.036s 
+linear_abrupt seed=4 single:KNN(k=3) rmse=9.5051 wall=0.571s 
+linear_abrupt seed=4 single:KNN(k=10) rmse=8.9502 wall=0.574s 
+linear_abrupt seed=4 single:KNN(k=30) rmse=8.9399 wall=0.575s 
+linear_abrupt seed=4 single:SGD rmse=8.4503 wall=0.001s 
+linear_abrupt seed=4 single:ARF(10) rmse=5.3739 wall=0.256s 
+linear_abrupt seed=4 single:ARF(30) rmse=5.2080 wall=0.868s 
+linear_abrupt seed=4 single:SOKNL(10) rmse=5.3001 wall=0.272s 
+linear_abrupt seed=4 single:PA rmse=2.2558 wall=0.001s 
+linear_abrupt seed=5 SuccessiveHalving rmse=2.3933 wall=0.634s 
+linear_abrupt seed=5 Bandit rmse=5.5831 wall=0.606s 
+linear_abrupt seed=5 AMS rmse=2.3715 wall=3.773s drifts=24 chosen=(2000, 3)
+linear_abrupt seed=5 AMS_reset2 rmse=2.3783 wall=3.481s drifts=24 chosen=(2000, 3)
+linear_abrupt seed=5 AMS_nodrift rmse=2.3665 wall=3.661s drifts=0 chosen=(2000, 3)
+linear_abrupt seed=5 AMS_w1000_m1 rmse=2.3989 wall=3.531s drifts=30 chosen=(1000, 1)
+linear_abrupt seed=5 AMS_w500_m3 rmse=2.2551 wall=3.976s drifts=22 chosen=(500, 3)
+linear_abrupt seed=5 single:FIMTDD(g=50) rmse=6.1507 wall=0.062s 
+linear_abrupt seed=5 single:FIMTDD(g=200) rmse=4.9266 wall=0.055s 
+linear_abrupt seed=5 single:KNN(k=3) rmse=5.3535 wall=0.618s 
+linear_abrupt seed=5 single:KNN(k=10) rmse=4.9876 wall=0.593s 
+linear_abrupt seed=5 single:KNN(k=30) rmse=5.1600 wall=0.634s 
+linear_abrupt seed=5 single:SGD rmse=7.2032 wall=0.001s 
+linear_abrupt seed=5 single:ARF(10) rmse=4.4661 wall=0.250s 
+linear_abrupt seed=5 single:ARF(30) rmse=4.2613 wall=1.065s 
+linear_abrupt seed=5 single:SOKNL(10) rmse=4.3351 wall=0.300s 
+linear_abrupt seed=5 single:PA rmse=2.0938 wall=0.001s 
+linear_abrupt seed=1 SuccessiveHalving rmse=3.9075 wall=0.461s 
+linear_abrupt seed=1 AMS rmse=3.8945 wall=1.318s drifts=8 chosen=(2000, 3)
+linear_abrupt seed=2 SuccessiveHalving rmse=2.0212 wall=0.672s 
+linear_abrupt seed=2 AMS rmse=2.0039 wall=1.336s drifts=27 chosen=(2000, 3)
+linear_abrupt seed=3 SuccessiveHalving rmse=2.9260 wall=0.574s 
+linear_abrupt seed=3 AMS rmse=2.7508 wall=1.344s drifts=41 chosen=(500, 3)
+linear_abrupt seed=4 SuccessiveHalving rmse=2.2642 wall=0.452s 
+linear_abrupt seed=4 AMS rmse=2.2598 wall=1.279s drifts=25 chosen=(1000, 1)
+linear_abrupt seed=5 SuccessiveHalving rmse=2.3933 wall=0.354s 
+linear_abrupt seed=5 AMS rmse=2.3715 wall=1.238s drifts=24 chosen=(2000, 3)
+hyperplane seed=1 SuccessiveHalving rmse=23.8498 wall=1.297s 
+hyperplane seed=1 Bandit rmse=23.8571 wall=0.618s 
+hyperplane seed=1 AMS rmse=12.6014 wall=4.202s drifts=21 chosen=(250, 1)
+hyperplane seed=1 AMS_reset2 rmse=12.6014 wall=4.176s drifts=21 chosen=(250, 1)
+hyperplane seed=1 AMS_nodrift rmse=12.6014 wall=4.078s drifts=0 chosen=(250, 1)
+hyperplane seed=1 AMS_w1000_m1 rmse=13.0903 wall=4.382s drifts=17 chosen=(1000, 1)
+hyperplane seed=1 AMS_w500_m3 rmse=13.7863 wall=4.184s drifts=23 chosen=(500, 3)
+hyperplane seed=1 single:FIMTDD(g=50) rmse=27.2587 wall=0.040s 
+hyperplane seed=1 single:FIMTDD(g=200) rmse=25.3679 wall=0.038s 
+hyperplane seed=1 single:KNN(k=3) rmse=26.2791 wall=0.585s 
+hyperplane seed=1 single:KNN(k=10) rmse=23.7401 wall=0.602s 
+hyperplane seed=1 single:KNN(k=30) rmse=25.5177 wall=0.774s 
+hyperplane seed=1 single:SGD rmse=24.6626 wall=0.002s 
+hyperplane seed=1 single:ARF(10) rmse=26.1843 wall=0.360s 
+hyperplane seed=1 single:ARF(30) rmse=24.6598 wall=1.329s 
+hyperplane seed=1 single:SOKNL(10) rmse=25.8865 wall=0.428s 
+hyperplane seed=1 single:PA rmse=15.0384 wall=0.002s 
+hyperplane seed=2 SuccessiveHalving rmse=27.0687 wall=1.355s 
+hyperplane seed=2 Bandit rmse=27.1163 wall=0.654s 
+hyperplane seed=2 AMS rmse=16.2628 wall=4.330s drifts=21 chosen=(250, 1)
+hyperplane seed=2 AMS_reset2 rmse=16.2628 wall=3.671s drifts=21 chosen=(250, 1)
+hyperplane seed=2 AMS_nodrift rmse=16.2397 wall=4.309s drifts=0 chosen=(250, 1)
+hyperplane seed=2 AMS_w1000_m1 rmse=16.6846 wall=4.044s drifts=18 chosen=(1000, 1)
+hyperplane seed=2 AMS_w500_m3 rmse=17.0191 wall=4.383s drifts=19 chosen=(500, 3)
+hyperplane seed=2 single:FIMTDD(g=50) rmse=28.0074 wall=0.045s 
+hyperplane seed=2 single:FIMTDD(g=200) rmse=25.5449 wall=0.037s 
+hyperplane seed=2 single:KNN(k=3) rmse=29.4413 wall=0.594s 
+hyperplane seed=2 single:KNN(k=10) rmse=26.9400 wall=0.660s 
+hyperplane seed=2 single:KNN(k=30) rmse=28.5399 wall=0.590s 
+hyperplane seed=2 single:SGD rmse=23.6191 wall=0.002s 
+hyperplane seed=2 single:ARF(10) rmse=32.1480 wall=0.323s 
+hyperplane seed=2 single:ARF(30) rmse=31.0293 wall=1.242s 
+hyperplane seed=2 single:SOKNL(10) rmse=30.8795 wall=0.377s 
+hyperplane seed=2 single:PA rmse=19.1097 wall=0.002s 
+hyperplane seed=3 SuccessiveHalving rmse=23.6834 wall=1.341s 
+hyperplane seed=3 Bandit rmse=25.9454 wall=0.700s 
+hyperplane seed=3 AMS rmse=13.2078 wall=4.230s drifts=14 chosen=(250, 1)
+hyperplane seed=3 AMS_reset2 rmse=13.2078 wall=4.205s drifts=14 chosen=(250, 1)
+hyperplane seed=3 AMS_nodrift rmse=13.2078 wall=4.333s drifts=0 chosen=(250, 1)
+hyperplane seed=3 AMS_w1000_m1 rmse=13.6211 wall=4.625s drifts=12 chosen=(1000, 1)
+hyperplane seed=3 AMS_w500_m3 rmse=14.4316 wall=4.335s drifts=21 chosen=(500, 3)
+hyperplane seed=3 single:FIMTDD(g=50) rmse=27.3334 wall=0.045s 
+hyperplane seed=3 single:FIMTDD(g=200) rmse=26.1936 wall=0.043s 
+hyperplane seed=3 single:KNN(k=3) rmse=25.7929 wall=0.588s 
+hyperplane seed=3 single:KNN(k=10) rmse=23.6326 wall=0.746s 
+hyperplane seed=3 single:KNN(k=30) rmse=25.3095 wall=0.615s 
+hyperplane seed=3 single:SGD rmse=23.0571 wall=0.002s 
+hyperplane seed=3 single:ARF(10) rmse=25.9203 wall=0.357s 
+hyperplane seed=3 single:ARF(30) rmse=25.1804 wall=1.347s 
+hyperplane seed=3 single:SOKNL(10) rmse=25.3919 wall=0.405s 
+hyperplane seed=3 single:PA rmse=15.0118 wall=0.002s 
+hyperplane seed=4 SuccessiveHalving rmse=25.3802 wall=1.393s 
+hyperplane seed=4 Bandit rmse=27.5308 wall=0.643s 
+hyperplane seed=4 AMS rmse=14.7397 wall=4.629s drifts=28 chosen=(250, 1)
+hyperplane seed=4 AMS_reset2 rmse=14.7397 wall=3.962s drifts=28 chosen=(250, 1)
+hyperplane seed=4 AMS_nodrift rmse=14.7292 wall=4.329s drifts=0 chosen=(250, 1)
+hyperplane seed=4 AMS_w1000_m1 rmse=15.0970 wall=4.086s drifts=20 chosen=(1000, 1)
+hyperplane seed=4 AMS_w500_m3 rmse=15.3181 wall=4.409s drifts=26 chosen=(500, 3)
+hyperplane seed=4 single:FIMTDD(g=50) rmse=51.6351 wall=0.041s 
+hyperplane seed=4 single:FIMTDD(g=200) rmse=49.8834 wall=0.035s 
+hyperplane seed=4 single:KNN(k=3) rmse=27.5183 wall=0.622s 
+hyperplane seed=4 single:KNN(k=10) rmse=25.3021 wall=0.592s 
+hyperplane seed=4 single:KNN(k=30) rmse=26.8965 wall=0.607s 
+hyperplane seed=4 single:SGD rmse=22.9916 wall=0.002s 
+hyperplane seed=4 single:ARF(10) rmse=28.2750 wall=0.317s 
+hyperplane seed=4 single:ARF(30) rmse=26.9826 wall=1.247s 
+hyperplane seed=4 single:SOKNL(10) rmse=27.6143 wall=0.387s 
+hyperplane seed=4 single:PA rmse=17.1778 wall=0.002s 
+hyperplane seed=5 SuccessiveHalving rmse=24.7803 wall=1.489s 
+hyperplane seed=5 Bandit rmse=24.7457 wall=0.619s 
+hyperplane seed=5 AMS rmse=12.9340 wall=4.316s drifts=20 chosen=(250, 1)
+hyperplane seed=5 AMS_reset2 rmse=12.9340 wall=4.238s drifts=20 chosen=(250, 1)
+hyperplane seed=5 AMS_nodrift rmse=12.9340 wall=4.136s drifts=0 chosen=(250, 1)
+hyperplane seed=5 AMS_w1000_m1 rmse=13.3523 wall=4.421s drifts=19 chosen=(1000, 1)
+hyperplane seed=5 AMS_w500_m3 rmse=14.0569 wall=4.225s drifts=22 chosen=(500, 3)
+hyperplane seed=5 single:FIMTDD(g=50) rmse=25.6120 wall=0.044s 
+hyperplane seed=5 single:FIMTDD(g=200) rmse=22.3697 wall=0.038s 
+hyperplane seed=5 single:KNN(k=3) rmse=26.8818 wall=0.586s 
+hyperplane seed=5 single:KNN(k=10) rmse=24.7142 wall=0.614s 
+hyperplane seed=5 single:KNN(k=30) rmse=26.5148 wall=0.610s 
+hyperplane seed=5 single:SGD rmse=23.6339 wall=0.002s 
+hyperplane seed=5 single:ARF(10) rmse=26.0444 wall=0.375s 
+hyperplane seed=5 single:ARF(30) rmse=24.9522 wall=1.348s 
+hyperplane seed=5 single:SOKNL(10) rmse=25.8890 wall=0.454s 
+hyperplane seed=5 single:PA rmse=14.8025 wall=0.002s 
+hyperplane seed=1 SuccessiveHalving rmse=23.8498 wall=0.803s 
+hyperplane seed=1 AMS rmse=12.6014 wall=1.581s drifts=21 chosen=(250, 1)
+hyperplane seed=2 SuccessiveHalving rmse=27.0687 wall=0.659s 
+hyperplane seed=2 AMS rmse=16.2628 wall=2.099s drifts=21 chosen=(250, 1)
+hyperplane seed=3 SuccessiveHalving rmse=23.6834 wall=0.665s 
+hyperplane seed=3 AMS rmse=13.2078 wall=1.639s drifts=14 chosen=(250, 1)
+hyperplane seed=4 SuccessiveHalving rmse=25.3802 wall=0.668s 
+hyperplane seed=4 AMS rmse=14.7397 wall=1.691s drifts=28 chosen=(250, 1)
+hyperplane seed=5 SuccessiveHalving rmse=24.7803 wall=0.665s 
+hyperplane seed=5 AMS rmse=12.9340 wall=1.573s drifts=20 chosen=(250, 1)
+friedman_drift seed=1 SuccessiveHalving[mae] rmse=2.8380 wall=1.947s 
+friedman_drift seed=1 Bandit[mae] rmse=2.9549 wall=0.619s 
+friedman_drift seed=1 AMS[mae] rmse=2.6686 wall=3.909s drifts=27 chosen=(1000, 3)
+friedman_drift seed=1 AMS_reset2[mae] rmse=2.6844 wall=4.058s drifts=27 chosen=(500, 5)
+friedman_drift seed=1 AMS_nodrift[mae] rmse=2.6722 wall=3.876s drifts=0 chosen=(1000, 3)
+friedman_drift seed=1 AMS_w1000_m1[mae] rmse=2.7594 wall=4.110s drifts=25 chosen=(1000, 1)
+friedman_drift seed=1 AMS_w500_m3[mae] rmse=2.6945 wall=3.761s drifts=27 chosen=(500, 3)
+friedman_drift seed=2 SuccessiveHalving[mae] rmse=2.8216 wall=1.572s 
+friedman_drift seed=2 Bandit[mae] rmse=3.1390 wall=0.756s 
+friedman_drift seed=2 AMS[mae] rmse=2.6211 wall=3.868s drifts=20 chosen=(2000, 3)
+friedman_drift seed=2 AMS_reset2[mae] rmse=2.6364 wall=3.707s drifts=19 chosen=(2000, 5)
+friedman_drift seed=2 AMS_nodrift[mae] rmse=2.6284 wall=4.237s drifts=0 chosen=(2000, 3)
+friedman_drift seed=2 AMS_w1000_m1[mae] rmse=2.7099 wall=3.619s drifts=21 chosen=(1000, 1)
+friedman_drift seed=2 AMS_w500_m3[mae] rmse=2.6553 wall=3.967s drifts=18 chosen=(500, 3)
+friedman_drift seed=3 SuccessiveHalving[mae] rmse=2.8213 wall=1.647s 
+friedman_drift seed=3 Bandit[mae] rmse=3.1728 wall=0.611s 
+friedman_drift seed=3 AMS[mae] rmse=2.6843 wall=4.087s drifts=18 chosen=(2000, 5)
+friedman_drift seed=3 AMS_reset2[mae] rmse=2.6839 wall=3.962s drifts=20 chosen=(1000, 3)
+friedman_drift seed=3 AMS_nodrift[mae] rmse=2.6902 wall=4.130s drifts=0 chosen=(2000, 5)
+friedman_drift seed=3 AMS_w1000_m1[mae] rmse=2.7313 wall=3.821s drifts=21 chosen=(1000, 1)
+friedman_drift seed=3 AMS_w500_m3[mae] rmse=2.7119 wall=4.064s drifts=19 chosen=(500, 3)
+friedman_drift seed=4 SuccessiveHalving[mae] rmse=2.7866 wall=1.576s 
+friedman_drift seed=4 Bandit[mae] rmse=2.7867 wall=1.151s 
+friedman_drift seed=4 AMS[mae] rmse=2.6451 wall=4.028s drifts=27 chosen=(1000, 3)
+friedman_drift seed=4 AMS_reset2[mae] rmse=2.6509 wall=3.866s drifts=24 chosen=(250, 1)
+friedman_drift seed=4 AMS_nodrift[mae] rmse=2.6495 wall=3.873s drifts=0 chosen=(1000, 3)
+friedman_drift seed=4 AMS_w1000_m1[mae] rmse=2.7299 wall=3.979s drifts=25 chosen=(1000, 1)
+friedman_drift seed=4 AMS_w500_m3[mae] rmse=2.6560 wall=4.021s drifts=27 chosen=(500, 3)
+friedman_drift seed=5 SuccessiveHalving[mae] rmse=2.7877 wall=2.289s 
+friedman_drift seed=5 Bandit[mae] rmse=3.1486 wall=0.652s 
+friedman_drift seed=5 AMS[mae] rmse=2.6667 wall=4.285s drifts=21 chosen=(500, 3)
+friedman_drift seed=5 AMS_reset2[mae] rmse=2.6598 wall=4.495s drifts=21 chosen=(1000, 3)
+friedman_drift seed=5 AMS_nodrift[mae] rmse=2.6677 wall=4.396s drifts=0 chosen=(500, 3)
+friedman_drift seed=5 AMS_w1000_m1[mae] rmse=2.7354 wall=4.231s drifts=21 chosen=(1000, 1)
+friedman_drift seed=5 AMS_w500_m3[mae] rmse=2.6895 wall=4.105s drifts=18 chosen=(500, 3)
+friedman_drift seed=1 SuccessiveHalving[r2] rmse=2.8338 wall=1.540s 
+friedman_drift seed=1 Bandit[r2] rmse=2.9533 wall=0.641s 
+friedman_drift seed=1 AMS[r2] rmse=2.6796 wall=4.137s drifts=28 chosen=(2000, 5)
+friedman_drift seed=1 AMS_reset2[r2] rmse=2.6967 wall=3.776s drifts=26 chosen=(250, 3)
+friedman_drift seed=1 AMS_nodrift[r2] rmse=2.6825 wall=4.090s drifts=0 chosen=(2000, 5)
+friedman_drift seed=1 AMS_w1000_m1[r2] rmse=2.7365 wall=3.683s drifts=25 chosen=(1000, 1)
+friedman_drift seed=1 AMS_w500_m3[r2] rmse=2.7043 wall=4.213s drifts=27 chosen=(500, 3)
+friedman_drift seed=2 SuccessiveHalving[r2] rmse=2.8219 wall=1.784s 
+friedman_drift seed=2 Bandit[r2] rmse=3.1390 wall=0.641s 
+friedman_drift seed=2 AMS[r2] rmse=2.6269 wall=3.990s drifts=20 chosen=(2000, 5)
+friedman_drift seed=2 AMS_reset2[r2] rmse=2.6432 wall=3.774s drifts=20 chosen=(1000, 5)
+friedman_drift seed=2 AMS_nodrift[r2] rmse=2.6328 wall=4.150s drifts=0 chosen=(2000, 5)
+friedman_drift seed=2 AMS_w1000_m1[r2] rmse=2.6932 wall=3.816s drifts=19 chosen=(1000, 1)
+friedman_drift seed=2 AMS_w500_m3[r2] rmse=2.6606 wall=4.019s drifts=18 chosen=(500, 3)
+friedman_drift seed=3 SuccessiveHalving[r2] rmse=2.8204 wall=1.644s 
+friedman_drift seed=3 Bandit[r2] rmse=3.1728 wall=0.615s 
+friedman_drift seed=3 AMS[r2] rmse=2.6867 wall=3.732s drifts=21 chosen=(2000, 5)
+friedman_drift seed=3 AMS_reset2[r2] rmse=2.6698 wall=4.013s drifts=20 chosen=(500, 3)
+friedman_drift seed=3 AMS_nodrift[r2] rmse=2.6914 wall=3.774s drifts=0 chosen=(2000, 5)
+friedman_drift seed=3 AMS_w1000_m1[r2] rmse=2.7304 wall=4.064s drifts=20 chosen=(1000, 1)
+friedman_drift seed=3 AMS_w500_m3[r2] rmse=2.7100 wall=3.816s drifts=19 chosen=(500, 3)
+friedman_drift seed=4 SuccessiveHalving[r2] rmse=2.7859 wall=2.096s 
+friedman_drift seed=4 Bandit[r2] rmse=2.9288 wall=0.648s 
+friedman_drift seed=4 AMS[r2] rmse=2.6412 wall=3.772s drifts=28 chosen=(250, 3)
+friedman_drift seed=4 AMS_reset2[r2] rmse=2.6406 wall=3.990s drifts=26 chosen=(250, 3)
+friedman_drift seed=4 AMS_nodrift[r2] rmse=2.6463 wall=3.809s drifts=0 chosen=(250, 3)
+friedman_drift seed=4 AMS_w1000_m1[r2] rmse=2.7075 wall=4.021s drifts=29 chosen=(1000, 1)
+friedman_drift seed=4 AMS_w500_m3[r2] rmse=2.6620 wall=3.865s drifts=26 chosen=(500, 3)
+friedman_drift seed=5 SuccessiveHalving[r2] rmse=2.7925 wall=1.450s 
+friedman_drift seed=5 Bandit[r2] rmse=3.1499 wall=0.618s 
+friedman_drift seed=5 AMS[r2] rmse=2.6649 wall=4.002s drifts=20 chosen=(500, 3)
+friedman_drift seed=5 AMS_reset2[r2] rmse=2.6682 wall=3.720s drifts=21 chosen=(1000, 3)
+friedman_drift seed=5 AMS_nodrift[r2] rmse=2.6654 wall=4.041s drifts=0 chosen=(500, 3)
+friedman_drift seed=5 AMS_w1000_m1[r2] rmse=2.7260 wall=3.737s drifts=19 chosen=(1000, 1)
+friedman_drift seed=5 AMS_w500_m3[r2] rmse=2.6832 wall=4.025s drifts=19 chosen=(500, 3)

@@ -1,0 +1,133 @@
+experiment,stream,method,library,seed,instances,metric,value,wall_s,cpu_s,n_jobs,note
+sea_mixed14,sea_drift,AutoClass,capymoa,run0,8000,accuracy,87.0375,23.8746,36.6549,1,imported from docs/reports/automl/raw/exp4.csv seed ignored by MOA
+sea_mixed14,sea_drift,AutoClass,capymoa,run1,8000,accuracy,86.9125,22.5784,27.1053,1,imported from docs/reports/automl/raw/exp4.csv seed ignored by MOA
+sea_mixed14,sea_drift,AutoClass,capymoa,run2,8000,accuracy,87.0500,27.1583,32.1575,1,imported from docs/reports/automl/raw/exp4.csv seed ignored by MOA
+sea_mixed14,sea_drift,AutoClass,capymoa,run3,8000,accuracy,87.0250,24.3731,28.8386,1,imported from docs/reports/automl/raw/exp4.csv seed ignored by MOA
+sea_mixed14,sea_drift,AutoClass,capymoa,run4,8000,accuracy,87.0125,24.5358,29.6570,1,imported from docs/reports/automl/raw/exp4.csv seed ignored by MOA
+sea_mixed14,sea_drift,SuccessiveHalving,capymoa,,8000,accuracy,86.7750,54.5006,55.0266,1,imported from docs/reports/automl/raw/exp4.csv
+sea_mixed14,sea_drift,Bandit,capymoa,run1,8000,accuracy,85.0250,22.2029,22.2567,1,imported from docs/reports/automl/raw/exp4.csv seed ignored (global random)
+sea_mixed14,sea_drift,Bandit,capymoa,run2,8000,accuracy,85.3250,22.4200,22.5002,1,imported from docs/reports/automl/raw/exp4.csv seed ignored (global random)
+sea_mixed14,sea_drift,Bandit,capymoa,run3,8000,accuracy,83.8000,22.7229,22.8197,1,imported from docs/reports/automl/raw/exp4.csv seed ignored (global random)
+sea_mixed14,sea_drift,Bandit,capymoa,run4,8000,accuracy,84.1125,22.1326,22.1864,1,imported from docs/reports/automl/raw/exp4.csv seed ignored (global random)
+sea_mixed14,sea_drift,Bandit,capymoa,run5,8000,accuracy,85.2750,22.4979,22.5443,1,imported from docs/reports/automl/raw/exp4.csv seed ignored (global random)
+sea_mixed14,sea_drift,SuccessiveHalving_bs,capymoa,1,8000,accuracy,86.7875,60.2107,64.4245,1,imported from docs/reports/automl/raw/exp4.csv random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,capymoa,2,8000,accuracy,86.6750,59.7704,60.9917,1,imported from docs/reports/automl/raw/exp4.csv random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,capymoa,3,8000,accuracy,86.8000,59.8968,61.3809,1,imported from docs/reports/automl/raw/exp4.csv random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,capymoa,4,8000,accuracy,86.3000,54.0189,54.4367,1,imported from docs/reports/automl/raw/exp4.csv random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,capymoa,5,8000,accuracy,86.7750,58.1817,58.7115,1,imported from docs/reports/automl/raw/exp4.csv random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AutoClass,rustystream,0,8000,accuracy,86.9500,5.5308,5.5286,1,
+sea_mixed14,sea_drift,AutoClass,rustystream,1,8000,accuracy,86.8750,5.3382,5.3378,1,
+sea_mixed14,sea_drift,AutoClass,rustystream,2,8000,accuracy,86.9875,5.5279,5.5274,1,
+sea_mixed14,sea_drift,AutoClass,rustystream,3,8000,accuracy,87.0000,4.9962,4.9619,1,
+sea_mixed14,sea_drift,AutoClass,rustystream,4,8000,accuracy,86.9500,4.5416,4.5412,1,
+sea_mixed14,sea_drift,SuccessiveHalving,rustystream,,8000,accuracy,86.2500,0.5079,0.5079,1,
+sea_mixed14,sea_drift,Bandit,rustystream,1,8000,accuracy,85.7125,0.2000,0.2000,1,
+sea_mixed14,sea_drift,Bandit,rustystream,2,8000,accuracy,85.2375,0.2043,0.2043,1,
+sea_mixed14,sea_drift,Bandit,rustystream,3,8000,accuracy,85.1375,0.1998,0.1998,1,
+sea_mixed14,sea_drift,Bandit,rustystream,4,8000,accuracy,85.5875,0.4021,0.4020,1,
+sea_mixed14,sea_drift,Bandit,rustystream,5,8000,accuracy,85.4125,0.3892,0.3891,1,
+sea_mixed14,sea_drift,SuccessiveHalving_bs,rustystream,1,8000,accuracy,86.2500,0.5096,0.5095,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,rustystream,2,8000,accuracy,86.4625,0.5094,0.5093,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,rustystream,3,8000,accuracy,85.4625,0.2557,0.2557,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,rustystream,4,8000,accuracy,86.3625,0.5136,0.5136,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,SuccessiveHalving_bs,rustystream,5,8000,accuracy,86.6250,0.6212,0.6211,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS,rustystream,,8000,accuracy,86.8625,2.1980,2.1978,1,default candidate seeds
+sea_mixed14,sea_drift,AMS_bs,rustystream,1,8000,accuracy,86.8625,2.0892,2.0891,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,2,8000,accuracy,87.0125,2.3295,2.3293,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,3,8000,accuracy,87.0875,2.1548,2.1546,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,4,8000,accuracy,86.9875,2.0532,2.0531,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,5,8000,accuracy,86.9625,2.4344,2.4342,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_reset2,rustystream,,8000,accuracy,86.8625,2.0591,2.0589,1,default candidate seeds
+sea_mixed14,sea_drift,AMS_reset2_bs,rustystream,1,8000,accuracy,86.8625,2.1652,2.1649,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_reset2_bs,rustystream,2,8000,accuracy,87.0125,2.0047,2.0046,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_reset2_bs,rustystream,3,8000,accuracy,87.0875,2.3638,2.3636,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_reset2_bs,rustystream,4,8000,accuracy,86.9875,2.2561,2.2559,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_reset2_bs,rustystream,5,8000,accuracy,86.9625,2.1165,2.1163,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_nodrift,rustystream,,8000,accuracy,86.8625,2.3549,2.3547,1,default candidate seeds
+sea_mixed14,sea_drift,AMS_nodrift_bs,rustystream,1,8000,accuracy,86.8625,2.1863,2.1861,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_nodrift_bs,rustystream,2,8000,accuracy,87.0125,2.2850,2.2847,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_nodrift_bs,rustystream,3,8000,accuracy,87.0875,2.1775,2.1774,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_nodrift_bs,rustystream,4,8000,accuracy,86.9875,2.4932,2.4931,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_nodrift_bs,rustystream,5,8000,accuracy,86.9625,2.1411,2.1410,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w1000_m1,rustystream,,8000,accuracy,86.6000,2.2342,2.2340,1,default candidate seeds
+sea_mixed14,sea_drift,AMS_w1000_m1_bs,rustystream,1,8000,accuracy,86.5500,2.1243,2.1242,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w1000_m1_bs,rustystream,2,8000,accuracy,86.6625,2.4864,2.4862,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w1000_m1_bs,rustystream,3,8000,accuracy,86.8250,2.1678,2.1676,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w1000_m1_bs,rustystream,4,8000,accuracy,86.7750,2.0482,2.0481,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w1000_m1_bs,rustystream,5,8000,accuracy,86.6250,2.2505,2.2502,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w500_m3,rustystream,,8000,accuracy,86.9250,2.2444,2.2441,1,default candidate seeds
+sea_mixed14,sea_drift,AMS_w500_m3_bs,rustystream,1,8000,accuracy,86.8750,2.1700,2.1698,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w500_m3_bs,rustystream,2,8000,accuracy,86.9250,2.0968,2.0966,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w500_m3_bs,rustystream,3,8000,accuracy,87.0875,2.4435,2.4433,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w500_m3_bs,rustystream,4,8000,accuracy,87.1750,2.0189,2.0187,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_w500_m3_bs,rustystream,5,8000,accuracy,87.0375,2.1455,2.1450,1,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,"single:HT(g=100,c=0.001)",rustystream,,8000,accuracy,85.3000,0.0016,0.0016,1,default seed
+sea_mixed14,sea_drift,"single:HT(g=100,c=0.01)",rustystream,,8000,accuracy,85.5250,0.0016,0.0016,1,default seed
+sea_mixed14,sea_drift,"single:HT(g=200,c=0.001)",rustystream,,8000,accuracy,85.2125,0.0015,0.0015,1,default seed
+sea_mixed14,sea_drift,"single:HT(g=200,c=0.01)",rustystream,,8000,accuracy,85.3750,0.0015,0.0015,1,default seed
+sea_mixed14,sea_drift,single:KNN(k=3),rustystream,,8000,accuracy,84.3625,0.1189,0.1189,1,default seed
+sea_mixed14,sea_drift,single:KNN(k=5),rustystream,,8000,accuracy,85.7125,0.1192,0.1192,1,default seed
+sea_mixed14,sea_drift,single:ARF(60),rustystream,,8000,accuracy,86.7125,0.2594,0.2593,1,default seed
+sea_mixed14,sea_drift,single_bs:ARF(60),rustystream,1,8000,accuracy,86.7125,0.2642,0.2642,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(60),rustystream,2,8000,accuracy,86.7375,0.2607,0.2607,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(60),rustystream,3,8000,accuracy,86.8250,0.2660,0.2660,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(60),rustystream,4,8000,accuracy,86.7875,0.2626,0.2626,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(60),rustystream,5,8000,accuracy,86.8500,0.2647,0.2647,1,random_seed of the candidate
+sea_mixed14,sea_drift,single:ARF(80),rustystream,,8000,accuracy,86.6875,0.3579,0.3578,1,default seed
+sea_mixed14,sea_drift,single_bs:ARF(80),rustystream,1,8000,accuracy,86.6875,0.5856,0.5855,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(80),rustystream,2,8000,accuracy,86.7750,0.4634,0.4634,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(80),rustystream,3,8000,accuracy,86.9500,0.3557,0.3557,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(80),rustystream,4,8000,accuracy,86.8125,0.3550,0.3549,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:ARF(80),rustystream,5,8000,accuracy,86.7000,0.3574,0.3574,1,random_seed of the candidate
+sea_mixed14,sea_drift,single:HAT(g=100),rustystream,,8000,accuracy,85.4125,0.0048,0.0048,1,default seed
+sea_mixed14,sea_drift,single:HAT(g=200),rustystream,,8000,accuracy,84.9750,0.0044,0.0044,1,default seed
+sea_mixed14,sea_drift,single:LB(60),rustystream,,8000,accuracy,86.5375,0.2215,0.2215,1,default seed
+sea_mixed14,sea_drift,single_bs:LB(60),rustystream,1,8000,accuracy,86.5375,0.2144,0.2144,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(60),rustystream,2,8000,accuracy,86.6375,0.2141,0.2140,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(60),rustystream,3,8000,accuracy,86.5500,0.2188,0.2188,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(60),rustystream,4,8000,accuracy,86.6125,0.2171,0.2171,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(60),rustystream,5,8000,accuracy,86.5000,0.2268,0.2268,1,random_seed of the candidate
+sea_mixed14,sea_drift,single:LB(80),rustystream,,8000,accuracy,86.5250,0.2942,0.2942,1,default seed
+sea_mixed14,sea_drift,single_bs:LB(80),rustystream,1,8000,accuracy,86.5250,0.4419,0.4419,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(80),rustystream,2,8000,accuracy,86.7000,0.2947,0.2947,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(80),rustystream,3,8000,accuracy,86.5250,0.2949,0.2949,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(80),rustystream,4,8000,accuracy,86.6250,0.3057,0.3057,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:LB(80),rustystream,5,8000,accuracy,86.5250,0.3184,0.3184,1,random_seed of the candidate
+sea_mixed14,sea_drift,single:SRP(60),rustystream,,8000,accuracy,86.5375,0.2675,0.2675,1,default seed
+sea_mixed14,sea_drift,single_bs:SRP(60),rustystream,1,8000,accuracy,86.5250,0.2656,0.2656,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(60),rustystream,2,8000,accuracy,86.7500,0.2663,0.2663,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(60),rustystream,3,8000,accuracy,86.5875,0.2619,0.2619,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(60),rustystream,4,8000,accuracy,86.4625,0.2567,0.2567,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(60),rustystream,5,8000,accuracy,86.5125,0.2608,0.2608,1,random_seed of the candidate
+sea_mixed14,sea_drift,single:SRP(80),rustystream,,8000,accuracy,86.6625,0.3557,0.3557,1,default seed
+sea_mixed14,sea_drift,single_bs:SRP(80),rustystream,1,8000,accuracy,86.4750,0.3533,0.3533,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(80),rustystream,2,8000,accuracy,86.6000,0.3593,0.3593,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(80),rustystream,3,8000,accuracy,86.6125,0.6489,0.6489,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(80),rustystream,4,8000,accuracy,86.4375,0.3890,0.3889,1,random_seed of the candidate
+sea_mixed14,sea_drift,single_bs:SRP(80),rustystream,5,8000,accuracy,86.5625,0.3574,0.3573,1,random_seed of the candidate
+sea_mixed14,sea_drift,AutoClass,rustystream,0,8000,accuracy,86.9500,2.3997,6.4062,16,
+sea_mixed14,sea_drift,AutoClass,rustystream,1,8000,accuracy,86.8750,2.2425,6.4365,16,
+sea_mixed14,sea_drift,AutoClass,rustystream,2,8000,accuracy,86.9875,2.7681,7.8521,16,
+sea_mixed14,sea_drift,AutoClass,rustystream,3,8000,accuracy,87.0000,1.9348,5.8384,16,
+sea_mixed14,sea_drift,AutoClass,rustystream,4,8000,accuracy,86.9500,2.1374,5.8688,16,
+sea_mixed14,sea_drift,SuccessiveHalving,rustystream,,8000,accuracy,86.2500,0.3469,0.6064,16,
+sea_mixed14,sea_drift,AMS,rustystream,,8000,accuracy,86.8625,0.5800,2.8820,16,default candidate seeds
+sea_mixed14,sea_drift,AMS_bs,rustystream,1,8000,accuracy,86.8625,0.5760,2.7595,16,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,2,8000,accuracy,87.0125,0.5631,2.6726,16,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,3,8000,accuracy,87.0875,0.5625,2.6955,16,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,4,8000,accuracy,86.9875,0.5555,2.7076,16,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,AMS_bs,rustystream,5,8000,accuracy,86.9625,0.5539,2.7040,16,random_seed of the ARF/LB/SRP candidates
+sea_mixed14,sea_drift,"single:HT(g=100,c=0.001)",capymoa,,8000,accuracy,85.1875,0.1402,1.3203,1,default seed
+sea_mixed14,sea_drift,"single:HT(g=100,c=0.01)",capymoa,,8000,accuracy,85.4000,0.0550,0.4875,1,default seed
+sea_mixed14,sea_drift,"single:HT(g=200,c=0.001)",capymoa,,8000,accuracy,85.0875,0.0658,0.1937,1,default seed
+sea_mixed14,sea_drift,"single:HT(g=200,c=0.01)",capymoa,,8000,accuracy,85.2500,0.0294,0.0358,1,default seed
+sea_mixed14,sea_drift,single:KNN(k=3),capymoa,,8000,accuracy,84.3625,0.4422,0.8040,1,default seed
+sea_mixed14,sea_drift,single:KNN(k=5),capymoa,,8000,accuracy,85.7125,0.4311,0.7151,1,default seed
+sea_mixed14,sea_drift,single:ARF(60),capymoa,,8000,accuracy,86.8750,2.4830,6.4601,1,default seed
+sea_mixed14,sea_drift,single:ARF(80),capymoa,,8000,accuracy,86.7750,3.2680,4.1855,1,default seed
+sea_mixed14,sea_drift,single:HAT(g=100),capymoa,,8000,accuracy,84.7625,0.0550,0.1446,1,default seed
+sea_mixed14,sea_drift,single:HAT(g=200),capymoa,,8000,accuracy,84.8000,0.0358,0.1084,1,default seed
+sea_mixed14,sea_drift,single:LB(60),capymoa,,8000,accuracy,86.6000,0.8354,1.0875,1,default seed
+sea_mixed14,sea_drift,single:LB(80),capymoa,,8000,accuracy,86.5875,1.2429,1.4351,1,default seed
+sea_mixed14,sea_drift,single:SRP(60),capymoa,,8000,accuracy,86.5625,2.2622,2.7897,1,default seed
+sea_mixed14,sea_drift,single:SRP(80),capymoa,,8000,accuracy,86.5625,3.5852,4.3124,1,default seed

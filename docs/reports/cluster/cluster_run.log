@@ -1,0 +1,30 @@
+blobs (k=5, 2-D)         Clustream              ssq 0.0001625/0.0001633 pur 1.000/1.000 ari 0.128/0.127 k 100.0/100.0/5.0 cp 100/100 t 0.15s/1.97s
+blobs (k=5, 2-D)         Clustream+km           ssq 0.001813/0.001814 pur 1.000/1.000 ari 1.000/1.000 k 5.0/5.0/5.0 cp 100/100 t 0.15s/1.79s
+blobs (k=5, 2-D)         Clustream_with_kmeans  ssq 0.001813/0.005951 pur 1.000/0.902 ari 1.000/0.859 k 5.0/5.0/5.0 cp 100/100 t 0.15s/1.83s
+blobs (k=5, 2-D)         ClusTree               ssq 5.889e-06/2.487e-05 pur 1.000/1.000 ari 0.007/0.019 k 758.2/487.3/5.0 cp 100/100 t 0.02s/0.44s
+blobs (k=5, 2-D)         ClusTree+km            ssq 0.001788/0.001789 pur 1.000/1.000 ari 1.000/1.000 k 5.0/5.0/5.0 cp 100/100 t 0.03s/0.40s
+blobs (k=5, 2-D)         Denstream_with_dbscan  ssq 0.001754/0.001771 pur 1.000/1.000 ari 0.986/0.987 k 5.7/5.6/5.0 cp 100/100 t 0.01s/2.35s
+blobs+10% noise (k=5, 3- Clustream              ssq 0.001492/0.001478 pur 1.000/1.000 ari 0.454/0.422 k 100.0/100.0/5.0 cp 100/100 t 0.17s/1.93s
+blobs+10% noise (k=5, 3- Clustream+km           ssq 0.002708/0.006586 pur 1.000/0.954 ari 1.000/0.947 k 5.0/5.0/5.0 cp 100/100 t 0.17s/1.78s
+blobs+10% noise (k=5, 3- Clustream_with_kmeans  ssq 0.002708/0.02267 pur 1.000/0.751 ari 1.000/0.710 k 5.0/5.0/5.0 cp 100/100 t 0.18s/1.70s
+blobs+10% noise (k=5, 3- ClusTree               ssq 0.0001492/0.0004288 pur 1.000/1.000 ari 0.026/0.082 k 524.3/291.2/5.0 cp 100/100 t 0.03s/0.36s
+blobs+10% noise (k=5, 3- ClusTree+km            ssq 0.003037/0.003105 pur 1.000/0.998 ari 1.000/0.998 k 5.0/5.0/5.0 cp 100/100 t 0.02s/0.38s
+blobs+10% noise (k=5, 3- Denstream_with_dbscan  ssq 0.002503/0.002377 pur 1.000/1.000 ari 0.919/0.812 k 8.6/10.9/5.0 cp 100/100 t 0.02s/1.23s
+evolving (moving, appear Clustream              ssq 0.0001458/0.0001445 pur 1.000/1.000 ari 0.109/0.109 k 100.0/100.0/4.4 cp 100/100 t 0.16s/1.60s
+evolving (moving, appear Clustream+km           ssq 0.001829/0.00183 pur 1.000/1.000 ari 0.999/0.999 k 4.4/4.4/4.4 cp 100/100 t 0.15s/1.69s
+evolving (moving, appear Clustream_with_kmeans  ssq 0.004923/0.01151 pur 0.936/0.879 ari 0.927/0.836 k 4.0/4.0/4.4 cp 100/100 t 0.15s/1.49s
+evolving (moving, appear ClusTree               ssq 0.0001668/0.0001694 pur 0.999/0.999 ari 0.110/0.097 k 405.8/241.7/4.4 cp 100/100 t 0.02s/0.34s
+evolving (moving, appear ClusTree+km            ssq 0.001805/0.001805 pur 1.000/1.000 ari 0.999/0.999 k 4.4/4.4/4.4 cp 100/100 t 0.02s/0.42s
+evolving (moving, appear Denstream_with_dbscan  ssq 0.001698/0.002406 pur 0.999/0.994 ari 0.950/0.966 k 6.1/5.3/4.4 cp 100/100 t 0.01s/2.06s
+electricity              Clustream              ssq 0.006642/0.00664 pur 0.815/0.814 ari 0.010/0.009 k 100.0/100.0/2.0 cp 45/45 t 0.68s/7.68s
+electricity              Clustream+km           ssq 1.148/1.146 pur 0.594/0.593 ari 0.010/0.008 k 2.0/2.0/2.0 cp 45/45 t 0.69s/7.32s
+electricity              Clustream_with_kmeans  ssq 1.148/1.148 pur 0.594/0.593 ari 0.010/0.008 k 2.0/2.0/2.0 cp 45/45 t 0.70s/7.39s
+electricity              ClusTree               ssq 0.01319/0.01432 pur 0.823/0.804 ari 0.012/0.012 k 240.4/161.9/2.0 cp 45/45 t 0.05s/0.78s
+electricity              ClusTree+km            ssq 1.168/1.169 pur 0.593/0.593 ari 0.008/0.008 k 2.0/2.0/2.0 cp 45/45 t 0.07s/0.78s
+electricity              Denstream_with_dbscan  ssq 0.0267/0.5236 pur 0.798/0.670 ari 0.008/0.015 k 117.1/28.0/2.0 cp 45/45 t 0.14s/3.24s
+covtype (first 20 000)   Clustream              ssq 4.446e+04/4.495e+04 pur 0.807/0.807 ari 0.062/0.062 k 100.0/100.0/5.5 cp 20/20 t 1.78s/17.56s
+covtype (first 20 000)   Clustream+km           ssq 4.997e+05/5.049e+05 pur 0.596/0.596 ari 0.130/0.139 k 5.5/5.5/5.5 cp 20/20 t 1.91s/17.14s
+covtype (first 20 000)   Clustream_with_kmeans  ssq 2.996e+05/3.329e+05 pur 0.616/0.598 ari 0.144/0.141 k 7.0/7.0/5.5 cp 20/20 t 1.86s/17.03s
+covtype (first 20 000)   ClusTree               ssq 3.142e+04/7.293e+04 pur 0.857/0.776 ari 0.042/0.078 k 279.7/116.4/5.5 cp 20/20 t 0.06s/0.58s
+covtype (first 20 000)   ClusTree+km            ssq 5.336e+05/5.417e+05 pur 0.600/0.599 ari 0.140/0.136 k 5.5/5.5/5.5 cp 20/20 t 0.06s/0.60s
+covtype (first 20 000)   Denstream_with_dbscan  no common checkpoint (empty ours 19, capy 20)

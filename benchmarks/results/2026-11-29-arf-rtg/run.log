@@ -1,0 +1,27 @@
+[river threads=1 reps=1]
+  river j1 rep 0: 162.1 s, acc 0.7935
+[moa threads=1 reps=3]
+  moa rep 0: 244.3 s, acc 0.7090
+  moa rep 1: 234.3 s, acc 0.7090
+  moa rep 2: 234.3 s, acc 0.7090
+[capymoa threads=1 reps=3]
+  capymoa j1 rep 0: 235.7 s, acc 0.8053
+  capymoa j1 rep 1: 242.2 s, acc 0.8069
+  capymoa j1 rep 2: 254.6 s, acc 0.8085
+[rustystream threads=1 reps=5]
+  rustystream j1 rep 0: 36.6 s, acc 0.8330
+  rustystream j1 rep 1: 36.1 s, acc 0.8320
+  rustystream j1 rep 2: 36.1 s, acc 0.8365
+  rustystream j1 rep 3: 36.8 s, acc 0.8334
+  rustystream j1 rep 4: 36.0 s, acc 0.8308
+[capymoa threads=4 reps=3]
+  capymoa j4 rep 0: 115.2 s, acc 0.8053
+  capymoa j4 rep 1: 114.9 s, acc 0.8069
+  capymoa j4 rep 2: 115.7 s, acc 0.8085
+[rustystream threads=4 reps=5]
+  rustystream j4 rep 0: 10.6 s, acc 0.8330
+  rustystream j4 rep 1: 10.4 s, acc 0.8320
+  rustystream j4 rep 2: 11.1 s, acc 0.8365
+  rustystream j4 rep 3: 10.6 s, acc 0.8334
+  rustystream j4 rep 4: 10.8 s, acc 0.8308
+results in benchmarks/results/2026-11-29-arf-rtg

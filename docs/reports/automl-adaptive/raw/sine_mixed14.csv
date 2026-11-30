@@ -1,0 +1,163 @@
+experiment,stream,method,library,seed,instances,metric,value,wall_s,cpu_s,n_jobs,note
+sine_mixed14,sine_gradual,AutoClass,capymoa,run0,15000,accuracy,91.8667,70.5908,93.6173,1,seed ignored by MOA
+sine_mixed14,sine_gradual,AutoClass,capymoa,run1,15000,accuracy,91.8400,76.2232,88.8572,1,seed ignored by MOA
+sine_mixed14,sine_gradual,AutoClass,capymoa,run2,15000,accuracy,91.9800,78.4577,90.9337,1,seed ignored by MOA
+sine_mixed14,sine_gradual,AutoClass,rustystream,0,15000,accuracy,91.9000,10.4178,10.4168,1,
+sine_mixed14,sine_gradual,AutoClass,rustystream,1,15000,accuracy,91.6133,10.0859,10.0847,1,
+sine_mixed14,sine_gradual,AutoClass,rustystream,2,15000,accuracy,91.9267,10.1366,10.1357,1,
+sine_mixed14,sine_gradual,AutoClass,rustystream,3,15000,accuracy,91.7933,9.6618,9.6607,1,
+sine_mixed14,sine_gradual,AutoClass,rustystream,4,15000,accuracy,92.0467,10.2928,10.2918,1,
+sine_mixed14,sine_gradual,SuccessiveHalving,rustystream,,15000,accuracy,91.5000,1.8056,1.8054,1,
+sine_mixed14,sine_gradual,Bandit,rustystream,1,15000,accuracy,74.7067,0.1334,0.1333,1,
+sine_mixed14,sine_gradual,Bandit,rustystream,2,15000,accuracy,75.1133,0.1361,0.1361,1,
+sine_mixed14,sine_gradual,Bandit,rustystream,3,15000,accuracy,75.2667,0.1330,0.1330,1,
+sine_mixed14,sine_gradual,Bandit,rustystream,4,15000,accuracy,74.2733,0.1354,0.1354,1,
+sine_mixed14,sine_gradual,Bandit,rustystream,5,15000,accuracy,72.8467,0.1321,0.1321,1,
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,rustystream,1,15000,accuracy,91.4867,2.0062,2.0060,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,rustystream,2,15000,accuracy,91.4200,1.6261,1.6260,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,rustystream,3,15000,accuracy,91.5333,1.7829,1.7827,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,rustystream,4,15000,accuracy,91.7000,1.6037,1.6036,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,rustystream,5,15000,accuracy,91.3267,1.6813,1.6812,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS,rustystream,,15000,accuracy,91.9067,4.3532,4.3528,1,default candidate seeds
+sine_mixed14,sine_gradual,AMS_bs,rustystream,1,15000,accuracy,91.8400,4.4712,4.4705,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,2,15000,accuracy,91.8533,4.2675,4.2671,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,3,15000,accuracy,91.8267,4.5133,4.5128,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AutoClass,capymoa,run3,15000,accuracy,91.9733,73.7353,88.6890,1,seed ignored by MOA
+sine_mixed14,sine_gradual,AMS_bs,rustystream,4,15000,accuracy,91.9333,4.2704,4.2700,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,5,15000,accuracy,91.8867,4.3833,4.3830,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_reset2,rustystream,,15000,accuracy,91.9067,4.2841,4.2837,1,default candidate seeds
+sine_mixed14,sine_gradual,AMS_reset2_bs,rustystream,1,15000,accuracy,91.8467,4.5055,4.5051,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_reset2_bs,rustystream,2,15000,accuracy,91.8400,4.1679,4.1676,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_reset2_bs,rustystream,3,15000,accuracy,91.8933,4.7491,4.7487,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_reset2_bs,rustystream,4,15000,accuracy,91.9333,4.3865,4.3859,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_reset2_bs,rustystream,5,15000,accuracy,91.8400,4.3641,4.3638,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_nodrift,rustystream,,15000,accuracy,91.9000,4.4500,4.4495,1,default candidate seeds
+sine_mixed14,sine_gradual,AMS_nodrift_bs,rustystream,1,15000,accuracy,91.8200,4.2823,4.2820,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_nodrift_bs,rustystream,2,15000,accuracy,91.8800,4.4330,4.4326,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_nodrift_bs,rustystream,3,15000,accuracy,91.7267,4.2456,4.2452,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_nodrift_bs,rustystream,4,15000,accuracy,91.9467,4.5244,4.5240,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_nodrift_bs,rustystream,5,15000,accuracy,91.9333,4.1800,4.1796,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w1000_m1,rustystream,,15000,accuracy,91.7667,4.4529,4.4525,1,default candidate seeds
+sine_mixed14,sine_gradual,AMS_w1000_m1_bs,rustystream,1,15000,accuracy,91.7267,4.2622,4.2618,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AutoClass,capymoa,run4,15000,accuracy,91.9200,71.6652,84.9365,1,seed ignored by MOA
+sine_mixed14,sine_gradual,AMS_w1000_m1_bs,rustystream,2,15000,accuracy,91.7200,4.2854,4.2850,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w1000_m1_bs,rustystream,3,15000,accuracy,91.6600,4.4161,4.4156,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w1000_m1_bs,rustystream,4,15000,accuracy,91.8733,4.1269,4.1265,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w1000_m1_bs,rustystream,5,15000,accuracy,91.6867,4.3102,4.3098,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w500_m3,rustystream,,15000,accuracy,91.9600,4.0800,4.0796,1,default candidate seeds
+sine_mixed14,sine_gradual,AMS_w500_m3_bs,rustystream,1,15000,accuracy,91.9000,4.4041,4.4036,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w500_m3_bs,rustystream,2,15000,accuracy,91.7467,4.1619,4.1615,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w500_m3_bs,rustystream,3,15000,accuracy,91.8667,4.5760,4.5754,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w500_m3_bs,rustystream,4,15000,accuracy,91.9000,4.2061,4.2055,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_w500_m3_bs,rustystream,5,15000,accuracy,91.8200,4.3716,4.3712,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,"single:HT(g=100,c=0.001)",rustystream,,15000,accuracy,74.5867,0.0033,0.0033,1,default seed
+sine_mixed14,sine_gradual,"single:HT(g=100,c=0.01)",rustystream,,15000,accuracy,78.1133,0.0034,0.0034,1,default seed
+sine_mixed14,sine_gradual,"single:HT(g=200,c=0.001)",rustystream,,15000,accuracy,72.9333,0.0030,0.0030,1,default seed
+sine_mixed14,sine_gradual,"single:HT(g=200,c=0.01)",rustystream,,15000,accuracy,76.2267,0.0031,0.0031,1,default seed
+sine_mixed14,sine_gradual,single:KNN(k=3),rustystream,,15000,accuracy,87.7000,0.2783,0.2783,1,default seed
+sine_mixed14,sine_gradual,single:KNN(k=5),rustystream,,15000,accuracy,88.4600,0.2635,0.2635,1,default seed
+sine_mixed14,sine_gradual,single:ARF(60),rustystream,,15000,accuracy,91.5333,0.4258,0.4258,1,default seed
+sine_mixed14,sine_gradual,single_bs:ARF(60),rustystream,1,15000,accuracy,91.5333,0.4206,0.4206,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),rustystream,2,15000,accuracy,91.3667,0.4237,0.4237,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),rustystream,3,15000,accuracy,91.6667,0.4312,0.4312,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),rustystream,4,15000,accuracy,91.5667,0.4380,0.4380,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),rustystream,5,15000,accuracy,91.3400,0.6163,0.6162,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:ARF(80),rustystream,,15000,accuracy,91.5933,0.7533,0.7533,1,default seed
+sine_mixed14,sine_gradual,single_bs:ARF(80),rustystream,1,15000,accuracy,91.5933,0.5969,0.5968,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),rustystream,2,15000,accuracy,91.4867,0.5987,0.5987,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),rustystream,3,15000,accuracy,91.6267,0.5951,0.5950,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),rustystream,4,15000,accuracy,91.7667,0.5970,0.5970,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),rustystream,5,15000,accuracy,91.4533,0.7101,0.7100,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:HAT(g=100),rustystream,,15000,accuracy,88.3067,0.0133,0.0133,1,default seed
+sine_mixed14,sine_gradual,single:HAT(g=200),rustystream,,15000,accuracy,87.4800,0.0133,0.0133,1,default seed
+sine_mixed14,sine_gradual,single:LB(60),rustystream,,15000,accuracy,90.2000,0.4848,0.4847,1,default seed
+sine_mixed14,sine_gradual,single_bs:LB(60),rustystream,1,15000,accuracy,90.2000,0.5104,0.5103,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),rustystream,2,15000,accuracy,90.0400,0.4983,0.4982,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),rustystream,3,15000,accuracy,89.8867,0.4801,0.4801,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),rustystream,4,15000,accuracy,90.2133,0.4834,0.4834,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),rustystream,5,15000,accuracy,90.2600,0.4785,0.4784,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:LB(80),rustystream,,15000,accuracy,89.5800,0.7765,0.7763,1,default seed
+sine_mixed14,sine_gradual,single_bs:LB(80),rustystream,1,15000,accuracy,89.5800,0.8867,0.8865,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),rustystream,2,15000,accuracy,89.5067,0.6773,0.6772,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),rustystream,3,15000,accuracy,89.4867,0.7011,0.7010,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),rustystream,4,15000,accuracy,89.6000,0.6783,0.6782,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),rustystream,5,15000,accuracy,89.7200,0.7898,0.7897,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:SRP(60),rustystream,,15000,accuracy,88.3867,0.4927,0.4927,1,default seed
+sine_mixed14,sine_gradual,single_bs:SRP(60),rustystream,1,15000,accuracy,88.2867,0.4651,0.4651,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),rustystream,2,15000,accuracy,87.2933,0.5212,0.5212,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),rustystream,3,15000,accuracy,88.5533,0.4791,0.4791,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),rustystream,4,15000,accuracy,88.8800,0.4790,0.4789,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),rustystream,5,15000,accuracy,88.0200,0.4911,0.4911,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:SRP(80),rustystream,,15000,accuracy,88.7067,0.6621,0.6621,1,default seed
+sine_mixed14,sine_gradual,single_bs:SRP(80),rustystream,1,15000,accuracy,88.2467,0.9985,0.9983,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),rustystream,2,15000,accuracy,87.7400,0.6806,0.6805,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),rustystream,3,15000,accuracy,88.7933,0.6895,0.6895,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),rustystream,4,15000,accuracy,89.1867,0.6670,0.6669,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),rustystream,5,15000,accuracy,88.6733,0.6741,0.6740,1,random_seed of the candidate
+sine_mixed14,sine_gradual,AutoClass,rustystream,0,15000,accuracy,91.9000,4.2615,12.5123,16,
+sine_mixed14,sine_gradual,AutoClass,rustystream,1,15000,accuracy,91.6133,4.5723,13.6534,16,
+sine_mixed14,sine_gradual,AutoClass,rustystream,2,15000,accuracy,91.9267,4.2723,12.4287,16,
+sine_mixed14,sine_gradual,AutoClass,rustystream,3,15000,accuracy,91.7933,4.1115,12.2773,16,
+sine_mixed14,sine_gradual,AutoClass,rustystream,4,15000,accuracy,92.0467,4.5521,13.7011,16,
+sine_mixed14,sine_gradual,SuccessiveHalving,rustystream,,15000,accuracy,91.5000,0.7298,1.9533,16,
+sine_mixed14,sine_gradual,AMS,rustystream,,15000,accuracy,91.9067,0.9723,4.9905,16,default candidate seeds
+sine_mixed14,sine_gradual,AMS_bs,rustystream,1,15000,accuracy,91.8400,0.9844,5.0651,16,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,2,15000,accuracy,91.8533,1.1425,5.6822,16,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,3,15000,accuracy,91.8267,0.9707,5.1125,16,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,4,15000,accuracy,91.9333,0.9709,5.0439,16,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,AMS_bs,rustystream,5,15000,accuracy,91.8867,0.9800,5.0577,16,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving,capymoa,,15000,accuracy,91.6800,123.4770,125.2716,1,
+sine_mixed14,sine_gradual,Bandit,capymoa,run1,15000,accuracy,87.0200,46.0062,46.3393,1,seed ignored (global random)
+sine_mixed14,sine_gradual,Bandit,capymoa,run2,15000,accuracy,86.9467,45.8360,46.0125,1,seed ignored (global random)
+sine_mixed14,sine_gradual,Bandit,capymoa,run3,15000,accuracy,87.4333,47.9424,48.0940,1,seed ignored (global random)
+sine_mixed14,sine_gradual,Bandit,capymoa,run4,15000,accuracy,87.2000,47.1663,47.3827,1,seed ignored (global random)
+sine_mixed14,sine_gradual,Bandit,capymoa,run5,15000,accuracy,87.2067,45.4993,45.6464,1,seed ignored (global random)
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,capymoa,1,15000,accuracy,91.6800,121.7478,122.8670,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,capymoa,2,15000,accuracy,91.7333,127.8193,129.1973,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,capymoa,3,15000,accuracy,91.6600,128.3984,129.6743,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,capymoa,4,15000,accuracy,91.4800,132.7321,133.2677,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,SuccessiveHalving_bs,capymoa,5,15000,accuracy,91.9200,124.8623,126.4848,1,random_seed of the ARF/LB/SRP candidates
+sine_mixed14,sine_gradual,"single:HT(g=100,c=0.001)",capymoa,,15000,accuracy,74.3733,0.0610,0.0642,1,default seed
+sine_mixed14,sine_gradual,"single:HT(g=100,c=0.01)",capymoa,,15000,accuracy,77.9000,0.0652,0.0832,1,default seed
+sine_mixed14,sine_gradual,"single:HT(g=200,c=0.001)",capymoa,,15000,accuracy,72.7667,0.0612,0.1100,1,default seed
+sine_mixed14,sine_gradual,"single:HT(g=200,c=0.01)",capymoa,,15000,accuracy,76.1333,0.0579,0.0587,1,default seed
+sine_mixed14,sine_gradual,single:KNN(k=3),capymoa,,15000,accuracy,87.7000,0.8829,0.9378,1,default seed
+sine_mixed14,sine_gradual,single:KNN(k=5),capymoa,,15000,accuracy,88.4600,0.8449,0.8457,1,default seed
+sine_mixed14,sine_gradual,single:ARF(60),capymoa,,15000,accuracy,91.7333,4.8306,5.8486,1,default seed
+sine_mixed14,sine_gradual,single_bs:ARF(60),capymoa,1,15000,accuracy,91.7333,3.8046,4.5258,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),capymoa,2,15000,accuracy,91.7267,4.3802,4.9850,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),capymoa,3,15000,accuracy,91.7133,3.8593,4.3088,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),capymoa,4,15000,accuracy,91.6200,4.3662,4.9435,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(60),capymoa,5,15000,accuracy,91.9733,3.6945,4.1284,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:ARF(80),capymoa,,15000,accuracy,91.6000,5.7224,6.3621,1,default seed
+sine_mixed14,sine_gradual,single_bs:ARF(80),capymoa,1,15000,accuracy,91.6000,5.4588,6.0303,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),capymoa,2,15000,accuracy,91.8000,5.0878,5.7060,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),capymoa,3,15000,accuracy,91.6600,5.7281,6.4918,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),capymoa,4,15000,accuracy,91.5533,5.4494,6.0678,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:ARF(80),capymoa,5,15000,accuracy,91.6467,5.1045,5.6890,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:HAT(g=100),capymoa,,15000,accuracy,87.5667,0.0992,0.1371,1,default seed
+sine_mixed14,sine_gradual,single:HAT(g=200),capymoa,,15000,accuracy,87.6133,0.0895,0.1274,1,default seed
+sine_mixed14,sine_gradual,single:LB(60),capymoa,,15000,accuracy,89.6267,2.7599,2.9881,1,default seed
+sine_mixed14,sine_gradual,single_bs:LB(60),capymoa,1,15000,accuracy,89.6267,2.4326,2.6561,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),capymoa,2,15000,accuracy,89.8200,2.1989,2.4036,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),capymoa,3,15000,accuracy,89.9067,2.7123,2.9168,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),capymoa,4,15000,accuracy,89.8067,2.4299,2.6249,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(60),capymoa,5,15000,accuracy,89.7333,2.2712,2.4691,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:LB(80),capymoa,,15000,accuracy,89.0933,3.4947,3.7891,1,default seed
+sine_mixed14,sine_gradual,single_bs:LB(80),capymoa,1,15000,accuracy,89.0933,3.2190,3.5080,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),capymoa,2,15000,accuracy,89.2867,3.4569,3.7383,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),capymoa,3,15000,accuracy,89.1933,3.0683,3.3958,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),capymoa,4,15000,accuracy,89.1000,3.2192,3.5213,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:LB(80),capymoa,5,15000,accuracy,89.1800,3.5159,3.9197,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:SRP(60),capymoa,,15000,accuracy,88.0400,7.4395,8.9233,1,default seed
+sine_mixed14,sine_gradual,single_bs:SRP(60),capymoa,1,15000,accuracy,87.5333,7.2398,8.6143,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),capymoa,2,15000,accuracy,89.5200,7.1113,7.9354,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),capymoa,3,15000,accuracy,86.4067,7.5348,8.5440,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),capymoa,4,15000,accuracy,86.5267,7.3337,8.2511,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(60),capymoa,5,15000,accuracy,88.9733,7.3203,8.1638,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single:SRP(80),capymoa,,15000,accuracy,87.8600,9.7410,10.9985,1,default seed
+sine_mixed14,sine_gradual,single_bs:SRP(80),capymoa,1,15000,accuracy,86.9533,9.8530,11.1033,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),capymoa,2,15000,accuracy,88.4800,10.2372,12.0674,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),capymoa,3,15000,accuracy,87.8600,9.7843,11.1196,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),capymoa,4,15000,accuracy,87.9067,9.9200,11.6322,1,random_seed of the candidate
+sine_mixed14,sine_gradual,single_bs:SRP(80),capymoa,5,15000,accuracy,85.6933,10.0669,11.4159,1,random_seed of the candidate

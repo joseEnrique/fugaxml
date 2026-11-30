@@ -1,0 +1,195 @@
+experiment,stream,method,library,seed,instances,metric,value,wall_s,cpu_s,n_jobs,note
+elec20k_ht75,electricity,AutoClass,rustystream,0,20000,accuracy,89.1800,0.1602,0.1602,1,
+elec20k_ht75,electricity,AutoClass,rustystream,1,20000,accuracy,89.5200,0.1573,0.1573,1,
+elec20k_ht75,electricity,AutoClass,rustystream,2,20000,accuracy,89.4750,0.1461,0.1461,1,
+elec20k_ht75,electricity,AutoClass,rustystream,3,20000,accuracy,89.4500,0.1452,0.1452,1,
+elec20k_ht75,electricity,AutoClass,rustystream,4,20000,accuracy,89.1900,0.1575,0.1575,1,
+elec20k_ht75,electricity,SuccessiveHalving,rustystream,,20000,accuracy,88.2450,0.0155,0.0155,1,
+elec20k_ht75,electricity,Bandit,rustystream,1,20000,accuracy,87.5050,0.0134,0.0134,1,
+elec20k_ht75,electricity,Bandit,rustystream,2,20000,accuracy,87.0300,0.0136,0.0136,1,
+elec20k_ht75,electricity,Bandit,rustystream,3,20000,accuracy,87.4500,0.0532,0.0532,1,
+elec20k_ht75,electricity,Bandit,rustystream,4,20000,accuracy,87.6350,0.0232,0.0232,1,
+elec20k_ht75,electricity,Bandit,rustystream,5,20000,accuracy,86.9950,0.0250,0.0249,1,
+elec20k_ht75,electricity,AMS,rustystream,,20000,accuracy,89.7950,0.6730,0.6729,1,deterministic
+elec20k_ht75,electricity,AMS_reset2,rustystream,,20000,accuracy,90.2200,0.6026,0.6025,1,deterministic
+elec20k_ht75,electricity,AMS_nodrift,rustystream,,20000,accuracy,89.7950,0.6339,0.6339,1,deterministic
+elec20k_ht75,electricity,AMS_w1000_m1,rustystream,,20000,accuracy,88.1450,0.4262,0.4261,1,deterministic
+elec20k_ht75,electricity,AMS_w500_m3,rustystream,,20000,accuracy,89.4250,0.4623,0.4623,1,deterministic
+elec20k_ht75,electricity,"single:HT(g=50,c=0.001,t=0.05)",rustystream,,20000,accuracy,85.4050,0.0067,0.0067,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.001,t=0.1)",rustystream,,20000,accuracy,86.5150,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.001,t=0.2)",rustystream,,20000,accuracy,87.6850,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.01,t=0.05)",rustystream,,20000,accuracy,85.3700,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.01,t=0.1)",rustystream,,20000,accuracy,86.5750,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.01,t=0.2)",rustystream,,20000,accuracy,88.0600,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.05,t=0.05)",rustystream,,20000,accuracy,85.8950,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.05,t=0.1)",rustystream,,20000,accuracy,87.4550,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.05,t=0.2)",rustystream,,20000,accuracy,88.2550,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.1,t=0.05)",rustystream,,20000,accuracy,86.8300,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.1,t=0.1)",rustystream,,20000,accuracy,87.4800,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.1,t=0.2)",rustystream,,20000,accuracy,88.2550,0.0066,0.0066,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.2,t=0.05)",rustystream,,20000,accuracy,87.2550,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.2,t=0.1)",rustystream,,20000,accuracy,87.8150,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.2,t=0.2)",rustystream,,20000,accuracy,88.2550,0.0065,0.0065,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.001,t=0.05)",rustystream,,20000,accuracy,85.7000,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.001,t=0.1)",rustystream,,20000,accuracy,86.3350,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.001,t=0.2)",rustystream,,20000,accuracy,87.8050,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.01,t=0.05)",rustystream,,20000,accuracy,85.4900,0.0058,0.0058,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.01,t=0.1)",rustystream,,20000,accuracy,87.0950,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.01,t=0.2)",rustystream,,20000,accuracy,87.8050,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.05,t=0.05)",rustystream,,20000,accuracy,86.0000,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.05,t=0.1)",rustystream,,20000,accuracy,87.4650,0.0060,0.0060,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.05,t=0.2)",rustystream,,20000,accuracy,87.8050,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.1,t=0.05)",rustystream,,20000,accuracy,86.1200,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.1,t=0.1)",rustystream,,20000,accuracy,87.5150,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.1,t=0.2)",rustystream,,20000,accuracy,87.8050,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.2,t=0.05)",rustystream,,20000,accuracy,86.8200,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.2,t=0.1)",rustystream,,20000,accuracy,87.8050,0.0060,0.0060,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.2,t=0.2)",rustystream,,20000,accuracy,87.8050,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.001,t=0.05)",rustystream,,20000,accuracy,85.9250,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.001,t=0.1)",rustystream,,20000,accuracy,85.5400,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.001,t=0.2)",rustystream,,20000,accuracy,86.0400,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.01,t=0.05)",rustystream,,20000,accuracy,85.9250,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.01,t=0.1)",rustystream,,20000,accuracy,85.9000,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.01,t=0.2)",rustystream,,20000,accuracy,86.0400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.05,t=0.05)",rustystream,,20000,accuracy,85.5850,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.05,t=0.1)",rustystream,,20000,accuracy,86.0400,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.05,t=0.2)",rustystream,,20000,accuracy,86.0400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.1,t=0.05)",rustystream,,20000,accuracy,85.9300,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.1,t=0.1)",rustystream,,20000,accuracy,86.0400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.1,t=0.2)",rustystream,,20000,accuracy,86.0400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.2,t=0.05)",rustystream,,20000,accuracy,85.7350,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.2,t=0.1)",rustystream,,20000,accuracy,86.0400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.2,t=0.2)",rustystream,,20000,accuracy,86.0400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.001,t=0.05)",rustystream,,20000,accuracy,85.7300,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.001,t=0.1)",rustystream,,20000,accuracy,85.4850,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.001,t=0.2)",rustystream,,20000,accuracy,86.3950,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.01,t=0.05)",rustystream,,20000,accuracy,85.4800,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.01,t=0.1)",rustystream,,20000,accuracy,86.3950,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.01,t=0.2)",rustystream,,20000,accuracy,86.3950,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.05,t=0.05)",rustystream,,20000,accuracy,85.1900,0.0059,0.0059,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.05,t=0.1)",rustystream,,20000,accuracy,86.3950,0.0054,0.0054,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.05,t=0.2)",rustystream,,20000,accuracy,86.3950,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.1,t=0.05)",rustystream,,20000,accuracy,86.4400,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.1,t=0.1)",rustystream,,20000,accuracy,86.3950,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.1,t=0.2)",rustystream,,20000,accuracy,86.3950,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.2,t=0.05)",rustystream,,20000,accuracy,86.3950,0.0053,0.0053,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.2,t=0.1)",rustystream,,20000,accuracy,86.3950,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.2,t=0.2)",rustystream,,20000,accuracy,86.3950,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.001,t=0.05)",rustystream,,20000,accuracy,85.4550,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.001,t=0.1)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.001,t=0.2)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.01,t=0.05)",rustystream,,20000,accuracy,85.0350,0.0050,0.0050,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.01,t=0.1)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.01,t=0.2)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.05,t=0.05)",rustystream,,20000,accuracy,85.3150,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.05,t=0.1)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.05,t=0.2)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.1,t=0.05)",rustystream,,20000,accuracy,85.4350,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.1,t=0.1)",rustystream,,20000,accuracy,85.9750,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.1,t=0.2)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.2,t=0.05)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.2,t=0.1)",rustystream,,20000,accuracy,85.9750,0.0051,0.0051,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.2,t=0.2)",rustystream,,20000,accuracy,85.9750,0.0052,0.0052,1,default seed
+elec20k_ht75,electricity,AutoClass,rustystream,0,20000,accuracy,89.1800,0.0848,0.2908,16,
+elec20k_ht75,electricity,AutoClass,rustystream,1,20000,accuracy,89.5200,0.1120,0.3018,16,
+elec20k_ht75,electricity,AutoClass,rustystream,2,20000,accuracy,89.4750,0.1107,0.2978,16,
+elec20k_ht75,electricity,AutoClass,rustystream,3,20000,accuracy,89.4500,0.0885,0.2978,16,
+elec20k_ht75,electricity,AutoClass,rustystream,4,20000,accuracy,89.1900,0.0923,0.3209,16,
+elec20k_ht75,electricity,SuccessiveHalving,rustystream,,20000,accuracy,88.2450,0.0122,0.0338,16,
+elec20k_ht75,electricity,AMS,rustystream,,20000,accuracy,89.7950,0.2905,0.9617,16,deterministic
+elec20k_ht75,electricity,SuccessiveHalving,capymoa,,20000,accuracy,87.2250,99.1127,104.1983,1,imported from docs/reports/automl/raw/exp2.csv
+elec20k_ht75,electricity,Bandit,capymoa,run1,20000,accuracy,85.1300,58.9707,59.2913,1,imported from docs/reports/automl/raw/exp2.csv seed ignored (global random)
+elec20k_ht75,electricity,Bandit,capymoa,run2,20000,accuracy,86.4050,57.3702,57.4866,1,imported from docs/reports/automl/raw/exp2.csv seed ignored (global random)
+elec20k_ht75,electricity,Bandit,capymoa,run3,20000,accuracy,85.9450,56.8354,56.9436,1,imported from docs/reports/automl/raw/exp2.csv seed ignored (global random)
+elec20k_ht75,electricity,Bandit,capymoa,run4,20000,accuracy,84.2550,57.8460,57.9562,1,imported from docs/reports/automl/raw/exp2.csv seed ignored (global random)
+elec20k_ht75,electricity,Bandit,capymoa,run5,20000,accuracy,85.4050,57.7860,57.8747,1,imported from docs/reports/automl/raw/exp2.csv seed ignored (global random)
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",capymoa,run0,20000,accuracy,88.2100,23.2715,31.7457,1,imported from docs/reports/automl/raw/exp1.csv seed ignored by MOA
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",capymoa,run1,20000,accuracy,88.4300,26.1533,29.1620,1,imported from docs/reports/automl/raw/exp1.csv seed ignored by MOA
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",capymoa,run2,20000,accuracy,88.0550,31.0608,33.5227,1,imported from docs/reports/automl/raw/exp1.csv seed ignored by MOA
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",capymoa,run3,20000,accuracy,88.4000,29.3319,31.1628,1,imported from docs/reports/automl/raw/exp1.csv seed ignored by MOA
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",capymoa,run4,20000,accuracy,88.2600,20.0088,21.5093,1,imported from docs/reports/automl/raw/exp1.csv seed ignored by MOA
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",rustystream,0,20000,accuracy,89.0350,1.8377,1.8375,1,imported from docs/reports/automl/raw/exp1.csv
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",rustystream,1,20000,accuracy,89.2550,2.2627,2.2625,1,imported from docs/reports/automl/raw/exp1.csv
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",rustystream,2,20000,accuracy,89.7250,1.6269,1.6267,1,imported from docs/reports/automl/raw/exp1.csv
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",rustystream,3,20000,accuracy,89.5600,2.3675,2.3673,1,imported from docs/reports/automl/raw/exp1.csv
+elec20k_ht75,electricity,"AutoClass[KNN,HAT,HT]",rustystream,4,20000,accuracy,89.1550,1.9069,1.9067,1,imported from docs/reports/automl/raw/exp1.csv
+elec20k_ht75,electricity,AutoClass,capymoa,run0,20000,accuracy,88.4400,25.5183,34.8844,1,seed ignored by MOA
+elec20k_ht75,electricity,AutoClass,capymoa,run1,20000,accuracy,88.3400,20.2334,22.6812,1,seed ignored by MOA
+elec20k_ht75,electricity,AutoClass,capymoa,run2,20000,accuracy,88.2850,32.2122,34.5049,1,seed ignored by MOA
+elec20k_ht75,electricity,AutoClass,capymoa,run3,20000,accuracy,88.5500,21.9138,23.7730,1,seed ignored by MOA
+elec20k_ht75,electricity,AutoClass,capymoa,run4,20000,accuracy,88.1450,32.6541,34.5970,1,seed ignored by MOA
+elec20k_ht75,electricity,"single:HT(g=50,c=0.001,t=0.05)",capymoa,,20000,accuracy,85.0300,0.0874,0.1527,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.001,t=0.1)",capymoa,,20000,accuracy,86.2900,0.1026,0.2556,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.001,t=0.2)",capymoa,,20000,accuracy,86.9200,0.1352,0.2146,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.01,t=0.05)",capymoa,,20000,accuracy,85.1100,0.0913,0.1435,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.01,t=0.1)",capymoa,,20000,accuracy,86.4350,0.1279,0.2973,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.01,t=0.2)",capymoa,,20000,accuracy,87.0250,0.1580,0.2519,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.05,t=0.05)",capymoa,,20000,accuracy,85.4700,0.0986,0.1480,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.05,t=0.1)",capymoa,,20000,accuracy,86.7900,0.1223,0.1744,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.05,t=0.2)",capymoa,,20000,accuracy,87.2350,0.1570,0.2165,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.1,t=0.05)",capymoa,,20000,accuracy,86.4600,0.1049,0.1532,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.1,t=0.1)",capymoa,,20000,accuracy,86.7350,0.1758,0.2362,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.1,t=0.2)",capymoa,,20000,accuracy,87.2350,0.1643,0.2311,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.2,t=0.05)",capymoa,,20000,accuracy,86.7100,0.1428,0.1738,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.2,t=0.1)",capymoa,,20000,accuracy,86.8350,0.1891,0.2073,1,default seed
+elec20k_ht75,electricity,"single:HT(g=50,c=0.2,t=0.2)",capymoa,,20000,accuracy,87.2350,0.2675,0.3111,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.001,t=0.05)",capymoa,,20000,accuracy,84.7200,0.1581,0.1594,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.001,t=0.1)",capymoa,,20000,accuracy,86.0450,0.2035,0.5836,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.001,t=0.2)",capymoa,,20000,accuracy,87.1050,0.1147,0.1175,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.01,t=0.05)",capymoa,,20000,accuracy,85.2450,0.0949,0.1777,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.01,t=0.1)",capymoa,,20000,accuracy,86.5650,0.1022,0.1365,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.01,t=0.2)",capymoa,,20000,accuracy,87.1050,0.1179,0.1647,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.05,t=0.05)",capymoa,,20000,accuracy,85.6600,0.1284,0.1359,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.05,t=0.1)",capymoa,,20000,accuracy,87.0550,0.1083,0.1148,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.05,t=0.2)",capymoa,,20000,accuracy,87.1050,0.1476,0.1992,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.1,t=0.05)",capymoa,,20000,accuracy,85.7300,0.0924,0.0925,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.1,t=0.1)",capymoa,,20000,accuracy,86.8050,0.1176,0.2104,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.1,t=0.2)",capymoa,,20000,accuracy,87.1050,0.1170,0.1653,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.2,t=0.05)",capymoa,,20000,accuracy,86.3150,0.0937,0.0938,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.2,t=0.1)",capymoa,,20000,accuracy,87.1050,0.1190,0.1639,1,default seed
+elec20k_ht75,electricity,"single:HT(g=100,c=0.2,t=0.2)",capymoa,,20000,accuracy,87.1050,0.1215,0.1756,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.001,t=0.05)",capymoa,,20000,accuracy,85.6150,0.0757,0.0779,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.001,t=0.1)",capymoa,,20000,accuracy,85.2250,0.0854,0.1309,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.001,t=0.2)",capymoa,,20000,accuracy,85.5750,0.0915,0.0916,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.01,t=0.05)",capymoa,,20000,accuracy,85.4950,0.0807,0.1199,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.01,t=0.1)",capymoa,,20000,accuracy,85.5200,0.0868,0.0868,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.01,t=0.2)",capymoa,,20000,accuracy,85.5750,0.0905,0.1432,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.05,t=0.05)",capymoa,,20000,accuracy,85.2500,0.0741,0.0885,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.05,t=0.1)",capymoa,,20000,accuracy,85.5750,0.0961,0.1355,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.05,t=0.2)",capymoa,,20000,accuracy,85.5750,0.0909,0.0919,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.1,t=0.05)",capymoa,,20000,accuracy,85.4950,0.0883,0.1294,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.1,t=0.1)",capymoa,,20000,accuracy,85.5750,0.0934,0.0965,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.1,t=0.2)",capymoa,,20000,accuracy,85.5750,0.0928,0.1379,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.2,t=0.05)",capymoa,,20000,accuracy,85.1550,0.0852,0.1044,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.2,t=0.1)",capymoa,,20000,accuracy,85.5750,0.0975,0.1493,1,default seed
+elec20k_ht75,electricity,"single:HT(g=200,c=0.2,t=0.2)",capymoa,,20000,accuracy,85.5750,0.0971,0.0973,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.001,t=0.05)",capymoa,,20000,accuracy,85.3500,0.0808,0.1366,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.001,t=0.1)",capymoa,,20000,accuracy,85.2200,0.1534,0.1659,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.001,t=0.2)",capymoa,,20000,accuracy,86.1000,0.1319,0.1752,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.01,t=0.05)",capymoa,,20000,accuracy,85.1700,0.0696,0.0697,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.01,t=0.1)",capymoa,,20000,accuracy,86.1000,0.0820,0.0821,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.01,t=0.2)",capymoa,,20000,accuracy,86.1000,0.0836,0.1313,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.05,t=0.05)",capymoa,,20000,accuracy,84.8100,0.0730,0.0731,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.05,t=0.1)",capymoa,,20000,accuracy,86.1000,0.0821,0.1271,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.05,t=0.2)",capymoa,,20000,accuracy,86.1000,0.0821,0.0822,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.1,t=0.05)",capymoa,,20000,accuracy,86.1100,0.0851,0.1252,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.1,t=0.1)",capymoa,,20000,accuracy,86.1000,0.0826,0.0827,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.1,t=0.2)",capymoa,,20000,accuracy,86.1000,0.0958,0.1256,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.2,t=0.05)",capymoa,,20000,accuracy,86.1000,0.0760,0.0766,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.2,t=0.1)",capymoa,,20000,accuracy,86.1000,0.0993,0.1189,1,default seed
+elec20k_ht75,electricity,"single:HT(g=300,c=0.2,t=0.2)",capymoa,,20000,accuracy,86.1000,0.0843,0.0844,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.001,t=0.05)",capymoa,,20000,accuracy,84.6900,0.0804,0.0827,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.001,t=0.1)",capymoa,,20000,accuracy,85.7400,0.0796,0.1218,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.001,t=0.2)",capymoa,,20000,accuracy,85.7400,0.0788,0.0789,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.01,t=0.05)",capymoa,,20000,accuracy,84.7350,0.0756,0.1105,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.01,t=0.1)",capymoa,,20000,accuracy,85.7400,0.0771,0.0772,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.01,t=0.2)",capymoa,,20000,accuracy,85.7400,0.1204,0.1394,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.05,t=0.05)",capymoa,,20000,accuracy,85.1000,0.0736,0.0737,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.05,t=0.1)",capymoa,,20000,accuracy,85.7400,0.0847,0.0980,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.05,t=0.2)",capymoa,,20000,accuracy,85.7400,0.0821,0.1331,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.1,t=0.05)",capymoa,,20000,accuracy,85.2150,0.0806,0.0807,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.1,t=0.1)",capymoa,,20000,accuracy,85.7400,0.0939,0.1278,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.1,t=0.2)",capymoa,,20000,accuracy,85.7400,0.0964,0.1925,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.2,t=0.05)",capymoa,,20000,accuracy,85.7400,0.1188,0.1387,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.2,t=0.1)",capymoa,,20000,accuracy,85.7400,0.0790,0.0791,1,default seed
+elec20k_ht75,electricity,"single:HT(g=400,c=0.2,t=0.2)",capymoa,,20000,accuracy,85.7400,0.0810,0.0811,1,default seed

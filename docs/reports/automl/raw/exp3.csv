@@ -1,0 +1,51 @@
+experiment,stream,method,library,seed,instances,accuracy,wall_s,cpu_s,n_jobs,note
+exp3,electricity,AutoClass,capymoa,run0,8000,91.2750,100.8674,128.7992,1,seed ignored by MOA
+exp3,electricity,AutoClass,capymoa,run1,8000,91.6375,62.7001,85.7932,1,seed ignored by MOA
+exp3,electricity,AutoClass,capymoa,run2,8000,91.4875,75.1191,95.4346,1,seed ignored by MOA
+exp3,electricity,AutoClass,rustystream,0,8000,91.5375,6.7194,6.7188,1,
+exp3,electricity,AutoClass,rustystream,1,8000,91.4750,5.8034,5.8029,1,
+exp3,electricity,AutoClass,rustystream,2,8000,91.4125,5.9042,5.9037,1,
+exp3,electricity,AutoClass,rustystream,3,8000,91.6750,5.5838,5.5833,1,
+exp3,electricity,AutoClass,rustystream,4,8000,91.4125,6.0003,5.9999,1,
+exp3,electricity,SuccessiveHalving,rustystream,,8000,91.7250,0.9666,0.9665,1,
+exp3,electricity,Bandit,rustystream,1,8000,90.4250,0.6270,0.6269,1,
+exp3,electricity,Bandit,rustystream,2,8000,90.2125,0.4902,0.4902,1,
+exp3,electricity,Bandit,rustystream,3,8000,90.3375,0.6822,0.6822,1,
+exp3,electricity,Bandit,rustystream,4,8000,89.9500,0.4883,0.4883,1,
+exp3,electricity,Bandit,rustystream,5,8000,90.5250,0.4893,0.4893,1,
+exp3,electricity,HoeffdingTree,rustystream,,8000,86.6125,0.0021,0.0021,1,
+exp3,electricity,KNN,rustystream,,8000,84.7750,0.2153,0.2153,1,
+exp3,electricity,AdaptiveRandomForest,rustystream,,8000,91.3750,0.5468,0.5468,1,
+exp3,electricity,HoeffdingAdaptiveTree,rustystream,,8000,88.0500,0.0091,0.0091,1,
+exp3,electricity,LeveragingBagging,rustystream,,8000,90.3875,0.9490,0.9489,1,
+exp3,electricity,StreamingRandomPatches,rustystream,,8000,91.7625,0.5525,0.5525,1,
+exp3,electricity,AutoClass,capymoa,run3,8000,91.6125,67.1233,84.2350,1,seed ignored by MOA
+exp3,electricity,AutoClass,capymoa,run4,8000,91.6625,63.5750,78.0417,1,seed ignored by MOA
+exp3,electricity,SuccessiveHalving,capymoa,,8000,91.3000,57.7196,61.0583,1,
+exp3,electricity,Bandit,capymoa,run1,8000,89.8000,28.4601,29.4310,1,seed ignored (global random)
+exp3,electricity,Bandit,capymoa,run2,8000,90.2500,31.7791,33.0443,1,seed ignored (global random)
+exp3,electricity,Bandit,capymoa,run3,8000,89.8875,29.1052,29.9872,1,seed ignored (global random)
+exp3,electricity,Bandit,capymoa,run4,8000,89.8250,29.6867,30.6248,1,seed ignored (global random)
+exp3,electricity,Bandit,capymoa,run5,8000,89.4750,29.7028,30.5179,1,seed ignored (global random)
+exp3,electricity,HoeffdingTree,capymoa,,8000,86.4625,0.0472,0.0862,1,
+exp3,electricity,KNN,capymoa,,8000,84.7750,0.5041,0.5047,1,
+exp3,electricity,AdaptiveRandomForest,capymoa,,8000,90.1125,10.0430,12.8278,1,
+exp3,electricity,HoeffdingAdaptiveTree,capymoa,,8000,87.5250,0.0447,0.0467,1,
+exp3,electricity,LeveragingBagging,capymoa,,8000,90.1875,4.0009,4.8777,1,
+exp3,electricity,StreamingRandomPatches,capymoa,,8000,91.3250,10.4623,12.7749,1,
+exp3,electricity,AutoClass,rustystream,0,8000,91.5375,2.6279,7.8928,16,
+exp3,electricity,AutoClass,rustystream,1,8000,91.4750,2.6354,7.2824,16,
+exp3,electricity,AutoClass,rustystream,2,8000,91.4125,2.5376,7.2825,16,
+exp3,electricity,AutoClass,rustystream,3,8000,91.6750,2.1897,6.5479,16,
+exp3,electricity,AutoClass,rustystream,4,8000,91.4125,2.6430,8.4347,16,
+exp3,electricity,SuccessiveHalving,rustystream,,8000,91.7250,0.4962,1.0046,16,
+exp3,electricity,SuccessiveHalving_baseseeds,rustystream,1,8000,91.5250,0.8347,0.8347,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,rustystream,2,8000,91.5250,0.7345,0.7344,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,rustystream,3,8000,91.3875,0.8377,0.8375,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,rustystream,4,8000,91.4500,0.8656,0.8655,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,rustystream,5,8000,91.3875,0.9047,0.9046,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,capymoa,1,8000,91.4000,60.2369,67.5557,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,capymoa,2,8000,91.5125,58.5423,61.3712,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,capymoa,3,8000,91.6375,58.1612,61.2591,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,capymoa,4,8000,91.5875,56.9834,59.6612,1,random_seed of the ARF/LB/SRP candidates
+exp3,electricity,SuccessiveHalving_baseseeds,capymoa,5,8000,91.3625,57.8936,60.7555,1,random_seed of the ARF/LB/SRP candidates

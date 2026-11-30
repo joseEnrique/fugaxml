@@ -1,0 +1,21 @@
+experiment,stream,method,library,seed,instances,accuracy,wall_s,cpu_s,n_jobs,note
+exp2,electricity,SuccessiveHalving,capymoa,,20000,87.2250,99.1127,104.1983,1,
+exp2,electricity,Bandit,capymoa,run1,20000,85.1300,58.9707,59.2913,1,seed ignored (global random)
+exp2,electricity,Bandit,capymoa,run2,20000,86.4050,57.3702,57.4866,1,seed ignored (global random)
+exp2,electricity,Bandit,capymoa,run3,20000,85.9450,56.8354,56.9436,1,seed ignored (global random)
+exp2,electricity,Bandit,capymoa,run4,20000,84.2550,57.8460,57.9562,1,seed ignored (global random)
+exp2,electricity,Bandit,capymoa,run5,20000,85.4050,57.7860,57.8747,1,seed ignored (global random)
+exp2,electricity,HoeffdingTree,capymoa,,20000,85.6150,0.0852,0.1615,1,
+exp2,electricity,SuccessiveHalving,rustystream,,20000,88.2450,0.0153,0.0153,1,
+exp2,electricity,Bandit,rustystream,1,20000,87.5050,0.0132,0.0132,1,
+exp2,electricity,Bandit_burnin2,rustystream,1,20000,86.5500,0.0118,0.0118,1,burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2,electricity,Bandit,rustystream,2,20000,87.0300,0.0172,0.0172,1,
+exp2,electricity,Bandit_burnin2,rustystream,2,20000,84.6150,0.0123,0.0123,1,burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2,electricity,Bandit,rustystream,3,20000,87.4500,0.0175,0.0175,1,
+exp2,electricity,Bandit_burnin2,rustystream,3,20000,85.5400,0.0123,0.0123,1,burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2,electricity,Bandit,rustystream,4,20000,87.6350,0.0164,0.0164,1,
+exp2,electricity,Bandit_burnin2,rustystream,4,20000,86.2050,0.0102,0.0102,1,burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2,electricity,Bandit,rustystream,5,20000,86.9950,0.0133,0.0133,1,
+exp2,electricity,Bandit_burnin2,rustystream,5,20000,84.9050,0.0094,0.0094,1,burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2,electricity,HoeffdingTree,rustystream,,20000,85.9250,0.0053,0.0053,1,
+exp2,electricity,SuccessiveHalving,rustystream,,20000,88.2450,0.0126,0.0265,16,

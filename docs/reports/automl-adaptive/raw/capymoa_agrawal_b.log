@@ -1,0 +1,26 @@
+agrawal_mixed14 capymoa SuccessiveHalving seed= acc=80.748 wall=416.892s 
+agrawal_mixed14 capymoa Bandit seed=run1 acc=73.987 wall=132.609s seed ignored (global random)
+agrawal_mixed14 capymoa Bandit seed=run2 acc=72.925 wall=130.682s seed ignored (global random)
+agrawal_mixed14 capymoa Bandit seed=run3 acc=75.728 wall=141.234s seed ignored (global random)
+agrawal_mixed14 capymoa Bandit seed=run4 acc=75.593 wall=208.762s seed ignored (global random)
+agrawal_mixed14 capymoa Bandit seed=run5 acc=65.998 wall=126.517s seed ignored (global random)
+agrawal_mixed14 capymoa SuccessiveHalving_bs seed=1 acc=80.748 wall=335.224s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 capymoa SuccessiveHalving_bs seed=2 acc=80.748 wall=342.693s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 capymoa SuccessiveHalving_bs seed=3 acc=88.282 wall=410.635s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 capymoa SuccessiveHalving_bs seed=4 acc=80.748 wall=417.993s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 capymoa SuccessiveHalving_bs seed=5 acc=80.748 wall=356.617s random_seed of the ARF/LB/SRP candidates
+agrawal_mixed14 capymoa single:HT(g=100,c=0.001) seed= acc=75.977 wall=0.346s default seed
+agrawal_mixed14 capymoa single:HT(g=100,c=0.01) seed= acc=80.765 wall=0.445s default seed
+agrawal_mixed14 capymoa single:HT(g=200,c=0.001) seed= acc=78.822 wall=0.206s default seed
+agrawal_mixed14 capymoa single:HT(g=200,c=0.01) seed= acc=75.662 wall=0.207s default seed
+agrawal_mixed14 capymoa single:KNN(k=3) seed= acc=67.140 wall=4.075s default seed
+agrawal_mixed14 capymoa single:KNN(k=5) seed= acc=66.748 wall=4.247s default seed
+agrawal_mixed14 capymoa single:ARF(60) seed= acc=75.343 wall=43.429s default seed
+agrawal_mixed14 capymoa single_bs:ARF(60) seed=1 acc=75.343 wall=42.501s random_seed of the candidate
+agrawal_mixed14 capymoa single_bs:ARF(60) seed=2 acc=74.865 wall=42.376s random_seed of the candidate
+agrawal_mixed14 capymoa single_bs:ARF(60) seed=3 acc=73.907 wall=42.872s random_seed of the candidate
+agrawal_mixed14 capymoa single_bs:ARF(60) seed=4 acc=76.195 wall=42.623s random_seed of the candidate
+agrawal_mixed14 capymoa single_bs:ARF(60) seed=5 acc=75.135 wall=42.379s random_seed of the candidate
+agrawal_mixed14 capymoa single:ARF(80) seed= acc=74.743 wall=56.916s default seed
+agrawal_mixed14 capymoa single_bs:ARF(80) seed=1 acc=74.743 wall=56.990s random_seed of the candidate
+agrawal_mixed14 capymoa single_bs:ARF(80) seed=2 acc=75.640 wall=56.530s random_seed of the candidate

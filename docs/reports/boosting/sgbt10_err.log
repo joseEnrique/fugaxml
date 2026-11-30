@@ -1,0 +1,10 @@
+capymoa mixed 1 FAILED: java.lang.NullPointerException: java.lang.NullPointerException: Cannot invoke "moa.classifiers.trees.FIMTDD$Node
+capymoa mixed 2 FAILED: java.lang.NullPointerException: java.lang.NullPointerException
+capymoa mixed 3 FAILED: java.lang.NullPointerException: java.lang.NullPointerException
+capymoa mixed 4 FAILED: java.lang.NullPointerException: java.lang.NullPointerException: Cannot invoke "moa.classifiers.trees.FIMTDD$Node
+capymoa mixed 5 FAILED: java.lang.NullPointerException: java.lang.NullPointerException: Cannot invoke "moa.classifiers.trees.FIMTDD$Node
+capymoa mixed 6 FAILED: java.lang.NullPointerException: java.lang.NullPointerException
+capymoa mixed 7 FAILED: java.lang.NullPointerException: java.lang.NullPointerException
+capymoa mixed 8 FAILED: java.lang.NullPointerException: java.lang.NullPointerException
+capymoa mixed 9 FAILED: java.lang.NullPointerException: java.lang.NullPointerException
+capymoa mixed 10 FAILED: java.lang.NullPointerException: java.lang.NullPointerException

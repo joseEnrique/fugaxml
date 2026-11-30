@@ -1,0 +1,25 @@
+{
+  "date_utc": "2026-11-27T20:21:17Z",
+  "platform": "Linux-6.1.0-54-amd64-x86_64-with-glibc2.36",
+  "cpu": {
+    "CPU(s)": "16",
+    "Model name": "QEMU Virtual CPU version 2.5+",
+    "Thread(s) per core": "1",
+    "Core(s) per socket": "4",
+    "Socket(s)": "4",
+    "Hypervisor vendor": "KVM",
+    "Virtualization type": "full",
+    "L1d cache": "1 MiB (16 instances)",
+    "L2 cache": "8 MiB (16 instances)",
+    "L3 cache": "256 MiB (16 instances)"
+  },
+  "mem_total_kb": "7933700",
+  "python": "3.11.2",
+  "numpy": "2.4.6",
+  "rustystream": "0.1.0",
+  "capymoa": "0.15.1",
+  "river": "0.27.0",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "rustystream_build": "maturin develop --release (lto=fat, codegen-units=1, target-cpu=generic)"
+}

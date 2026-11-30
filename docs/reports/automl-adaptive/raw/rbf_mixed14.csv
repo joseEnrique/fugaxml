@@ -1,0 +1,163 @@
+experiment,stream,method,library,seed,instances,metric,value,wall_s,cpu_s,n_jobs,note
+rbf_mixed14,rbf_abrupt,AutoClass,capymoa,run0,15000,accuracy,89.5600,164.8773,198.8581,1,seed ignored by MOA
+rbf_mixed14,rbf_abrupt,AutoClass,capymoa,run1,15000,accuracy,89.6533,122.5801,137.0069,1,seed ignored by MOA
+rbf_mixed14,rbf_abrupt,AutoClass,capymoa,run2,15000,accuracy,89.5533,161.4992,198.1617,1,seed ignored by MOA
+rbf_mixed14,rbf_abrupt,AutoClass,capymoa,run3,15000,accuracy,89.8933,131.5521,158.4169,1,seed ignored by MOA
+rbf_mixed14,rbf_abrupt,AutoClass,capymoa,run4,15000,accuracy,89.8467,144.8638,163.7772,1,seed ignored by MOA
+rbf_mixed14,rbf_abrupt,SuccessiveHalving,capymoa,,15000,accuracy,92.0267,142.9449,144.4861,1,
+rbf_mixed14,rbf_abrupt,Bandit,capymoa,run1,15000,accuracy,84.0133,61.1981,61.4638,1,seed ignored (global random)
+rbf_mixed14,rbf_abrupt,Bandit,capymoa,run2,15000,accuracy,84.6533,59.0625,59.3663,1,seed ignored (global random)
+rbf_mixed14,rbf_abrupt,Bandit,capymoa,run3,15000,accuracy,84.3800,59.0359,59.3046,1,seed ignored (global random)
+rbf_mixed14,rbf_abrupt,Bandit,capymoa,run4,15000,accuracy,83.1667,59.4634,59.6903,1,seed ignored (global random)
+rbf_mixed14,rbf_abrupt,Bandit,capymoa,run5,15000,accuracy,83.8533,61.3915,61.6261,1,seed ignored (global random)
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,capymoa,1,15000,accuracy,92.0267,131.4089,132.2965,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,capymoa,2,15000,accuracy,92.0133,129.7058,130.3400,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,capymoa,3,15000,accuracy,92.0200,130.5108,131.2254,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,capymoa,4,15000,accuracy,92.0200,128.4140,129.3120,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,capymoa,5,15000,accuracy,92.0200,127.8649,128.5230,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,"single:HT(g=100,c=0.001)",capymoa,,15000,accuracy,61.5600,0.1521,0.1632,1,default seed
+rbf_mixed14,rbf_abrupt,"single:HT(g=100,c=0.01)",capymoa,,15000,accuracy,65.2467,0.1514,0.1793,1,default seed
+rbf_mixed14,rbf_abrupt,"single:HT(g=200,c=0.001)",capymoa,,15000,accuracy,63.9333,0.1043,0.1622,1,default seed
+rbf_mixed14,rbf_abrupt,"single:HT(g=200,c=0.01)",capymoa,,15000,accuracy,65.5067,0.1312,0.1555,1,default seed
+rbf_mixed14,rbf_abrupt,single:KNN(k=3),capymoa,,15000,accuracy,92.0333,1.2968,1.3373,1,default seed
+rbf_mixed14,rbf_abrupt,single:KNN(k=5),capymoa,,15000,accuracy,91.2667,1.3707,1.3718,1,default seed
+rbf_mixed14,rbf_abrupt,single:ARF(60),capymoa,,15000,accuracy,85.6000,10.4799,11.0037,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),capymoa,1,15000,accuracy,85.6000,10.3625,10.7550,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),capymoa,2,15000,accuracy,85.7133,10.3431,10.8009,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),capymoa,3,15000,accuracy,85.8733,10.5805,11.0435,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),capymoa,4,15000,accuracy,85.6933,10.0700,10.5496,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),capymoa,5,15000,accuracy,85.7533,10.2519,10.7096,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:ARF(80),capymoa,,15000,accuracy,85.8333,13.6037,14.2831,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),capymoa,1,15000,accuracy,85.8333,14.4896,15.1128,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),capymoa,2,15000,accuracy,85.8400,14.8160,15.4411,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),capymoa,3,15000,accuracy,85.9133,15.2393,15.9607,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),capymoa,4,15000,accuracy,85.9933,15.2417,15.8933,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),capymoa,5,15000,accuracy,86.1133,14.9752,15.8227,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:HAT(g=100),capymoa,,15000,accuracy,65.3867,0.1557,0.1698,1,default seed
+rbf_mixed14,rbf_abrupt,single:HAT(g=200),capymoa,,15000,accuracy,65.8800,0.1455,0.1689,1,default seed
+rbf_mixed14,rbf_abrupt,single:LB(60),capymoa,,15000,accuracy,80.6533,6.6876,6.8583,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),capymoa,1,15000,accuracy,80.6533,6.8201,6.9981,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),capymoa,2,15000,accuracy,81.2733,7.1708,7.3903,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),capymoa,3,15000,accuracy,81.0933,6.9519,7.0962,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),capymoa,4,15000,accuracy,80.6933,7.0173,7.2158,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),capymoa,5,15000,accuracy,81.4467,6.8007,6.9629,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:LB(80),capymoa,,15000,accuracy,80.4867,7.5831,7.7989,1,default seed
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,0,15000,accuracy,90.3000,15.7516,15.7500,1,
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),capymoa,1,15000,accuracy,80.4867,7.4572,7.7055,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),capymoa,2,15000,accuracy,80.7667,7.3273,7.5198,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),capymoa,3,15000,accuracy,80.9467,7.4558,7.7960,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,1,15000,accuracy,90.1133,18.6660,18.6641,1,
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),capymoa,4,15000,accuracy,80.5867,7.1277,7.3161,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),capymoa,5,15000,accuracy,81.0267,7.3940,7.6502,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,2,15000,accuracy,90.2600,18.3164,18.3132,1,
+rbf_mixed14,rbf_abrupt,single:SRP(60),capymoa,,15000,accuracy,87.2733,15.8679,16.8548,1,default seed
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,3,15000,accuracy,90.7133,18.2071,18.2052,1,
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),capymoa,1,15000,accuracy,87.0000,15.8530,16.9168,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,4,15000,accuracy,90.2133,16.6016,16.5998,1,
+rbf_mixed14,rbf_abrupt,SuccessiveHalving,rustystream,,15000,accuracy,92.0133,2.7487,2.7484,1,
+rbf_mixed14,rbf_abrupt,Bandit,rustystream,1,15000,accuracy,91.3733,0.8470,0.8470,1,
+rbf_mixed14,rbf_abrupt,Bandit,rustystream,2,15000,accuracy,91.2600,0.8441,0.8440,1,
+rbf_mixed14,rbf_abrupt,Bandit,rustystream,3,15000,accuracy,91.3933,0.8018,0.8017,1,
+rbf_mixed14,rbf_abrupt,Bandit,rustystream,4,15000,accuracy,91.4800,0.9201,0.9199,1,
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),capymoa,2,15000,accuracy,87.1200,15.9420,16.9804,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,Bandit,rustystream,5,15000,accuracy,91.4000,0.8088,0.8087,1,
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,rustystream,1,15000,accuracy,92.0067,2.5167,2.5165,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,rustystream,2,15000,accuracy,92.0133,2.6429,2.6426,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,rustystream,3,15000,accuracy,92.0067,2.6406,2.6404,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,rustystream,4,15000,accuracy,92.0067,2.3895,2.3893,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,SuccessiveHalving_bs,rustystream,5,15000,accuracy,92.0133,2.6573,2.6557,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),capymoa,3,15000,accuracy,87.3667,15.5933,16.7246,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS,rustystream,,15000,accuracy,91.9333,9.2686,9.2675,1,default candidate seeds
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),capymoa,4,15000,accuracy,87.5333,15.5579,16.5639,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,1,15000,accuracy,91.8933,9.2470,9.2461,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,2,15000,accuracy,91.9400,9.0748,9.0739,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),capymoa,5,15000,accuracy,87.2933,15.8924,16.9899,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,3,15000,accuracy,91.8867,9.5863,9.5856,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,4,15000,accuracy,91.9600,10.0649,10.0638,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single:SRP(80),capymoa,,15000,accuracy,87.3200,22.1532,23.8668,1,default seed
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,5,15000,accuracy,91.8800,9.6437,9.6426,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_reset2,rustystream,,15000,accuracy,91.9333,9.3639,9.3630,1,default candidate seeds
+rbf_mixed14,rbf_abrupt,AMS_reset2_bs,rustystream,1,15000,accuracy,91.8933,9.3803,9.3792,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),capymoa,1,15000,accuracy,86.9333,21.1646,23.6883,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_reset2_bs,rustystream,2,15000,accuracy,91.9400,9.6429,9.6420,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_reset2_bs,rustystream,3,15000,accuracy,91.8867,9.4290,9.4281,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),capymoa,2,15000,accuracy,87.4000,21.1049,24.0847,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_reset2_bs,rustystream,4,15000,accuracy,91.9733,9.4901,9.4891,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_reset2_bs,rustystream,5,15000,accuracy,91.8800,9.3603,9.3595,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),capymoa,3,15000,accuracy,87.3133,21.4969,23.9180,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_nodrift,rustystream,,15000,accuracy,91.8800,9.3331,9.3322,1,default candidate seeds
+rbf_mixed14,rbf_abrupt,AMS_nodrift_bs,rustystream,1,15000,accuracy,91.8067,9.5824,9.5815,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),capymoa,4,15000,accuracy,87.2200,21.3097,23.7031,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_nodrift_bs,rustystream,2,15000,accuracy,91.8200,9.4838,9.4830,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_nodrift_bs,rustystream,3,15000,accuracy,91.7867,9.5176,9.5166,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_nodrift_bs,rustystream,4,15000,accuracy,91.8800,9.5095,9.5086,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),capymoa,5,15000,accuracy,86.9733,21.3182,24.1048,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AMS_nodrift_bs,rustystream,5,15000,accuracy,91.8267,9.6518,9.6495,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w1000_m1,rustystream,,15000,accuracy,91.9467,9.4818,9.4811,1,default candidate seeds
+rbf_mixed14,rbf_abrupt,AMS_w1000_m1_bs,rustystream,1,15000,accuracy,91.9400,9.4048,9.4030,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w1000_m1_bs,rustystream,2,15000,accuracy,91.9333,9.4334,9.4316,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w1000_m1_bs,rustystream,3,15000,accuracy,91.9533,9.3518,9.3506,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w1000_m1_bs,rustystream,4,15000,accuracy,91.9333,9.3101,9.3067,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w1000_m1_bs,rustystream,5,15000,accuracy,91.9400,9.3445,9.3431,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w500_m3,rustystream,,15000,accuracy,91.9667,9.2974,9.2958,1,default candidate seeds
+rbf_mixed14,rbf_abrupt,AMS_w500_m3_bs,rustystream,1,15000,accuracy,91.9267,9.3477,9.3443,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w500_m3_bs,rustystream,2,15000,accuracy,91.8933,9.3280,9.3047,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w500_m3_bs,rustystream,3,15000,accuracy,91.8867,9.2918,9.2886,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w500_m3_bs,rustystream,4,15000,accuracy,91.9467,9.1012,9.0988,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_w500_m3_bs,rustystream,5,15000,accuracy,91.8733,9.1921,9.1914,1,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,"single:HT(g=100,c=0.001)",rustystream,,15000,accuracy,61.6267,0.0067,0.0067,1,default seed
+rbf_mixed14,rbf_abrupt,"single:HT(g=100,c=0.01)",rustystream,,15000,accuracy,65.3867,0.0068,0.0068,1,default seed
+rbf_mixed14,rbf_abrupt,"single:HT(g=200,c=0.001)",rustystream,,15000,accuracy,64.0267,0.0058,0.0058,1,default seed
+rbf_mixed14,rbf_abrupt,"single:HT(g=200,c=0.01)",rustystream,,15000,accuracy,65.5067,0.0058,0.0058,1,default seed
+rbf_mixed14,rbf_abrupt,single:KNN(k=3),rustystream,,15000,accuracy,92.0333,0.4958,0.4958,1,default seed
+rbf_mixed14,rbf_abrupt,single:KNN(k=5),rustystream,,15000,accuracy,91.2667,0.4931,0.4930,1,default seed
+rbf_mixed14,rbf_abrupt,single:ARF(60),rustystream,,15000,accuracy,86.9600,1.1914,1.1913,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),rustystream,1,15000,accuracy,86.9600,1.1091,1.1090,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),rustystream,2,15000,accuracy,86.4733,1.0960,1.0959,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),rustystream,3,15000,accuracy,86.3067,1.1087,1.1086,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),rustystream,4,15000,accuracy,86.9067,1.4071,1.4070,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(60),rustystream,5,15000,accuracy,86.6267,1.0949,1.0948,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:ARF(80),rustystream,,15000,accuracy,87.0067,1.5033,1.5032,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),rustystream,1,15000,accuracy,87.0067,1.5007,1.5005,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),rustystream,2,15000,accuracy,86.5867,1.4773,1.4772,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),rustystream,3,15000,accuracy,86.4267,1.5915,1.5914,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),rustystream,4,15000,accuracy,86.8267,1.5078,1.5076,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:ARF(80),rustystream,5,15000,accuracy,86.6667,1.4801,1.4800,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:HAT(g=100),rustystream,,15000,accuracy,65.6333,0.0169,0.0169,1,default seed
+rbf_mixed14,rbf_abrupt,single:HAT(g=200),rustystream,,15000,accuracy,65.6333,0.0155,0.0155,1,default seed
+rbf_mixed14,rbf_abrupt,single:LB(60),rustystream,,15000,accuracy,80.8000,1.1766,1.1765,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),rustystream,1,15000,accuracy,80.8000,1.0584,1.0584,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),rustystream,2,15000,accuracy,81.0333,1.0384,1.0384,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),rustystream,3,15000,accuracy,81.0333,1.2706,1.2705,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),rustystream,4,15000,accuracy,80.9467,1.2279,1.2278,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(60),rustystream,5,15000,accuracy,80.9133,1.0561,1.0560,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:LB(80),rustystream,,15000,accuracy,80.7867,1.5296,1.5294,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),rustystream,1,15000,accuracy,80.7867,1.4324,1.4323,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),rustystream,2,15000,accuracy,81.0267,1.4182,1.4181,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),rustystream,3,15000,accuracy,80.8200,1.8308,1.8307,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),rustystream,4,15000,accuracy,80.7733,1.4364,1.4363,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:LB(80),rustystream,5,15000,accuracy,81.0400,1.4214,1.4213,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:SRP(60),rustystream,,15000,accuracy,86.1800,1.2067,1.2066,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),rustystream,1,15000,accuracy,86.3800,1.1526,1.1525,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),rustystream,2,15000,accuracy,86.1667,1.1131,1.1128,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),rustystream,3,15000,accuracy,86.4133,1.3616,1.3614,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),rustystream,4,15000,accuracy,86.4733,1.1837,1.1836,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(60),rustystream,5,15000,accuracy,86.9267,1.1289,1.1289,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single:SRP(80),rustystream,,15000,accuracy,86.3067,1.6024,1.6023,1,default seed
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),rustystream,1,15000,accuracy,86.4200,1.5229,1.5228,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),rustystream,2,15000,accuracy,86.4867,1.5119,1.5118,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),rustystream,3,15000,accuracy,86.4200,1.8150,1.8147,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),rustystream,4,15000,accuracy,86.6067,1.5131,1.5130,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,single_bs:SRP(80),rustystream,5,15000,accuracy,86.8333,1.6060,1.6059,1,random_seed of the candidate
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,0,15000,accuracy,90.3000,6.4116,20.1940,16,
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,1,15000,accuracy,90.1133,7.4068,22.6765,16,
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,2,15000,accuracy,90.2600,7.5072,24.5565,16,
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,3,15000,accuracy,90.7133,6.7446,21.9680,16,
+rbf_mixed14,rbf_abrupt,AutoClass,rustystream,4,15000,accuracy,90.2133,6.7841,21.1988,16,
+rbf_mixed14,rbf_abrupt,SuccessiveHalving,rustystream,,15000,accuracy,92.0133,0.9559,2.8128,16,
+rbf_mixed14,rbf_abrupt,AMS,rustystream,,15000,accuracy,91.9333,2.5163,12.3977,16,default candidate seeds
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,1,15000,accuracy,91.8933,2.0294,10.8434,16,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,2,15000,accuracy,91.9400,2.2084,11.5645,16,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,3,15000,accuracy,91.8867,2.0782,11.0895,16,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,4,15000,accuracy,91.9600,2.0851,11.0844,16,random_seed of the ARF/LB/SRP candidates
+rbf_mixed14,rbf_abrupt,AMS_bs,rustystream,5,15000,accuracy,91.8800,2.4855,13.1853,16,random_seed of the ARF/LB/SRP candidates

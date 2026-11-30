@@ -1,0 +1,512 @@
+[
+  {
+    "lib": "rustystream",
+    "model": "nb",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "nb",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "nb",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ht",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ozabag",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ozabag",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ozabag",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ozabag",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "arf",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "arf",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "real/electricity",
+    "n": 45312,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "rustystream",
+    "model": "nb",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "nb",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "nb",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ht",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ozabag",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ozabag",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ozabag",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ozabag",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "arf",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "arf",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "real/covtype",
+    "n": 581012,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "rustystream",
+    "model": "nb",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "nb",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "nb",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ht",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ozabag",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ozabag",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ozabag",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ozabag",
+    "data": "real/airlines",
+    "n": 539383,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "real/airlines",
+    "n": 50000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "arf",
+    "data": "real/airlines",
+    "n": 50000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "real/airlines",
+    "n": 50000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "arf",
+    "data": "real/airlines",
+    "n": 50000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "real/airlines",
+    "n": 50000,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "real/airlines",
+    "n": 50000,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 3
+  }
+]

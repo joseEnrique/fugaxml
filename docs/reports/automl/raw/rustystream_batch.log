@@ -1,0 +1,107 @@
+exp1 rustystream AutoClass seed=0 acc=89.035 wall=1.838s 
+exp1 rustystream AutoClass seed=1 acc=89.255 wall=2.263s 
+exp1 rustystream AutoClass seed=2 acc=89.725 wall=1.627s 
+exp1 rustystream AutoClass seed=3 acc=89.560 wall=2.368s 
+exp1 rustystream AutoClass seed=4 acc=89.155 wall=1.907s 
+exp1 rustystream HoeffdingTree seed= acc=85.925 wall=0.005s 
+exp1 rustystream HoeffdingAdaptiveTree seed= acc=87.350 wall=0.023s 
+exp1 rustystream KNN seed= acc=85.470 wall=0.551s 
+exp1 rustystream NaiveBayes seed= acc=77.265 wall=0.004s 
+exp1b rustystream AutoClass seed=0 acc=89.035 wall=1.727s 
+exp1b rustystream AutoClass seed=1 acc=89.255 wall=2.269s 
+exp1b rustystream AutoClass seed=2 acc=89.725 wall=1.689s 
+exp1b rustystream AutoClass seed=3 acc=89.560 wall=2.501s 
+exp1b rustystream AutoClass seed=4 acc=89.155 wall=1.768s 
+exp2 rustystream SuccessiveHalving seed= acc=88.245 wall=0.015s 
+exp2 rustystream Bandit seed=1 acc=87.505 wall=0.013s 
+exp2 rustystream Bandit_burnin2 seed=1 acc=86.550 wall=0.012s burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2 rustystream Bandit seed=2 acc=87.030 wall=0.017s 
+exp2 rustystream Bandit_burnin2 seed=2 acc=84.615 wall=0.012s burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2 rustystream Bandit seed=3 acc=87.450 wall=0.017s 
+exp2 rustystream Bandit_burnin2 seed=3 acc=85.540 wall=0.012s burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2 rustystream Bandit seed=4 acc=87.635 wall=0.016s 
+exp2 rustystream Bandit_burnin2 seed=4 acc=86.205 wall=0.010s burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2 rustystream Bandit seed=5 acc=86.995 wall=0.013s 
+exp2 rustystream Bandit_burnin2 seed=5 acc=84.905 wall=0.009s burn_in=2 rounds = what CapyMOA's 150 pulls over 75 arms amount to
+exp2 rustystream HoeffdingTree seed= acc=85.925 wall=0.005s 
+exp3 rustystream AutoClass seed=0 acc=91.538 wall=6.719s 
+exp3 rustystream AutoClass seed=1 acc=91.475 wall=5.803s 
+exp3 rustystream AutoClass seed=2 acc=91.412 wall=5.904s 
+exp3 rustystream AutoClass seed=3 acc=91.675 wall=5.584s 
+exp3 rustystream AutoClass seed=4 acc=91.412 wall=6.000s 
+exp3 rustystream SuccessiveHalving seed= acc=91.725 wall=0.967s 
+exp3 rustystream Bandit seed=1 acc=90.425 wall=0.627s 
+exp3 rustystream Bandit seed=2 acc=90.212 wall=0.490s 
+exp3 rustystream Bandit seed=3 acc=90.338 wall=0.682s 
+exp3 rustystream Bandit seed=4 acc=89.950 wall=0.488s 
+exp3 rustystream Bandit seed=5 acc=90.525 wall=0.489s 
+exp3 rustystream HoeffdingTree seed= acc=86.612 wall=0.002s 
+exp3 rustystream KNN seed= acc=84.775 wall=0.215s 
+exp3 rustystream AdaptiveRandomForest seed= acc=91.375 wall=0.547s 
+exp3 rustystream HoeffdingAdaptiveTree seed= acc=88.050 wall=0.009s 
+exp3 rustystream LeveragingBagging seed= acc=90.388 wall=0.949s 
+exp3 rustystream StreamingRandomPatches seed= acc=91.763 wall=0.553s 
+exp4 rustystream AutoClass seed=0 acc=86.950 wall=4.999s 
+exp4 rustystream AutoClass seed=1 acc=86.875 wall=5.015s 
+exp4 rustystream AutoClass seed=2 acc=86.987 wall=5.322s 
+exp4 rustystream AutoClass seed=3 acc=87.000 wall=4.500s 
+exp4 rustystream AutoClass seed=4 acc=86.950 wall=4.648s 
+exp4 rustystream SuccessiveHalving seed= acc=86.250 wall=0.490s 
+exp4 rustystream Bandit seed=1 acc=85.713 wall=0.202s 
+exp4 rustystream Bandit seed=2 acc=85.237 wall=0.197s 
+exp4 rustystream Bandit seed=3 acc=85.138 wall=0.196s 
+exp4 rustystream Bandit seed=4 acc=85.588 wall=0.198s 
+exp4 rustystream Bandit seed=5 acc=85.413 wall=0.194s 
+exp4 rustystream HoeffdingTree seed= acc=85.213 wall=0.001s 
+exp4 rustystream KNN seed= acc=84.362 wall=0.144s 
+exp4 rustystream AdaptiveRandomForest seed= acc=86.763 wall=0.489s 
+exp4 rustystream HoeffdingAdaptiveTree seed= acc=84.975 wall=0.004s 
+exp4 rustystream LeveragingBagging seed= acc=86.575 wall=0.369s 
+exp4 rustystream StreamingRandomPatches seed= acc=86.638 wall=0.443s 
+exp5 rustystream AutoClass seed=0 acc=88.760 wall=3.087s 
+exp5 rustystream AutoClass seed=1 acc=89.142 wall=4.900s 
+exp5 rustystream AutoClass seed=2 acc=88.705 wall=2.824s 
+exp5 rustystream AutoClass seed=3 acc=91.030 wall=5.004s 
+exp5 rustystream AutoClass seed=4 acc=88.157 wall=3.355s 
+exp5 rustystream HoeffdingTree seed= acc=78.935 wall=0.013s 
+exp5 rustystream HoeffdingAdaptiveTree seed= acc=90.487 wall=0.044s 
+exp5 rustystream KNN seed= acc=67.140 wall=1.112s 
+exp5 rustystream NaiveBayes seed= acc=60.295 wall=0.010s 
+exp1 rustystream AutoClass seed=0 acc=89.035 wall=0.772s 
+exp1 rustystream AutoClass seed=1 acc=89.255 wall=0.746s 
+exp1 rustystream AutoClass seed=2 acc=89.725 wall=0.743s 
+exp1 rustystream AutoClass seed=3 acc=89.560 wall=0.730s 
+exp1 rustystream AutoClass seed=4 acc=89.155 wall=1.000s 
+exp1b rustystream AutoClass seed=0 acc=89.035 wall=0.749s 
+exp1b rustystream AutoClass seed=1 acc=89.255 wall=0.789s 
+exp1b rustystream AutoClass seed=2 acc=89.725 wall=0.713s 
+exp1b rustystream AutoClass seed=3 acc=89.560 wall=0.839s 
+exp1b rustystream AutoClass seed=4 acc=89.155 wall=0.751s 
+exp3 rustystream AutoClass seed=0 acc=91.538 wall=2.628s 
+exp3 rustystream AutoClass seed=1 acc=91.475 wall=2.635s 
+exp3 rustystream AutoClass seed=2 acc=91.412 wall=2.538s 
+exp3 rustystream AutoClass seed=3 acc=91.675 wall=2.190s 
+exp3 rustystream AutoClass seed=4 acc=91.412 wall=2.643s 
+exp3 rustystream SuccessiveHalving seed= acc=91.725 wall=0.496s 
+exp4 rustystream AutoClass seed=0 acc=86.950 wall=2.240s 
+exp4 rustystream AutoClass seed=1 acc=86.875 wall=1.984s 
+exp4 rustystream AutoClass seed=2 acc=86.987 wall=2.500s 
+exp4 rustystream AutoClass seed=3 acc=87.000 wall=1.757s 
+exp4 rustystream AutoClass seed=4 acc=86.950 wall=1.984s 
+exp4 rustystream SuccessiveHalving seed= acc=86.250 wall=0.293s 
+exp5 rustystream AutoClass seed=0 acc=88.760 wall=1.474s 
+exp5 rustystream AutoClass seed=1 acc=89.142 wall=1.600s 
+exp5 rustystream AutoClass seed=2 acc=88.705 wall=1.668s 
+exp5 rustystream AutoClass seed=3 acc=91.030 wall=1.514s 
+exp5 rustystream AutoClass seed=4 acc=88.157 wall=1.495s 
+exp2 rustystream SuccessiveHalving seed= acc=88.245 wall=0.013s 
+exp3 rustystream SuccessiveHalving_baseseeds seed=1 acc=91.525 wall=0.835s random_seed of the ARF/LB/SRP candidates
+exp3 rustystream SuccessiveHalving_baseseeds seed=2 acc=91.525 wall=0.734s random_seed of the ARF/LB/SRP candidates
+exp3 rustystream SuccessiveHalving_baseseeds seed=3 acc=91.388 wall=0.838s random_seed of the ARF/LB/SRP candidates
+exp3 rustystream SuccessiveHalving_baseseeds seed=4 acc=91.450 wall=0.866s random_seed of the ARF/LB/SRP candidates
+exp3 rustystream SuccessiveHalving_baseseeds seed=5 acc=91.388 wall=0.905s random_seed of the ARF/LB/SRP candidates
+exp4 rustystream SuccessiveHalving_baseseeds seed=1 acc=86.250 wall=0.480s random_seed of the ARF/LB/SRP candidates
+exp4 rustystream SuccessiveHalving_baseseeds seed=2 acc=86.462 wall=0.474s random_seed of the ARF/LB/SRP candidates
+exp4 rustystream SuccessiveHalving_baseseeds seed=3 acc=85.462 wall=0.240s random_seed of the ARF/LB/SRP candidates
+exp4 rustystream SuccessiveHalving_baseseeds seed=4 acc=86.362 wall=0.474s random_seed of the ARF/LB/SRP candidates
+exp4 rustystream SuccessiveHalving_baseseeds seed=5 acc=86.625 wall=0.579s random_seed of the ARF/LB/SRP candidates

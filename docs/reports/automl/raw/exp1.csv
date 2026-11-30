@@ -1,0 +1,24 @@
+experiment,stream,method,library,seed,instances,accuracy,wall_s,cpu_s,n_jobs,note
+exp1,electricity,AutoClass,capymoa,run0,20000,88.2100,23.2715,31.7457,1,seed ignored by MOA
+exp1,electricity,AutoClass,capymoa,run1,20000,88.4300,26.1533,29.1620,1,seed ignored by MOA
+exp1,electricity,AutoClass,capymoa,run2,20000,88.0550,31.0608,33.5227,1,seed ignored by MOA
+exp1,electricity,AutoClass,capymoa,run3,20000,88.4000,29.3319,31.1628,1,seed ignored by MOA
+exp1,electricity,AutoClass,capymoa,run4,20000,88.2600,20.0088,21.5093,1,seed ignored by MOA
+exp1,electricity,HoeffdingTree,capymoa,,20000,85.6150,0.0783,0.1890,1,
+exp1,electricity,HoeffdingAdaptiveTree,capymoa,,20000,87.0750,0.1428,0.2528,1,
+exp1,electricity,KNN,capymoa,,20000,85.4700,1.3338,1.3888,1,
+exp1,electricity,NaiveBayes,capymoa,,20000,77.2350,0.0609,0.1172,1,
+exp1,electricity,AutoClass,rustystream,0,20000,89.0350,1.8377,1.8375,1,
+exp1,electricity,AutoClass,rustystream,1,20000,89.2550,2.2627,2.2625,1,
+exp1,electricity,AutoClass,rustystream,2,20000,89.7250,1.6269,1.6267,1,
+exp1,electricity,AutoClass,rustystream,3,20000,89.5600,2.3675,2.3673,1,
+exp1,electricity,AutoClass,rustystream,4,20000,89.1550,1.9069,1.9067,1,
+exp1,electricity,HoeffdingTree,rustystream,,20000,85.9250,0.0053,0.0053,1,
+exp1,electricity,HoeffdingAdaptiveTree,rustystream,,20000,87.3500,0.0228,0.0228,1,
+exp1,electricity,KNN,rustystream,,20000,85.4700,0.5506,0.5505,1,
+exp1,electricity,NaiveBayes,rustystream,,20000,77.2650,0.0041,0.0041,1,
+exp1,electricity,AutoClass,rustystream,0,20000,89.0350,0.7723,2.0178,16,
+exp1,electricity,AutoClass,rustystream,1,20000,89.2550,0.7463,2.6373,16,
+exp1,electricity,AutoClass,rustystream,2,20000,89.7250,0.7433,1.8993,16,
+exp1,electricity,AutoClass,rustystream,3,20000,89.5600,0.7303,2.7762,16,
+exp1,electricity,AutoClass,rustystream,4,20000,89.1550,1.0000,2.8330,16,

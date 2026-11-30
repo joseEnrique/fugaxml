@@ -1,0 +1,5 @@
+algo,ours_block_s,ours_per_instance_s,capymoa_per_instance_s
+Clustream,0.1430,0.1592,2.6889
+Clustream_with_kmeans,0.1381,0.1643,1.7763
+ClusTree,0.0203,0.0340,0.4093
+Denstream_with_dbscan,0.0066,0.0225,1.9865

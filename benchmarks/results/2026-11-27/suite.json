@@ -1,0 +1,532 @@
+[
+  {
+    "lib": "rustystream",
+    "model": "nb",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "nb",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "nb",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "nb",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "nb",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "nb",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ht",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "sea",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "nb",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "nb",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "nb",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ht",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "mixed",
+    "n": 200000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ozabag",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ozabag",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ozabag",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ozabag",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ozabag",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "ozabag",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ozabag",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ozabag",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "rustystream-moa",
+    "model": "arf",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "arf",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "sea",
+    "n": 100000,
+    "mode": "prequential",
+    "jobs": 4,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 50000,
+    "mode": "train",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 50000,
+    "mode": "train",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 50000,
+    "mode": "train",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 50000,
+    "mode": "predict",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 50000,
+    "mode": "predict",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 50000,
+    "mode": "predict",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 20000,
+    "mode": "latency",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 20000,
+    "mode": "latency",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "ht",
+    "data": "rbf20",
+    "n": 20000,
+    "mode": "latency",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  },
+  {
+    "lib": "rustystream",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 5000,
+    "mode": "latency",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 5
+  },
+  {
+    "lib": "capymoa",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 5000,
+    "mode": "latency",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 3
+  },
+  {
+    "lib": "river",
+    "model": "arf",
+    "data": "rbf20",
+    "n": 5000,
+    "mode": "latency",
+    "jobs": 1,
+    "trees": 100,
+    "reps": 1
+  }
+]

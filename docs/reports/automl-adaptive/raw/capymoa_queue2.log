@@ -1,0 +1,228 @@
+rbf_mixed14 capymoa AutoClass seed=run0 acc=89.560 wall=164.877s seed ignored by MOA
+rbf_mixed14 capymoa AutoClass seed=run1 acc=89.653 wall=122.580s seed ignored by MOA
+rbf_mixed14 capymoa AutoClass seed=run2 acc=89.553 wall=161.499s seed ignored by MOA
+rbf_mixed14 capymoa AutoClass seed=run3 acc=89.893 wall=131.552s seed ignored by MOA
+rbf_mixed14 capymoa AutoClass seed=run4 acc=89.847 wall=144.864s seed ignored by MOA
+rbf_mixed14 capymoa SuccessiveHalving seed= acc=92.027 wall=142.945s 
+rbf_mixed14 capymoa Bandit seed=run1 acc=84.013 wall=61.198s seed ignored (global random)
+rbf_mixed14 capymoa Bandit seed=run2 acc=84.653 wall=59.062s seed ignored (global random)
+rbf_mixed14 capymoa Bandit seed=run3 acc=84.380 wall=59.036s seed ignored (global random)
+rbf_mixed14 capymoa Bandit seed=run4 acc=83.167 wall=59.463s seed ignored (global random)
+rbf_mixed14 capymoa Bandit seed=run5 acc=83.853 wall=61.391s seed ignored (global random)
+rbf_mixed14 capymoa SuccessiveHalving_bs seed=1 acc=92.027 wall=131.409s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 capymoa SuccessiveHalving_bs seed=2 acc=92.013 wall=129.706s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 capymoa SuccessiveHalving_bs seed=3 acc=92.020 wall=130.511s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 capymoa SuccessiveHalving_bs seed=4 acc=92.020 wall=128.414s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 capymoa SuccessiveHalving_bs seed=5 acc=92.020 wall=127.865s random_seed of the ARF/LB/SRP candidates
+rbf_mixed14 capymoa single:HT(g=100,c=0.001) seed= acc=61.560 wall=0.152s default seed
+rbf_mixed14 capymoa single:HT(g=100,c=0.01) seed= acc=65.247 wall=0.151s default seed
+rbf_mixed14 capymoa single:HT(g=200,c=0.001) seed= acc=63.933 wall=0.104s default seed
+rbf_mixed14 capymoa single:HT(g=200,c=0.01) seed= acc=65.507 wall=0.131s default seed
+rbf_mixed14 capymoa single:KNN(k=3) seed= acc=92.033 wall=1.297s default seed
+rbf_mixed14 capymoa single:KNN(k=5) seed= acc=91.267 wall=1.371s default seed
+rbf_mixed14 capymoa single:ARF(60) seed= acc=85.600 wall=10.480s default seed
+rbf_mixed14 capymoa single_bs:ARF(60) seed=1 acc=85.600 wall=10.362s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(60) seed=2 acc=85.713 wall=10.343s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(60) seed=3 acc=85.873 wall=10.580s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(60) seed=4 acc=85.693 wall=10.070s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(60) seed=5 acc=85.753 wall=10.252s random_seed of the candidate
+rbf_mixed14 capymoa single:ARF(80) seed= acc=85.833 wall=13.604s default seed
+rbf_mixed14 capymoa single_bs:ARF(80) seed=1 acc=85.833 wall=14.490s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(80) seed=2 acc=85.840 wall=14.816s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(80) seed=3 acc=85.913 wall=15.239s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(80) seed=4 acc=85.993 wall=15.242s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:ARF(80) seed=5 acc=86.113 wall=14.975s random_seed of the candidate
+rbf_mixed14 capymoa single:HAT(g=100) seed= acc=65.387 wall=0.156s default seed
+rbf_mixed14 capymoa single:HAT(g=200) seed= acc=65.880 wall=0.146s default seed
+rbf_mixed14 capymoa single:LB(60) seed= acc=80.653 wall=6.688s default seed
+rbf_mixed14 capymoa single_bs:LB(60) seed=1 acc=80.653 wall=6.820s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(60) seed=2 acc=81.273 wall=7.171s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(60) seed=3 acc=81.093 wall=6.952s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(60) seed=4 acc=80.693 wall=7.017s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(60) seed=5 acc=81.447 wall=6.801s random_seed of the candidate
+rbf_mixed14 capymoa single:LB(80) seed= acc=80.487 wall=7.583s default seed
+rbf_mixed14 capymoa single_bs:LB(80) seed=1 acc=80.487 wall=7.457s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(80) seed=2 acc=80.767 wall=7.327s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(80) seed=3 acc=80.947 wall=7.456s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(80) seed=4 acc=80.587 wall=7.128s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:LB(80) seed=5 acc=81.027 wall=7.394s random_seed of the candidate
+rbf_mixed14 capymoa single:SRP(60) seed= acc=87.273 wall=15.868s default seed
+rbf_mixed14 capymoa single_bs:SRP(60) seed=1 acc=87.000 wall=15.853s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(60) seed=2 acc=87.120 wall=15.942s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(60) seed=3 acc=87.367 wall=15.593s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(60) seed=4 acc=87.533 wall=15.558s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(60) seed=5 acc=87.293 wall=15.892s random_seed of the candidate
+rbf_mixed14 capymoa single:SRP(80) seed= acc=87.320 wall=22.153s default seed
+rbf_mixed14 capymoa single_bs:SRP(80) seed=1 acc=86.933 wall=21.165s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(80) seed=2 acc=87.400 wall=21.105s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(80) seed=3 acc=87.313 wall=21.497s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(80) seed=4 acc=87.220 wall=21.310s random_seed of the candidate
+rbf_mixed14 capymoa single_bs:SRP(80) seed=5 acc=86.973 wall=21.318s random_seed of the candidate
+sine_mixed14 capymoa AutoClass seed=run0 acc=91.867 wall=70.591s seed ignored by MOA
+sine_mixed14 capymoa AutoClass seed=run1 acc=91.840 wall=76.223s seed ignored by MOA
+sine_mixed14 capymoa AutoClass seed=run2 acc=91.980 wall=78.458s seed ignored by MOA
+sine_mixed14 capymoa AutoClass seed=run3 acc=91.973 wall=73.735s seed ignored by MOA
+sine_mixed14 capymoa AutoClass seed=run4 acc=91.920 wall=71.665s seed ignored by MOA
+sine_mixed14 capymoa SuccessiveHalving seed= acc=91.680 wall=123.477s 
+sine_mixed14 capymoa Bandit seed=run1 acc=87.020 wall=46.006s seed ignored (global random)
+sine_mixed14 capymoa Bandit seed=run2 acc=86.947 wall=45.836s seed ignored (global random)
+sine_mixed14 capymoa Bandit seed=run3 acc=87.433 wall=47.942s seed ignored (global random)
+sine_mixed14 capymoa Bandit seed=run4 acc=87.200 wall=47.166s seed ignored (global random)
+sine_mixed14 capymoa Bandit seed=run5 acc=87.207 wall=45.499s seed ignored (global random)
+sine_mixed14 capymoa SuccessiveHalving_bs seed=1 acc=91.680 wall=121.748s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 capymoa SuccessiveHalving_bs seed=2 acc=91.733 wall=127.819s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 capymoa SuccessiveHalving_bs seed=3 acc=91.660 wall=128.398s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 capymoa SuccessiveHalving_bs seed=4 acc=91.480 wall=132.732s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 capymoa SuccessiveHalving_bs seed=5 acc=91.920 wall=124.862s random_seed of the ARF/LB/SRP candidates
+sine_mixed14 capymoa single:HT(g=100,c=0.001) seed= acc=74.373 wall=0.061s default seed
+sine_mixed14 capymoa single:HT(g=100,c=0.01) seed= acc=77.900 wall=0.065s default seed
+sine_mixed14 capymoa single:HT(g=200,c=0.001) seed= acc=72.767 wall=0.061s default seed
+sine_mixed14 capymoa single:HT(g=200,c=0.01) seed= acc=76.133 wall=0.058s default seed
+sine_mixed14 capymoa single:KNN(k=3) seed= acc=87.700 wall=0.883s default seed
+sine_mixed14 capymoa single:KNN(k=5) seed= acc=88.460 wall=0.845s default seed
+sine_mixed14 capymoa single:ARF(60) seed= acc=91.733 wall=4.831s default seed
+sine_mixed14 capymoa single_bs:ARF(60) seed=1 acc=91.733 wall=3.805s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(60) seed=2 acc=91.727 wall=4.380s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(60) seed=3 acc=91.713 wall=3.859s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(60) seed=4 acc=91.620 wall=4.366s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(60) seed=5 acc=91.973 wall=3.695s random_seed of the candidate
+sine_mixed14 capymoa single:ARF(80) seed= acc=91.600 wall=5.722s default seed
+sine_mixed14 capymoa single_bs:ARF(80) seed=1 acc=91.600 wall=5.459s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(80) seed=2 acc=91.800 wall=5.088s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(80) seed=3 acc=91.660 wall=5.728s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(80) seed=4 acc=91.553 wall=5.449s random_seed of the candidate
+sine_mixed14 capymoa single_bs:ARF(80) seed=5 acc=91.647 wall=5.105s random_seed of the candidate
+sine_mixed14 capymoa single:HAT(g=100) seed= acc=87.567 wall=0.099s default seed
+sine_mixed14 capymoa single:HAT(g=200) seed= acc=87.613 wall=0.089s default seed
+sine_mixed14 capymoa single:LB(60) seed= acc=89.627 wall=2.760s default seed
+sine_mixed14 capymoa single_bs:LB(60) seed=1 acc=89.627 wall=2.433s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(60) seed=2 acc=89.820 wall=2.199s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(60) seed=3 acc=89.907 wall=2.712s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(60) seed=4 acc=89.807 wall=2.430s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(60) seed=5 acc=89.733 wall=2.271s random_seed of the candidate
+sine_mixed14 capymoa single:LB(80) seed= acc=89.093 wall=3.495s default seed
+sine_mixed14 capymoa single_bs:LB(80) seed=1 acc=89.093 wall=3.219s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(80) seed=2 acc=89.287 wall=3.457s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(80) seed=3 acc=89.193 wall=3.068s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(80) seed=4 acc=89.100 wall=3.219s random_seed of the candidate
+sine_mixed14 capymoa single_bs:LB(80) seed=5 acc=89.180 wall=3.516s random_seed of the candidate
+sine_mixed14 capymoa single:SRP(60) seed= acc=88.040 wall=7.439s default seed
+sine_mixed14 capymoa single_bs:SRP(60) seed=1 acc=87.533 wall=7.240s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(60) seed=2 acc=89.520 wall=7.111s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(60) seed=3 acc=86.407 wall=7.535s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(60) seed=4 acc=86.527 wall=7.334s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(60) seed=5 acc=88.973 wall=7.320s random_seed of the candidate
+sine_mixed14 capymoa single:SRP(80) seed= acc=87.860 wall=9.741s default seed
+sine_mixed14 capymoa single_bs:SRP(80) seed=1 acc=86.953 wall=9.853s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(80) seed=2 acc=88.480 wall=10.237s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(80) seed=3 acc=87.860 wall=9.784s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(80) seed=4 acc=87.907 wall=9.920s random_seed of the candidate
+sine_mixed14 capymoa single_bs:SRP(80) seed=5 acc=85.693 wall=10.067s random_seed of the candidate
+elec20k_ht75 capymoa AutoClass seed=run0 acc=88.440 wall=25.518s seed ignored by MOA
+elec20k_ht75 capymoa AutoClass seed=run1 acc=88.340 wall=20.233s seed ignored by MOA
+elec20k_ht75 capymoa AutoClass seed=run2 acc=88.285 wall=32.212s seed ignored by MOA
+elec20k_ht75 capymoa AutoClass seed=run3 acc=88.550 wall=21.914s seed ignored by MOA
+elec20k_ht75 capymoa AutoClass seed=run4 acc=88.145 wall=32.654s seed ignored by MOA
+elec20k_ht75 capymoa single:HT(g=50,c=0.001,t=0.05) seed= acc=85.030 wall=0.087s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.001,t=0.1) seed= acc=86.290 wall=0.103s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.001,t=0.2) seed= acc=86.920 wall=0.135s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.01,t=0.05) seed= acc=85.110 wall=0.091s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.01,t=0.1) seed= acc=86.435 wall=0.128s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.01,t=0.2) seed= acc=87.025 wall=0.158s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.05,t=0.05) seed= acc=85.470 wall=0.099s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.05,t=0.1) seed= acc=86.790 wall=0.122s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.05,t=0.2) seed= acc=87.235 wall=0.157s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.1,t=0.05) seed= acc=86.460 wall=0.105s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.1,t=0.1) seed= acc=86.735 wall=0.176s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.1,t=0.2) seed= acc=87.235 wall=0.164s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.2,t=0.05) seed= acc=86.710 wall=0.143s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.2,t=0.1) seed= acc=86.835 wall=0.189s default seed
+elec20k_ht75 capymoa single:HT(g=50,c=0.2,t=0.2) seed= acc=87.235 wall=0.267s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.001,t=0.05) seed= acc=84.720 wall=0.158s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.001,t=0.1) seed= acc=86.045 wall=0.204s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.001,t=0.2) seed= acc=87.105 wall=0.115s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.01,t=0.05) seed= acc=85.245 wall=0.095s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.01,t=0.1) seed= acc=86.565 wall=0.102s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.01,t=0.2) seed= acc=87.105 wall=0.118s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.05,t=0.05) seed= acc=85.660 wall=0.128s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.05,t=0.1) seed= acc=87.055 wall=0.108s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.05,t=0.2) seed= acc=87.105 wall=0.148s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.1,t=0.05) seed= acc=85.730 wall=0.092s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.1,t=0.1) seed= acc=86.805 wall=0.118s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.1,t=0.2) seed= acc=87.105 wall=0.117s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.2,t=0.05) seed= acc=86.315 wall=0.094s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.2,t=0.1) seed= acc=87.105 wall=0.119s default seed
+elec20k_ht75 capymoa single:HT(g=100,c=0.2,t=0.2) seed= acc=87.105 wall=0.122s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.001,t=0.05) seed= acc=85.615 wall=0.076s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.001,t=0.1) seed= acc=85.225 wall=0.085s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.001,t=0.2) seed= acc=85.575 wall=0.092s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.01,t=0.05) seed= acc=85.495 wall=0.081s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.01,t=0.1) seed= acc=85.520 wall=0.087s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.01,t=0.2) seed= acc=85.575 wall=0.091s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.05,t=0.05) seed= acc=85.250 wall=0.074s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.05,t=0.1) seed= acc=85.575 wall=0.096s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.05,t=0.2) seed= acc=85.575 wall=0.091s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.1,t=0.05) seed= acc=85.495 wall=0.088s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.1,t=0.1) seed= acc=85.575 wall=0.093s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.1,t=0.2) seed= acc=85.575 wall=0.093s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.2,t=0.05) seed= acc=85.155 wall=0.085s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.2,t=0.1) seed= acc=85.575 wall=0.097s default seed
+elec20k_ht75 capymoa single:HT(g=200,c=0.2,t=0.2) seed= acc=85.575 wall=0.097s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.001,t=0.05) seed= acc=85.350 wall=0.081s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.001,t=0.1) seed= acc=85.220 wall=0.153s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.001,t=0.2) seed= acc=86.100 wall=0.132s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.01,t=0.05) seed= acc=85.170 wall=0.070s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.01,t=0.1) seed= acc=86.100 wall=0.082s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.01,t=0.2) seed= acc=86.100 wall=0.084s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.05,t=0.05) seed= acc=84.810 wall=0.073s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.05,t=0.1) seed= acc=86.100 wall=0.082s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.05,t=0.2) seed= acc=86.100 wall=0.082s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.1,t=0.05) seed= acc=86.110 wall=0.085s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.1,t=0.1) seed= acc=86.100 wall=0.083s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.1,t=0.2) seed= acc=86.100 wall=0.096s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.2,t=0.05) seed= acc=86.100 wall=0.076s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.2,t=0.1) seed= acc=86.100 wall=0.099s default seed
+elec20k_ht75 capymoa single:HT(g=300,c=0.2,t=0.2) seed= acc=86.100 wall=0.084s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.001,t=0.05) seed= acc=84.690 wall=0.080s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.001,t=0.1) seed= acc=85.740 wall=0.080s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.001,t=0.2) seed= acc=85.740 wall=0.079s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.01,t=0.05) seed= acc=84.735 wall=0.076s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.01,t=0.1) seed= acc=85.740 wall=0.077s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.01,t=0.2) seed= acc=85.740 wall=0.120s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.05,t=0.05) seed= acc=85.100 wall=0.074s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.05,t=0.1) seed= acc=85.740 wall=0.085s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.05,t=0.2) seed= acc=85.740 wall=0.082s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.1,t=0.05) seed= acc=85.215 wall=0.081s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.1,t=0.1) seed= acc=85.740 wall=0.094s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.1,t=0.2) seed= acc=85.740 wall=0.096s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.2,t=0.05) seed= acc=85.740 wall=0.119s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.2,t=0.1) seed= acc=85.740 wall=0.079s default seed
+elec20k_ht75 capymoa single:HT(g=400,c=0.2,t=0.2) seed= acc=85.740 wall=0.081s default seed
+elec8k_mixed14 capymoa single:HT(g=100,c=0.001) seed= acc=85.938 wall=0.121s default seed
+elec8k_mixed14 capymoa single:HT(g=100,c=0.01) seed= acc=85.362 wall=0.078s default seed
+elec8k_mixed14 capymoa single:HT(g=200,c=0.001) seed= acc=86.462 wall=0.083s default seed
+elec8k_mixed14 capymoa single:HT(g=200,c=0.01) seed= acc=86.625 wall=0.066s default seed
+elec8k_mixed14 capymoa single:KNN(k=3) seed= acc=84.775 wall=0.583s default seed
+elec8k_mixed14 capymoa single:KNN(k=5) seed= acc=82.812 wall=0.596s default seed
+elec8k_mixed14 capymoa single:ARF(60) seed= acc=90.000 wall=7.749s default seed
+elec8k_mixed14 capymoa single:ARF(80) seed= acc=89.912 wall=9.242s default seed
+elec8k_mixed14 capymoa single:HAT(g=100) seed= acc=87.513 wall=0.064s default seed
+elec8k_mixed14 capymoa single:HAT(g=200) seed= acc=87.525 wall=0.050s default seed
+elec8k_mixed14 capymoa single:LB(60) seed= acc=90.700 wall=2.677s default seed
+elec8k_mixed14 capymoa single:LB(80) seed= acc=90.225 wall=3.467s default seed
+elec8k_mixed14 capymoa single:SRP(60) seed= acc=91.438 wall=6.990s default seed
+elec8k_mixed14 capymoa single:SRP(80) seed= acc=91.513 wall=9.314s default seed
+sea_mixed14 capymoa single:HT(g=100,c=0.001) seed= acc=85.188 wall=0.140s default seed
+sea_mixed14 capymoa single:HT(g=100,c=0.01) seed= acc=85.400 wall=0.055s default seed
+sea_mixed14 capymoa single:HT(g=200,c=0.001) seed= acc=85.088 wall=0.066s default seed
+sea_mixed14 capymoa single:HT(g=200,c=0.01) seed= acc=85.250 wall=0.029s default seed
+sea_mixed14 capymoa single:KNN(k=3) seed= acc=84.362 wall=0.442s default seed
+sea_mixed14 capymoa single:KNN(k=5) seed= acc=85.713 wall=0.431s default seed
+sea_mixed14 capymoa single:ARF(60) seed= acc=86.875 wall=2.483s default seed
+sea_mixed14 capymoa single:ARF(80) seed= acc=86.775 wall=3.268s default seed
+sea_mixed14 capymoa single:HAT(g=100) seed= acc=84.763 wall=0.055s default seed
+sea_mixed14 capymoa single:HAT(g=200) seed= acc=84.800 wall=0.036s default seed
+sea_mixed14 capymoa single:LB(60) seed= acc=86.600 wall=0.835s default seed
+sea_mixed14 capymoa single:LB(80) seed= acc=86.587 wall=1.243s default seed
+sea_mixed14 capymoa single:SRP(60) seed= acc=86.562 wall=2.262s default seed
+sea_mixed14 capymoa single:SRP(80) seed= acc=86.562 wall=3.585s default seed

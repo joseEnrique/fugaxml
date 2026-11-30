@@ -1,0 +1,43 @@
+# Reports and comparison results against CapyMOA
+
+Everything measured outside the formal benchmarks (`benchmarks/results/`) is
+kept here so it can be consulted later.
+
+| File | Contents |
+|---|---|
+| `2026-11-28-detectors.md` | Drift detectors: SEED, OPTWIN, STUDD and data-based detectors (KS, PSI, MMD, ...). Comparison with CapyMOA per detector. |
+| `2026-11-28-anomaly.md` | Anomaly detectors (8 forests/projections). AUC against CapyMOA with 5 seeds, score scale, use of the label, speed. |
+| `2026-11-28-anomaly-tables.md` | Full tables of the anomaly comparison. |
+| `2026-11-28-regtree.md` | Regression trees: FIMTDD, ORTO, ARFFIMTDD, regression forest. |
+| `2026-11-28-knn.md` | WeightedkNN, SAMkNN, CSMOTE. |
+| `2026-11-29-below-capymoa.md` | Investigation of the cases where we were below CapyMOA, and its outcome. |
+| `2026-11-29-cluster.md` | Clustering: CluStream (with and without k-means), DenStream+DBSCAN, ClusTree. Comparison with CapyMOA (SSQ, purity, ARI, number of clusters). |
+| `cluster/` | Raw data of the clustering comparison (`cluster_raw.csv`, 32,850 rows), summary, tables and scripts to regenerate them (see its README). |
+| `2026-11-29-generators.md` | Synthetic stream generators (14) and drifting streams: statistical equivalence with CapyMOA. |
+| `generators/` | Raw data of that comparison, drift curves, speed and scripts (see its README). |
+| `2026-11-29-boosting.md` | StochasticGradientTree (classification and regression) and StreamingGradientBoosted (classification and regression) against CapyMOA. |
+| `boosting/` | Raw data, summaries and scripts of that comparison (see its README). |
+| `2026-11-29-regressors.md` | SOKNLBT, SOKNL and ShrubsRegressor against CapyMOA. |
+| `regressors/` | Raw data and scripts of that comparison. |
+| `2026-11-30-automl.md` | AutoML (AutoClass, BanditClassifier, SuccessiveHalvingClassifier): experiments from the CapyMOA notebook repeated with both libraries. |
+| `automl/` | Raw data, drifting streams used and scripts (see its README). |
+| `2026-11-30-automl-adaptive.md` | AdaptiveModelSelection (own drift-aware selector that evaluates every candidate and can vote) and AutoML for regression (SuccessiveHalving, Bandit, AdaptiveModelSelection); compared with CapyMOA's three methods and with the best single candidate. |
+| `automl-adaptive/` | Raw data, streams, scripts and `summary.md` of that report. |
+| `automl-metrics/` | AutoML selection metrics (kappa, F1...): what CapyMOA does, measured effect and raw data. |
+| `scripts/` | Measurement scripts used in those investigations (run from the repository root with `.venv/bin/python`, with `JAVA_HOME=.tools/jdk` for CapyMOA). |
+
+Notes:
+
+* The project was called `rustystream` until 2026-11-30, when it was
+  renamed FugaxML (`fugaxml`). Reports and scripts use the new name; the raw
+  data files (`.csv`, `.jsonl`, `.json`, `.log`) were produced before the
+  rename and keep the old one.
+
+* The reports of the four agents (Nov 28) were written **before** the MOA
+  compatibility modes were removed (Nov 29): the figures with
+  `moa_compat=True` or `capymoa_compat=True` describe modes that no longer
+  exist. The current comparisons of the default behaviour ("equal or better")
+  are in the tests in `python/tests/` and summarised in `docs/DECISIONS.md`.
+* Unless stated otherwise, the figures in the reports were measured by the
+  agents; the integration checked that all tests pass, it did not repeat
+  every measurement.
