@@ -831,5 +831,5 @@ class CSMOTE(Classifier):
 __all__ = [
     "Classifier", "NaiveBayes", "HoeffdingTree", "OnlineBagging", "AdaptiveRandomForestClassifier",
     "MajorityClass", "NoChange", "KNN", "WeightedkNN", "SAMkNN", "CSMOTE", "OnlineAdwinBagging", "LeveragingBagging", "OzaBoost",
-    "DynamicWeightedMajority", "OnlineSmoothBoost", "StreamingRandomPatches", "SGDClassifier", "PassiveAggressiveClassifier", "EFDT", "HoeffdingAdaptiveTree", "load",
+    "DynamicWeightedMajority", "OnlineSmoothBoost", "StreamingRandomPatches", "SGDClassifier", "PassiveAggressiveClassifier", "EFDT", "HoeffdingAdaptiveTree", "StochasticGradientTree", "StreamingGradientBoostedTrees", "load",
 ]

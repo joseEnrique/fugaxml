@@ -630,7 +630,7 @@ class SOKNL(Regressor):
         )
 
 
-__all__ += ["SOKNLBT", "SOKNL"]
+__all__ += ["SOKNLBT", "SOKNL", "StochasticGradientTree", "StreamingGradientBoostedRegression"]
 
 
 class ShrubsRegressor(Regressor):
