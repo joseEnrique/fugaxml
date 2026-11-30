@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Source of times-river-capymoa.png. Render: firefox --headless --screenshot times-river-capymoa.png --window-size=1180,640 file://$PWD/times-river-capymoa.html -->
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:"DejaVu Sans",sans-serif;color:#1B1F2A}
+.wrap{padding:34px 40px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:#5b6372;font-size:15px;margin-bottom:22px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:600;color:#5b6372;font-size:14px;border-bottom:2px solid #1B1F2A;padding:9px 12px}
+td{padding:9px 12px;border-bottom:1px solid #e4e7ec}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{border-bottom:2px solid #c9ced8}
+.win{font-weight:700}
+.fx{color:#E0482A;font-weight:700}
+th.fx{color:#E0482A}
+.note{color:#5b6372;font-size:13px;margin-top:16px;line-height:1.5}
+</style></head><body><div class="wrap">
+<h1>Same model, three libraries: wall time</h1>
+<div class="sub">Prequential evaluation, one thread, same data and configuration. Lower is better; bold = faster of River and CapyMOA.</div>
+<table>
+<tr><th>Model</th><th>Dataset (instances)</th><th class="n">River</th><th class="n">CapyMOA</th><th>Faster of the two</th><th class="n fx">FugaxML</th></tr>
+<tr><td>Hoeffding Tree</td><td>rbf20 (200k)</td><td class="n">15.5 s</td><td class="n win">2.83 s</td><td>CapyMOA, 5.5 times faster</td><td class="n fx">0.55 s</td></tr>
+<tr><td>Hoeffding Tree</td><td>sea (200k)</td><td class="n">4.27 s</td><td class="n win">1.02 s</td><td>CapyMOA, 4.2 times faster</td><td class="n fx">0.11 s</td></tr>
+<tr class="grp"><td>Hoeffding Tree</td><td>mixed (200k)</td><td class="n">8.01 s</td><td class="n win">0.49 s</td><td>CapyMOA, 16 times faster</td><td class="n fx">0.20 s</td></tr>
+<tr><td>Naive Bayes</td><td>rbf20 (200k)</td><td class="n">21.8 s</td><td class="n win">2.17 s</td><td>CapyMOA, 10 times faster</td><td class="n fx">0.52 s</td></tr>
+<tr class="grp"><td>Naive Bayes</td><td>sea (200k)</td><td class="n">14.8 s</td><td class="n win">0.91 s</td><td>CapyMOA, 16 times faster</td><td class="n fx">0.10 s</td></tr>
+<tr><td>OzaBag (10 models)</td><td>rbf20 (100k)</td><td class="n">75.6 s</td><td class="n win">5.79 s</td><td>CapyMOA, 13 times faster</td><td class="n fx">1.12 s</td></tr>
+<tr class="grp"><td>OzaBag (10 models)</td><td>sea (100k)</td><td class="n">20.1 s</td><td class="n win">0.82 s</td><td>CapyMOA, 25 times faster</td><td class="n fx">0.23 s</td></tr>
+<tr><td>ARF (100 trees)</td><td>rbf20 (100k)</td><td class="n">122.9 s</td><td class="n win">114.3 s</td><td>CapyMOA, 1.1 times faster</td><td class="n fx">25.7 s</td></tr>
+<tr><td>ARF (100 trees)</td><td>sea (100k)</td><td class="n">56.9 s</td><td class="n win">46.1 s</td><td>CapyMOA, 1.2 times faster</td><td class="n fx">6.94 s</td></tr>
+<tr><td>ARF (100 trees)</td><td>RTG_2abrupt (100k)</td><td class="n win">162 s</td><td class="n">242 s</td><td>River, 1.5 times faster</td><td class="n fx">36.1 s</td></tr>
+</table>
+<div class="note">CapyMOA 0.15.1 (OpenJDK 21), River 0.27.0, FugaxML 0.1.0, measured 2026-11-27 and 2026-11-29 on a 16-vCPU, 7.7 GiB virtual machine.
+CapyMOA's times include reading the ARFF file (MOA reads it inside the evaluation loop); River's include converting each row to a dict.
+Raw data: benchmarks/results/2026-11-27-cpu/ and benchmarks/results/2026-11-29-arf-rtg/.</div>
+</div></body></html>

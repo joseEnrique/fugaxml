@@ -215,6 +215,8 @@ python benchmarks/compare.py --quick                 # short version
 
 ## Results
 
+<img alt="Wall time of the same models in River, CapyMOA and FugaxML" src="docs/assets/times-river-capymoa.png" width="820">
+
 Measured on 2026‑11‑27 on a 16-vCPU (QEMU), 7.7 GiB virtual machine,
 with fugaxml 0.1.0, CapyMOA 0.15.1 (OpenJDK 21) and River 0.27.0, all three
 on the same ARFF files and with the same configuration. Full table,
