@@ -22,7 +22,7 @@ once, the model learns from it, and it is gone.
 ## What's included
 
 Class names and parameters are CapyMOA's: code written for CapyMOA runs by
-changing `capymoa` to `fugaxml` in the imports. ★ = not available in CapyMOA.
+changing `capymoa` to `fugaxml` in the imports.
 
 | Task | Algorithms | Import from |
 |---|---|---|
@@ -35,7 +35,8 @@ changing `capymoa` to `fugaxml` in the imports. ★ = not available in CapyMOA.
 | **Data drift** (on the inputs) | `KolmogorovSmirnov`, `AndersonDarling`, `CramerVonMises`, `ChiSquare`, `PSI`, `Hellinger`, `JensenShannon`, `KLDivergence`, `Wasserstein`, `EnergyDistance`, `MMD`, `D3`, `BNDM` | `fugaxml.drift.detectors` |
 | **Anomaly detection** | `HalfSpaceTrees`, `RobustRandomCutForest`, `StreamingIsolationForest`, `OnlineIsolationForest`, `IForestASD`, `AdaptiveIsolationForest`, `Loda`, `RSHash`, `StreamRHF` | `fugaxml.anomaly` |
 | **Clustering** | `Clustream`, `Clustream_with_kmeans`, `Denstream_with_dbscan`, `ClusTree` | `fugaxml.cluster` |
-| **AutoML** | `AutoClass`, `SuccessiveHalvingClassifier`, `BanditClassifier`, ★ `AdaptiveModelSelectionClassifier`, ★ `SuccessiveHalvingRegressor`, ★ `BanditRegressor`, ★ `AdaptiveModelSelectionRegressor` | `fugaxml.automl` |
+| **AutoML** | `AutoClass`, `SuccessiveHalvingClassifier`, `BanditClassifier` | `fugaxml.automl` |
+| **AutoML**: new in FugaxML (not in CapyMOA) | `AdaptiveModelSelectionClassifier`, `SuccessiveHalvingRegressor`, `BanditRegressor`, `AdaptiveModelSelectionRegressor` | `fugaxml.automl` |
 | **Synthetic streams** | `SEA`, `AgrawalGenerator`, `RandomRBFGenerator`, `RandomRBFGeneratorDrift`, `RandomTreeGenerator`, `HyperPlaneClassification`, `HyperPlaneRegression`, `LEDGenerator`, `LEDGeneratorDrift`, `WaveformGenerator`, `WaveformGeneratorDrift`, `STAGGERGenerator`, `SineGenerator`, `MixedGenerator` | `fugaxml.stream.generator` |
 | **Drifting streams** | `DriftStream`, `AbruptDrift`, `GradualDrift`, `RecurrentConceptDriftStream` | `fugaxml.stream.drift` |
 | **Data and evaluation** | `stream_from_file` (ARFF, CSV), `NumpyStream`, `prequential_evaluation`, `prequential_evaluation_multiple_learners`, `prequential_evaluation_anomaly`, classification / regression / anomaly / clustering evaluators | `fugaxml.stream`, `fugaxml.evaluation` |
@@ -52,7 +53,7 @@ Every model can be saved and loaded (`save` / `load`, or pickle).
 | Anomaly detectors | 9 of 10 | Autoencoder |
 | Clustering | 4 of 4 | |
 | Stream generators | 14 of 14 | |
-| AutoML | 3 of 3, plus 4 of our own (★) | |
+| AutoML | 3 of 3, plus 4 new ones | |
 | Semi-supervised learning | none | OSNN, SLEADE |
 | PyTorch integration and online continual learning | none | the whole block |
 
