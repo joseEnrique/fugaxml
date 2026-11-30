@@ -28,7 +28,7 @@ jobs:
       - run: |
           python -m venv .venv
           . .venv/bin/activate
-          pip install maturin numpy pytest pandas matplotlib
+          pip install maturin numpy pytest pandas matplotlib scikit-learn
           maturin develop --release
           pytest python/tests
 

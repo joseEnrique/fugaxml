@@ -188,7 +188,7 @@ def test_shrubs_better_than_capymoa(capymoa, stream):
 
 
 def test_shrubs_options_and_large_targets():
-    from sklearn.tree import DecisionTreeRegressor
+    DecisionTreeRegressor = pytest.importorskip("sklearn.tree").DecisionTreeRegressor
 
     X, y = make_stream("linear", 1500)
     s = NumpyStream(X, y, target_type="numeric").get_schema()
