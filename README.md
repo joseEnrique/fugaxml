@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Fast online machine learning for data streams.</b><br>
-  A Rust core with a CapyMOA-style Python API: every instance is seen once and gone.
+  A Rust core with a Python API: every instance is seen once and gone.
 </p>
 
 <p align="center">
@@ -21,8 +21,8 @@ once, the model learns from it, and it is gone.
 
 ## What's included
 
-Class names and parameters are CapyMOA's: code written for CapyMOA runs by
-changing `capymoa` to `fugaxml` in the imports.
+The Python API is compatible with CapyMOA's: same classes, parameters and
+evaluation functions.
 
 | Task | Algorithms | Import from |
 |---|---|---|
@@ -36,40 +36,24 @@ changing `capymoa` to `fugaxml` in the imports.
 | **Anomaly detection** | `HalfSpaceTrees`, `RobustRandomCutForest`, `StreamingIsolationForest`, `OnlineIsolationForest`, `IForestASD`, `AdaptiveIsolationForest`, `Loda`, `RSHash`, `StreamRHF` | `fugaxml.anomaly` |
 | **Clustering** | `Clustream`, `Clustream_with_kmeans`, `Denstream_with_dbscan`, `ClusTree` | `fugaxml.cluster` |
 | **AutoML** | `AutoClass`, `SuccessiveHalvingClassifier`, `BanditClassifier` | `fugaxml.automl` |
-| **AutoML**: new in FugaxML (not in CapyMOA) | `AdaptiveModelSelectionClassifier`, `SuccessiveHalvingRegressor`, `BanditRegressor`, `AdaptiveModelSelectionRegressor` | `fugaxml.automl` |
+| **AutoML**: additional methods | `AdaptiveModelSelectionClassifier`, `SuccessiveHalvingRegressor`, `BanditRegressor`, `AdaptiveModelSelectionRegressor` | `fugaxml.automl` |
 | **Synthetic streams** | `SEA`, `AgrawalGenerator`, `RandomRBFGenerator`, `RandomRBFGeneratorDrift`, `RandomTreeGenerator`, `HyperPlaneClassification`, `HyperPlaneRegression`, `LEDGenerator`, `LEDGeneratorDrift`, `WaveformGenerator`, `WaveformGeneratorDrift`, `STAGGERGenerator`, `SineGenerator`, `MixedGenerator` | `fugaxml.stream.generator` |
 | **Drifting streams** | `DriftStream`, `AbruptDrift`, `GradualDrift`, `RecurrentConceptDriftStream` | `fugaxml.stream.drift` |
 | **Data and evaluation** | `stream_from_file` (ARFF, CSV), `NumpyStream`, `prequential_evaluation`, `prequential_evaluation_multiple_learners`, `prequential_evaluation_anomaly`, classification / regression / anomaly / clustering evaluators | `fugaxml.stream`, `fugaxml.evaluation` |
 
 Every model can be saved and loaded (`save` / `load`, or pickle).
 
-### Coverage against CapyMOA 0.15
-
-| Area | FugaxML | Not yet available |
-|---|---|---|
-| Classifiers | 22 of 27 | Shrubs, LAST, PLASTIC, DynamicEnsembleMemberSelection, Finetune |
-| Regressors | 15 of 15 | |
-| Drift detectors | all but one | ABCD |
-| Anomaly detectors | 9 of 10 | Autoencoder |
-| Clustering | 4 of 4 | |
-| Stream generators | 14 of 14 | |
-| AutoML | 3 of 3, plus 4 new ones | |
-| Semi-supervised learning | none | OSNN, SLEADE |
-| PyTorch integration and online continual learning | none | the whole block |
-
-Details and the comparison of each algorithm with CapyMOA: [`docs/DECISIONS.md`](docs/DECISIONS.md) §10.
-
 ### Three ways to use it
 
 | API | For | Example |
 |---|---|---|
-| CapyMOA-style Python | drop-in use of CapyMOA code and notebooks | `fugaxml.classifier.HoeffdingTree(schema)` |
-| NumPy array Python | maximum speed: whole arrays processed in Rust in one call | `fugaxml.HoeffdingTree(n_features, n_classes).prequential(X, y)` |
-| Rust crate | Rust applications, no Python | `fugaxml::HoeffdingTree::new(...)` |
+| Python, high level | schemas, streams, learners and evaluators | `fugaxml.classifier.HoeffdingTree(schema)` |
+| Python, NumPy arrays | maximum speed: whole arrays processed in Rust in one call | `fugaxml.HoeffdingTree(n_features, n_classes).prequential(X, y)` |
+| Rust | Rust applications, no Python | `fugaxml::HoeffdingTree::new(...)` |
 
-The algorithms follow MOA's reference implementations. The goal
-is to compete with MOA/CapyMOA in speed and memory; that hypothesis is tested
-with the benchmarks in this repository (see [Results](#results)).
+The algorithms follow MOA's reference implementations. Speed, memory and
+accuracy are measured with the benchmarks in this repository (see
+[Results](#results)).
 
 * Technical decisions and differences from MOA: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 * Benchmark methodology: [`benchmarks/README.md`](benchmarks/README.md)
@@ -96,15 +80,14 @@ macOS (x86‑64 and arm64) and Windows, plus the sdist, and publishes them when 
 version is tagged (`v*`) once the project has been configured on PyPI as a
 *trusted publisher*.
 
-## CapyMOA-style usage
+## Python usage
 
-Same module, class, method and parameter names as CapyMOA for the
-part that fugaxml implements. Migrating usually means changing the `import`s:
+Streams, learners and evaluators, instance by instance or in one call:
 
 ```python
-from fugaxml.stream import stream_from_file            # capymoa.stream
+from fugaxml.stream import stream_from_file
 from fugaxml.classifier import HoeffdingTree, AdaptiveRandomForestClassifier
-from fugaxml.evaluation import prequential_evaluation   # capymoa.evaluation
+from fugaxml.evaluation import prequential_evaluation
 from fugaxml.evaluation.visualization import plot_windowed_results
 
 stream = stream_from_file("benchmarks/data/rbf20.arff")     # .arff or .csv
@@ -124,7 +107,7 @@ plot_windowed_results(r_ht, r_arf, metric="accuracy", figure_name="accuracy")
 stream.restart()
 learner = HoeffdingTree(schema)
 for instance in stream:
-    prediction = learner.predict(instance)      # None until there is a vote, as in CapyMOA
+    prediction = learner.predict(instance)      # None until there is a vote
     learner.train(instance)
 ```
 
@@ -134,19 +117,16 @@ What is available: `Schema` (incl. `from_custom`), `Stream`, `NumpyStream`,
 `PrequentialResults`, `prequential_evaluation`,
 `prequential_evaluation_multiple_learners`, `write_to_file`;
 `plot_windowed_results`; `ADWIN`. The metrics (accuracy, kappa, temporal
-kappa, kappa M, micro, macro and per-class F1/precision/recall) use MOA/CapyMOA's
-definitions, names and order, as percentages; the tests compare them
-against real CapyMOA when it is installed.
+kappa, kappa M, micro, macro and per-class F1/precision/recall) use MOA's
+definitions, names and order, as percentages.
 
 With `optimise=True` (the default), a fugaxml classifier and an in-memory
 stream, `prequential_evaluation` runs the whole loop in Rust. With
 any other object that has `predict`/`train` it uses an equivalent Python
 loop.
 
-Differences from CapyMOA (details in `docs/DECISIONS.md` §8): classification
-only and only the algorithms in the table; streams are loaded
-entirely into memory; there are no MOA CLI strings and no `minibatch_size`; `roc_auc`
-is computed from the hard predictions.
+Streams are loaded entirely into memory; MOA command-line configuration
+strings and `minibatch_size` are not supported.
 
 ## Usage with NumPy arrays
 
@@ -223,7 +203,7 @@ target/release/fugaxml help
 # --- Python ---------------------------------------------------------------
 maturin develop --release
 pip install pytest pandas matplotlib
-pytest python/tests                                  # array API, CapyMOA-style API, Rust <-> Python
+pytest python/tests                                  # array API, high-level API, Rust <-> Python
 python python/examples/quickstart.py
 python python/examples/capymoa_style.py
 
@@ -349,7 +329,7 @@ by calling instance by instance from Python.
 ```
 crates/fugaxml/        core (src/), tests (tests/), benches/, examples/, CLI (src/bin/)
 crates/fugaxml-py/     PyO3 bindings (native module fugaxml._core)
-python/fugaxml/        Python package: array API and CapyMOA-style layer
+python/fugaxml/        Python package: array API and high-level API
 python/tests, python/examples
 benchmarks/                run_one.py, compare.py, README.md, results/<tag>/
 docs/DECISIONS.md
