@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-    <img alt="FugaxML" src="docs/assets/logo.svg" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joseEnrique/fugaxml/main/docs/assets/logo-dark.svg">
+    <img alt="FugaxML" src="https://raw.githubusercontent.com/joseEnrique/fugaxml/main/docs/assets/logo.svg" width="420">
   </picture>
 </h1>
 
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
+  <a href="https://github.com/joseEnrique/fugaxml/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-blue">
   <img alt="Rust 1.80+" src="https://img.shields.io/badge/rust-1.80%2B-orange">
 </p>
@@ -55,9 +55,9 @@ The algorithms follow MOA's reference implementations. Speed, memory and
 accuracy are measured with the benchmarks in this repository (see
 [Results](#results)).
 
-* Technical decisions and differences from MOA: [`docs/DECISIONS.md`](docs/DECISIONS.md)
-* Benchmark methodology: [`benchmarks/README.md`](benchmarks/README.md)
-* Raw results: [`benchmarks/results/`](benchmarks/results/)
+* Technical decisions and differences from MOA: [`docs/DECISIONS.md`](https://github.com/joseEnrique/fugaxml/blob/main/docs/DECISIONS.md)
+* Benchmark methodology: [`benchmarks/README.md`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/README.md)
+* Raw results: [`benchmarks/results/`](https://github.com/joseEnrique/fugaxml/tree/main/benchmarks/results/)
 
 ## Installation
 
@@ -215,13 +215,13 @@ python benchmarks/compare.py --quick                 # short version
 
 ## Results
 
-<img alt="Wall time of the same models in River, CapyMOA and FugaxML" src="docs/assets/times-river-capymoa.png" width="820">
+<img alt="Wall time of the same models in River, CapyMOA and FugaxML" src="https://raw.githubusercontent.com/joseEnrique/fugaxml/main/docs/assets/times-river-capymoa.png" width="820">
 
 Measured on 2026‑11‑27 on a 16-vCPU (QEMU), 7.7 GiB virtual machine,
 with fugaxml 0.1.0, CapyMOA 0.15.1 (OpenJDK 21) and River 0.27.0, all three
 on the same ARFF files and with the same configuration. Full table,
 accuracy windows and raw data in
-[`benchmarks/results/2026-11-27-cpu/`](benchmarks/results/2026-11-27-cpu/summary.md).
+[`benchmarks/results/2026-11-27-cpu/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-11-27-cpu/summary.md).
 
 Prequential evaluation, medians. CapyMOA's time includes parsing the
 ARFF (MOA reads it inside the loop), so the fair comparison is the
@@ -358,13 +358,13 @@ Thanks as well to:
 * **[River](https://riverml.xyz)**, for showing that online learning in Python
   can be pleasant to use, and for serving as a point of comparison.
 * The authors of the papers each algorithm is based on, cited in the
-  documentation of each module and in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+  documentation of each module and in [`docs/DECISIONS.md`](https://github.com/joseEnrique/fugaxml/blob/main/docs/DECISIONS.md).
 
 This project is not affiliated with or endorsed by CapyMOA, MOA or River.
 
 ## License
 
 GNU General Public License v3.0 or later (`GPL-3.0-or-later`); full text in
-[`LICENSE`](LICENSE). Some parts port code from CapyMOA (BSD-3) and from the
+[`LICENSE`](https://github.com/joseEnrique/fugaxml/blob/main/LICENSE). Some parts port code from CapyMOA (BSD-3) and from the
 `rrcf` package (MIT); their copyright notices are in
-[`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).
+[`THIRD_PARTY_NOTICES`](https://github.com/joseEnrique/fugaxml/blob/main/THIRD_PARTY_NOTICES).
