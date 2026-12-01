@@ -12,12 +12,98 @@
 
 <p align="center">
   <a href="https://github.com/joseEnrique/fugaxml/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
+  <a href="https://pypi.org/project/fugaxml/"><img alt="PyPI" src="https://img.shields.io/pypi/v/fugaxml"></a>
+  <a href="https://crates.io/crates/fugaxml"><img alt="crates.io" src="https://img.shields.io/crates/v/fugaxml"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-blue">
   <img alt="Rust 1.80+" src="https://img.shields.io/badge/rust-1.80%2B-orange">
 </p>
 
 *Fugax* is Latin for "fleeting": in stream learning each instance passes
 once, the model learns from it, and it is gone.
+
+## Installation
+
+```bash
+pip install fugaxml
+```
+
+Python 3.9 or newer, on Linux, macOS and Windows. No Java and no compiler
+needed. Optional: `pip install pandas matplotlib` for per-window tables and
+plots. From Rust: `cargo add fugaxml`.
+
+## Quick start
+
+### 1. Your first model
+
+A data stream arrives one instance at a time. For each one the model first
+predicts, then learns from it:
+
+```python
+from fugaxml.stream.generator import SEA
+from fugaxml.classifier import HoeffdingTree
+
+stream = SEA()                                  # synthetic stream, no files needed
+model = HoeffdingTree(stream.get_schema())
+
+correct = 0
+for _ in range(10_000):
+    instance = stream.next_instance()
+    if model.predict(instance) == instance.y_index:   # test first...
+        correct += 1
+    model.train(instance)                             # ...then learn
+print(f"accuracy: {correct / 10_000:.1%}")            # about 86 %
+```
+
+### 2. Evaluate a model in one call
+
+`prequential_evaluation` runs the same test-then-train loop for you (in Rust,
+so it is much faster) and collects the metrics:
+
+```python
+from fugaxml.classifier import AdaptiveRandomForestClassifier
+from fugaxml.evaluation import prequential_evaluation
+
+stream = SEA()
+forest = AdaptiveRandomForestClassifier(stream.get_schema(), ensemble_size=30)
+results = prequential_evaluation(stream, forest, max_instances=20_000, window_size=5_000)
+
+print(results.cumulative.accuracy())   # in percent, e.g. 88.7
+print(results.cumulative.kappa())
+print(results.wallclock())             # seconds
+```
+
+### 3. Use your own data
+
+```python
+from fugaxml.stream import stream_from_file, NumpyStream
+from fugaxml.classifier import HoeffdingTree
+from fugaxml.evaluation import prequential_evaluation
+
+stream = stream_from_file("my_data.csv")      # or .arff; the last column is the class
+# or from NumPy arrays:
+# stream = NumpyStream(X, y)
+
+model = HoeffdingTree(stream.get_schema())
+results = prequential_evaluation(stream, model)
+```
+
+### 4. Detect a change in the data (concept drift)
+
+```python
+import numpy as np
+from fugaxml.drift.detectors import ADWIN
+
+detector = ADWIN()
+data = np.concatenate([np.random.normal(0, 1, 1000), np.random.normal(3, 1, 1000)])
+for i, x in enumerate(data):
+    detector.add_element(x)
+    if detector.detected_change():
+        print(f"change detected at {i}")      # shortly after 1000
+```
+
+Every algorithm follows the same pattern: classifiers in `fugaxml.classifier`,
+regressors in `fugaxml.regressor`, anomaly detectors in `fugaxml.anomaly`,
+and so on (full list below).
 
 ## What's included
 
@@ -59,28 +145,7 @@ accuracy are measured with the benchmarks in this repository (see
 * Benchmark methodology: [`benchmarks/README.md`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/README.md)
 * Raw results: [`benchmarks/results/`](https://github.com/joseEnrique/fugaxml/tree/main/benchmarks/results/)
 
-## Installation
-
-```bash
-# From the repository (requires Rust >= 1.80, a C linker and Python >= 3.9)
-python -m venv .venv && . .venv/bin/activate
-pip install maturin
-maturin develop --release                # builds and installs `fugaxml` into the environment
-pip install pandas matplotlib            # optional: per-window tables and plots
-
-# Wheels and sdist
-maturin build --release --out dist       # abi3 wheel (Python >= 3.9) for this platform
-maturin sdist --out dist
-pip install dist/fugaxml-*.whl
-```
-
-It is not published on PyPI yet. The `.github/workflows/wheels.yml` workflow
-builds the wheels for Linux (x86‑64 and aarch64, manylinux and musllinux),
-macOS (x86‑64 and arm64) and Windows, plus the sdist, and publishes them when a
-version is tagged (`v*`) once the project has been configured on PyPI as a
-*trusted publisher*.
-
-## Python usage
+## More Python usage
 
 Streams, learners and evaluators, instance by instance or in one call:
 
@@ -182,6 +247,26 @@ tree.learn(d.row(0), d.y[0] as usize, 1.0);
 tree.save("tree.fxm")?;
 let restored = HoeffdingTree::load("tree.fxm")?;
 ```
+
+## Building from source
+
+```bash
+# From the repository (requires Rust >= 1.80, a C linker and Python >= 3.9)
+python -m venv .venv && . .venv/bin/activate
+pip install maturin
+maturin develop --release                # builds and installs `fugaxml` into the environment
+pip install pandas matplotlib            # optional: per-window tables and plots
+
+# Wheels and sdist
+maturin build --release --out dist       # abi3 wheel (Python >= 3.9) for this platform
+maturin sdist --out dist
+pip install dist/fugaxml-*.whl
+```
+
+Releases: pushing a version tag (`v*`) runs `.github/workflows/wheels.yml`,
+which builds the wheels for Linux (x86‑64 and aarch64, manylinux and
+musllinux), macOS (x86‑64 and arm64) and Windows plus the sdist, and publishes
+them to PyPI and the `fugaxml` crate to crates.io.
 
 ## Commands
 
