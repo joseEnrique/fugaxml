@@ -65,3 +65,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----------------------------------------------------------------------
+Candle and Chronos (crates/fugaxml-foundation)
+----------------------------------------------------------------------
+
+crates/fugaxml-foundation links Candle (https://github.com/huggingface/candle),
+licensed under the Apache License 2.0 or the MIT License.
+
+crates/fugaxml-foundation/src/chronos.rs reimplements the tokeniser and the
+sampling procedure of chronos-forecasting
+(https://github.com/amazon-science/chronos-forecasting), Copyright Amazon.com,
+Inc. or its affiliates, licensed under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). No pretrained weights are
+distributed with FugaxML; they are downloaded from their publisher under
+their own licence.
+

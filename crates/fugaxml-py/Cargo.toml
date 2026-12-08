@@ -14,8 +14,14 @@ doc = false
 test = false
 bench = false
 
+[features]
+# Pretrained models (Candle, pure Rust). Built without the crate's `hub`
+# feature: the Python package downloads with urllib, so wheels carry no TLS stack.
+foundation = ["dep:fugaxml-foundation"]
+
 [dependencies]
 fugaxml = { path = "../fugaxml" }
+fugaxml-foundation = { path = "../fugaxml-foundation", optional = true, default-features = false }
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"] }
 numpy = "0.30"
 serde = { version = "1", features = ["derive"] }

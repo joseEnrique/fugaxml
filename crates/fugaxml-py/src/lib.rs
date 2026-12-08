@@ -22,6 +22,9 @@ use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyList};
 
+#[cfg(feature = "foundation")]
+mod foundation;
+
 use fugaxml as rs;
 use fugaxml::DriftDetector as _;
 use fugaxml::Persist as _;
@@ -4210,6 +4213,11 @@ fn load(py: Python<'_>, path: std::path::PathBuf) -> PyResult<Py<PyAny>> {
 #[pyo3(name = "_core")]
 fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
+    #[cfg(feature = "foundation")]
+    {
+        m.add_class::<foundation::PyFoundationModel>()?;
+        m.add_function(wrap_pyfunction!(foundation::foundation_missing_files, m)?)?;
+    }
     m.add_class::<PyClassifier>()?;
     m.add_class::<PyNaiveBayes>()?;
     m.add_class::<PyHoeffdingTree>()?;

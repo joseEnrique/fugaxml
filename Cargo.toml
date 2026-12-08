@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/fugaxml", "crates/fugaxml-py"]
-default-members = ["crates/fugaxml", "crates/fugaxml-py"]
+members = ["crates/fugaxml", "crates/fugaxml-py", "crates/fugaxml-foundation"]
+default-members = ["crates/fugaxml", "crates/fugaxml-py", "crates/fugaxml-foundation"]
 
 [workspace.package]
 version = "0.1.0"

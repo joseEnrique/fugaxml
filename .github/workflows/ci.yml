@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: cargo test --release -p fugaxml
+      - run: cargo test --release -p fugaxml-foundation
       - run: |
           python -m venv .venv
           . .venv/bin/activate

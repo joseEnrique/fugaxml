@@ -1,0 +1,224 @@
+{
+ "model": {
+  "id": "amazon/chronos-t5-tiny",
+  "revision": "29d808298f1a62493e7b9a5e08529d0d930fa189",
+  "architecture": "chronos-t5",
+  "license": "Apache-2.0",
+  "sha256": "eed458758bd8165d80f496a90bcd2cfed9f1bf7d7b08677acd64e0f7d72bdcf2",
+  "n_parameters": 8394496,
+  "embedding_dim": 256,
+  "context_length": 512,
+  "prediction_length": 64,
+  "backend": "candle",
+  "device": "cpu",
+  "capabilities": [
+   "embedding",
+   "forecasting"
+  ]
+ },
+ "load_seconds_cached": 1.1517918740864843,
+ "streams": {
+  "abrupt": {
+   "changes": [
+    1500
+   ],
+   "embed_ms": 19.25064822829639,
+   "results": {
+    "raw windows + online NaiveBayes": {
+     "accuracy": 34.46666666666667,
+     "after_drift": 31.666666666666664,
+     "last_500": 34.0,
+     "ms_per_instance": 0.0016166643860439458
+    },
+    "frozen encoder + online NaiveBayes": {
+     "accuracy": 58.4,
+     "after_drift": 0.0,
+     "last_500": 39.800000000000004,
+     "ms_per_instance": 19.255339732005574
+    },
+    "raw windows + online HoeffdingTree": {
+     "accuracy": 34.46666666666667,
+     "after_drift": 31.666666666666664,
+     "last_500": 34.0,
+     "ms_per_instance": 0.001935945668568214
+    },
+    "frozen encoder + online HoeffdingTree": {
+     "accuracy": 58.4,
+     "after_drift": 0.0,
+     "last_500": 39.800000000000004,
+     "ms_per_instance": 19.25697952097592
+    },
+    "raw windows + online AdaptiveRandomForest": {
+     "accuracy": 44.6,
+     "after_drift": 34.0,
+     "last_500": 52.0,
+     "ms_per_instance": 0.06351032868648568
+    },
+    "frozen encoder + online AdaptiveRandomForest": {
+     "accuracy": 98.2,
+     "after_drift": 87.33333333333333,
+     "last_500": 99.8,
+     "ms_per_instance": 19.39890881200942
+    },
+    "frozen encoder + static NaiveBayes": {
+     "accuracy": 49.7,
+     "after_drift": 0.0,
+     "last_500": 0.0,
+     "ms_per_instance": 19.25604080463139
+    }
+   }
+  },
+  "gradual": {
+   "changes": [
+    1650
+   ],
+   "embed_ms": 20.155032086962212,
+   "results": {
+    "raw windows + online NaiveBayes": {
+     "accuracy": 35.733333333333334,
+     "after_drift": 34.0,
+     "last_500": 37.4,
+     "ms_per_instance": 0.0013002489383021991
+    },
+    "frozen encoder + online NaiveBayes": {
+     "accuracy": 58.03333333333334,
+     "after_drift": 0.33333333333333337,
+     "last_500": 34.8,
+     "ms_per_instance": 20.159779922648642
+    },
+    "raw windows + online HoeffdingTree": {
+     "accuracy": 35.43333333333333,
+     "after_drift": 34.0,
+     "last_500": 37.4,
+     "ms_per_instance": 0.0016054330238451562
+    },
+    "frozen encoder + online HoeffdingTree": {
+     "accuracy": 58.03333333333334,
+     "after_drift": 0.33333333333333337,
+     "last_500": 34.8,
+     "ms_per_instance": 20.16112119432849
+    },
+    "raw windows + online AdaptiveRandomForest": {
+     "accuracy": 46.733333333333334,
+     "after_drift": 38.333333333333336,
+     "last_500": 56.8,
+     "ms_per_instance": 0.06463560461997986
+    },
+    "frozen encoder + online AdaptiveRandomForest": {
+     "accuracy": 96.6,
+     "after_drift": 99.33333333333333,
+     "last_500": 99.8,
+     "ms_per_instance": 20.3139671133055
+    },
+    "frozen encoder + static NaiveBayes": {
+     "accuracy": 49.766666666666666,
+     "after_drift": 0.0,
+     "last_500": 0.0,
+     "ms_per_instance": 20.16031961996729
+    }
+   }
+  },
+  "recurring": {
+   "changes": [
+    1000,
+    2000
+   ],
+   "embed_ms": 20.154805654349428,
+   "results": {
+    "raw windows + online NaiveBayes": {
+     "accuracy": 35.03333333333333,
+     "after_drift": 34.5,
+     "last_500": 30.8,
+     "ms_per_instance": 0.0013022026978433132
+    },
+    "frozen encoder + online NaiveBayes": {
+     "accuracy": 62.03333333333333,
+     "after_drift": 31.33333333333333,
+     "last_500": 75.4,
+     "ms_per_instance": 20.159531767945737
+    },
+    "raw windows + online HoeffdingTree": {
+     "accuracy": 35.03333333333333,
+     "after_drift": 34.5,
+     "last_500": 30.8,
+     "ms_per_instance": 0.0016153953038156033
+    },
+    "frozen encoder + online HoeffdingTree": {
+     "accuracy": 62.03333333333333,
+     "after_drift": 31.33333333333333,
+     "last_500": 75.4,
+     "ms_per_instance": 20.16099007272472
+    },
+    "raw windows + online AdaptiveRandomForest": {
+     "accuracy": 42.699999999999996,
+     "after_drift": 29.5,
+     "last_500": 49.6,
+     "ms_per_instance": 0.06921635568141937
+    },
+    "frozen encoder + online AdaptiveRandomForest": {
+     "accuracy": 96.7,
+     "after_drift": 86.5,
+     "last_500": 100.0,
+     "ms_per_instance": 20.404399085324258
+    },
+    "frozen encoder + static NaiveBayes": {
+     "accuracy": 66.4,
+     "after_drift": 50.0,
+     "last_500": 100.0,
+     "ms_per_instance": 20.160030118422583
+    }
+   }
+  },
+  "incremental": {
+   "changes": [
+    2000
+   ],
+   "embed_ms": 20.119236952625215,
+   "results": {
+    "raw windows + online NaiveBayes": {
+     "accuracy": 36.03333333333333,
+     "after_drift": 35.66666666666667,
+     "last_500": 31.4,
+     "ms_per_instance": 0.0012710756467034419
+    },
+    "frozen encoder + online NaiveBayes": {
+     "accuracy": 58.86666666666667,
+     "after_drift": 7.000000000000001,
+     "last_500": 34.0,
+     "ms_per_instance": 20.123858510594193
+    },
+    "raw windows + online HoeffdingTree": {
+     "accuracy": 36.03333333333333,
+     "after_drift": 35.66666666666667,
+     "last_500": 31.4,
+     "ms_per_instance": 0.0016076733202983935
+    },
+    "frozen encoder + online HoeffdingTree": {
+     "accuracy": 90.66666666666666,
+     "after_drift": 100.0,
+     "last_500": 98.4,
+     "ms_per_instance": 20.12511877894091
+    },
+    "raw windows + online AdaptiveRandomForest": {
+     "accuracy": 46.46666666666667,
+     "after_drift": 39.33333333333333,
+     "last_500": 54.400000000000006,
+     "ms_per_instance": 0.06255600298754871
+    },
+    "frozen encoder + online AdaptiveRandomForest": {
+     "accuracy": 98.96666666666667,
+     "after_drift": 99.66666666666667,
+     "last_500": 99.6,
+     "ms_per_instance": 20.29681813895392
+    },
+    "frozen encoder + static NaiveBayes": {
+     "accuracy": 50.43333333333333,
+     "after_drift": 0.0,
+     "last_500": 0.2,
+     "ms_per_instance": 20.12450203897121
+    }
+   }
+  }
+ },
+ "peak_rss_mb": 103.31640625
+}

@@ -1,0 +1,291 @@
+{
+ "drift": {
+  "abrupt": {
+   "3. frozen encoder + online linear head": {
+    "accuracy": 87.53333333333333,
+    "after_drift": 15.333333333333332,
+    "last_500": 99.0,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.316834965953603,
+    "update_ms_per_instance": 4.409306154275934,
+    "trainable_parameters": 771
+   },
+   "4. online LoRA": {
+    "accuracy": 87.56666666666668,
+    "after_drift": 10.333333333333334,
+    "last_500": 99.8,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.528355067440619,
+    "update_ms_per_instance": 9.680799067486078,
+    "trainable_parameters": 33539
+   },
+   "5. online LoRA + reservoir replay": {
+    "accuracy": 80.26666666666667,
+    "after_drift": 12.666666666666668,
+    "last_500": 86.4,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.840323912367846,
+    "update_ms_per_instance": 18.852847325072315,
+    "trainable_parameters": 33539
+   },
+   "6a. drift-aware LoRA, continuous": {
+    "accuracy": 93.53333333333333,
+    "after_drift": 53.666666666666664,
+    "last_500": 100.0,
+    "updates": 94,
+    "drifts": 2,
+    "predict_ms": 7.664818630243341,
+    "update_ms_per_instance": 18.728413304546848,
+    "trainable_parameters": 33539
+   },
+   "6b. drift-aware LoRA, drift-triggered": {
+    "accuracy": 80.2,
+    "after_drift": 55.333333333333336,
+    "last_500": 69.19999999999999,
+    "updates": 18,
+    "drifts": 2,
+    "predict_ms": 7.649459495985259,
+    "update_ms_per_instance": 3.4424095652842275,
+    "trainable_parameters": 33539
+   },
+   "6c. drift-aware LoRA, hybrid": {
+    "accuracy": 81.96666666666667,
+    "after_drift": 55.666666666666664,
+    "last_500": 95.39999999999999,
+    "updates": 20,
+    "drifts": 2,
+    "predict_ms": 7.924083733387913,
+    "update_ms_per_instance": 3.585751178286349,
+    "trainable_parameters": 33539
+   }
+  },
+  "gradual": {
+   "3. frozen encoder + online linear head": {
+    "accuracy": 90.93333333333334,
+    "after_drift": 71.33333333333334,
+    "last_500": 99.4,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.324502534310644,
+    "update_ms_per_instance": 4.303504818429549,
+    "trainable_parameters": 771
+   },
+   "4. online LoRA": {
+    "accuracy": 92.76666666666667,
+    "after_drift": 80.66666666666666,
+    "last_500": 100.0,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.734250366299723,
+    "update_ms_per_instance": 9.481583323252076,
+    "trainable_parameters": 33539
+   },
+   "5. online LoRA + reservoir replay": {
+    "accuracy": 82.46666666666667,
+    "after_drift": 74.0,
+    "last_500": 88.6,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.802874164422974,
+    "update_ms_per_instance": 18.87165932978193,
+    "trainable_parameters": 33539
+   },
+   "6a. drift-aware LoRA, continuous": {
+    "accuracy": 93.76666666666667,
+    "after_drift": 86.66666666666667,
+    "last_500": 100.0,
+    "updates": 94,
+    "drifts": 4,
+    "predict_ms": 7.70290342446727,
+    "update_ms_per_instance": 18.54728529928252,
+    "trainable_parameters": 33539
+   },
+   "6b. drift-aware LoRA, drift-triggered": {
+    "accuracy": 87.66666666666667,
+    "after_drift": 81.0,
+    "last_500": 82.19999999999999,
+    "updates": 19,
+    "drifts": 3,
+    "predict_ms": 7.893070161653061,
+    "update_ms_per_instance": 3.287390338179345,
+    "trainable_parameters": 33539
+   },
+   "6c. drift-aware LoRA, hybrid": {
+    "accuracy": 90.60000000000001,
+    "after_drift": 96.0,
+    "last_500": 99.4,
+    "updates": 22,
+    "drifts": 4,
+    "predict_ms": 7.560711957048625,
+    "update_ms_per_instance": 4.0283940733255195,
+    "trainable_parameters": 33539
+   }
+  },
+  "recurring": {
+   "3. frozen encoder + online linear head": {
+    "accuracy": 72.43333333333334,
+    "after_drift": 4.500000000000001,
+    "last_500": 88.0,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.402269009112691,
+    "update_ms_per_instance": 4.27374547184445,
+    "trainable_parameters": 771
+   },
+   "4. online LoRA": {
+    "accuracy": 73.76666666666667,
+    "after_drift": 7.166666666666667,
+    "last_500": 90.0,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.781585702905431,
+    "update_ms_per_instance": 9.441449414084977,
+    "trainable_parameters": 33539
+   },
+   "5. online LoRA + reservoir replay": {
+    "accuracy": 78.23333333333333,
+    "after_drift": 27.666666666666668,
+    "last_500": 92.80000000000001,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.782565246568993,
+    "update_ms_per_instance": 18.849152360033866,
+    "trainable_parameters": 33539
+   },
+   "6a. drift-aware LoRA, continuous": {
+    "accuracy": 87.46666666666667,
+    "after_drift": 48.83333333333333,
+    "last_500": 99.8,
+    "updates": 94,
+    "drifts": 4,
+    "predict_ms": 7.62634232842053,
+    "update_ms_per_instance": 18.125384006571647,
+    "trainable_parameters": 33539
+   },
+   "6b. drift-aware LoRA, drift-triggered": {
+    "accuracy": 79.26666666666667,
+    "after_drift": 49.83333333333333,
+    "last_500": 63.6,
+    "updates": 28,
+    "drifts": 4,
+    "predict_ms": 7.775655759498477,
+    "update_ms_per_instance": 5.2185515285624815,
+    "trainable_parameters": 33539
+   },
+   "6c. drift-aware LoRA, hybrid": {
+    "accuracy": 73.9,
+    "after_drift": 44.5,
+    "last_500": 59.0,
+    "updates": 29,
+    "drifts": 4,
+    "predict_ms": 7.903135427118589,
+    "update_ms_per_instance": 5.328535018566375,
+    "trainable_parameters": 33539
+   }
+  },
+  "incremental": {
+   "3. frozen encoder + online linear head": {
+    "accuracy": 86.36666666666667,
+    "after_drift": 84.66666666666667,
+    "last_500": 98.8,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.355415107294296,
+    "update_ms_per_instance": 4.284679802522684,
+    "trainable_parameters": 771
+   },
+   "4. online LoRA": {
+    "accuracy": 87.86666666666667,
+    "after_drift": 87.0,
+    "last_500": 99.6,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.722521192937468,
+    "update_ms_per_instance": 9.38743123303478,
+    "trainable_parameters": 33539
+   },
+   "5. online LoRA + reservoir replay": {
+    "accuracy": 81.66666666666667,
+    "after_drift": 78.66666666666666,
+    "last_500": 85.0,
+    "updates": 94,
+    "drifts": null,
+    "predict_ms": 7.703340595122427,
+    "update_ms_per_instance": 19.113120140507817,
+    "trainable_parameters": 33539
+   },
+   "6a. drift-aware LoRA, continuous": {
+    "accuracy": 96.56666666666666,
+    "after_drift": 99.66666666666667,
+    "last_500": 100.0,
+    "updates": 94,
+    "drifts": 4,
+    "predict_ms": 7.849763337677966,
+    "update_ms_per_instance": 18.4464445632572,
+    "trainable_parameters": 33539
+   },
+   "6b. drift-aware LoRA, drift-triggered": {
+    "accuracy": 90.60000000000001,
+    "after_drift": 93.66666666666667,
+    "last_500": 91.8,
+    "updates": 28,
+    "drifts": 4,
+    "predict_ms": 7.7087995338564115,
+    "update_ms_per_instance": 5.187531816462676,
+    "trainable_parameters": 33539
+   },
+   "6c. drift-aware LoRA, hybrid": {
+    "accuracy": 90.33333333333333,
+    "after_drift": 98.66666666666667,
+    "last_500": 99.2,
+    "updates": 30,
+    "drifts": 4,
+    "predict_ms": 7.773424016932647,
+    "update_ms_per_instance": 5.451132609508932,
+    "trainable_parameters": 33539
+   }
+  }
+ },
+ "forgetting": {
+  "linear head, no replay": {
+   "A_after_A": 100.0,
+   "A_after_B": 0.0,
+   "forgetting": 100.0,
+   "B_after_B": 100.0
+  },
+  "linear head + reservoir replay (1024)": {
+   "A_after_A": 100.0,
+   "A_after_B": 87.33333333333333,
+   "forgetting": 12.666666666666671,
+   "B_after_B": 99.33333333333333
+  },
+  "LoRA, no replay": {
+   "A_after_A": 100.0,
+   "A_after_B": 0.0,
+   "forgetting": 100.0,
+   "B_after_B": 100.0
+  },
+  "LoRA + reservoir replay (1024)": {
+   "A_after_A": 100.0,
+   "A_after_B": 97.0,
+   "forgetting": 3.0,
+   "B_after_B": 99.66666666666667
+  },
+  "LoRA + class-balanced replay (1024)": {
+   "A_after_A": 100.0,
+   "A_after_B": 95.33333333333334,
+   "forgetting": 4.666666666666657,
+   "B_after_B": 99.66666666666667
+  },
+  "LoRA + reservoir replay (128)": {
+   "A_after_A": 100.0,
+   "A_after_B": 95.33333333333334,
+   "forgetting": 4.666666666666657,
+   "B_after_B": 99.66666666666667
+  }
+ },
+ "threads": 4
+}

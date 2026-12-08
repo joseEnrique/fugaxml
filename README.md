@@ -193,6 +193,30 @@ loop.
 Streams are loaded entirely into memory; MOA command-line configuration
 strings and `minibatch_size` are not supported.
 
+## Foundation models
+
+A pretrained time-series model (Chronos-T5) can turn each window of a series
+into an embedding for any online model, and forecast. It runs on PyTorch
+when `pip install "fugaxml[foundation]"` is used, and otherwise on a built-in
+Rust backend that needs nothing else.
+
+```python
+from fugaxml.foundation import FoundationModel, OnlineTransferLearner
+from fugaxml.classifier import AdaptiveRandomForestClassifier
+
+encoder = FoundationModel.from_pretrained("amazon/chronos-t5-tiny")
+learner = OnlineTransferLearner(stream.get_schema(), encoder, AdaptiveRandomForestClassifier)
+results = prequential_evaluation(stream, learner)
+
+paths = encoder.forecast(past_values, prediction_length=12)   # (20, 12) sample paths
+```
+
+The encoder is frozen: only the model on top learns. With PyTorch,
+`OnlineAdapterLearner` also adapts the encoder online (LoRA, microbatches,
+replay) and `DriftAwareFoundationLearner` lets a drift detector decide when. See
+[docs/foundation.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation.md)
+for what is supported, the limits and the measurements.
+
 ## Usage with NumPy arrays
 
 ```python

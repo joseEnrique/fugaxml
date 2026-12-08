@@ -1,0 +1,51 @@
+{
+ "architectures": [
+  "T5ForConditionalGeneration"
+ ],
+ "classifier_dropout": 0.0,
+ "d_ff": 32,
+ "d_kv": 4,
+ "d_model": 16,
+ "decoder_start_token_id": 0,
+ "dense_act_fn": "relu",
+ "dropout_rate": 0.1,
+ "dtype": "float32",
+ "eos_token_id": 1,
+ "feed_forward_proj": "relu",
+ "initializer_factor": 1.0,
+ "is_decoder": false,
+ "is_encoder_decoder": true,
+ "is_gated_act": false,
+ "layer_norm_epsilon": 1e-06,
+ "model_type": "t5",
+ "num_decoder_layers": 2,
+ "num_heads": 4,
+ "num_layers": 2,
+ "pad_token_id": 0,
+ "relative_attention_max_distance": 20,
+ "relative_attention_num_buckets": 8,
+ "scale_decoder_outputs": true,
+ "tie_word_embeddings": true,
+ "transformers_version": "5.27.0",
+ "use_cache": true,
+ "vocab_size": 64,
+ "chronos_config": {
+  "tokenizer_class": "MeanScaleUniformBins",
+  "tokenizer_kwargs": {
+   "low_limit": -5.0,
+   "high_limit": 5.0
+  },
+  "n_tokens": 64,
+  "n_special_tokens": 2,
+  "pad_token_id": 0,
+  "eos_token_id": 1,
+  "use_eos_token": true,
+  "model_type": "seq2seq",
+  "context_length": 48,
+  "prediction_length": 8,
+  "num_samples": 5,
+  "temperature": 1.0,
+  "top_k": 10,
+  "top_p": 1.0
+ }
+}

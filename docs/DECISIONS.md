@@ -937,3 +937,111 @@ Decisions of the second batch:
     matter most.
   * `reset_worst=2` was equal or better in every classification experiment, but
     it is not the default.
+
+## 11. Foundation models (`fugaxml-foundation`)
+
+Decided on 2026-12-08. Guide: `docs/foundation.md`. Measurements:
+`docs/reports/2026-12-08-foundation.md`.
+
+### 11.1 Backend: Candle
+
+Candle 0.11.1 is the tensor backend, used only for inference on CPU.
+
+- It ships a T5 encoder-decoder (`candle-transformers`), which is the network
+  of Chronos-T5, and loads `safetensors` directly. The work left was the
+  Chronos tokeniser, sampling and the checks against PyTorch.
+- It is pure Rust on CPU: the Python extension links no new system library
+  and grows from 2.7 MB to 5.3 MB.
+- Burn 0.22.1 was the alternative. A search of crates.io on the same day
+  found no maintained T5 for it, so the network and the weight import would
+  have been ours to write and to validate. Burn's advantage is training on
+  several backends, which this first step does not use. It was not built or
+  measured.
+- ONNX Runtime and `tch` (libtorch) were ruled out because they add a large
+  native library to every wheel, against the goal of a light install.
+
+Costs accepted: on the test machine Candle is about 2 times slower than
+PyTorch for this model at 1 and 4 threads, and Candle's T5 has no attention
+mask (so no missing values and no padded batches) and scales tied-embedding
+logits by `sqrt(d_model)` where T5 divides, which `chronos.rs` corrects.
+
+If training (LoRA) proves impractical on Candle, the backend can change
+without touching users: no Candle type is public, and each model lives in its
+own module behind the `Embedder` and `Forecaster` traits. There is no
+backend trait: with one backend it would be an abstraction with a single
+implementation.
+
+### 11.1b PyTorch as a second backend in Python
+
+Decided the same day, after the measurements: in Python,
+`FoundationModel.from_pretrained(backend="torch")` runs the official
+`chronos-forecasting` pipeline, and `backend="auto"` (the default) picks it
+when it is installed (`pip install "fugaxml[foundation]"`). Reasons: it is 2
+times faster on CPU and batches, it gives GPU support, most users of this
+feature work in Python, and training the model (LoRA) has mature tooling
+there. Candle stays as the backend that needs no install and the only one
+for Rust. Both sit behind the same Python class, and a test checks both
+against the same reference values.
+
+### 11.1c Continual adaptation lives in Python, on PyTorch
+
+`OnlineAdapterLearner`, `DriftAwareFoundationLearner`, LoRA and the replay
+buffers are Python modules over the PyTorch backend
+(`python/fugaxml/foundation/{continual,adapters,replay}.py`). Candle can
+compute gradients, but the torch backend was already the faster one and the
+one with a GPU path, and an optimisation step costs far more than the Python
+around it.
+
+- LoRA is about 20 lines of our own (`adapters.py`) instead of the `peft`
+  package: one more dependency for one small module was not worth it. It is
+  checked with `torch.autograd.gradcheck` and by comparing every pretrained
+  tensor before and after training.
+- Learning happens in microbatches and never inside `predict`. The default
+  head learning rate (0.2) was chosen on a stream generated with a different
+  seed from the benchmark's; the adapter default (1e-4) is conservative and
+  the benchmark states the value it uses.
+- Drift detection does not retrain by itself: it runs the actions the user
+  listed. The default actions clear the replay buffer and raise the learning
+  rate, because replaying the old concept after its labels changed was the
+  main obstacle to recovery in our measurements.
+
+### 11.2 First model: Chronos-T5 tiny
+
+`amazon/chronos-t5-tiny`: time series (the priority), 8.4 M parameters, 33 MB,
+Apache-2.0, and both embeddings and forecasts. Small enough to test against
+the reference on every change. Chronos-Bolt, TimesFM, MOMENT and Moirai have
+no implementation in `candle-transformers`; TabPFN and TabICL likewise.
+
+### 11.3 A separate crate, compiled into the normal wheel
+
+- Rust: `crates/fugaxml-foundation` depends on `fugaxml`; `fugaxml` does not
+  know it exists and keeps its dependency list.
+- Python: the bindings gain a Cargo feature `foundation`, enabled for wheels.
+  A Python extra cannot switch compiled code on, and a second native package
+  would need its own release pipeline for 2.6 MB. So `pip install fugaxml`
+  includes the Rust backend; the extra `fugaxml[foundation]` adds the PyTorch
+  one.
+- The wheel is built without the crate's `hub` feature: Python downloads with
+  `urllib`, so no TLS library is compiled into wheels (`ureq` with `rustls`
+  is only in the Rust crate's default build).
+
+### 11.4 Model files
+
+Our own cache (`~/.cache/fugaxml/hub/<owner>/<name>/<revision>/`) and plain
+HTTPS to `huggingface.co/<id>/resolve/<revision>/<file>` instead of the
+`hf-hub` crate, whose 1.0 release brings an async runtime for two files. The
+Hugging Face cache is not shared. Known models are pinned to a commit and
+their weights are checked against a SHA-256 in the source.
+
+### 11.5 Transfer learners
+
+`TransferClassifier<H>` and `TransferRegressor<H>` implement the existing
+`Classifier` and `Regressor` traits, so evaluators and ensembles take them
+unchanged. They are generic over the head so that it can be saved with
+`Persist`. The traits return no errors, so an input the encoder rejects is
+skipped and counted (`skipped()`); it is not a panic. A one-entry cache makes
+test-then-train embed each instance once.
+
+In Python the composition is done in Python (`OnlineTransferLearner`), which
+lets any existing classifier or regressor be the head without new bindings.
+

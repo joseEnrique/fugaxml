@@ -1,0 +1,217 @@
+"""Continual adaptation (LoRA, microbatches, replay, drift-aware policies) on
+the tiny fixture model. Needs the PyTorch backend."""
+
+import os
+
+import numpy as np
+import pytest
+
+pytest.importorskip("chronos", reason="needs chronos-forecasting (pip install 'fugaxml[foundation]')")
+import torch  # noqa: E402
+
+from fugaxml.drift.detectors import ADWIN  # noqa: E402
+from fugaxml.foundation import DriftAwareFoundationLearner, FoundationModel, LoRA, OnlineAdapterLearner  # noqa: E402
+from fugaxml.foundation.adapters import inject  # noqa: E402
+from fugaxml.foundation.replay import ClassBalancedReplay, FIFOReplay, ReservoirReplay  # noqa: E402
+from fugaxml.stream import NumpyStream  # noqa: E402
+
+from test_foundation import TINY, windows  # noqa: E402
+
+
+def model():
+    return FoundationModel.from_pretrained(TINY, backend="torch")
+
+
+def run(learner, stream, limit=None):
+    """Test-then-train; returns the 0/1 hits."""
+    hits = []
+    for i, instance in enumerate(stream):
+        if limit is not None and i >= limit:
+            break
+        hits.append(learner.predict(instance) == instance.y_index)
+        learner.train(instance)
+    return np.array(hits)
+
+
+# -- replay ------------------------------------------------------------------
+@pytest.mark.parametrize("buffer", [FIFOReplay, ReservoirReplay, ClassBalancedReplay])
+def test_replay_is_bounded_and_reproducible(buffer):
+    def filled():
+        b = buffer(50, seed=3)
+        for i in range(1000):
+            b.add(i, i % 3)
+        return b
+
+    a, b = filled(), filled()
+    assert a.sample(20) == b.sample(20)
+    assert len(a) == 50 and len(a.sample(500)) == 50
+    assert len(set(a.sample(50))) == 50, "sampling is without replacement"
+    a.clear()
+    a.add(1, 1)
+    assert len(a) == 1 and a.sample(5) == [(1, 1)]
+
+
+def test_replay_contents():
+    fifo, reservoir, balanced = FIFOReplay(10), ReservoirReplay(200, seed=1), ClassBalancedReplay(90, seed=1)
+    for i in range(2000):
+        fifo.add(i, 0)
+        reservoir.add(i, 0)
+        balanced.add(i, 0 if i % 10 else 1 + i % 20 // 10)  # class 0 is 90 % of the stream
+    assert sorted(x for x, _ in fifo.sample(10)) == list(range(1990, 2000))
+    old = sum(x < 1000 for x, _ in reservoir.sample(200))
+    assert 70 < old < 130, "a reservoir keeps old and new alike"
+    counts = np.bincount([y for _, y in balanced.sample(90)])
+    assert counts.tolist() == [30, 30, 30]
+
+
+# -- LoRA ----------------------------------------------------------------------
+def test_lora_gradient_and_initial_identity():
+    torch.manual_seed(0)
+    block = torch.nn.Sequential()
+    block.add_module("q", torch.nn.Linear(5, 4, dtype=torch.float64))
+    reference = block.q
+    (wrapper,) = inject(block, LoRA(rank=2, alpha=4, target_modules=("q",)), torch.Generator().manual_seed(1))
+    wrapper.double()
+    x = torch.randn(3, 5, dtype=torch.float64)
+    assert torch.equal(block(x), reference(x)), "B starts at zero: the layer is unchanged"
+    with torch.no_grad():
+        wrapper.lora_b.normal_()
+    expected = reference(x) + 2.0 * x @ wrapper.lora_a.T @ wrapper.lora_b.T
+    torch.testing.assert_close(block(x), expected)
+    assert torch.autograd.gradcheck(lambda a, b: torch.nn.functional.linear(x, reference.weight + 2.0 * b @ a), (wrapper.lora_a, wrapper.lora_b))
+    assert torch.autograd.gradcheck(lambda inp: block(inp), (x.requires_grad_(),))
+    with pytest.raises(ValueError, match="already has an adapter"):
+        inject(block, LoRA(target_modules=("q",)), torch.Generator())
+    with pytest.raises(ValueError):
+        LoRA(rank=0)
+
+
+def test_only_adapter_and_head_change():
+    X, y = windows(200)
+    stream = NumpyStream(X, y)
+    m = model()
+    before_embedding = m.embed(X[:5])
+    base = {k: v.clone() for k, v in m.native._pipe.model.model.state_dict().items()}
+    learner = OnlineAdapterLearner(stream.get_schema(), m, adapter=LoRA(rank=4), update_every=16)
+    # 2 encoder blocks, q and v, rank 4 on 16x16 layers, plus the 16->2 head.
+    assert learner.telemetry["trainable_parameters"] == 2 * 2 * (4 * 16 + 16 * 4) + (16 * 2 + 2)
+    np.testing.assert_allclose(m.embed(X[:5]), before_embedding, atol=1e-6, err_msg="an untrained adapter changes nothing")
+    run(learner, stream)
+
+    after = m.native._pipe.model.model.state_dict()
+    assert all(after[k].abs().sum() > 0 for k in after if "lora_b" in k), "every adapter was trained"
+    renamed = {k.replace(".base.", "."): v for k, v in after.items() if "lora_" not in k}
+    assert renamed.keys() == base.keys() and all(torch.equal(renamed[k], base[k]) for k in base), "pretrained weights are frozen"
+    assert not np.allclose(m.embed(X[:5]), before_embedding, atol=1e-4), "the adapter did learn"
+
+
+# -- microbatches ----------------------------------------------------------------
+def test_updates_happen_only_at_microbatch_boundaries_and_memory_is_bounded():
+    X, y = windows(100)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=2), update_every=8, replay_buffer_size=20, accumulate=2)
+    instances = list(stream)
+    for i, instance in enumerate(instances[:7]):
+        learner.train(instance)
+    assert learner.telemetry["updates"] == 0 and len(learner._pending) == 7
+    assert learner.predict_proba(instances[0]).tolist() == [0.5, 0.5], "nothing has been learned yet"
+    learner.train(instances[7])
+    assert (learner.telemetry["updates"], learner.telemetry["weight_moves"]) == (1, 0), "gradients accumulate over 2 steps"
+    for instance in instances[8:19]:
+        learner.train(instance)
+    assert (learner.telemetry["updates"], learner.telemetry["weight_moves"], len(learner._pending)) == (2, 1, 3)
+    learner.flush()
+    assert (learner.telemetry["updates"], learner.telemetry["weight_moves"], len(learner._pending)) == (3, 2, 0)
+    for instance in instances[19:]:
+        learner.train(instance)
+        assert len(learner._pending) < 8 and len(learner.replay) <= 20
+    t = learner.telemetry
+    assert t["last_loss"] > 0 and 0 < t["last_gradient_norm"] and t["last_update_norm"] > 0 and t["update_seconds"] > 0
+
+
+@pytest.mark.parametrize("adapter", [None, LoRA(rank=4)])
+def test_learns_and_is_reproducible(adapter):
+    X, y = windows(400)
+    hits = [run(OnlineAdapterLearner(NumpyStream(X, y).get_schema(), model(), adapter=adapter, update_every=16), NumpyStream(X, y)) for _ in range(2)]
+    assert hits[0][200:].mean() > 0.85, hits[0][200:].mean()
+    np.testing.assert_array_equal(hits[0], hits[1])
+
+
+def test_checkpoint_restores_predictions(tmp_path):
+    X, y = windows(150)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=4), update_every=16)
+    run(learner, stream)
+    learner.flush()
+    learner.save_adapter(tmp_path / "adapter.pt")
+
+    restored = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=4))
+    restored.load_adapter(tmp_path / "adapter.pt")
+    stream.restart()
+    for instance in list(stream)[:20]:
+        np.testing.assert_allclose(restored.predict_proba(instance), learner.predict_proba(instance), atol=1e-6)
+    other = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=2))
+    with pytest.raises(ValueError, match="checkpoint"):
+        other.load_adapter(tmp_path / "adapter.pt")
+
+
+def test_regression_and_errors():
+    X, y = windows(400)
+    stream = NumpyStream(X, 100 + 50 * y + X[:, 0] / X.mean(axis=1), target_type="numeric")
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=2), update_every=16)
+    errors = []
+    for instance in stream:
+        errors.append(abs(learner.predict(instance) - instance.y_value))
+        learner.train(instance)
+    assert np.mean(errors[300:]) < 20, np.mean(errors[300:])  # a constant predictor is off by about 25
+
+    with pytest.raises(ValueError, match="PyTorch backend"):
+        OnlineAdapterLearner(stream.get_schema(), FoundationModel.from_pretrained(TINY, backend="candle"))
+    with pytest.raises(ValueError, match="NaN"):
+        learner.predict(type(instance)(stream.get_schema(), np.full(24, np.nan), 0.0))
+
+
+# -- drift-aware -------------------------------------------------------------------
+def drifting(n=900):
+    X, y = windows(n)
+    y[n // 2:] = 1 - y[n // 2:]  # abrupt drift: the classes swap
+    return X, y
+
+
+def test_drift_triggered_policy_adapts_only_when_needed():
+    X, y = drifting()
+    stream = NumpyStream(X, y)
+    learner = DriftAwareFoundationLearner(
+        stream.get_schema(), model(), ADWIN(), adaptation_policy="drift_triggered", on_drift=("reset_head", "boost_learning_rate", "extra_steps"),
+        warmup=256, adaptation_window=256, update_every=16,
+    )
+    hits = run(learner, stream)
+    t = learner.telemetry
+    assert t["drifts"] >= 1 and t["skipped_updates"] > 10, t
+    first = learner.events[0]
+    assert 450 < first["instance"] < 650 and first["extra_steps"] == 4 and first["actions"][0] == "reset_head"
+    assert hits[300:450].mean() > 0.8 and hits[-150:].mean() > 0.8, (hits[300:450].mean(), hits[-150:].mean())
+
+    # Without the detector's help the same policy never recovers.
+    X, y = drifting()
+    frozen = DriftAwareFoundationLearner(
+        NumpyStream(X, y).get_schema(), model(), ADWIN(delta=1e-300), warmup=256, update_every=16
+    )
+    assert run(frozen, NumpyStream(X, y))[-150:].mean() < 0.3
+
+
+@pytest.mark.parametrize("policy,updates", [("continuous", 12), ("periodic", 3), ("hybrid", 3)])
+def test_policies_schedule_updates(policy, updates):
+    X, y = windows(192)
+    stream = NumpyStream(X, y)
+    learner = DriftAwareFoundationLearner(stream.get_schema(), model(), ADWIN(), adaptation_policy=policy, period=64, update_every=16, signal="confidence")
+    run(learner, stream)
+    assert learner.telemetry["updates"] == updates and learner.telemetry["updates"] + learner.telemetry["skipped_updates"] == 12
+    assert len(learner.replay) == 192, "skipped instances still enter the replay buffer"
+
+
+def test_drift_aware_arguments():
+    schema = NumpyStream(*windows(10)).get_schema()
+    for bad in ({"adaptation_policy": "sometimes"}, {"on_drift": ("retrain",)}, {"signal": "entropy"}):
+        with pytest.raises(ValueError):
+            DriftAwareFoundationLearner(schema, model(), ADWIN(), **bad)

@@ -31,9 +31,12 @@ Issues = "https://github.com/joseEnrique/fugaxml/issues"
 test = ["pytest", "pandas", "matplotlib"]
 compat = ["pandas", "matplotlib"]
 bench = ["capymoa", "river", "psutil"]
+# PyTorch backend for fugaxml.foundation (the built-in Rust backend needs nothing).
+foundation = ["chronos-forecasting>=2"]
 
 [tool.maturin]
 manifest-path = "crates/fugaxml-py/Cargo.toml"
+features = ["foundation"]
 module-name = "fugaxml._core"
 python-source = "python"
 profile = "release"
