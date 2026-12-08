@@ -276,8 +276,8 @@ after it can leak into the forecast.
   forecaster is not trained, and multi-label targets are not supported.
 - The whole learner cannot be pickled; `save_adapter` stores the trained
   weights, not the optimiser state or the replay buffer.
-- The torch backend is not in the default CI run (it would install PyTorch);
-  its tests run wherever `chronos-forecasting` is installed.
+- CI runs the tests of both backends on Linux and CPU only. The release
+  workflow, which builds the wheels, tests the Rust backend only.
 - The embedding is the mean of the encoder output. Chronos divides a window
   by its mean absolute value, so the embedding describes the shape of the
   window and not its level.
