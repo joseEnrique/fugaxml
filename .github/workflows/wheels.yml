@@ -121,7 +121,8 @@ jobs:
   crates:
     # crates.io trusted publishing (configured on the crate's settings page)
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    # Wait for every wheel, so a release is never on crates.io and missing on PyPI.
+    needs: [test, linux, macos, windows, sdist]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
