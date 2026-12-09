@@ -17,6 +17,7 @@ from fugaxml.stream import NumpyStream
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "crates", "fugaxml-foundation", "tests", "fixtures")
 TINY = os.path.join(FIXTURES, "tiny-chronos")
+TINY_BOLT = os.path.join(FIXTURES, "tiny-chronos-bolt")
 
 
 HAS_TORCH = importlib.util.find_spec("chronos") is not None
@@ -120,6 +121,61 @@ def test_each_instance_is_embedded_once(encoder, monkeypatch):
     monkeypatch.setattr(encoder, "embed", lambda x: calls.append(1) or real(x))
     prequential_evaluation(stream, learner)
     assert len(calls) == 30
+
+
+def test_forecast_quantiles_from_sample_paths(encoder):
+    series = np.sin(np.arange(60) / 5) + 2
+    q = encoder.forecast_quantiles(series, 8, quantile_levels=[0.1, 0.5, 0.9], num_samples=9, seed=3)
+    assert q.shape == (3, 8) and (np.diff(q, axis=0) >= 0).all()
+    np.testing.assert_allclose(q[1], np.median(encoder.forecast(series, 8, 9, seed=3), axis=0))
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        encoder.forecast_quantiles(series, 8, quantile_levels=[1.5])
+
+
+@pytest.mark.skipif(not HAS_TORCH, reason="needs chronos-forecasting")
+def test_chronos_bolt(tmp_path):
+    bolt = FoundationModel.from_pretrained(TINY_BOLT)
+    info = bolt.info
+    assert (info["architecture"], info["backend"], info["embedding_dim"]) == ("chronos-bolt", "torch", 16)
+    assert (info["context_length"], info["prediction_length"], info["n_parameters"]) == (48, 8, 15632)
+
+    X, y = windows(300)
+    batch = bolt.embed(X)
+    assert batch.shape == (300, 16) and np.isfinite(batch).all()
+    np.testing.assert_allclose(batch[:10], np.stack([bolt.embed(row) for row in X[:10]]), atol=1e-6)
+    np.testing.assert_allclose(bolt.embed(np.arange(100.0)), bolt.embed(np.arange(52.0, 100.0)), atol=1e-6, err_msg="only the last 48 values are read")
+
+    q = bolt.forecast_quantiles(X[0], 8, quantile_levels=[0.1, 0.5, 0.9])
+    assert q.shape == (3, 8) and np.isfinite(q).all()  # random weights: the quantiles may cross
+    np.testing.assert_array_equal(q, bolt.forecast_quantiles(X[0], 8, quantile_levels=[0.1, 0.5, 0.9]))
+    with pytest.raises(ValueError, match="forecast_quantiles"):
+        bolt.forecast(X[0], 8)
+    with pytest.raises(ValueError, match="quantile levels"):
+        bolt.forecast_quantiles(X[0], 8, quantile_levels=[0.05])
+    with pytest.raises(ValueError, match="between 1 and 8"):
+        bolt.forecast_quantiles(X[0], 9)
+    with pytest.raises(ValueError, match="row 0"):
+        bolt.forecast_quantiles(np.array([1.0, np.nan]), 4)
+    with pytest.raises(ValueError, match="no supported architecture"):
+        FoundationModel.from_pretrained(TINY_BOLT, backend="candle")
+
+    stream = NumpyStream(X, y)
+    learner = OnlineTransferLearner(stream.get_schema(), bolt, NaiveBayes)
+    assert prequential_evaluation(stream, learner).cumulative.accuracy() > 85
+    learner.save(tmp_path / "learner.pkl")
+    restored = OnlineTransferLearner.load(tmp_path / "learner.pkl")
+    assert restored.encoder.info["architecture"] == "chronos-bolt"
+    stream.restart()
+    assert all(restored.predict(i) == learner.predict(i) for i in list(stream)[:30])
+
+
+@pytest.mark.skipif(not (HAS_TORCH and os.environ.get("FUGAXML_NETWORK_TESTS")), reason="downloads 35 MB; set FUGAXML_NETWORK_TESTS=1")
+def test_pretrained_chronos_bolt_tiny():
+    model = FoundationModel.from_pretrained("amazon/chronos-bolt-tiny")
+    assert model.info["license"] == "Apache-2.0" and model.info["n_parameters"] == 8652672
+    assert model.info["revision"] == "a0e552de83495b5c28c14c71c374f3e33280b340"
+    low, median, high = model.forecast_quantiles(50.0 + np.arange(100), 12)
+    assert 140 < median[0] < median[-1] < 175 and (low < median).all() and (median < high).all()
 
 
 @pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads 33 MB; set FUGAXML_NETWORK_TESTS=1")

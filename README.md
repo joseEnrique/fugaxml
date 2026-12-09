@@ -195,10 +195,10 @@ strings and `minibatch_size` are not supported.
 
 ## Foundation models
 
-A pretrained time-series model (Chronos-T5) can turn each window of a series
-into an embedding for any online model, and forecast. It runs on PyTorch
-when `pip install "fugaxml[foundation]"` is used, and otherwise on a built-in
-Rust backend that needs nothing else.
+A pretrained time-series model (Chronos-T5 or Chronos-Bolt) can turn each
+window of a series into an embedding for any online model, and forecast. It runs on PyTorch
+when `pip install "fugaxml[foundation]"` is used, and otherwise (Chronos-T5
+only) on a built-in Rust backend that needs nothing else.
 
 ```python
 from fugaxml.foundation import FoundationModel, OnlineTransferLearner

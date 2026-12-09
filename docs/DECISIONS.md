@@ -1012,6 +1012,13 @@ Apache-2.0, and both embeddings and forecasts. Small enough to test against
 the reference on every change. Chronos-Bolt, TimesFM, MOMENT and Moirai have
 no implementation in `candle-transformers`; TabPFN and TabICL likewise.
 
+Second model: `amazon/chronos-bolt-tiny`, on the torch backend only, through
+the same official package. A Candle port would mean writing its patching,
+residual blocks and quantile head by hand for a model whose users are already
+on PyTorch; not done. Its forecasts are quantiles, so the API gained
+`forecast_quantiles` (for Chronos-T5, the quantiles of the sample paths)
+instead of inventing sample paths for Bolt.
+
 ### 11.3 A separate crate, compiled into the normal wheel
 
 - Rust: `crates/fugaxml-foundation` depends on `fugaxml`; `fugaxml` does not

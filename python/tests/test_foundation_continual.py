@@ -15,7 +15,7 @@ from fugaxml.foundation.adapters import inject  # noqa: E402
 from fugaxml.foundation.replay import ClassBalancedReplay, FIFOReplay, ReservoirReplay  # noqa: E402
 from fugaxml.stream import NumpyStream  # noqa: E402
 
-from test_foundation import TINY, windows  # noqa: E402
+from test_foundation import TINY, TINY_BOLT, windows  # noqa: E402
 
 
 def model():
@@ -103,6 +103,21 @@ def test_only_adapter_and_head_change():
     renamed = {k.replace(".base.", "."): v for k, v in after.items() if "lora_" not in k}
     assert renamed.keys() == base.keys() and all(torch.equal(renamed[k], base[k]) for k in base), "pretrained weights are frozen"
     assert not np.allclose(m.embed(X[:5]), before_embedding, atol=1e-4), "the adapter did learn"
+
+
+def test_chronos_bolt_adapts_with_lora():
+    X, y = windows(400)
+    stream = NumpyStream(X, y)
+    m = FoundationModel.from_pretrained(TINY_BOLT)
+    base = {k: v.clone() for k, v in m.native.module.state_dict().items()}
+    learner = OnlineAdapterLearner(stream.get_schema(), m, adapter=LoRA(rank=4), learning_rate=1e-2, update_every=16)
+    assert learner.telemetry["trainable_parameters"] == 2 * 2 * (4 * 16 + 16 * 4) + (16 * 2 + 2)
+    hits = run(learner, stream)
+    assert hits[200:].mean() > 0.8, hits[200:].mean()
+    after = m.native.module.state_dict()
+    assert all(after[k].abs().sum() > 0 for k in after if "lora_b" in k), "every adapter was trained"
+    renamed = {k.replace(".base.", "."): v for k, v in after.items() if "lora_" not in k}
+    assert renamed.keys() == base.keys() and all(torch.equal(renamed[k], base[k]) for k in base), "pretrained weights are frozen"
 
 
 # -- microbatches ----------------------------------------------------------------

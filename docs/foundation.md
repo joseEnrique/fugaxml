@@ -96,16 +96,38 @@ python/fugaxml/foundation
 
 ## Supported models
 
-| Model | Task | Embeddings | Forecast | Training | Tested against |
+| Model | Task | Backends | Embeddings | Forecast | Adaptation |
 |---|---|---|---|---|---|
-| `amazon/chronos-t5-tiny` (8.4 M parameters, Apache-2.0) | time series | yes | yes | no | `chronos-forecasting` 3.0.0 |
+| `amazon/chronos-t5-tiny` (8.4 M parameters, Apache-2.0) | time series | torch, candle | yes | sample paths | LoRA and head (torch) |
+| `amazon/chronos-bolt-tiny` (8.7 M parameters, Apache-2.0) | time series | torch | yes | quantiles | LoRA and head |
 
-Other Chronos-T5 sizes (`mini`, `small`, `base`, `large`) use the same code
-and load by id, but have not been compared with the reference, so they are
-not listed as supported. Chronos-Bolt, TimesFM, MOMENT, Moirai, TabPFN,
+Both load at a pinned revision. Other sizes of the two families (`mini`,
+`small`, `base`, `large`) use the same code and load by id, but have not been
+tested, so they are not listed as supported. TimesFM, MOMENT, Moirai, TabPFN,
 TabICL and text encoders are not implemented.
 
-What "tested against" means: for a fixed series, the token ids, the scale,
+Chronos-Bolt reads the series in patches of 16 values instead of one token
+per value, with a context of 2,048 values, and predicts nine quantiles in one
+pass instead of sampling. Its embedding is the mean of the encoder output over
+the patches and its [REG] token. It has no Candle implementation:
+`backend="candle"` raises an error for it.
+
+As frozen encoders on the four synthetic streams of the
+[transfer report](reports/2026-12-08-foundation.md) (3,000 windows of 64
+values, seed 1, 4 CPU threads, one run; `reports/foundation/bench_bolt.py`):
+
+| | Chronos-T5 tiny | Chronos-Bolt tiny |
+|---|---|---|
+| Accuracy with Adaptive Random Forest (abrupt, gradual, recurring, incremental) | 98.2, 96.6, 96.7, 99.0 | 94.8, 93.3, 92.0, 93.7 |
+| Accuracy with Naive Bayes | 58.4, 58.0, 62.0, 58.9 | 55.9, 56.6, 60.0, 59.5 |
+| Embedding, one window per call | 6.6 ms | 2.3 ms |
+| Embedding, batched, per window | 4.42 ms | 0.35 ms |
+
+On these streams Bolt is about 3 times faster per window and 12 times faster
+in batches, and 3 to 5 points less accurate. A window of 64 values is only 4
+patches for Bolt; longer windows were not measured.
+
+What testing against the reference means for Chronos-T5: for a fixed series, the token ids, the scale,
 the encoder output and the decoder logits (first step, and fourth step through
 the key-value cache) equal those of the reference implementation within
 1e-4 (embeddings) and 2e-3 (logits). Forecast samples are not identical to the
@@ -261,6 +283,17 @@ median = np.median(paths, axis=0)
 low, high = np.quantile(paths, [0.1, 0.9], axis=0)
 ```
 
+`forecast_quantiles` works for every model and is the only forecast of
+Chronos-Bolt, which predicts quantiles directly (levels from 0.1 to 0.9, no
+sampling, so `num_samples` and `seed` are not used):
+
+```python
+bolt = FoundationModel.from_pretrained("amazon/chronos-bolt-tiny")
+low, median, high = bolt.forecast_quantiles(past, prediction_length=12, quantile_levels=(0.1, 0.5, 0.9))
+```
+
+For Chronos-T5 it returns the quantiles of the sample paths of `forecast`.
+
 The model reads only `past` (its last `context_length` values), so nothing
 after it can leak into the forecast.
 
@@ -269,6 +302,9 @@ after it can leak into the forecast.
 - Missing values (NaN) are rejected by both backends (Candle's T5 takes no
   attention mask, and the two must behave alike). Impute first. In Rust the transfer wrappers skip such an instance and count
   it in `skipped()`.
+- Chronos-Bolt: torch backend only, forecasts of at most 64 steps, and no
+  sample paths (`forecast` raises; use `forecast_quantiles`). It has not been
+  run on a GPU.
 - With candle: a forecast is at most `prediction_length` steps (64 for
   Chronos-T5), one series per forward pass, CPU only, and about 2 times
   slower than torch on the machine we measured (see the
@@ -292,7 +328,8 @@ after it can leak into the forecast.
 - `cargo test --release -p fugaxml-foundation` and
   `pytest python/tests/test_foundation.py` use a 51 KB randomly initialised
   Chronos-format model (`tests/fixtures/tiny-chronos`) with reference values
-  from PyTorch, so they need no download.
+  from PyTorch, so they need no download. `tests/fixtures/tiny-chronos-bolt`
+  is the same for Chronos-Bolt (Python tests, torch backend).
 - `pytest python/tests/test_foundation_continual.py` covers LoRA (gradient
   check, frozen pretrained weights), replay buffers, microbatch semantics,
   checkpoints and the drift policies. It needs `chronos-forecasting`, like
@@ -311,6 +348,6 @@ Not implemented. In the order we would do it:
    distribution or calibration.
 3. Adapting the forecaster itself (self-supervised, on the series) instead of
    a classification or regression head.
-4. More models (Chronos-Bolt, a text encoder), a GPU test run.
+4. More models (TimesFM, MOMENT, a text encoder).
 5. AutoML over encoders, heads and adapter settings; adaptive-rank LoRA;
    plasticity management beyond the telemetry above.

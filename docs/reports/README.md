@@ -26,7 +26,7 @@ kept here so it can be consulted later.
 | `2026-12-08-foundation.md` | Foundation models: Chronos-T5 on Candle checked against PyTorch, online transfer learning on four drifting streams, embedding latency against PyTorch. |
 | `2026-12-09-foundation-adaptation.md` | Foundation models: online LoRA, replay buffers and drift-aware adaptation policies on the same streams; forgetting with and without replay. |
 | `2026-12-09-foundation-gpu.md` | Foundation models on GPU (RTX 4060 and RTX 2070): parity with CPU for embeddings, accuracy and checkpoints; latency of embedding and of training steps. |
-| `foundation/` | Benchmark scripts and results (`results.json`, `results_adapt.json`) of both reports. |
+| `foundation/` | Benchmark scripts and results (`results.json`, `results_adapt.json`) of these reports; `bench_bolt.py` and `results_bolt.json` compare Chronos-Bolt with Chronos-T5 (table in `docs/foundation.md`). |
 | `automl-metrics/` | AutoML selection metrics (kappa, F1...): what CapyMOA does, measured effect and raw data. |
 | `scripts/` | Measurement scripts used in those investigations (run from the repository root with `.venv/bin/python`, with `JAVA_HOME=.tools/jdk` for CapyMOA). |
 

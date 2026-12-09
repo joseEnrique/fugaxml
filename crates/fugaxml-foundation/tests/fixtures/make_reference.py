@@ -6,6 +6,7 @@ Uses the official implementation (`pip install chronos-forecasting`):
 
 - tiny-chronos/: a randomly initialised Chronos-format T5 small enough to
   commit, so the default tests need no download.
+- tiny-chronos-bolt/: the same for Chronos-Bolt (Python tests, torch backend).
 - tiny-chronos.json, chronos-t5-tiny.json: tokens, scale, embeddings and
   next-token logits of the reference for one fixed series.
 """
@@ -45,6 +46,27 @@ def make_tiny(path):
             os.remove(os.path.join(path, extra))
 
 
+def make_tiny_bolt(path):
+    """A random Chronos-Bolt for the Python tests (torch backend only)."""
+    from chronos.chronos_bolt import ChronosBoltModelForForecasting
+
+    torch.manual_seed(7)
+    config = T5Config(
+        vocab_size=2, d_model=16, d_kv=4, d_ff=32, num_layers=2, num_decoder_layers=2, num_heads=4,
+        relative_attention_num_buckets=8, relative_attention_max_distance=20, initializer_factor=1.0,
+        pad_token_id=0, eos_token_id=1, decoder_start_token_id=0, reg_token_id=1,
+        chronos_pipeline_class="ChronosBoltPipeline",
+        chronos_config={
+            "context_length": 48, "input_patch_size": 4, "input_patch_stride": 4, "prediction_length": 8,
+            "quantiles": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], "use_reg_token": True,
+        },
+    )
+    ChronosBoltModelForForecasting(config).save_pretrained(path)
+    extra = os.path.join(path, "generation_config.json")
+    if os.path.exists(extra):
+        os.remove(extra)
+
+
 def reference(source, out, **kwargs):
     pipe = ChronosPipeline.from_pretrained(source, **kwargs)
     series = torch.tensor(SERIES, dtype=torch.float32)
@@ -75,5 +97,6 @@ def reference(source, out, **kwargs):
 
 
 make_tiny(os.path.join(HERE, "tiny-chronos"))
+make_tiny_bolt(os.path.join(HERE, "tiny-chronos-bolt"))
 reference(os.path.join(HERE, "tiny-chronos"), "tiny-chronos.json")
 reference("amazon/chronos-t5-tiny", "chronos-t5-tiny.json", revision=REVISION)

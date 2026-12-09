@@ -74,12 +74,11 @@ class OnlineAdapterLearner:
         self.gradient_clip, self.accumulate = gradient_clip, accumulate
         self.replay = replay if replay is not None else (ReservoirReplay(replay_buffer_size, seed) if replay_buffer_size else None)
         self._regression = schema.is_regression()
-        self._pipe = model.native._pipe
-        self._encoder = self._pipe.model.model.encoder
-        self._device = self._pipe.model.device
+        self._native = model.native
+        self._encoder, self._device = self._native.encoder, self._native.device
 
-        self._pipe.model.model.eval()  # the base model's own dropout stays off
-        for p in self._pipe.model.model.parameters():
+        self._native.module.eval()  # the base model's own dropout stays off
+        for p in self._native.module.parameters():
             p.requires_grad_(False)
         generator = torch.Generator().manual_seed(seed)
         self._lora = inject(self._encoder, adapter, generator) if adapter else []
@@ -112,9 +111,7 @@ class OnlineAdapterLearner:
         torch = self._torch
         if X.shape[1] == 0 or not np.isfinite(X).all():
             raise ValueError("series is empty or has NaN or infinite values; impute them first")
-        ids, mask, _ = self._pipe.tokenizer.context_input_transform(torch.tensor(X, dtype=torch.float32))
-        states = self._encoder(input_ids=ids.to(self._device), attention_mask=mask.to(self._device)).last_hidden_state
-        return self._head(states.mean(dim=1))
+        return self._head(self._native.states(torch.tensor(X, dtype=torch.float32)).mean(dim=1))
 
     def _y_std(self) -> float:
         return (self._y_m2 / self._y_n) ** 0.5 if self._y_n > 1 and self._y_m2 > 0 else 1.0

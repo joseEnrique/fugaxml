@@ -1,0 +1,118 @@
+{
+ "amazon/chronos-t5-tiny": {
+  "n_parameters": 8394496,
+  "streams": {
+   "abrupt": {
+    "NaiveBayes": {
+     "accuracy": 58.4,
+     "after_drift": 0.0,
+     "last_500": 39.800000000000004
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 98.2,
+     "after_drift": 87.33333333333333,
+     "last_500": 99.8
+    }
+   },
+   "gradual": {
+    "NaiveBayes": {
+     "accuracy": 58.03333333333334,
+     "after_drift": 0.33333333333333337,
+     "last_500": 34.8
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 96.6,
+     "after_drift": 99.33333333333333,
+     "last_500": 99.8
+    }
+   },
+   "recurring": {
+    "NaiveBayes": {
+     "accuracy": 62.03333333333333,
+     "after_drift": 31.33333333333333,
+     "last_500": 75.4
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 96.7,
+     "after_drift": 86.5,
+     "last_500": 100.0
+    }
+   },
+   "incremental": {
+    "NaiveBayes": {
+     "accuracy": 58.86666666666667,
+     "after_drift": 7.000000000000001,
+     "last_500": 34.0
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 98.96666666666667,
+     "after_drift": 99.66666666666667,
+     "last_500": 99.6
+    }
+   }
+  },
+  "batched_embed_ms": 4.418403949355707,
+  "single_embed": {
+   "median_ms": 6.59671111498028,
+   "p95_ms": 7.415732042863967
+  }
+ },
+ "amazon/chronos-bolt-tiny": {
+  "n_parameters": 8652672,
+  "streams": {
+   "abrupt": {
+    "NaiveBayes": {
+     "accuracy": 55.86666666666667,
+     "after_drift": 5.333333333333334,
+     "last_500": 31.8
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 94.83333333333334,
+     "after_drift": 77.66666666666666,
+     "last_500": 99.0
+    }
+   },
+   "gradual": {
+    "NaiveBayes": {
+     "accuracy": 56.56666666666666,
+     "after_drift": 4.666666666666667,
+     "last_500": 35.6
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 93.26666666666667,
+     "after_drift": 94.33333333333334,
+     "last_500": 98.6
+    }
+   },
+   "recurring": {
+    "NaiveBayes": {
+     "accuracy": 60.0,
+     "after_drift": 31.0,
+     "last_500": 81.2
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 91.96666666666667,
+     "after_drift": 76.16666666666667,
+     "last_500": 98.2
+    }
+   },
+   "incremental": {
+    "NaiveBayes": {
+     "accuracy": 59.46666666666667,
+     "after_drift": 23.0,
+     "last_500": 51.0
+    },
+    "AdaptiveRandomForest": {
+     "accuracy": 93.73333333333333,
+     "after_drift": 97.33333333333334,
+     "last_500": 99.6
+    }
+   }
+  },
+  "batched_embed_ms": 0.35001533866549533,
+  "single_embed": {
+   "median_ms": 2.2700770059600472,
+   "p95_ms": 5.364012659993023
+  }
+ }
+}

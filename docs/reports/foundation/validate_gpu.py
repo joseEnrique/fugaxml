@@ -151,7 +151,7 @@ def _():
     X, y, _ = make_stream("abrupt", seed=1)
     schema = NumpyStream(X, y).get_schema()
     learner = lora_learner(schema)
-    t5 = learner._pipe.model.model
+    t5 = learner.model.native._pipe.model.model
     base = {k: v.detach().clone() for k, v in t5.state_dict().items() if "lora_" not in k}
     trainable = [n for n, p in list(t5.named_parameters()) + list(learner._head.named_parameters()) if p.requires_grad]
     assert all("lora_" in n or n in ("weight", "bias") for n in trainable), trainable
