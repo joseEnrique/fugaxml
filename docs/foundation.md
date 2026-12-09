@@ -381,6 +381,12 @@ What we measured with these (Chronos-T5 tiny, three seeds;
 - The embedding signal found a change of inputs 68 to 100 instances after it,
   also with random labels, where the error signal found nothing.
 
+On real series (three UCR datasets for forgetting, five for the returning
+concept) the same holds with smaller figures: distillation keeps 6 to 21
+points more of the first task and costs 1 to 8 on the second; switching
+adapters gains 7 to 19 points after the return; the embedding signal found
+the change on two datasets of three.
+
 Two more options exist and did not help in that measurement; they are here
 for streams where they may:
 
