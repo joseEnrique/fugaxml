@@ -18,6 +18,7 @@ capacity. Use one learner per model and one thread per learner.
 from __future__ import annotations
 
 import time
+from collections import deque
 
 import numpy as np
 
@@ -26,6 +27,12 @@ from .adapters import LoRA, inject
 from .replay import ReservoirReplay
 
 __all__ = ["OnlineAdapterLearner", "DriftAwareFoundationLearner"]
+
+
+class _Stored(np.ndarray):
+    """A replayed series that carries the outputs the model gave when it was stored."""
+
+    outputs = None
 
 
 class OnlineAdapterLearner:
@@ -50,6 +57,19 @@ class OnlineAdapterLearner:
     the scale of the model's embeddings (which differs by a factor of 60
     between Chronos-T5 and Chronos-3). It gives about 0.2 for Chronos-T5 tiny.
 
+    Against forgetting, besides replay:
+
+    - `distill > 0` adds, for every replayed instance, `distill` times the
+      squared difference between the model's outputs now and those it gave
+      when the instance was stored (Dark Experience Replay, Buzzega et al.,
+      2020). It needs a replay buffer.
+    - `ewc > 0` adds an Elastic Weight Consolidation penalty (Kirkpatrick et
+      al., 2017) that pulls the trained weights towards their values at the
+      last `consolidate()`, each weighted by how much the loss depended on it.
+      Nothing is penalised until `consolidate()` is called.
+    - `replay=PrioritizedReplay(...)` replays the worst-predicted instances
+      more often.
+
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
     """
@@ -67,18 +87,26 @@ class OnlineAdapterLearner:
         replay_ratio: float = 1.0,
         gradient_clip: float | None = 1.0,
         accumulate: int = 1,
+        ewc: float = 0.0,
+        distill: float = 0.0,
         seed: int = 1,
     ):
         if model.info["backend"] != "torch":
             raise ValueError("training needs the PyTorch backend: FoundationModel.from_pretrained(..., backend='torch')")
         if update_every < 1 or accumulate < 1 or replay_ratio < 0:
             raise ValueError("update_every and accumulate must be at least 1 and replay_ratio at least 0")
+        if ewc < 0 or distill < 0:
+            raise ValueError("ewc and distill must be at least 0")
+        if distill and replay is None and not replay_buffer_size:
+            raise ValueError("distill needs a replay buffer")
         import torch
 
         self._torch = torch
         self.schema, self.model, self.adapter = schema, model, adapter
         self.update_every, self.replay_ratio = update_every, replay_ratio
         self.gradient_clip, self.accumulate = gradient_clip, accumulate
+        self.ewc, self.distill = ewc, distill
+        self._ewc_fisher, self._ewc_anchor = None, None
         self.replay = replay if replay is not None else (ReservoirReplay(replay_buffer_size, seed) if replay_buffer_size else None)
         self._regression = schema.is_regression()
         self._native = model.native
@@ -106,7 +134,7 @@ class OnlineAdapterLearner:
             "updates": 0, "weight_moves": 0, "last_loss": None, "last_gradient_norm": None,
             "last_update_norm": None, "update_seconds": 0.0,
             "trainable_parameters": sum(p.numel() for p in self._trainable),
-            "head_learning_rate": head_learning_rate,
+            "head_learning_rate": head_learning_rate, "consolidations": 0,
         }
 
     # -- model ---------------------------------------------------------------
@@ -126,7 +154,18 @@ class OnlineAdapterLearner:
             rate = 1.5 / (1.0 + float(pooled.detach().abs().sum(dim=1).mean()))
             self._base_lrs[0] = self._optimizer.param_groups[0]["lr"] = rate
             self.telemetry["head_learning_rate"] = rate
+        self._pooled = pooled.detach()
         return self._head(pooled)
+
+    def _losses(self, batch):
+        """Outputs and the loss of each `(x, y)` of `batch`."""
+        torch = self._torch
+        out = self._outputs(np.stack([x for x, _ in batch]))
+        if self._regression:
+            y = torch.tensor([(y - self._y_mean) / self._y_std() for _, y in batch], dtype=torch.float32, device=self._device)
+            return out, (out[:, 0] - y) ** 2
+        y = torch.tensor([y for _, y in batch], dtype=torch.long, device=self._device)
+        return out, torch.nn.functional.cross_entropy(out, y, reduction="none")
 
     def _y_std(self) -> float:
         return (self._y_m2 / self._y_n) ** 0.5 if self._y_n > 1 and self._y_m2 > 0 else 1.0
@@ -166,40 +205,76 @@ class OnlineAdapterLearner:
             self._move_weights()
 
     def _step_on_pending(self) -> None:
-        batch = list(self._pending)
+        replayed = []
         if self.replay is not None and len(self.replay):
-            batch += self.replay.sample(round(self.replay_ratio * len(self._pending)))
-        self._step(batch)
+            replayed = self.replay.sample(round(self.replay_ratio * len(self._pending)))
+        outputs = self._step(list(self._pending) + replayed, replayed=len(replayed))
         if self.replay is not None:
-            for x, y in self._pending:
+            for (x, y), out in zip(self._pending, outputs):
+                if self.distill:
+                    x = x.view(_Stored)
+                    x.outputs = out
                 self.replay.add(x, y)
         self._pending.clear()
 
-    def _step(self, batch) -> None:
+    def _step(self, batch, replayed: int = 0) -> np.ndarray:
+        """One optimisation step on `batch`, whose last `replayed` items come
+        from the replay buffer. Returns the outputs for the other items."""
         torch = self._torch
         start = time.perf_counter()
-        X = np.stack([x for x, _ in batch])
         for m in self._lora:
             m.active = True
         try:
             with torch.enable_grad():
-                out = self._outputs(X)
-                if self._regression:
-                    y = torch.tensor([(y - self._y_mean) / self._y_std() for _, y in batch], dtype=torch.float32, device=self._device)
-                    loss = torch.nn.functional.mse_loss(out[:, 0], y)
-                else:
-                    y = torch.tensor([y for _, y in batch], dtype=torch.long, device=self._device)
-                    loss = torch.nn.functional.cross_entropy(out, y)
+                out, each = self._losses(batch)
+                loss = each.mean()
+                stored = [i for i, (x, _) in enumerate(batch) if getattr(x, "outputs", None) is not None]
+                if self.distill and stored:
+                    then = torch.tensor(np.stack([batch[i][0].outputs for i in stored]), device=self._device)
+                    loss = loss + self.distill * torch.nn.functional.mse_loss(out[stored], then)
+                if self.ewc and self._ewc_fisher is not None:
+                    drift = sum((f * (p - a) ** 2).sum() for p, f, a in zip(self._trainable, self._ewc_fisher, self._ewc_anchor))
+                    loss = loss + 0.5 * self.ewc * drift
                 (loss / self.accumulate).backward()
         finally:
             for m in self._lora:
                 m.active = False
+        if replayed and hasattr(self.replay, "update"):
+            self.replay.update(each.detach()[-replayed:].tolist())
         self._steps_since_move += 1
         if self._steps_since_move >= self.accumulate:
             self._move_weights()
         self.telemetry["updates"] += 1
         self.telemetry["last_loss"] = float(loss.detach())
         self.telemetry["update_seconds"] += time.perf_counter() - start
+        return out.detach()[: len(batch) - replayed].cpu().numpy()
+
+    def consolidate(self, samples: int = 256) -> None:
+        """Marks what has been learned so far as worth keeping, for `ewc`:
+        the current weights become the anchor, and the importance of each is
+        estimated from up to `samples` instances of the replay buffer (the
+        squared gradient of the loss over batches of 8, an approximation of
+        the diagonal of the Fisher information). A second call averages the
+        new importances with the old ones. Does nothing without replayed
+        instances."""
+        torch = self._torch
+        if self.replay is None or not len(self.replay):
+            return
+        items = self.replay.sample(samples)
+        fisher = [torch.zeros_like(p) for p in self._trainable]
+        chunks = [items[i:i + 8] for i in range(0, len(items), 8)]
+        for chunk in chunks:
+            with torch.enable_grad():
+                loss = self._losses(chunk)[1].mean()
+                # Not `backward`: gradients being accumulated for the next move stay untouched.
+                grads = torch.autograd.grad(loss, self._trainable, allow_unused=True)
+            for f, g in zip(fisher, grads):
+                if g is not None:
+                    f += g.detach() ** 2 / len(chunks)
+        if self._ewc_fisher is not None:
+            fisher = [(old + new) / 2 for old, new in zip(self._ewc_fisher, fisher)]
+        self._ewc_fisher, self._ewc_anchor = fisher, [p.detach().clone() for p in self._trainable]
+        self.telemetry["consolidations"] += 1
 
     def _move_weights(self) -> None:
         torch = self._torch
@@ -255,7 +330,11 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
     `detector` is a FugaxML drift detector (for example `ADWIN()`); it is fed
     one value per trained instance: the prediction error (`signal="error"`,
     0 or 1; the absolute scaled error in regression) or one minus the top
-    class probability (`signal="confidence"`, which needs no label).
+    class probability (`signal="confidence"`, which needs no label), or how
+    far the embedding of the instance is from the mean embedding so far
+    (`signal="embedding"`: half of one minus their cosine. It needs no label
+    and sees changes in the inputs, not in their labels. It is meant for a
+    head-only learner, because LoRA moves the embeddings by itself).
 
     `adaptation_policy`:
 
@@ -268,18 +347,25 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
 
     Instances always enter the replay buffer, whether or not a step runs.
 
-    `on_drift` lists what a detection does, in this order: "reset_head";
+    `on_drift` lists what a detection does, in this order: "consolidate"
+    (calls `consolidate()`, for `ewc`); "switch_adapter" (below); "reset_head";
     "clear_replay" (the buffer holds the old concept, whose labels may now be
     wrong); "boost_learning_rate" (multiplies the learning rates by `boost`
     during the adaptation window); "extra_steps" (`extra_steps` immediate
     steps on replay samples, so it does nothing after "clear_replay").
+
+    "switch_adapter" keeps the trained weights (head and adapters) of up to
+    `max_adapters` past concepts. At a detection it stores the current ones
+    and tries every stored set on the newest `update_every` instances of the
+    last `recent`; if one has a lower loss than the current weights, it is
+    loaded: a concept that comes back is recognised instead of learned again.
 
     `events` records every detection and what was done; `telemetry` also
     counts the steps that the policy skipped.
     """
 
     POLICIES = ("continuous", "periodic", "drift_triggered", "hybrid")
-    ACTIONS = ("reset_head", "clear_replay", "boost_learning_rate", "extra_steps")
+    ACTIONS = ("consolidate", "switch_adapter", "reset_head", "clear_replay", "boost_learning_rate", "extra_steps")
 
     def __init__(
         self,
@@ -294,35 +380,41 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         adaptation_window: int = 256,
         extra_steps: int = 4,
         boost: float = 5.0,
+        max_adapters: int = 4,
+        recent: int = 64,
         **kwargs,
     ):
         if adaptation_policy not in self.POLICIES:
             raise ValueError(f"adaptation_policy must be one of {self.POLICIES}")
         if any(a not in self.ACTIONS for a in on_drift):
             raise ValueError(f"on_drift actions must be among {self.ACTIONS}")
-        if signal not in ("error", "confidence"):
-            raise ValueError("signal must be 'error' or 'confidence'")
+        if signal not in ("error", "confidence", "embedding"):
+            raise ValueError("signal must be 'error', 'confidence' or 'embedding'")
+        if max_adapters < 1 or recent < 1:
+            raise ValueError("max_adapters and recent must be at least 1")
         super().__init__(schema, model, **kwargs)
         if signal == "confidence" and self._regression:
             raise ValueError("signal='confidence' is for classification")
         self.detector, self.adaptation_policy, self.on_drift, self.signal = detector, adaptation_policy, tuple(on_drift), signal
         self.period, self.warmup, self.adaptation_window = period, warmup, adaptation_window
-        self.extra_steps, self.boost = extra_steps, boost
+        self.extra_steps, self.boost, self.max_adapters = extra_steps, boost, max_adapters
+        self._recent, self._pool = deque(maxlen=recent), []
+        self._embedding_mean, self._embedding_n, self._last_pooled = None, 0, None
         self._seen, self._adapt_until, self._last_periodic = 0, 0, 0
         self._last_x, self._last_output = None, None
         self.events = []
-        self.telemetry.update(drifts=0, skipped_updates=0)
+        self.telemetry.update(drifts=0, skipped_updates=0, switches=0)
 
     def predict_proba(self, instance):
         proba = super().predict_proba(instance)
-        self._last_x, self._last_output = instance.x, proba
+        self._last_x, self._last_output, self._last_pooled = instance.x, proba, self._pooled[0]
         return proba
 
     def predict(self, instance):
         if not self._regression:
             return int(np.argmax(self.predict_proba(instance)))
         value = super().predict(instance)
-        self._last_x, self._last_output = instance.x, value
+        self._last_x, self._last_output, self._last_pooled = instance.x, value, self._pooled[0]
         return value
 
     def _signal(self, instance) -> float:
@@ -330,6 +422,16 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         if self._last_x is None or not np.array_equal(self._last_x, instance.x):
             self.predict(instance)
         out = self._last_output
+        if self.signal == "embedding":
+            e = self._last_pooled.double().cpu().numpy()
+            self._embedding_n += 1
+            if self._embedding_mean is None:
+                self._embedding_mean = e.copy()
+                return 0.0
+            mean = self._embedding_mean
+            value = 0.5 * (1.0 - float(e @ mean) / (float(np.linalg.norm(e) * np.linalg.norm(mean)) or 1.0))
+            mean += (e - mean) / self._embedding_n
+            return value
         if self._regression:
             return abs(out - instance.y_value) / self._y_std()
         if self.signal == "confidence":
@@ -339,6 +441,8 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
     def train(self, instance) -> None:
         self.detector.add_element(self._signal(instance))
         self._seen += 1
+        y = instance.y_value if self._regression else instance.y_index
+        self._recent.append((np.array(instance.x, dtype=np.float64), y))
         if self.detector.detected_change():
             self._on_drift()
         elif self._seen == self._adapt_until:
@@ -352,6 +456,9 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
     def _on_drift(self) -> None:
         self.telemetry["drifts"] += 1
         self._adapt_until = self._seen + self.adaptation_window
+        if "consolidate" in self.on_drift:
+            self.consolidate()
+        switched = self._switch_adapter() if "switch_adapter" in self.on_drift else None
         if "reset_head" in self.on_drift:
             self._reset_head()
         if "clear_replay" in self.on_drift and self.replay is not None:
@@ -361,9 +468,35 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         steps = 0
         if "extra_steps" in self.on_drift and self.replay is not None and len(self.replay):
             for _ in range(self.extra_steps):
-                self._step(self.replay.sample(self.update_every))
+                batch = self.replay.sample(self.update_every)
+                self._step(batch, replayed=len(batch))
                 steps += 1
-        self.events.append({"instance": self._seen, "event": "drift", "actions": list(self.on_drift), "extra_steps": steps})
+        self.events.append({"instance": self._seen, "event": "drift", "actions": list(self.on_drift), "extra_steps": steps, "switched": switched})
+
+    def _switch_adapter(self) -> bool:
+        """Stores the current weights and loads the stored set that fits the
+        newest instances best, if any beats the current one."""
+        torch = self._torch
+        batch = list(self._recent)[-self.update_every:]
+        current, target = self.adapter_state(), (self._y_n, self._y_mean, self._y_m2)
+
+        def loss_with(state) -> float:
+            self.load_adapter_state(state)
+            self._y_n, self._y_mean, self._y_m2 = target  # the running scale of the target is not part of a concept
+            with torch.no_grad():
+                return float(self._losses(batch)[1].mean())
+
+        best, best_loss = current, loss_with(current)
+        for state in self._pool:
+            loss = loss_with(state)
+            if loss < best_loss:
+                best, best_loss = state, loss
+        self._pool = (self._pool + [current])[-self.max_adapters:]
+        loss_with(best)  # leaves `best` loaded
+        if best is not current:
+            self._optimizer.state.clear()  # Adam's moments belonged to the other weights
+            self.telemetry["switches"] += 1
+        return best is not current
 
     def _wants_step(self) -> bool:
         policy = self.adaptation_policy

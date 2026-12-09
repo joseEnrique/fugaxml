@@ -309,14 +309,15 @@ model = FoundationModel.from_pretrained("amazon/chronos-t5-tiny", backend="torch
 learner = DriftAwareFoundationLearner(
     stream.get_schema(), model, ADWIN(),
     adaptation_policy="hybrid",                       # continuous, periodic, drift_triggered, hybrid
-    on_drift=("clear_replay", "boost_learning_rate"), # also: reset_head, extra_steps
+    on_drift=("clear_replay", "boost_learning_rate"), # also: reset_head, extra_steps, switch_adapter, consolidate
     adapter=LoRA(rank=8),
 )
 ```
 
-- The detector is fed the prediction error of each trained instance, or with
-  `signal="confidence"` one minus the top class probability, which needs no
-  label.
+- The detector is fed the prediction error of each trained instance. With
+  `signal="confidence"` it is fed one minus the top class probability, and
+  with `signal="embedding"` the distance of the instance's embedding from the
+  mean embedding so far; neither needs a label.
 - `continuous` steps on every microbatch; `periodic` every `period`
   instances; `drift_triggered` during `warmup` and for `adaptation_window`
   instances after each detection; `hybrid` is periodic plus that window.
@@ -324,6 +325,74 @@ learner = DriftAwareFoundationLearner(
   detection and its actions, and `telemetry` counts the steps the policy
   skipped, so a policy can be judged by what it cost and what it gained (see
   the [adaptation report](reports/2026-12-09-foundation-adaptation.md)).
+
+### Choosing what to do about forgetting and drift
+
+Each option answers one problem. Start from the problem you have:
+
+| Your stream | Use | How |
+|---|---|---|
+| Old kinds of input must stay recognised while new ones arrive | Replay (on by default), and distillation on top | `distill=1.0` |
+| Memory for only a few dozen replayed instances | The same; distillation matters most there | `replay_buffer_size=32, distill=1.0` |
+| The labels of the same inputs change | A drift detector that clears the replay buffer (the default actions) | `DriftAwareFoundationLearner(...)` |
+| Concepts come back (seasons, shifts, operating modes) | One set of weights per concept | `on_drift=("switch_adapter", "clear_replay", "boost_learning_rate")` |
+| Labels arrive late, rarely, or are unreliable | A drift signal that does not use them | `signal="embedding"` |
+
+Remembering old inputs, with a small buffer and distillation:
+
+```python
+learner = OnlineAdapterLearner(
+    stream.get_schema(), model, adapter=LoRA(rank=8),
+    replay_buffer_size=128,    # instances kept
+    distill=1.0,               # also keep the outputs the model gave for them, and stay close to those
+)
+```
+
+A concept that returns. At each detection the learner stores its current
+head and adapter weights, tries the stored sets on the newest instances, and
+loads one if it fits better than the current weights:
+
+```python
+learner = DriftAwareFoundationLearner(
+    stream.get_schema(), model, ADWIN(), "continuous",
+    on_drift=("switch_adapter", "clear_replay", "boost_learning_rate"),
+    max_adapters=4,            # concepts remembered
+    adapter=LoRA(rank=8),
+)
+...
+print(learner.telemetry["switches"], learner.events)   # each event says whether it switched
+```
+
+Detecting a change in the inputs without labels. Use it with a head-only
+learner (no `adapter`): LoRA moves the embeddings by itself.
+
+```python
+learner = DriftAwareFoundationLearner(stream.get_schema(), model, ADWIN(), "continuous", signal="embedding")
+```
+
+What we measured with these (Chronos-T5 tiny, three seeds;
+[forgetting report](reports/2026-12-09-foundation-forgetting.md)):
+
+- Distillation: accuracy kept on the first task after learning a second one,
+  96.9 % to 99.7 % with a buffer of 128 and 93.1 % to 95.6 % with a buffer
+  of 32.
+- Switching adapters: accuracy in the 300 instances after a concept returns,
+  48.8 % to 85.9 %.
+- The embedding signal found a change of inputs 68 to 100 instances after it,
+  also with random labels, where the error signal found nothing.
+
+Two more options exist and did not help in that measurement; they are here
+for streams where they may:
+
+- `replay=PrioritizedReplay(capacity)` replays the worst-predicted instances
+  more often. It kept less of the old task than a plain reservoir.
+- `ewc=100.0` with `learner.consolidate()` at the end of a task (or the
+  "consolidate" drift action) penalises moving the weights that mattered for
+  what was learned so far. It had no effect: after a task learned to zero
+  loss, no weight is measured as important.
+
+A replay buffer of your own needs `add(x, y)`, `sample(n)`, `clear()` and
+`__len__`.
 
 ## Forecasting
 
@@ -400,13 +469,13 @@ after it can leak into the forecast.
 
 Not implemented. In the order we would do it:
 
-1. More forgetting mitigation: prioritised replay, Elastic Weight
-   Consolidation, distillation. Only replay exists.
-2. More drift actions: a new adapter per concept and switching between
-   adapters, restoring a checkpoint. Drift signals from the embedding
-   distribution or calibration.
-3. Adapting the forecaster itself (self-supervised, on the series) instead of
+1. Adapting the forecaster itself (self-supervised, on the series) instead of
    a classification or regression head.
-4. More models (TimesFM, MOMENT, a text encoder).
-5. AutoML over encoders, heads and adapter settings; adaptive-rank LoRA;
+2. Series of several variables and covariates, which Chronos-2 and Chronos-3
+   accept.
+3. Built-in loaders for more families (TimesFM, MOMENT, a text encoder);
+   today they go through `from_torch`.
+4. AutoML over encoders, heads and adapter settings; adaptive-rank LoRA;
    plasticity management beyond the telemetry above.
+5. Learning without Forgetting with a frozen copy of the model, and a drift
+   signal from calibration.

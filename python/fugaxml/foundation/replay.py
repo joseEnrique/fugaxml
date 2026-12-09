@@ -1,6 +1,8 @@
 """Bounded replay buffers for continual learning. Each holds at most
 `capacity` `(x, y)` pairs and samples without replacement, reproducibly for
-a given seed."""
+a given seed. A buffer of your own needs `add(x, y)`, `sample(n)`, `clear()`
+and `__len__`; if it has `update(losses)`, the learner calls it after each
+step with the loss of every instance of the last sample."""
 
 from __future__ import annotations
 
@@ -91,3 +93,46 @@ class ClassBalancedReplay(_Replay):
 
     def clear(self) -> None:
         self._by_class, self._seen = {}, {}
+
+
+class PrioritizedReplay(ReservoirReplay):
+    """A reservoir that replays the instances the model gets most wrong more
+    often (Schaul et al., 2016, without the importance weights). An instance
+    is drawn with probability proportional to `priority ** alpha`; its
+    priority is its loss the last time it was replayed, and a new instance
+    starts at the highest priority in the buffer. `alpha=0` is a plain
+    reservoir.
+
+    The learner reports the losses through `update`, right after `sample`.
+    """
+
+    def __init__(self, capacity: int, seed: int = 1, alpha: float = 1.0):
+        super().__init__(capacity, seed)
+        if alpha < 0:
+            raise ValueError("alpha must be at least 0")
+        self.alpha, self._priority, self._last = alpha, [], []
+
+    def add(self, x, y) -> None:
+        self._seen += 1
+        top = max(self._priority, default=1.0)
+        if len(self._data) < self.capacity:
+            self._data.append((x, y))
+            self._priority.append(top)
+        elif (slot := self._rng.randrange(self._seen)) < self.capacity:
+            self._data[slot], self._priority[slot] = (x, y), top
+
+    def sample(self, n: int) -> list:
+        # Weighted sampling without replacement (Efraimidis and Spirakis, 2006).
+        keys = [self._rng.random() ** (1.0 / max(p**self.alpha, 1e-12)) for p in self._priority]
+        self._last = sorted(range(len(keys)), key=keys.__getitem__, reverse=True)[:n]
+        return [self._data[i] for i in self._last]
+
+    def update(self, losses) -> None:
+        """The losses of the instances of the last `sample`, in its order."""
+        for i, loss in zip(self._last, losses):
+            self._priority[i] = float(loss) + 1e-6
+        self._last = []
+
+    def clear(self) -> None:
+        super().clear()
+        self._priority, self._last = [], []

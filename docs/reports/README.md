@@ -27,6 +27,7 @@ kept here so it can be consulted later.
 | `2026-12-09-foundation-adaptation.md` | Foundation models: online LoRA, replay buffers and drift-aware adaptation policies on the same streams; forgetting with and without replay. |
 | `2026-12-09-foundation-gpu.md` | Foundation models on GPU (RTX 4060 and RTX 2070): parity with CPU for embeddings, accuracy and checkpoints; latency of embedding and of training steps. |
 | `2026-12-09-foundation-real-data.md` | Foundation models on five real datasets of the UCR archive, three seeds: stationary streams and an injected label swap, against an Adaptive Random Forest on the raw series. |
+| `2026-12-09-foundation-forgetting.md` | Foundation models: prioritised replay, distillation and Elastic Weight Consolidation against forgetting; one set of adapter weights per concept on a recurring stream; a label-free drift signal from the embeddings. |
 | `foundation/` | Benchmark scripts and results (`results.json`, `results_adapt.json`) of these reports; `bench_models.py` and `results_models.json` measure every supported model (table in `docs/foundation.md`); `bench_external.py` and `results_external.json` run TimesFM, MOMENT and PatchTST through `from_torch` (table in `docs/foundation-custom-models.md`). |
 | `automl-metrics/` | AutoML selection metrics (kappa, F1...): what CapyMOA does, measured effect and raw data. |
 | `scripts/` | Measurement scripts used in those investigations (run from the repository root with `.venv/bin/python`, with `JAVA_HOME=.tools/jdk` for CapyMOA). |

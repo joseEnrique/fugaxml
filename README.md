@@ -214,7 +214,8 @@ paths = encoder.forecast(past_values, prediction_length=12)   # (20, 12) sample 
 
 The encoder is frozen: only the model on top learns. With PyTorch,
 `OnlineAdapterLearner` also adapts the encoder online (LoRA, microbatches,
-replay) and `DriftAwareFoundationLearner` lets a drift detector decide when. See
+replay, with optional distillation) and `DriftAwareFoundationLearner` lets a drift
+detector decide when, and can return to the weights of a concept that comes back. See
 [docs/foundation.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation.md)
 for what is supported, the limits and the measurements.
 

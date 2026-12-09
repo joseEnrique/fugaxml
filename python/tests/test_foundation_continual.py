@@ -12,7 +12,7 @@ import torch  # noqa: E402
 from fugaxml.drift.detectors import ADWIN  # noqa: E402
 from fugaxml.foundation import DriftAwareFoundationLearner, FoundationModel, LoRA, OnlineAdapterLearner  # noqa: E402
 from fugaxml.foundation.adapters import inject  # noqa: E402
-from fugaxml.foundation.replay import ClassBalancedReplay, FIFOReplay, ReservoirReplay  # noqa: E402
+from fugaxml.foundation.replay import ClassBalancedReplay, FIFOReplay, PrioritizedReplay, ReservoirReplay  # noqa: E402
 from fugaxml.stream import NumpyStream  # noqa: E402
 
 from test_foundation import FIXTURES, QUANTILE_MODELS, TINY, windows  # noqa: E402
@@ -302,3 +302,148 @@ def test_drift_aware_arguments():
     for bad in ({"adaptation_policy": "sometimes"}, {"on_drift": ("retrain",)}, {"signal": "entropy"}):
         with pytest.raises(ValueError):
             DriftAwareFoundationLearner(schema, model(), ADWIN(), **bad)
+
+
+# -- forgetting: prioritised replay, distillation, EWC ---------------------------------
+def test_prioritized_replay_prefers_high_loss():
+    buffer = PrioritizedReplay(100, seed=2)
+    for i in range(300):
+        buffer.add(i, i % 2)
+    assert len(buffer) == 100
+    first = buffer.sample(100)
+    assert sorted(first) == sorted(buffer._data), "sampling is without replacement"
+    buffer.update([10.0 if x % 2 else 0.001 for x, _ in first])  # odd items are the badly predicted ones
+    odd = sum(x % 2 for x, _ in buffer.sample(20))
+    assert odd >= 18, odd
+    buffer.add(1000, 0)  # a new instance starts at the top priority, wherever the reservoir puts it
+    assert max(buffer._priority) == pytest.approx(10.0, abs=1e-3) and len(buffer._priority) == len(buffer) == 100
+    flat = PrioritizedReplay(100, seed=2, alpha=0.0)
+    for i in range(100):
+        flat.add(i, 0)
+    flat.sample(100)
+    flat.update([10.0 if i < 50 else 0.001 for i in range(100)])
+    assert 2 <= sum(x % 2 for x, _ in flat.sample(20)) <= 18, "alpha=0 ignores the priorities"
+    buffer.clear()
+    assert len(buffer) == 0 and buffer.sample(5) == []
+    with pytest.raises(ValueError):
+        PrioritizedReplay(10, alpha=-1)
+
+
+def test_prioritized_replay_in_a_learner():
+    X, y = windows(200)
+    stream = NumpyStream(X, y)
+    buffer = PrioritizedReplay(64, seed=1)
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=2), learning_rate=1e-2, update_every=16, replay=buffer)
+    hits = run(learner, stream)
+    assert hits[100:].mean() > 0.8
+    assert len(buffer) == 64 and len(set(round(p, 6) for p in buffer._priority)) > 5, "the losses reached the buffer"
+
+
+def test_distillation_stores_outputs_and_pulls_towards_them():
+    X, y = windows(200)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), update_every=16, replay_buffer_size=64, distill=0.5)
+    run(learner, stream)
+    stored = [x.outputs for x, _ in learner.replay._data]
+    assert all(o is not None and o.shape == (2,) for o in stored)
+    # With an enormous weight on the stored outputs, the outputs for replayed instances stay where they were.
+    def moved(distill):
+        learner = OnlineAdapterLearner(stream.get_schema(), model(), update_every=16, replay_buffer_size=64, distill=distill, seed=3)
+        instances = list(NumpyStream(X, y))
+        for i in instances[:100]:
+            learner.train(i)
+        kept = list(learner.replay._data)
+        for i in instances[100:]:  # the labels are swapped: without distillation the old outputs are overwritten
+            i = type("I", (), {"x": i.x, "y_index": 1 - i.y_index})
+            learner.train(i)
+        with torch.no_grad():
+            now = learner._outputs(np.stack([x for x, _ in kept])).cpu().numpy()
+        return float(np.abs(now - np.stack([x.outputs for x, _ in kept])).mean())
+    assert moved(1000.0) < 0.7 * moved(0.001)
+    with pytest.raises(ValueError, match="replay"):
+        OnlineAdapterLearner(stream.get_schema(), model(), replay_buffer_size=0, distill=1.0)
+    with pytest.raises(ValueError):
+        OnlineAdapterLearner(stream.get_schema(), model(), ewc=-1.0)
+
+
+def test_ewc_keeps_the_weights_near_the_consolidated_ones():
+    X, y = windows(300)
+    instances = list(NumpyStream(X, y))
+    schema = NumpyStream(X, y).get_schema()
+
+    def distance(ewc):
+        learner = OnlineAdapterLearner(schema, model(), adapter=LoRA(rank=2), learning_rate=1e-2, update_every=16, accumulate=2, ewc=ewc)
+        learner.consolidate()
+        assert learner.telemetry["consolidations"] == 0, "nothing to consolidate before any replayed instance"
+        for i in instances[:150]:
+            learner.train(i)
+        pending = [p.grad.clone() for p in learner._trainable if p.grad is not None]
+        learner.consolidate()
+        assert all(torch.equal(a, p.grad) for a, p in zip(pending, [p for p in learner._trainable if p.grad is not None])), "accumulated gradients survive"
+        assert learner.telemetry["consolidations"] == 1 and sum(float(f.sum()) for f in learner._ewc_fisher) > 0
+        anchor = [p.detach().clone() for p in learner._trainable]
+        for i in instances[150:]:  # another task: the labels are swapped
+            learner.train(type("I", (), {"x": i.x, "y_index": 1 - i.y_index}))
+        learner.flush()
+        return sum(float(((p.detach() - a) ** 2).sum()) for p, a in zip(learner._trainable, anchor)) ** 0.5
+
+    free, held = distance(0.0), distance(1e6)
+    assert held < 0.8 * free, (held, free)  # weights the loss did not depend on stay free
+
+
+# -- drift: adapters per concept, embedding signal ------------------------------------
+def recurring(n=900):
+    """Concept A, then the labels swapped (B), then A again."""
+    X, y = windows(n)
+    y = y.copy()
+    y[n // 3: 2 * n // 3] = 1 - y[n // 3: 2 * n // 3]
+    return X, y
+
+
+def test_switch_adapter_recognises_a_concept_that_returns():
+    X, y = recurring()
+    stream = NumpyStream(X, y)
+
+    def learner(actions, **kwargs):
+        return DriftAwareFoundationLearner(
+            stream.get_schema(), model(), ADWIN(), "continuous", on_drift=actions,
+            adapter=LoRA(rank=2), learning_rate=1e-2, update_every=16, replay_buffer_size=64, **kwargs)
+
+    switching = learner(("switch_adapter", "clear_replay", "boost_learning_rate"), max_adapters=2)
+    hits = run(switching, stream)
+    t = switching.telemetry
+    assert t["drifts"] >= 2 and t["switches"] >= 1, t
+    assert [e["switched"] for e in switching.events].count(True) == t["switches"] and switching.events[0]["switched"] is False
+    assert len(switching._pool) <= 2
+    stream.restart()
+    plain = learner(("clear_replay", "boost_learning_rate"))
+    plain_hits = run(plain, stream)
+    assert all(e["switched"] is None for e in plain.events) and plain.telemetry["switches"] == 0
+    assert hits[600:700].mean() >= plain_hits[600:700].mean(), "it is back on concept A at least as fast"
+    with pytest.raises(ValueError):
+        learner(("switch_adapter",), max_adapters=0)
+
+
+def test_embedding_signal_sees_a_change_in_the_inputs_without_labels():
+    X, y = windows(800)
+    order = np.argsort(y[400:], kind="stable")  # second half: every trend window first, then every wave: the inputs change
+    X2 = np.concatenate([X[:400][y[:400] == 0], X[400:][order]])
+    constant = np.zeros(len(X2), dtype=np.int64)
+    constant[::2] = 1  # labels unrelated to the inputs, so only the embedding can reveal the change
+    stream = NumpyStream(X2, constant)
+    learner = DriftAwareFoundationLearner(stream.get_schema(), model(), ADWIN(), "continuous", signal="embedding", update_every=16)
+    run(learner, stream)
+    assert learner.telemetry["drifts"] >= 1
+    assert learner.events[0]["instance"] > (y[:400] == 0).sum() + (y[400:] == 0).sum() - 5, "no detection while the inputs are of one kind"
+    with pytest.raises(ValueError, match="signal"):
+        DriftAwareFoundationLearner(stream.get_schema(), model(), ADWIN(), signal="loss")
+
+
+def test_consolidate_action_runs_on_drift():
+    X, y = recurring(600)
+    stream = NumpyStream(X, y)
+    learner = DriftAwareFoundationLearner(
+        stream.get_schema(), model(), ADWIN(), "continuous", on_drift=("consolidate", "boost_learning_rate"),
+        adapter=LoRA(rank=2), learning_rate=1e-2, update_every=16, replay_buffer_size=64, ewc=10.0)
+    run(learner, stream)
+    assert learner.telemetry["drifts"] >= 1 and learner.telemetry["consolidations"] == learner.telemetry["drifts"]
