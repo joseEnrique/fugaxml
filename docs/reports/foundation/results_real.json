@@ -1,0 +1,1171 @@
+{
+ "n": 5000,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "torch": "2.11.0+cu128",
+ "datasets": {
+  "Crop": {
+   "series": 24000,
+   "length": 46,
+   "classes": 24,
+   "runs": [
+    {
+     "scenario": "stationary",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 4.96
+      },
+      "raw series + ARF": {
+       "accuracy": 53.080000000000005
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 53.68000000000001
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 51.44
+      },
+      "linear head": {
+       "accuracy": 50.36000000000001,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 51.88,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 54.279999999999994,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 54.279999999999994,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 4.84
+      },
+      "raw series + ARF": {
+       "accuracy": 54.1
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 54.24
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 50.339999999999996
+      },
+      "linear head": {
+       "accuracy": 51.38,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 52.800000000000004,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 55.7,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 55.7,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 4.760000000000001
+      },
+      "raw series + ARF": {
+       "accuracy": 54.50000000000001
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 54.17999999999999
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 50.82
+      },
+      "linear head": {
+       "accuracy": 50.519999999999996,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 51.82,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 53.800000000000004,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 53.800000000000004,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 4.96
+      },
+      "raw series + ARF": {
+       "accuracy": 51.94,
+       "after_drift": 40.2
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 33.019999999999996,
+       "after_drift": 4.8
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 49.08,
+       "after_drift": 39.4
+      },
+      "linear head": {
+       "accuracy": 40.839999999999996,
+       "after_drift": 6.2,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 42.04,
+       "after_drift": 7.199999999999999,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 40.339999999999996,
+       "after_drift": 6.2,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 47.0,
+       "after_drift": 21.6,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 4.84
+      },
+      "raw series + ARF": {
+       "accuracy": 52.28,
+       "after_drift": 40.0
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 33.46,
+       "after_drift": 4.3999999999999995
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 49.5,
+       "after_drift": 42.0
+      },
+      "linear head": {
+       "accuracy": 41.620000000000005,
+       "after_drift": 4.6,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 41.6,
+       "after_drift": 3.4000000000000004,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 40.1,
+       "after_drift": 1.7999999999999998,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 46.92,
+       "after_drift": 17.599999999999998,
+       "drifts": 3
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 4.760000000000001
+      },
+      "raw series + ARF": {
+       "accuracy": 52.88,
+       "after_drift": 41.4
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 33.800000000000004,
+       "after_drift": 5.0
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 50.18,
+       "after_drift": 38.0
+      },
+      "linear head": {
+       "accuracy": 41.24,
+       "after_drift": 8.6,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 41.78,
+       "after_drift": 8.200000000000001,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 39.2,
+       "after_drift": 5.6000000000000005,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 46.26,
+       "after_drift": 17.2,
+       "drifts": 2
+      }
+     }
+    }
+   ]
+  },
+  "ECG5000": {
+   "series": 5000,
+   "length": 140,
+   "classes": 5,
+   "runs": [
+    {
+     "scenario": "stationary",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 57.92
+      },
+      "raw series + ARF": {
+       "accuracy": 92.96
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 82.52000000000001
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 90.82000000000001
+      },
+      "linear head": {
+       "accuracy": 91.8,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 92.56,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 92.36,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 92.36,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 57.08
+      },
+      "raw series + ARF": {
+       "accuracy": 92.54
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 81.10000000000001
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 91.2
+      },
+      "linear head": {
+       "accuracy": 91.86,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 92.80000000000001,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 92.86,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 92.86,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 57.96
+      },
+      "raw series + ARF": {
+       "accuracy": 92.32000000000001
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 81.98
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 91.60000000000001
+      },
+      "linear head": {
+       "accuracy": 92.0,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 92.58,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 92.60000000000001,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 92.60000000000001,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 57.92
+      },
+      "raw series + ARF": {
+       "accuracy": 90.94,
+       "after_drift": 79.0
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 55.52,
+       "after_drift": 6.6000000000000005
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 89.16,
+       "after_drift": 80.0
+      },
+      "linear head": {
+       "accuracy": 86.61999999999999,
+       "after_drift": 52.0,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 87.38,
+       "after_drift": 42.8,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 82.26,
+       "after_drift": 38.2,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 89.5,
+       "after_drift": 64.60000000000001,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 57.08
+      },
+      "raw series + ARF": {
+       "accuracy": 90.38000000000001,
+       "after_drift": 83.8
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 54.58,
+       "after_drift": 6.4
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 88.82,
+       "after_drift": 82.19999999999999
+      },
+      "linear head": {
+       "accuracy": 86.3,
+       "after_drift": 50.2,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 86.83999999999999,
+       "after_drift": 42.0,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 80.92,
+       "after_drift": 32.4,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 89.56,
+       "after_drift": 67.60000000000001,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 57.96
+      },
+      "raw series + ARF": {
+       "accuracy": 90.56,
+       "after_drift": 81.8
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 54.98,
+       "after_drift": 7.6
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 89.53999999999999,
+       "after_drift": 80.80000000000001
+      },
+      "linear head": {
+       "accuracy": 86.38,
+       "after_drift": 50.2,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 87.14,
+       "after_drift": 43.0,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 79.64,
+       "after_drift": 41.6,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 89.68,
+       "after_drift": 68.8,
+       "drifts": 2
+      }
+     }
+    }
+   ]
+  },
+  "ElectricDevices": {
+   "series": 16637,
+   "length": 96,
+   "classes": 7,
+   "runs": [
+    {
+     "scenario": "stationary",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 25.480000000000004
+      },
+      "raw series + ARF": {
+       "accuracy": 55.94
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 59.0
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 66.74
+      },
+      "linear head": {
+       "accuracy": 69.69999999999999,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 71.16,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 73.94,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 73.94,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 26.76
+      },
+      "raw series + ARF": {
+       "accuracy": 58.120000000000005
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 59.46
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 67.72
+      },
+      "linear head": {
+       "accuracy": 71.06,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 73.6,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 75.36,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 75.36,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 26.279999999999998
+      },
+      "raw series + ARF": {
+       "accuracy": 57.96
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 61.4
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 68.10000000000001
+      },
+      "linear head": {
+       "accuracy": 70.89999999999999,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 72.84,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 74.64,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 74.64,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 25.480000000000004
+      },
+      "raw series + ARF": {
+       "accuracy": 52.239999999999995,
+       "after_drift": 40.8
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 35.18,
+       "after_drift": 6.2
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 61.56,
+       "after_drift": 44.800000000000004
+      },
+      "linear head": {
+       "accuracy": 61.38,
+       "after_drift": 28.4,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 60.64000000000001,
+       "after_drift": 26.6,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 56.08,
+       "after_drift": 18.2,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 64.72,
+       "after_drift": 33.0,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 26.76
+      },
+      "raw series + ARF": {
+       "accuracy": 53.0,
+       "after_drift": 43.4
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 37.3,
+       "after_drift": 6.800000000000001
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 62.56,
+       "after_drift": 50.4
+      },
+      "linear head": {
+       "accuracy": 61.9,
+       "after_drift": 25.0,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 62.63999999999999,
+       "after_drift": 19.8,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 57.98,
+       "after_drift": 15.4,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 67.34,
+       "after_drift": 42.0,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 26.279999999999998
+      },
+      "raw series + ARF": {
+       "accuracy": 53.879999999999995,
+       "after_drift": 41.4
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 38.42,
+       "after_drift": 7.3999999999999995
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 62.03999999999999,
+       "after_drift": 45.2
+      },
+      "linear head": {
+       "accuracy": 62.239999999999995,
+       "after_drift": 26.8,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 62.92,
+       "after_drift": 24.2,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 58.84,
+       "after_drift": 18.2,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 67.56,
+       "after_drift": 38.800000000000004,
+       "drifts": 3
+      }
+     }
+    }
+   ]
+  },
+  "FordA": {
+   "series": 4921,
+   "length": 500,
+   "classes": 2,
+   "runs": [
+    {
+     "scenario": "stationary",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 52.0
+      },
+      "raw series + ARF": {
+       "accuracy": 61.999593578540946
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 73.7248526722211
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 80.99979678927048
+      },
+      "linear head": {
+       "accuracy": 75.33021743548059,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 80.67465962202805,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 82.42227189595611,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 82.42227189595611,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 51.800000000000004
+      },
+      "raw series + ARF": {
+       "accuracy": 63.056289372078844
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 74.11095305832148
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 80.57305425726479
+      },
+      "linear head": {
+       "accuracy": 78.58158910790489,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 83.58057305425727,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 84.86080065027434,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 84.84047957732169,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 51.76
+      },
+      "raw series + ARF": {
+       "accuracy": 62.58890469416786
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 73.60292623450519
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 81.2842918106076
+      },
+      "linear head": {
+       "accuracy": 76.9355821987401,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 82.82869335500914,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 84.33245275350538,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 84.29181060760008,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 52.0
+      },
+      "raw series + ARF": {
+       "accuracy": 57.08189392399918,
+       "after_drift": 37.0
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 51.635846372688476,
+       "after_drift": 27.6
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 78.33773623247308,
+       "after_drift": 66.4
+      },
+      "linear head": {
+       "accuracy": 63.422068685226584,
+       "after_drift": 22.0,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 70.83926031294452,
+       "after_drift": 26.0,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 67.54724649461492,
+       "after_drift": 19.6,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 76.30562893720789,
+       "after_drift": 51.4,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 51.800000000000004
+      },
+      "raw series + ARF": {
+       "accuracy": 57.18349928876245,
+       "after_drift": 38.800000000000004
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 50.41658199552936,
+       "after_drift": 23.799999999999997
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 77.9516358463727,
+       "after_drift": 65.8
+      },
+      "linear head": {
+       "accuracy": 65.31192846982321,
+       "after_drift": 27.800000000000004,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 73.13554155659419,
+       "after_drift": 23.599999999999998,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 66.77504572241413,
+       "after_drift": 14.6,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 75.63503352977037,
+       "after_drift": 37.8,
+       "drifts": 3
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 51.76
+      },
+      "raw series + ARF": {
+       "accuracy": 57.73216825848405,
+       "after_drift": 41.199999999999996
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 50.030481609428975,
+       "after_drift": 24.4
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 78.60191018085754,
+       "after_drift": 68.8
+      },
+      "linear head": {
+       "accuracy": 64.56004877057508,
+       "after_drift": 29.2,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 69.15261125787441,
+       "after_drift": 11.0,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 67.26275147327779,
+       "after_drift": 19.400000000000002,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 76.9355821987401,
+       "after_drift": 50.6,
+       "drifts": 1
+      }
+     }
+    }
+   ]
+  },
+  "Wafer": {
+   "series": 7164,
+   "length": 152,
+   "classes": 2,
+   "runs": [
+    {
+     "scenario": "stationary",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 90.44
+      },
+      "raw series + ARF": {
+       "accuracy": 98.82
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 97.2
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 97.34
+      },
+      "linear head": {
+       "accuracy": 97.58,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 97.84,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 98.0,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 98.0,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 89.12
+      },
+      "raw series + ARF": {
+       "accuracy": 98.48
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 97.56
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 98.36
+      },
+      "linear head": {
+       "accuracy": 97.22,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 98.04,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 98.22,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 98.22,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "stationary",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 89.84
+      },
+      "raw series + ARF": {
+       "accuracy": 98.54
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 97.58
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 97.72
+      },
+      "linear head": {
+       "accuracy": 97.6,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 98.42,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 98.46000000000001,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 98.46000000000001,
+       "drifts": 0
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 1,
+     "results": {
+      "majority class share": {
+       "accuracy": 90.44
+      },
+      "raw series + ARF": {
+       "accuracy": 97.34,
+       "after_drift": 88.6
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 63.4,
+       "after_drift": 11.0
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 96.16,
+       "after_drift": 88.6
+      },
+      "linear head": {
+       "accuracy": 92.32000000000001,
+       "after_drift": 74.4,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 92.30000000000001,
+       "after_drift": 53.2,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 84.48,
+       "after_drift": 34.599999999999994,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 95.38,
+       "after_drift": 78.2,
+       "drifts": 2
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 2,
+     "results": {
+      "majority class share": {
+       "accuracy": 89.12
+      },
+      "raw series + ARF": {
+       "accuracy": 97.16,
+       "after_drift": 89.2
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 62.22,
+       "after_drift": 11.799999999999999
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 96.64,
+       "after_drift": 87.4
+      },
+      "linear head": {
+       "accuracy": 92.06,
+       "after_drift": 75.2,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 92.58,
+       "after_drift": 56.00000000000001,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 85.22,
+       "after_drift": 35.0,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 94.14,
+       "after_drift": 69.19999999999999,
+       "drifts": 3
+      }
+     }
+    },
+    {
+     "scenario": "label_swap",
+     "seed": 3,
+     "results": {
+      "majority class share": {
+       "accuracy": 89.84
+      },
+      "raw series + ARF": {
+       "accuracy": 96.82,
+       "after_drift": 87.4
+      },
+      "frozen encoder + Naive Bayes": {
+       "accuracy": 62.6,
+       "after_drift": 12.6
+      },
+      "frozen encoder + ARF": {
+       "accuracy": 96.14,
+       "after_drift": 87.0
+      },
+      "linear head": {
+       "accuracy": 92.75999999999999,
+       "after_drift": 75.2,
+       "drifts": null
+      },
+      "LoRA": {
+       "accuracy": 91.08000000000001,
+       "after_drift": 56.00000000000001,
+       "drifts": null
+      },
+      "LoRA + replay": {
+       "accuracy": 83.28,
+       "after_drift": 32.4,
+       "drifts": null
+      },
+      "drift-aware LoRA, continuous": {
+       "accuracy": 94.28,
+       "after_drift": 66.60000000000001,
+       "drifts": 3
+      }
+     }
+    }
+   ]
+  }
+ }
+}
