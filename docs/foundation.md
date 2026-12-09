@@ -213,42 +213,19 @@ commit hash.
 
 ## Any PyTorch model
 
-`from_pretrained` covers the model families above. For any other encoder,
-`from_torch` wraps a PyTorch module, and every learner of this package then
-works with it: `OnlineTransferLearner`, `OnlineAdapterLearner` (head and
-LoRA), replay and the drift-aware policies.
+`from_pretrained` covers the families above. Any other PyTorch encoder
+(TimesFM, MOMENT, PatchTST, a network of your own) is wrapped with
+`from_torch`, and every learner of this package then works with it:
 
 ```python
-import torch
-from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner
-
-class Encoder(torch.nn.Module):          # stands for any pretrained network
-    def __init__(self):
-        super().__init__()
-        self.conv = torch.nn.Conv1d(1, 32, kernel_size=5, padding=2)
-        self.proj = torch.nn.Linear(32, 32)
-
-    def forward(self, x):                # (rows, length) -> (rows, positions, 32)
-        return self.proj(torch.relu(self.conv(x.unsqueeze(1))).transpose(1, 2))
-
-net = Encoder()                          # load your weights and move it to its device here
-model = FoundationModel.from_torch(net, encode=net, embedding_dim=32, name="my-encoder")
-
-embedding = model.embed(window)          # (32,): the mean over positions
-learner = OnlineAdapterLearner(schema, model, adapter=LoRA(rank=4, target_modules=("proj",)))
+model = FoundationModel.from_torch(net, encode, embedding_dim=512, name="my-model")
 ```
 
-`encode` is any callable from a float32 tensor `(rows, length)` to
-`(rows, embedding_dim)` or `(rows, positions, embedding_dim)`. It must let
-gradients through if the model is to be adapted. LoRA goes into the linear
-layers named in `target_modules` (the default names are those of T5). Such a
-model has no forecast and cannot be pickled; `save_adapter` and
-`load_adapter` work as usual.
-
-This is the general contract: what a family needs is a way to turn a batch of
-series into encoder states. The Chronos families are that plus a forecast.
-It is tested with a small convolutional encoder, not with a pretrained model
-of another library.
+`encode` is a function you write, from a float32 tensor `(rows, length)` to
+`(rows, embedding_dim)` or `(rows, positions, embedding_dim)`.
+[Using your own pretrained model](foundation-custom-models.md) explains it
+step by step, with complete recipes for TimesFM, MOMENT and PatchTST, the
+common mistakes and what we measured with them.
 
 ## Online transfer learning
 

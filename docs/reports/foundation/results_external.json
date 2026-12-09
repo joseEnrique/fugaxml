@@ -1,0 +1,152 @@
+{
+ "PatchTST (ibm-granite/granite-timeseries-patchtst)": {
+  "device": "cuda",
+  "n_parameters": 602112,
+  "embedding_dim": 128,
+  "row_against_batch": 1.52587890625e-05,
+  "mean_abs_embedding": 4.792163308849467,
+  "accuracy_frozen_arf": {
+   "abrupt": 56.39999999999999,
+   "gradual": 55.03333333333333,
+   "recurring": 55.56666666666666,
+   "incremental": 58.199999999999996
+  },
+  "batched_embed_ms": 0.20180069600003966,
+  "single_embed_ms": 2.3254054995049955,
+  "head": {
+   "accuracy": 47.4,
+   "after_drift": 28.666666666666668,
+   "last_500": 48.0,
+   "updates": 94,
+   "drifts": null,
+   "predict_ms": 2.295366145685572,
+   "update_ms_per_instance": 0.32276625133211684,
+   "trainable_parameters": 387,
+   "head_learning_rate": 0.0024184184767329074
+  },
+  "drift_aware_head": {
+   "accuracy": 49.8,
+   "after_drift": 26.333333333333332,
+   "last_500": 50.8,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 2.2989035369798025,
+   "update_ms_per_instance": 0.4901296506741346,
+   "trainable_parameters": 387,
+   "head_learning_rate": 0.0024184184767329074
+  },
+  "drift_aware_lora": {
+   "accuracy": 52.733333333333334,
+   "after_drift": 42.333333333333336,
+   "last_500": 52.2,
+   "updates": 94,
+   "drifts": 1,
+   "predict_ms": 2.9722520703404975,
+   "update_ms_per_instance": 1.2119021076675078,
+   "trainable_parameters": 12675,
+   "head_learning_rate": 0.0024184184767329074,
+   "adapters": 6,
+   "adapters_trained": 6
+  }
+ },
+ "TimesFM 2.5 (google/timesfm-2.5-200m-transformers)": {
+  "device": "cuda",
+  "n_parameters": 198521280,
+  "embedding_dim": 1280,
+  "row_against_batch": 9.1552734375e-05,
+  "mean_abs_embedding": 0.5142971808692437,
+  "accuracy_frozen_arf": {
+   "abrupt": 84.39999999999999,
+   "gradual": 82.53333333333333,
+   "recurring": 81.46666666666667,
+   "incremental": 81.89999999999999
+  },
+  "batched_embed_ms": 0.4058495666661959,
+  "single_embed_ms": 21.342616498259304,
+  "head": {
+   "accuracy": 67.46666666666667,
+   "after_drift": 1.3333333333333335,
+   "last_500": 80.0,
+   "updates": 94,
+   "drifts": null,
+   "predict_ms": 21.273519171985146,
+   "update_ms_per_instance": 0.728942428331114,
+   "trainable_parameters": 3843,
+   "head_learning_rate": 0.002228693154767033
+  },
+  "drift_aware_head": {
+   "accuracy": 73.53333333333333,
+   "after_drift": 13.333333333333334,
+   "last_500": 77.8,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 21.444184837004286,
+   "update_ms_per_instance": 0.8604024803322924,
+   "trainable_parameters": 3843,
+   "head_learning_rate": 0.002228693154767033
+  },
+  "drift_aware_lora": {
+   "accuracy": 88.13333333333333,
+   "after_drift": 36.333333333333336,
+   "last_500": 98.4,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 24.798232391005513,
+   "update_ms_per_instance": 2.378238369667694,
+   "trainable_parameters": 823043,
+   "head_learning_rate": 0.002228693154767033,
+   "adapters": 40,
+   "adapters_trained": 40
+  }
+ },
+ "MOMENT small (AutonLab/MOMENT-1-small)": {
+  "device": "cuda",
+  "n_parameters": 35337408,
+  "embedding_dim": 512,
+  "row_against_batch": 4.76837158203125e-07,
+  "mean_abs_embedding": 0.14551951585889356,
+  "accuracy_frozen_arf": {
+   "abrupt": 89.96666666666667,
+   "gradual": 88.06666666666668,
+   "recurring": 88.2,
+   "incremental": 89.16666666666667
+  },
+  "batched_embed_ms": 0.5291705296664683,
+  "single_embed_ms": 7.518340498791076,
+  "head": {
+   "accuracy": 68.10000000000001,
+   "after_drift": 7.666666666666666,
+   "last_500": 87.8,
+   "updates": 94,
+   "drifts": null,
+   "predict_ms": 7.573264832323427,
+   "update_ms_per_instance": 0.5417098436670736,
+   "trainable_parameters": 1539,
+   "head_learning_rate": 0.020169718298155396
+  },
+  "drift_aware_head": {
+   "accuracy": 77.4,
+   "after_drift": 14.333333333333334,
+   "last_500": 90.60000000000001,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 7.583152704013021,
+   "update_ms_per_instance": 1.0660508916656302,
+   "trainable_parameters": 1539,
+   "head_learning_rate": 0.020169718298155396
+  },
+  "drift_aware_lora": {
+   "accuracy": 78.16666666666666,
+   "after_drift": 8.0,
+   "last_500": 98.8,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 8.993881794992072,
+   "update_ms_per_instance": 2.6801630586681617,
+   "trainable_parameters": 116227,
+   "head_learning_rate": 0.020169718298155396,
+   "adapters": 16,
+   "adapters_trained": 16
+  }
+ }
+}
