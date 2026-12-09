@@ -1012,12 +1012,22 @@ Apache-2.0, and both embeddings and forecasts. Small enough to test against
 the reference on every change. Chronos-Bolt, TimesFM, MOMENT and Moirai have
 no implementation in `candle-transformers`; TabPFN and TabICL likewise.
 
-Second model: `amazon/chronos-bolt-tiny`, on the torch backend only, through
-the same official package. A Candle port would mean writing its patching,
+Later models: Chronos-Bolt, Chronos-2 and Chronos-3, on the torch backend
+only, through the same official package (the per-family code is how the
+series reaches the encoder and how the forecast comes out; everything else
+is shared). The `mini` and `small` sizes of Chronos-T5 are also pinned for
+Candle. A Candle port would mean writing its patching,
 residual blocks and quantile head by hand for a model whose users are already
 on PyTorch; not done. Its forecasts are quantiles, so the API gained
 `forecast_quantiles` (for Chronos-T5, the quantiles of the sample paths)
-instead of inventing sample paths for Bolt.
+instead of inventing sample paths for the quantile models.
+
+The head learning rate became automatic when the second family arrived: the
+embeddings of Chronos-3 are 60 times larger than those of Chronos-T5, and a
+rate tuned for one diverges on the other. It is `1.5 / (1 + s)`, with `s` the
+mean absolute sum of the embeddings at the first step, which bounds the first
+change of an output whatever the model. A fixed normalisation of the
+embedding was the alternative; it would have changed what the head sees.
 
 ### 11.3 A separate crate, compiled into the normal wheel
 

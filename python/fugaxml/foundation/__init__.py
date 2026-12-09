@@ -13,8 +13,9 @@ Two backends run the model:
 - `candle`: built into fugaxml, in Rust. Nothing to install, CPU only.
 
 The default, `auto`, is `torch` when it is installed and `candle` otherwise.
-Supported and tested (time series): `amazon/chronos-t5-tiny` on both backends
-and `amazon/chronos-bolt-tiny` on `torch`.
+Supported and tested (time series, one variable): Chronos-T5 on both backends;
+Chronos-Bolt, Chronos-2 and Chronos-3 on `torch`. The model ids are in
+docs/foundation.md.
 """
 
 from __future__ import annotations
@@ -53,11 +54,25 @@ def _download(url: str, path: str) -> None:
             os.remove(tmp)
 
 
-# Commit and licence of each tested model. Chronos-T5 has the same pin in
-# KNOWN_MODELS (registry.rs); Chronos-Bolt runs on the torch backend only.
+# Commit and licence of each tested model. The Chronos-T5 ones have the same
+# pin in KNOWN_MODELS (registry.rs); the other families run on torch only.
 _PINNED = {
     "amazon/chronos-t5-tiny": ("29d808298f1a62493e7b9a5e08529d0d930fa189", "Apache-2.0"),
+    "amazon/chronos-t5-mini": ("bd6a4fde8403b8469acd0abd52852b29dbe61c7b", "Apache-2.0"),
+    "amazon/chronos-t5-small": ("a971ba21945c4f1796b17a91fe69214b5f4ad472", "Apache-2.0"),
     "amazon/chronos-bolt-tiny": ("a0e552de83495b5c28c14c71c374f3e33280b340", "Apache-2.0"),
+    "amazon/chronos-bolt-mini": ("251268337516a88e253628c43e1d26ec577b376b", "Apache-2.0"),
+    "amazon/chronos-bolt-small": ("772f3d25d38aec6d914c8949dab4462e2d46f5d8", "Apache-2.0"),
+    "autogluon/chronos-2-small": ("ddec01313e50b6bc58ebaa92ede81bc24a3d9f9a", "Apache-2.0"),
+    "amazon/chronos-2": ("29ec3766d36d6f73f0696f85560a422f50e8498c", "Apache-2.0"),
+    "amazon/chronos-3-tiny": ("2e83f1493447bff4ff28c9e810298afca3d52273", "Apache-2.0"),
+    "amazon/chronos-3-mini": ("5cb6b99d5bc3d8c2817dd54045e683835aba4746", "Apache-2.0"),
+    "amazon/chronos-3-small": ("807c03969daac1d7048aa2af2b7dadcee11d4747", "Apache-2.0"),
+}
+# Pipeline class of the official package -> the architecture name in `info`.
+_ARCHITECTURES = {
+    "ChronosPipeline": "chronos-t5", "ChronosBoltPipeline": "chronos-bolt",
+    "Chronos2Pipeline": "chronos-2", "Chronos3Pipeline": "chronos-3",
 }
 
 
@@ -72,7 +87,7 @@ class _TorchChronos:
 
     def __init__(self, model_id, revision, cache_dir, offline, device):
         import torch
-        from chronos import BaseChronosPipeline, ChronosBoltPipeline, ChronosPipeline
+        from chronos import BaseChronosPipeline
 
         pinned = _PINNED.get(model_id)
         revision = revision or (pinned[0] if pinned else None)
@@ -82,16 +97,16 @@ class _TorchChronos:
         self._pipe = BaseChronosPipeline.from_pretrained(
             model_id, revision=revision, device_map=device, local_files_only=offline, **kwargs
         )
-        if not isinstance(self._pipe, (ChronosPipeline, ChronosBoltPipeline)):
-            raise ValueError(f"{model_id}: {type(self._pipe).__name__} is not supported (Chronos-T5 and Chronos-Bolt are)")
-        self.bolt = isinstance(self._pipe, ChronosBoltPipeline)
-        # `module` holds every pretrained weight; `encoder` is its T5 encoder stack.
-        self.module = t5 = self._pipe.model if self.bolt else self._pipe.model.model
+        self.kind = _ARCHITECTURES.get(type(self._pipe).__name__)
+        if self.kind is None:
+            raise ValueError(f"{model_id}: {type(self._pipe).__name__} is not supported ({sorted(_ARCHITECTURES.values())} are)")
+        # `module` holds every pretrained weight; `encoder` is its encoder stack.
+        self.module = t5 = self._pipe.model.model if self.kind == "chronos-t5" else self._pipe.model
         self.encoder, self.device = t5.encoder, self._pipe.model.device
         self._info = {
             "id": model_id,
             "revision": revision,
-            "architecture": "chronos-bolt" if self.bolt else "chronos-t5",
+            "architecture": self.kind,
             "license": pinned[1] if pinned and revision == pinned[0] else None,
             "sha256": None,
             "n_parameters": sum(p.numel() for p in t5.parameters()),
@@ -110,23 +125,32 @@ class _TorchChronos:
         _check_finite(x)
         out = np.empty((len(x), self._info["embedding_dim"]))
         # Rows have the same length, so a batch needs no padding and equals row by row.
-        for start in range(0, len(x), 64):
-            states, _ = self._pipe.embed(self._torch.tensor(x[start:start + 64], dtype=self._torch.float32))
-            out[start:start + 64] = states.mean(dim=1).double().cpu().numpy()
+        with self._torch.no_grad():
+            for start in range(0, len(x), 64):
+                states = self.states(self._torch.tensor(x[start:start + 64], dtype=self._torch.float32))
+                out[start:start + 64] = states.mean(dim=1).double().cpu().numpy()
         return out
 
     def states(self, x):
         """Encoder output `(rows, positions, embedding_dim)` for a float32
-        tensor of series; gradients follow the caller's mode. Chronos-T5 has
-        one position per value plus the end token, Chronos-Bolt one per patch
-        plus its [REG] token."""
-        if self.bolt:
-            return self._pipe.model.encode(context=x.to(self.device))[0]
-        ids, mask, _ = self._pipe.tokenizer.context_input_transform(x)
-        return self.encoder(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).last_hidden_state
+        tensor of series; gradients follow the caller's mode. These are the
+        positions the official `embed` returns: for Chronos-T5 one per value
+        plus the end token; for Chronos-Bolt one per patch plus its [REG]
+        token; for Chronos-2 and Chronos-3 those plus one forecast patch."""
+        if self.kind == "chronos-t5":
+            ids, mask, _ = self._pipe.tokenizer.context_input_transform(x)
+            return self.encoder(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).last_hidden_state
+        x = x[..., -self._info["context_length"]:].to(self.device)
+        if self.kind == "chronos-bolt":
+            return self.module.encode(context=x)[0]
+        # No group ids: each series is encoded on its own.
+        if self.kind == "chronos-2":
+            return self.module.encode(context=x)[0][0]
+        hidden, embedding = self.module.encode(context=x)
+        return hidden[:, -embedding.inputs_embeds.shape[1]:]  # the positions before these are not the series
 
     def forecast_quantiles(self, context: np.ndarray, horizon: int, levels: list) -> np.ndarray:
-        """Chronos-Bolt only: it predicts quantiles directly, with no sampling."""
+        """For the models that predict quantiles directly (all but Chronos-T5)."""
         _check_finite(context)
         trained = self._pipe.quantiles
         if not 1 <= horizon <= self._info["prediction_length"] or any(not trained[0] <= q <= trained[-1] for q in levels):
@@ -135,12 +159,15 @@ class _TorchChronos:
                 f"and quantile levels within [{trained[0]}, {trained[-1]}]"
             )
         series = self._torch.tensor(context, dtype=self._torch.float32)
-        quantiles, _ = self._pipe.predict_quantiles(series, horizon, quantile_levels=levels)
-        return quantiles[0].T.double().cpu().numpy()
+        if self.kind == "chronos-bolt":
+            quantiles = self._pipe.predict_quantiles(series, horizon, quantile_levels=levels)[0][0]
+        else:  # a list of series in, a list of (variates, horizon, levels) out
+            quantiles = self._pipe.predict_quantiles([series], horizon, quantile_levels=levels)[0][0][0]
+        return quantiles.T.double().cpu().numpy()
 
     def forecast(self, context: np.ndarray, horizon: int, n_samples: int, seed: int) -> np.ndarray:
-        if self.bolt:
-            raise ValueError("Chronos-Bolt predicts quantiles, not sample paths: use forecast_quantiles")
+        if self.kind != "chronos-t5":
+            raise ValueError(f"{self.kind} predicts quantiles, not sample paths: use forecast_quantiles")
         _check_finite(context)
         if horizon < 1 or n_samples < 1:
             raise ValueError("prediction_length and num_samples must be at least 1")
@@ -231,13 +258,14 @@ class FoundationModel:
 
     def forecast_quantiles(self, context, prediction_length: int, quantile_levels=(0.1, 0.5, 0.9), num_samples: int = 20, seed: int = 1) -> np.ndarray:
         """Quantiles `(len(quantile_levels), prediction_length)` of what
-        follows `context`. Chronos-Bolt outputs them directly (levels within
-        0.1 and 0.9; `num_samples` and `seed` are not used); for Chronos-T5
-        they are the quantiles of `forecast`'s sample paths."""
+        follows `context`. Chronos-Bolt, Chronos-2 and Chronos-3 output them
+        directly (levels within the range the model was trained on, 0.1 to 0.9
+        for Bolt; `num_samples` and `seed` are not used); for Chronos-T5 they
+        are the quantiles of `forecast`'s sample paths."""
         levels = [float(q) for q in quantile_levels]
         if not levels or any(not 0 <= q <= 1 for q in levels):
             raise ValueError("quantile_levels must be numbers between 0 and 1")
-        if self.info["architecture"] == "chronos-bolt":
+        if self.info["architecture"] != "chronos-t5":
             context = np.ascontiguousarray(context, dtype=np.float64)
             return self.native.forecast_quantiles(context, prediction_length, levels)
         return np.quantile(self.forecast(context, prediction_length, num_samples, seed), levels, axis=0)

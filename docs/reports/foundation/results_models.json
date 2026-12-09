@@ -1,0 +1,453 @@
+{
+ "amazon/chronos-t5-tiny": {
+  "architecture": "chronos-t5",
+  "revision": "29d808298f1a62493e7b9a5e08529d0d930fa189",
+  "n_parameters": 8394496,
+  "embedding_dim": 256,
+  "context_length": 512,
+  "prediction_length": 64,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 98.2,
+   "gradual": 96.6,
+   "recurring": 96.7,
+   "incremental": 98.96666666666667
+  },
+  "batched_embed_ms": 4.45797861701188,
+  "single_embed_ms": 6.56662997789681,
+  "ramp_median_forecast": [
+   150.3,
+   151.7,
+   152.5,
+   153.2,
+   153.9,
+   155.4,
+   156.5,
+   157.6,
+   158.7,
+   159.8,
+   160.5,
+   161.2
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 92.0,
+   "after_drift": 46.666666666666664,
+   "last_500": 99.6,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 7.689512684786071,
+   "update_ms_per_instance": 18.745746025970828,
+   "trainable_parameters": 33539
+  }
+ },
+ "amazon/chronos-t5-mini": {
+  "architecture": "chronos-t5",
+  "revision": "bd6a4fde8403b8469acd0abd52852b29dbe61c7b",
+  "n_parameters": 20456192,
+  "embedding_dim": 384,
+  "context_length": 512,
+  "prediction_length": 64,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 97.89999999999999,
+   "gradual": 96.36666666666667,
+   "recurring": 97.03333333333333,
+   "incremental": 98.63333333333333
+  },
+  "batched_embed_ms": 9.989670581339547,
+  "single_embed_ms": 12.865161639638245,
+  "ramp_median_forecast": [
+   149.5,
+   150.3,
+   151.7,
+   152.5,
+   153.2,
+   153.9,
+   154.6,
+   155.4,
+   156.1,
+   156.8,
+   157.6,
+   157.6
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 92.36666666666666,
+   "after_drift": 49.0,
+   "last_500": 99.4,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 14.570219272747636,
+   "update_ms_per_instance": 41.99277727631852,
+   "trainable_parameters": 58499
+  }
+ },
+ "amazon/chronos-t5-small": {
+  "architecture": "chronos-t5",
+  "revision": "a971ba21945c4f1796b17a91fe69214b5f4ad472",
+  "n_parameters": 46154240,
+  "embedding_dim": 512,
+  "context_length": 512,
+  "prediction_length": 64,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 97.89999999999999,
+   "gradual": 96.76666666666667,
+   "recurring": 97.36666666666667,
+   "incremental": 99.4
+  },
+  "batched_embed_ms": 22.939998738002032,
+  "single_embed_ms": 27.704873587936163,
+  "ramp_median_forecast": [
+   150.3,
+   151.0,
+   151.7,
+   152.5,
+   153.2,
+   153.9,
+   154.6,
+   155.7,
+   156.8,
+   157.6,
+   158.3,
+   159.0
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 93.76666666666667,
+   "after_drift": 53.666666666666664,
+   "last_500": 100.0,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 31.124992972239852,
+   "update_ms_per_instance": 95.70216328037593,
+   "trainable_parameters": 99843
+  }
+ },
+ "amazon/chronos-bolt-tiny": {
+  "architecture": "chronos-bolt",
+  "revision": "a0e552de83495b5c28c14c71c374f3e33280b340",
+  "n_parameters": 8652672,
+  "embedding_dim": 256,
+  "context_length": 2048,
+  "prediction_length": 64,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 94.83333333333334,
+   "gradual": 93.26666666666667,
+   "recurring": 91.96666666666667,
+   "incremental": 93.73333333333333
+  },
+  "batched_embed_ms": 0.35902255098335445,
+  "single_embed_ms": 2.108319546096027,
+  "ramp_median_forecast": [
+   151.0,
+   152.7,
+   154.0,
+   155.2,
+   156.6,
+   157.6,
+   158.5,
+   159.9,
+   160.8,
+   162.0,
+   163.1,
+   164.0
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 80.06666666666666,
+   "after_drift": 3.3333333333333335,
+   "last_500": 98.2,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 2.784933953002716,
+   "update_ms_per_instance": 1.5744427635800093,
+   "trainable_parameters": 33539
+  }
+ },
+ "amazon/chronos-bolt-mini": {
+  "architecture": "chronos-bolt",
+  "revision": "251268337516a88e253628c43e1d26ec577b376b",
+  "n_parameters": 21236096,
+  "embedding_dim": 384,
+  "context_length": 2048,
+  "prediction_length": 64,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 94.56666666666666,
+   "gradual": 93.2,
+   "recurring": 91.8,
+   "incremental": 94.3
+  },
+  "batched_embed_ms": 0.7899636646422247,
+  "single_embed_ms": 3.453971934504807,
+  "ramp_median_forecast": [
+   150.6,
+   151.7,
+   152.8,
+   153.9,
+   155.5,
+   157.2,
+   158.6,
+   159.3,
+   159.9,
+   161.2,
+   162.5,
+   163.5
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 84.33333333333334,
+   "after_drift": 5.333333333333334,
+   "last_500": 99.6,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 4.119563262055938,
+   "update_ms_per_instance": 3.425766676509132,
+   "trainable_parameters": 58499
+  }
+ },
+ "amazon/chronos-bolt-small": {
+  "architecture": "chronos-bolt",
+  "revision": "772f3d25d38aec6d914c8949dab4462e2d46f5d8",
+  "n_parameters": 47718016,
+  "embedding_dim": 512,
+  "context_length": 2048,
+  "prediction_length": 64,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 95.19999999999999,
+   "gradual": 93.4,
+   "recurring": 92.80000000000001,
+   "incremental": 95.16666666666667
+  },
+  "batched_embed_ms": 1.9826296564036359,
+  "single_embed_ms": 6.574043654836714,
+  "ramp_median_forecast": [
+   151.3,
+   152.1,
+   153.8,
+   155.1,
+   156.0,
+   156.9,
+   158.2,
+   159.4,
+   160.4,
+   161.5,
+   162.9,
+   164.1
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 87.3,
+   "after_drift": 10.666666666666668,
+   "last_500": 100.0,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 7.793010084501778,
+   "update_ms_per_instance": 7.667317585786805,
+   "trainable_parameters": 99843
+  }
+ },
+ "autogluon/chronos-2-small": {
+  "architecture": "chronos-2",
+  "revision": "ddec01313e50b6bc58ebaa92ede81bc24a3d9f9a",
+  "n_parameters": 27934624,
+  "embedding_dim": 512,
+  "context_length": 8192,
+  "prediction_length": 1024,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 97.33333333333334,
+   "gradual": 96.36666666666667,
+   "recurring": 96.43333333333334,
+   "incremental": 96.93333333333334
+  },
+  "batched_embed_ms": 3.2806729873021445,
+  "single_embed_ms": 11.051055043935776,
+  "ramp_median_forecast": [
+   150.2,
+   150.8,
+   151.5,
+   152.8,
+   153.7,
+   154.8,
+   155.6,
+   156.1,
+   157.1,
+   158.0,
+   159.4,
+   160.3
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 94.43333333333334,
+   "after_drift": 59.333333333333336,
+   "last_500": 100.0,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 12.692404719380042,
+   "update_ms_per_instance": 13.602663096506149,
+   "trainable_parameters": 99843
+  }
+ },
+ "amazon/chronos-2": {
+  "architecture": "chronos-2",
+  "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "n_parameters": 119477664,
+  "embedding_dim": 768,
+  "context_length": 8192,
+  "prediction_length": 1024,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 96.93333333333334,
+   "gradual": 96.16666666666667,
+   "recurring": 96.1,
+   "incremental": 97.13333333333334
+  },
+  "batched_embed_ms": 13.326911749318242,
+  "single_embed_ms": 38.96664141211659,
+  "ramp_median_forecast": [
+   150.4,
+   151.4,
+   152.2,
+   152.9,
+   153.9,
+   154.6,
+   155.8,
+   157.0,
+   158.2,
+   159.1,
+   160.1,
+   161.0
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 95.1,
+   "after_drift": 64.33333333333333,
+   "last_500": 99.8,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 43.2014191300453,
+   "update_ms_per_instance": 57.20936467661522,
+   "trainable_parameters": 297219
+  }
+ },
+ "amazon/chronos-3-tiny": {
+  "architecture": "chronos-3",
+  "revision": "2e83f1493447bff4ff28c9e810298afca3d52273",
+  "n_parameters": 24742254,
+  "embedding_dim": 384,
+  "context_length": 32768,
+  "prediction_length": 1024,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 97.03333333333333,
+   "gradual": 96.3,
+   "recurring": 95.76666666666667,
+   "incremental": 96.8
+  },
+  "batched_embed_ms": 1.974520774713407,
+  "single_embed_ms": 8.55333637446165,
+  "ramp_median_forecast": [
+   150.0,
+   151.0,
+   152.0,
+   153.0,
+   154.0,
+   155.0,
+   156.0,
+   157.0,
+   157.0,
+   158.0,
+   159.0,
+   160.0
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 67.63333333333334,
+   "after_drift": 27.333333333333332,
+   "last_500": 49.0,
+   "updates": 94,
+   "drifts": 2,
+   "predict_ms": 9.830528254077459,
+   "update_ms_per_instance": 7.389583537665506,
+   "trainable_parameters": 58499
+  }
+ },
+ "amazon/chronos-3-mini": {
+  "architecture": "chronos-3",
+  "revision": "5cb6b99d5bc3d8c2817dd54045e683835aba4746",
+  "n_parameters": 46430990,
+  "embedding_dim": 512,
+  "context_length": 32768,
+  "prediction_length": 1024,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 96.73333333333333,
+   "gradual": 96.46666666666667,
+   "recurring": 95.96666666666667,
+   "incremental": 97.56666666666666
+  },
+  "batched_embed_ms": 4.220134943335627,
+  "single_embed_ms": 14.527044491842389,
+  "ramp_median_forecast": [
+   150.0,
+   151.0,
+   152.0,
+   153.0,
+   154.0,
+   155.0,
+   156.0,
+   157.0,
+   158.0,
+   159.0,
+   160.0,
+   160.0
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 92.53333333333333,
+   "after_drift": 44.0,
+   "last_500": 100.0,
+   "updates": 94,
+   "drifts": 1,
+   "predict_ms": 16.23616254213266,
+   "update_ms_per_instance": 16.683333209250122,
+   "trainable_parameters": 99843
+  }
+ },
+ "amazon/chronos-3-small": {
+  "architecture": "chronos-3",
+  "revision": "807c03969daac1d7048aa2af2b7dadcee11d4747",
+  "n_parameters": 155645134,
+  "embedding_dim": 768,
+  "context_length": 32768,
+  "prediction_length": 1024,
+  "max_diff_from_official_embed": 0.0,
+  "accuracy_frozen_arf": {
+   "abrupt": 97.6,
+   "gradual": 96.6,
+   "recurring": 96.63333333333334,
+   "incremental": 98.3
+  },
+  "batched_embed_ms": 17.22498326135489,
+  "single_embed_ms": 44.514935463666916,
+  "ramp_median_forecast": [
+   150.0,
+   151.0,
+   152.0,
+   153.0,
+   154.0,
+   155.0,
+   156.0,
+   157.0,
+   158.0,
+   159.0,
+   160.0,
+   161.0
+  ],
+  "drift_aware_lora_abrupt": {
+   "accuracy": 67.86666666666666,
+   "after_drift": 31.0,
+   "last_500": 48.199999999999996,
+   "updates": 94,
+   "drifts": 1,
+   "predict_ms": 49.624737272892766,
+   "update_ms_per_instance": 69.70883698676091,
+   "trainable_parameters": 297219
+  }
+ }
+}

@@ -15,7 +15,7 @@ from fugaxml.foundation.adapters import inject  # noqa: E402
 from fugaxml.foundation.replay import ClassBalancedReplay, FIFOReplay, ReservoirReplay  # noqa: E402
 from fugaxml.stream import NumpyStream  # noqa: E402
 
-from test_foundation import TINY, TINY_BOLT, windows  # noqa: E402
+from test_foundation import FIXTURES, QUANTILE_MODELS, TINY, windows  # noqa: E402
 
 
 def model():
@@ -105,14 +105,18 @@ def test_only_adapter_and_head_change():
     assert not np.allclose(m.embed(X[:5]), before_embedding, atol=1e-4), "the adapter did learn"
 
 
-def test_chronos_bolt_adapts_with_lora():
+@pytest.mark.parametrize("fixture", QUANTILE_MODELS)
+def test_quantile_models_adapt_with_lora(fixture):
     X, y = windows(400)
     stream = NumpyStream(X, y)
-    m = FoundationModel.from_pretrained(TINY_BOLT)
+    m = FoundationModel.from_pretrained(os.path.join(FIXTURES, fixture))
     base = {k: v.clone() for k, v in m.native.module.state_dict().items()}
     learner = OnlineAdapterLearner(stream.get_schema(), m, adapter=LoRA(rank=4), learning_rate=1e-2, update_every=16)
+    # 2 blocks, q and v of the attention over time (not of the attention over a group of series).
     assert learner.telemetry["trainable_parameters"] == 2 * 2 * (4 * 16 + 16 * 4) + (16 * 2 + 2)
+    assert learner.telemetry["head_learning_rate"] is None, "set at the first step"
     hits = run(learner, stream)
+    assert 0 < learner.telemetry["head_learning_rate"] < 10
     assert hits[200:].mean() > 0.8, hits[200:].mean()
     after = m.native.module.state_dict()
     assert all(after[k].abs().sum() > 0 for k in after if "lora_b" in k), "every adapter was trained"

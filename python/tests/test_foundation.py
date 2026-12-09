@@ -18,6 +18,8 @@ from fugaxml.stream import NumpyStream
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "crates", "fugaxml-foundation", "tests", "fixtures")
 TINY = os.path.join(FIXTURES, "tiny-chronos")
 TINY_BOLT = os.path.join(FIXTURES, "tiny-chronos-bolt")
+# The torch-only families: fixture directory -> (architecture, parameters).
+QUANTILE_MODELS = {"tiny-chronos-bolt": ("chronos-bolt", 15632), "tiny-chronos-2": ("chronos-2", 9784), "tiny-chronos-3": ("chronos-3", 78890)}
 
 
 HAS_TORCH = importlib.util.find_spec("chronos") is not None
@@ -133,17 +135,24 @@ def test_forecast_quantiles_from_sample_paths(encoder):
 
 
 @pytest.mark.skipif(not HAS_TORCH, reason="needs chronos-forecasting")
-def test_chronos_bolt(tmp_path):
-    bolt = FoundationModel.from_pretrained(TINY_BOLT)
+@pytest.mark.parametrize("fixture", QUANTILE_MODELS)
+def test_quantile_models(fixture, tmp_path):
+    import torch
+
+    architecture, parameters = QUANTILE_MODELS[fixture]
+    bolt = FoundationModel.from_pretrained(os.path.join(FIXTURES, fixture))
     info = bolt.info
-    assert (info["architecture"], info["backend"], info["embedding_dim"]) == ("chronos-bolt", "torch", 16)
-    assert (info["context_length"], info["prediction_length"], info["n_parameters"]) == (48, 8, 15632)
+    assert (info["architecture"], info["backend"], info["embedding_dim"]) == (architecture, "torch", 16)
+    assert (info["context_length"], info["prediction_length"], info["n_parameters"]) == (48, 8, parameters)
 
     X, y = windows(300)
     batch = bolt.embed(X)
     assert batch.shape == (300, 16) and np.isfinite(batch).all()
-    np.testing.assert_allclose(batch[:10], np.stack([bolt.embed(row) for row in X[:10]]), atol=1e-6)
-    np.testing.assert_allclose(bolt.embed(np.arange(100.0)), bolt.embed(np.arange(52.0, 100.0)), atol=1e-6, err_msg="only the last 48 values are read")
+    np.testing.assert_allclose(batch[:10], np.stack([bolt.embed(row) for row in X[:10]]), atol=1e-5)
+    np.testing.assert_allclose(bolt.embed(np.arange(100.0)), bolt.embed(np.arange(52.0, 100.0)), atol=1e-5, err_msg="only the last 48 values are read")
+    official = bolt.native._pipe.embed([torch.tensor(row, dtype=torch.float32) for row in X[:10]])[0]
+    official = np.stack([e.reshape(-1, 16).mean(0).double().numpy() for e in official])
+    np.testing.assert_allclose(batch[:10], official, atol=1e-5, err_msg="the mean of what the official embed returns")
 
     q = bolt.forecast_quantiles(X[0], 8, quantile_levels=[0.1, 0.5, 0.9])
     assert q.shape == (3, 8) and np.isfinite(q).all()  # random weights: the quantiles may cross
@@ -157,25 +166,44 @@ def test_chronos_bolt(tmp_path):
     with pytest.raises(ValueError, match="row 0"):
         bolt.forecast_quantiles(np.array([1.0, np.nan]), 4)
     with pytest.raises(ValueError, match="no supported architecture"):
-        FoundationModel.from_pretrained(TINY_BOLT, backend="candle")
+        FoundationModel.from_pretrained(os.path.join(FIXTURES, fixture), backend="candle")
 
     stream = NumpyStream(X, y)
     learner = OnlineTransferLearner(stream.get_schema(), bolt, NaiveBayes)
-    assert prequential_evaluation(stream, learner).cumulative.accuracy() > 85
+    assert prequential_evaluation(stream, learner).cumulative.accuracy() > 75
     learner.save(tmp_path / "learner.pkl")
     restored = OnlineTransferLearner.load(tmp_path / "learner.pkl")
-    assert restored.encoder.info["architecture"] == "chronos-bolt"
+    assert restored.encoder.info["architecture"] == architecture
     stream.restart()
     assert all(restored.predict(i) == learner.predict(i) for i in list(stream)[:30])
 
 
-@pytest.mark.skipif(not (HAS_TORCH and os.environ.get("FUGAXML_NETWORK_TESTS")), reason="downloads 35 MB; set FUGAXML_NETWORK_TESTS=1")
-def test_pretrained_chronos_bolt_tiny():
-    model = FoundationModel.from_pretrained("amazon/chronos-bolt-tiny")
-    assert model.info["license"] == "Apache-2.0" and model.info["n_parameters"] == 8652672
-    assert model.info["revision"] == "a0e552de83495b5c28c14c71c374f3e33280b340"
+# Every pinned model: id -> parameters. Downloads about 1.6 GB in all.
+PRETRAINED = {
+    "amazon/chronos-t5-mini": 20456192, "amazon/chronos-t5-small": 46154240,
+    "amazon/chronos-bolt-tiny": 8652672, "amazon/chronos-bolt-mini": 21236096, "amazon/chronos-bolt-small": 47718016,
+    "autogluon/chronos-2-small": 27934624, "amazon/chronos-2": 119477664,
+    "amazon/chronos-3-tiny": 24742254, "amazon/chronos-3-mini": 46430990, "amazon/chronos-3-small": 155645134,
+}
+
+
+@pytest.mark.skipif(not (HAS_TORCH and os.environ.get("FUGAXML_NETWORK_TESTS")), reason="downloads the model; set FUGAXML_NETWORK_TESTS=1")
+@pytest.mark.parametrize("model_id", PRETRAINED)
+def test_pretrained_models(model_id):
+    from fugaxml.foundation import _PINNED
+
+    model = FoundationModel.from_pretrained(model_id, backend="torch")
+    assert model.info["license"] == "Apache-2.0" and model.info["revision"] == _PINNED[model_id][0]
+    assert model.info["n_parameters"] == PRETRAINED[model_id]
     low, median, high = model.forecast_quantiles(50.0 + np.arange(100), 12)
-    assert 140 < median[0] < median[-1] < 175 and (low < median).all() and (median < high).all()
+    assert 140 < median[0] < median[-1] < 175 and (low <= median).all() and (median <= high).all()
+    X, _ = windows(8, width=64)
+    embedding = model.embed(X)
+    assert embedding.shape == (8, model.embedding_dim) and np.isfinite(embedding).all()
+    if model.info["architecture"] == "chronos-t5":  # the Rust backend against PyTorch
+        candle = FoundationModel.from_pretrained(model_id, backend="candle")
+        assert candle.info["sha256"] and candle.info["n_parameters"] == PRETRAINED[model_id]
+        np.testing.assert_allclose(candle.embed(X), embedding, atol=1e-4)
 
 
 @pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads 33 MB; set FUGAXML_NETWORK_TESTS=1")

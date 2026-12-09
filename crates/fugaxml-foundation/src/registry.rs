@@ -18,12 +18,27 @@ pub struct KnownModel {
 }
 
 /// Models with an integration test against their reference implementation.
-pub const KNOWN_MODELS: &[KnownModel] = &[KnownModel {
-    id: "amazon/chronos-t5-tiny",
-    revision: "29d808298f1a62493e7b9a5e08529d0d930fa189",
-    sha256: "eed458758bd8165d80f496a90bcd2cfed9f1bf7d7b08677acd64e0f7d72bdcf2",
-    license: "Apache-2.0",
-}];
+pub const KNOWN_MODELS: &[KnownModel] = &[
+    KnownModel {
+        id: "amazon/chronos-t5-tiny",
+        revision: "29d808298f1a62493e7b9a5e08529d0d930fa189",
+        sha256: "eed458758bd8165d80f496a90bcd2cfed9f1bf7d7b08677acd64e0f7d72bdcf2",
+        license: "Apache-2.0",
+    },
+    // The two below are checked against PyTorch by the Python network tests.
+    KnownModel {
+        id: "amazon/chronos-t5-mini",
+        revision: "bd6a4fde8403b8469acd0abd52852b29dbe61c7b",
+        sha256: "5cf49253460171e8dfc3a75cfd5e3796091352ec48df16baeb8a1bfeacef769c",
+        license: "Apache-2.0",
+    },
+    KnownModel {
+        id: "amazon/chronos-t5-small",
+        revision: "a971ba21945c4f1796b17a91fe69214b5f4ad472",
+        sha256: "9c8b6fde5300f72b01c173153bf9288fa0a200614275bf0585071ad71a6a3d43",
+        license: "Apache-2.0",
+    },
+];
 
 #[derive(Debug, Clone, Default)]
 pub struct LoadOptions {

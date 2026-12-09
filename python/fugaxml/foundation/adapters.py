@@ -46,8 +46,13 @@ def inject(module, config: LoRA, generator):
             h = nn.functional.dropout(x, config.dropout, training=self.active)
             return self.base(x) + self.scale * (h @ self.lora_a.T) @ self.lora_b.T
 
+    # Chronos-2 and Chronos-3 also attend across the series of a group. Here
+    # every series is its own group, so those layers have nothing to learn.
+    group = {id(m) for g in module.modules() if type(g).__name__ == "GroupSelfAttention" for m in g.modules()}
     wrapped = []
     for parent in list(module.modules()):
+        if id(parent) in group:
+            continue
         for name, child in list(parent.named_children()):
             if type(child).__name__ == "LoRALinear":
                 raise ValueError("this model already has an adapter; load the model again for a new learner")

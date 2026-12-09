@@ -6,7 +6,8 @@ Uses the official implementation (`pip install chronos-forecasting`):
 
 - tiny-chronos/: a randomly initialised Chronos-format T5 small enough to
   commit, so the default tests need no download.
-- tiny-chronos-bolt/: the same for Chronos-Bolt (Python tests, torch backend).
+- tiny-chronos-bolt/, tiny-chronos-2/, tiny-chronos-3/: the same for the
+  other families (Python tests, torch backend).
 - tiny-chronos.json, chronos-t5-tiny.json: tokens, scale, embeddings and
   next-token logits of the reference for one fixed series.
 """
@@ -67,6 +68,21 @@ def make_tiny_bolt(path):
         os.remove(extra)
 
 
+def make_tiny_patch_model(path, source, module, **overrides):
+    """A random Chronos-2 or Chronos-3 (Python tests, torch backend): the
+    configuration of the pretrained `source`, shrunk."""
+    import chronos
+
+    torch.manual_seed(7)
+    config = chronos.BaseChronosPipeline.from_pretrained(source).model.config
+    config.update({"d_model": 16, "d_kv": 4, "d_ff": 32, "num_layers": 2, "num_heads": 4, **overrides})
+    config.chronos_config.update({
+        "context_length": 48, "input_patch_size": 4, "input_patch_stride": 4, "output_patch_size": 4,
+        "max_output_patches": 2, "quantiles": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+    })
+    getattr(chronos, module)(config).float().save_pretrained(path)
+
+
 def reference(source, out, **kwargs):
     pipe = ChronosPipeline.from_pretrained(source, **kwargs)
     series = torch.tensor(SERIES, dtype=torch.float32)
@@ -98,5 +114,7 @@ def reference(source, out, **kwargs):
 
 make_tiny(os.path.join(HERE, "tiny-chronos"))
 make_tiny_bolt(os.path.join(HERE, "tiny-chronos-bolt"))
+make_tiny_patch_model(os.path.join(HERE, "tiny-chronos-2"), "autogluon/chronos-2-small", "Chronos2Model", initializer_factor=1.0)
+make_tiny_patch_model(os.path.join(HERE, "tiny-chronos-3"), "amazon/chronos-3-tiny", "Chronos3Model")
 reference(os.path.join(HERE, "tiny-chronos"), "tiny-chronos.json")
 reference("amazon/chronos-t5-tiny", "chronos-t5-tiny.json", revision=REVISION)

@@ -43,6 +43,13 @@ class OnlineAdapterLearner:
     a step per new instance. `accumulate` steps of gradients are summed before
     the weights move. `gradient_clip` bounds the gradient norm (None: no clip).
 
+    `head_learning_rate=None` sets it at the first step to `1.5 / (1 + s)`,
+    where `s` is the mean sum of absolute values of the embeddings in that
+    step. Adam moves every weight, and the bias, by about the learning rate,
+    so this bounds the first change of a head output to about 1.5 whatever
+    the scale of the model's embeddings (which differs by a factor of 60
+    between Chronos-T5 and Chronos-3). It gives about 0.2 for Chronos-T5 tiny.
+
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
     """
@@ -53,7 +60,7 @@ class OnlineAdapterLearner:
         model: FoundationModel,
         adapter: LoRA | None = None,
         learning_rate: float = 1e-4,
-        head_learning_rate: float = 0.2,
+        head_learning_rate: float | None = None,
         update_every: int = 32,
         replay=None,
         replay_buffer_size: int = 1024,
@@ -86,7 +93,8 @@ class OnlineAdapterLearner:
         self._head = torch.nn.Linear(model.embedding_dim, outputs, device=self._device)
         self._reset_head()
         lora = [p for m in self._lora for p in (m.lora_a, m.lora_b)]
-        groups = [{"params": list(self._head.parameters()), "lr": head_learning_rate}]
+        self._auto_head_rate = head_learning_rate is None
+        groups = [{"params": list(self._head.parameters()), "lr": head_learning_rate or 0.0}]
         if lora:
             groups.append({"params": lora, "lr": learning_rate})
         self._trainable = [p for g in groups for p in g["params"]]
@@ -98,6 +106,7 @@ class OnlineAdapterLearner:
             "updates": 0, "weight_moves": 0, "last_loss": None, "last_gradient_norm": None,
             "last_update_norm": None, "update_seconds": 0.0,
             "trainable_parameters": sum(p.numel() for p in self._trainable),
+            "head_learning_rate": head_learning_rate,
         }
 
     # -- model ---------------------------------------------------------------
@@ -111,7 +120,13 @@ class OnlineAdapterLearner:
         torch = self._torch
         if X.shape[1] == 0 or not np.isfinite(X).all():
             raise ValueError("series is empty or has NaN or infinite values; impute them first")
-        return self._head(self._native.states(torch.tensor(X, dtype=torch.float32)).mean(dim=1))
+        pooled = self._native.states(torch.tensor(X, dtype=torch.float32)).mean(dim=1)
+        if self._auto_head_rate and torch.is_grad_enabled():  # the first step
+            self._auto_head_rate = False
+            rate = 1.5 / (1.0 + float(pooled.detach().abs().sum(dim=1).mean()))
+            self._base_lrs[0] = self._optimizer.param_groups[0]["lr"] = rate
+            self.telemetry["head_learning_rate"] = rate
+        return self._head(pooled)
 
     def _y_std(self) -> float:
         return (self._y_m2 / self._y_n) ** 0.5 if self._y_n > 1 and self._y_m2 > 0 else 1.0

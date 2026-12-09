@@ -96,36 +96,69 @@ python/fugaxml/foundation
 
 ## Supported models
 
-| Model | Task | Backends | Embeddings | Forecast | Adaptation |
+| Family | Models | Backends | Context | Forecast | Adaptation |
 |---|---|---|---|---|---|
-| `amazon/chronos-t5-tiny` (8.4 M parameters, Apache-2.0) | time series | torch, candle | yes | sample paths | LoRA and head (torch) |
-| `amazon/chronos-bolt-tiny` (8.7 M parameters, Apache-2.0) | time series | torch | yes | quantiles | LoRA and head |
+| Chronos-T5 | `amazon/chronos-t5-tiny`, `-mini`, `-small` | torch, candle | 512 | sample paths, 64 steps | LoRA and head (torch) |
+| Chronos-Bolt | `amazon/chronos-bolt-tiny`, `-mini`, `-small` | torch | 2,048 | quantiles 0.1 to 0.9, 64 steps | LoRA and head |
+| Chronos-2 | `autogluon/chronos-2-small`, `amazon/chronos-2` | torch | 8,192 | quantiles 0.01 to 0.99, 1,024 steps | LoRA and head |
+| Chronos-3 | `amazon/chronos-3-tiny`, `-mini`, `-small` | torch | 32,768 | quantiles 0.001 to 0.999, 1,024 steps | LoRA and head |
 
-Both load at a pinned revision. Other sizes of the two families (`mini`,
-`small`, `base`, `large`) use the same code and load by id, but have not been
+All are time-series models under Apache-2.0, load at a pinned revision, and
+are covered by the tests that run with `FUGAXML_NETWORK_TESTS=1`. Larger
+sizes (`base`, `large`) use the same code and load by id, but have not been
 tested, so they are not listed as supported. TimesFM, MOMENT, Moirai, TabPFN,
 TabICL and text encoders are not implemented.
 
-Chronos-Bolt reads the series in patches of 16 values instead of one token
-per value, with a context of 2,048 values, and predicts nine quantiles in one
-pass instead of sampling. Its embedding is the mean of the encoder output over
-the patches and its [REG] token. It has no Candle implementation:
-`backend="candle"` raises an error for it.
+What differs between families is small. Chronos-T5 reads one token per value
+and samples its forecast. The other three read the series in patches of 16
+values and predict quantiles in one pass. The embedding is always the mean of
+the encoder output over the positions that the official `embed` returns, and
+it equals that mean exactly (difference 0 for every model below). Only
+Chronos-T5 has a Candle implementation: `backend="candle"` raises an error
+for the others.
 
-As frozen encoders on the four synthetic streams of the
+Each instance is one series of one variable. Chronos-2 and Chronos-3 can
+also read several related series and covariates together (and Chronos-3,
+text); that is not used here, and LoRA is applied to their attention over
+time only, not to their attention over a group of series.
+
+Measured on the four synthetic streams of the
 [transfer report](reports/2026-12-08-foundation.md) (3,000 windows of 64
-values, seed 1, 4 CPU threads, one run; `reports/foundation/bench_bolt.py`):
+values, seed 1, CPU with 4 threads, one run; `reports/foundation/bench_models.py`,
+raw output in `results_models.json`). "Frozen + ARF" is the range of
+prequential accuracy over the four streams with an Adaptive Random Forest on
+the embeddings; "Adapted" is `DriftAwareFoundationLearner` (continuous, LoRA
+rank 8, default learning rates) on the abrupt stream; times are milliseconds
+per window.
 
-| | Chronos-T5 tiny | Chronos-Bolt tiny |
-|---|---|---|
-| Accuracy with Adaptive Random Forest (abrupt, gradual, recurring, incremental) | 98.2, 96.6, 96.7, 99.0 | 94.8, 93.3, 92.0, 93.7 |
-| Accuracy with Naive Bayes | 58.4, 58.0, 62.0, 58.9 | 55.9, 56.6, 60.0, 59.5 |
-| Embedding, one window per call | 6.6 ms | 2.3 ms |
-| Embedding, batched, per window | 4.42 ms | 0.35 ms |
+| Model | Parameters | Embedding | Frozen + ARF | Adapted | Embed, one window | Embed, batched | Training step |
+|---|---|---|---|---|---|---|---|
+| `amazon/chronos-t5-tiny` | 8.4 M | 256 | 96.6 to 99.0 | 92.0 | 6.6 | 4.46 | 18.7 |
+| `amazon/chronos-t5-mini` | 20.5 M | 384 | 96.4 to 98.6 | 92.4 | 12.9 | 9.99 | 42.0 |
+| `amazon/chronos-t5-small` | 46.2 M | 512 | 96.8 to 99.4 | 93.8 | 27.7 | 22.94 | 95.7 |
+| `amazon/chronos-bolt-tiny` | 8.7 M | 256 | 92.0 to 94.8 | 80.1 | 2.1 | 0.36 | 1.6 |
+| `amazon/chronos-bolt-mini` | 21.2 M | 384 | 91.8 to 94.6 | 84.3 | 3.5 | 0.79 | 3.4 |
+| `amazon/chronos-bolt-small` | 47.7 M | 512 | 92.8 to 95.2 | 87.3 | 6.6 | 1.98 | 7.7 |
+| `autogluon/chronos-2-small` | 27.9 M | 512 | 96.4 to 97.3 | 94.4 | 11.1 | 3.28 | 13.6 |
+| `amazon/chronos-2` | 119.5 M | 768 | 96.1 to 97.1 | 95.1 | 39.0 | 13.33 | 57.2 |
+| `amazon/chronos-3-tiny` | 24.7 M | 384 | 95.8 to 97.0 | 67.6 | 8.6 | 1.97 | 7.4 |
+| `amazon/chronos-3-mini` | 46.4 M | 512 | 96.0 to 97.6 | 92.5 | 14.5 | 4.22 | 16.7 |
+| `amazon/chronos-3-small` | 155.6 M | 768 | 96.6 to 98.3 | 67.9 | 44.5 | 17.22 | 69.7 |
 
-On these streams Bolt is about 3 times faster per window and 12 times faster
-in batches, and 3 to 5 points less accurate. A window of 64 values is only 4
-patches for Bolt; longer windows were not measured.
+What these numbers say, for windows of 64 values:
+
+- As frozen encoders every family is within a few points: 96 to 99 % for
+  Chronos-T5, Chronos-2 and Chronos-3, 92 to 95 % for Chronos-Bolt. A larger
+  model of the same family does not help on these streams.
+- Chronos-Bolt is the fastest by far (3 times Chronos-T5 per window, 12 times
+  in batches) and the least accurate. A window of 64 values is only 4 patches.
+- Online adaptation reaches 92 to 95 % for Chronos-T5, Chronos-2 and
+  Chronos-3 mini, 80 to 87 % for Chronos-Bolt, and only 68 % for Chronos-3
+  tiny and small. We have not found out why those two recover badly after the
+  drift; a frozen Chronos-3 with a FugaxML classifier on top has no such
+  problem.
+- Chronos-3 diverges with a LoRA learning rate of 1e-3 (the value used for
+  Chronos-T5 in the adaptation report); the default, 1e-4, is stable.
 
 What testing against the reference means for Chronos-T5: for a fixed series, the token ids, the scale,
 the encoder output and the decoder logits (first step, and fourth step through
@@ -209,7 +242,7 @@ model = FoundationModel.from_pretrained("amazon/chronos-t5-tiny", backend="torch
 learner = OnlineAdapterLearner(
     stream.get_schema(), model,
     adapter=LoRA(rank=8, alpha=16, dropout=0.0, target_modules=("q", "v")),
-    learning_rate=1e-3,        # adapters
+    head_learning_rate=None,   # head; None sets it from the scale of the embeddings
     head_learning_rate=0.2,    # head
     update_every=32,           # one optimisation step per 32 instances
     replay_buffer_size=1024,   # reservoir; 0 disables replay
@@ -284,8 +317,9 @@ low, high = np.quantile(paths, [0.1, 0.9], axis=0)
 ```
 
 `forecast_quantiles` works for every model and is the only forecast of
-Chronos-Bolt, which predicts quantiles directly (levels from 0.1 to 0.9, no
-sampling, so `num_samples` and `seed` are not used):
+Chronos-Bolt, Chronos-2 and Chronos-3, which predict quantiles directly (no
+sampling, so `num_samples` and `seed` are not used; the levels must be within
+the range the model was trained on, 0.1 to 0.9 for Bolt):
 
 ```python
 bolt = FoundationModel.from_pretrained("amazon/chronos-bolt-tiny")
@@ -302,9 +336,13 @@ after it can leak into the forecast.
 - Missing values (NaN) are rejected by both backends (Candle's T5 takes no
   attention mask, and the two must behave alike). Impute first. In Rust the transfer wrappers skip such an instance and count
   it in `skipped()`.
-- Chronos-Bolt: torch backend only, forecasts of at most 64 steps, and no
-  sample paths (`forecast` raises; use `forecast_quantiles`). It has not been
-  run on a GPU.
+- Chronos-Bolt, Chronos-2 and Chronos-3: torch backend only, one variable
+  per series, forecasts of at most `prediction_length` steps, and no sample
+  paths (`forecast` raises; use `forecast_quantiles`).
+- The default head learning rate is set from the scale of the embeddings at
+  the first step (see `OnlineAdapterLearner`). The adaptation report was
+  measured with it fixed at 0.2; pass `head_learning_rate=0.2` to reproduce
+  it exactly.
 - With candle: a forecast is at most `prediction_length` steps (64 for
   Chronos-T5), one series per forward pass, CPU only, and about 2 times
   slower than torch on the machine we measured (see the
@@ -328,13 +366,16 @@ after it can leak into the forecast.
 - `cargo test --release -p fugaxml-foundation` and
   `pytest python/tests/test_foundation.py` use a 51 KB randomly initialised
   Chronos-format model (`tests/fixtures/tiny-chronos`) with reference values
-  from PyTorch, so they need no download. `tests/fixtures/tiny-chronos-bolt`
-  is the same for Chronos-Bolt (Python tests, torch backend).
+  from PyTorch, so they need no download. `tiny-chronos-bolt`, `tiny-chronos-2`
+  and `tiny-chronos-3` are the same for the other families (Python tests,
+  torch backend).
 - `pytest python/tests/test_foundation_continual.py` covers LoRA (gradient
   check, frozen pretrained weights), replay buffers, microbatch semantics,
   checkpoints and the drift policies. It needs `chronos-forecasting`, like
   the PyTorch half of `test_foundation.py`; without it they are skipped.
-- `FUGAXML_NETWORK_TESTS=1` adds the tests of the real pretrained model.
+- `FUGAXML_NETWORK_TESTS=1` adds the tests of the eleven pretrained models
+  (about 1.6 GB of downloads), including Candle against PyTorch for the three
+  Chronos-T5 sizes.
 - `tests/fixtures/make_reference.py` regenerates the reference values.
 
 ## Roadmap
