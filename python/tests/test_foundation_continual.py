@@ -124,6 +124,74 @@ def test_quantile_models_adapt_with_lora(fixture):
     assert renamed.keys() == base.keys() and all(torch.equal(renamed[k], base[k]) for k in base), "pretrained weights are frozen"
 
 
+# -- any PyTorch model ---------------------------------------------------------------
+class TinyEncoder(torch.nn.Module):
+    """Not a Chronos model: a convolution over the series and one linear layer."""
+
+    def __init__(self):
+        super().__init__()
+        self.conv = torch.nn.Conv1d(1, 12, kernel_size=5, padding=2)
+        self.proj = torch.nn.Linear(12, 12)
+
+    def forward(self, x):  # (rows, length) -> (rows, positions, 12)
+        x = (x - x.mean(dim=1, keepdim=True)) / (x.std(dim=1, keepdim=True) + 1e-6)
+        return self.proj(torch.relu(self.conv(x.unsqueeze(1))).transpose(1, 2))
+
+
+def test_from_torch_runs_every_learner(tmp_path):
+    torch.manual_seed(0)
+    X, y = windows(400)
+    stream = NumpyStream(X, y)
+
+    def custom():
+        torch.manual_seed(0)
+        net = TinyEncoder()
+        return FoundationModel.from_torch(net, net, embedding_dim=12, name="tiny-encoder")
+
+    m = custom()
+    assert m.info["architecture"] == "custom" and m.capabilities == ["embedding"] and m.info["n_parameters"] == 72 + 156
+    assert m.embed(X).shape == (400, 12)
+    np.testing.assert_allclose(m.embed(X[:5]), np.stack([m.embed(row) for row in X[:5]]), atol=1e-6)
+    with pytest.raises(ValueError, match="no forecasting"):
+        m.forecast(X[0], 4)
+    with pytest.raises(ValueError, match="no forecasting"):
+        m.forecast_quantiles(X[0], 4)
+    with pytest.raises(ValueError, match="row 0"):
+        m.embed(np.array([1.0, np.nan]))
+    with pytest.raises(TypeError, match="cannot be pickled"):
+        __import__("pickle").dumps(m)
+    with pytest.raises(ValueError, match="encode returned shape"):
+        wrong = torch.nn.Linear(24, 3)  # 3 outputs where 12 were declared
+        FoundationModel.from_torch(wrong, wrong, embedding_dim=12).embed(X[:2])
+
+    from fugaxml.classifier import NaiveBayes
+    from fugaxml.foundation import OnlineTransferLearner
+
+    assert run(OnlineTransferLearner(stream.get_schema(), m, NaiveBayes), stream)[200:].mean() > 0.8
+
+    stream.restart()
+    base = {k: v.clone() for k, v in m.native.module.state_dict().items()}
+    learner = OnlineAdapterLearner(stream.get_schema(), m, adapter=LoRA(rank=2, target_modules=("proj",)), learning_rate=1e-2, update_every=16)
+    assert learner.telemetry["trainable_parameters"] == (2 * 12 + 12 * 2) + (12 * 2 + 2)
+    assert run(learner, stream)[200:].mean() > 0.8
+    after = {k.replace(".base.", "."): v for k, v in m.native.module.state_dict().items() if "lora_" not in k}
+    assert after.keys() == base.keys() and all(torch.equal(after[k], base[k]) for k in base), "the wrapped weights are frozen"
+    with pytest.raises(ValueError, match="no linear layer named"):
+        OnlineAdapterLearner(stream.get_schema(), custom(), adapter=LoRA())  # the default targets are T5's
+
+    # A checkpoint goes into a learner on a freshly built model.
+    learner.save_adapter(tmp_path / "adapter.pt")
+    other = OnlineAdapterLearner(stream.get_schema(), custom(), adapter=LoRA(rank=2, target_modules=("proj",)))
+    other.load_adapter(tmp_path / "adapter.pt")
+    probe = list(NumpyStream(X[:20], y[:20]))
+    np.testing.assert_allclose([other.predict_proba(i) for i in probe], [learner.predict_proba(i) for i in probe], atol=1e-6)
+
+    stream.restart()
+    aware = DriftAwareFoundationLearner(
+        stream.get_schema(), custom(), ADWIN(), "continuous", adapter=LoRA(rank=2, target_modules=("proj",)), learning_rate=1e-2, update_every=16)
+    assert run(aware, stream)[200:].mean() > 0.8 and aware.telemetry["updates"] == 25
+
+
 # -- microbatches ----------------------------------------------------------------
 def test_updates_happen_only_at_microbatch_boundaries_and_memory_is_bounded():
     X, y = windows(100)

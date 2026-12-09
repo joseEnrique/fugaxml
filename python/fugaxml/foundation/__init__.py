@@ -178,8 +178,44 @@ class _TorchChronos:
         return paths[0].double().cpu().numpy()
 
 
+class _TorchModule:
+    """Any PyTorch encoder, behind the methods of the native model (`from_torch`)."""
+
+    def __init__(self, module, encode, embedding_dim, name, encoder):
+        import torch
+
+        self._torch, self._encode = torch, encode
+        self.module, self.encoder = module.eval(), encoder if encoder is not None else module
+        first = next(module.parameters(), None)
+        self.device = first.device if first is not None else torch.device("cpu")
+        self._info = {
+            "id": name, "revision": None, "architecture": "custom", "license": None, "sha256": None,
+            "n_parameters": sum(p.numel() for p in module.parameters()), "embedding_dim": int(embedding_dim),
+            "context_length": None, "prediction_length": None, "backend": "torch", "device": str(self.device),
+            "capabilities": ["embedding"],
+        }
+
+    def info(self) -> dict:
+        return dict(self._info)
+
+    def states(self, x):
+        out = self._encode(x.to(self.device))
+        if out.ndim not in (2, 3) or out.shape[0] != x.shape[0] or out.shape[-1] != self._info["embedding_dim"]:
+            raise ValueError(
+                f"encode returned shape {tuple(out.shape)} for {x.shape[0]} series; expected "
+                f"(rows, {self._info['embedding_dim']}) or (rows, positions, {self._info['embedding_dim']})"
+            )
+        return out.float() if out.ndim == 3 else out.float().unsqueeze(1)
+
+    embed = _TorchChronos.embed
+
+    def forecast(self, *args):
+        raise ValueError("this model has no forecasting (it was built with from_torch)")
+
+
 class FoundationModel:
-    """A pretrained model. Build it with `from_pretrained`."""
+    """A pretrained model. Build it with `from_pretrained`, or with
+    `from_torch` for a PyTorch encoder of your own."""
 
     def __init__(self, native, load_args: tuple):
         self.native = native
@@ -234,6 +270,24 @@ class FoundationModel:
         args = (model_id, revision, sha256, cache_dir)
         return cls(_core.FoundationModel.from_pretrained(*args, offline=True), args + (backend, device))
 
+    @classmethod
+    def from_torch(cls, module, encode, embedding_dim: int, name: str = "custom", encoder=None) -> "FoundationModel":
+        """Wraps any PyTorch encoder, so that every learner of this package
+        works with it.
+
+        `module` holds the pretrained weights, already on its device.
+        `encode` takes a float32 tensor `(rows, length)` on that device and
+        returns `(rows, embedding_dim)` or `(rows, positions, embedding_dim)`
+        (the mean over positions is the embedding); it must not disable
+        gradients, or `OnlineAdapterLearner` cannot adapt the model.
+        `encoder` is the part of `module` that LoRA adapters go into (default:
+        all of it); name its linear layers in `LoRA(target_modules=...)`.
+
+        The result embeds and can be trained, but has no forecast and cannot
+        be pickled (there is no id to load it again from).
+        """
+        return cls(_TorchModule(module, encode, embedding_dim, name, encoder), None)
+
     @property
     def capabilities(self) -> list[str]:
         return list(self.info["capabilities"])
@@ -267,6 +321,8 @@ class FoundationModel:
         levels = [float(q) for q in quantile_levels]
         if not levels or any(not 0 <= q <= 1 for q in levels):
             raise ValueError("quantile_levels must be numbers between 0 and 1")
+        if "forecasting" not in self.capabilities:
+            raise ValueError(f"{self!r} has no forecasting")
         if self.info["architecture"] != "chronos-t5":
             context = np.ascontiguousarray(context, dtype=np.float64)
             return self.native.forecast_quantiles(context, prediction_length, levels)
@@ -274,6 +330,8 @@ class FoundationModel:
 
     # Pickle stores where the model came from, not its weights.
     def __reduce__(self):
+        if self._load_args is None:
+            raise TypeError("a model built with from_torch cannot be pickled: build it again and load the learner's weights")
         model_id, revision, sha256, cache_dir, backend, device = self._load_args
         args = (model_id, self.info["revision"] or revision, sha256 or self.info["sha256"], cache_dir, backend, device)
         return (_reload, args)

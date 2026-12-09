@@ -107,7 +107,8 @@ All are time-series models under Apache-2.0, load at a pinned revision, and
 are covered by the tests that run with `FUGAXML_NETWORK_TESTS=1`. Larger
 sizes (`base`, `large`) use the same code and load by id, but have not been
 tested, so they are not listed as supported. TimesFM, MOMENT, Moirai, TabPFN,
-TabICL and text encoders are not implemented.
+TabICL and text encoders have no built-in loader; a PyTorch encoder of any
+library can be wrapped with `from_torch` (see "Any PyTorch model").
 
 What differs between families is small. Chronos-T5 reads one token per value
 and samples its forecast. The other three read the series in patches of 16
@@ -209,6 +210,45 @@ available and `cache_dir` is passed to Hugging Face.
 An unknown model without `revision` loads from `main` and is cached under
 that name: it is not reproducible and the cache is never refreshed. Pin a
 commit hash.
+
+## Any PyTorch model
+
+`from_pretrained` covers the model families above. For any other encoder,
+`from_torch` wraps a PyTorch module, and every learner of this package then
+works with it: `OnlineTransferLearner`, `OnlineAdapterLearner` (head and
+LoRA), replay and the drift-aware policies.
+
+```python
+import torch
+from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner
+
+class Encoder(torch.nn.Module):          # stands for any pretrained network
+    def __init__(self):
+        super().__init__()
+        self.conv = torch.nn.Conv1d(1, 32, kernel_size=5, padding=2)
+        self.proj = torch.nn.Linear(32, 32)
+
+    def forward(self, x):                # (rows, length) -> (rows, positions, 32)
+        return self.proj(torch.relu(self.conv(x.unsqueeze(1))).transpose(1, 2))
+
+net = Encoder()                          # load your weights and move it to its device here
+model = FoundationModel.from_torch(net, encode=net, embedding_dim=32, name="my-encoder")
+
+embedding = model.embed(window)          # (32,): the mean over positions
+learner = OnlineAdapterLearner(schema, model, adapter=LoRA(rank=4, target_modules=("proj",)))
+```
+
+`encode` is any callable from a float32 tensor `(rows, length)` to
+`(rows, embedding_dim)` or `(rows, positions, embedding_dim)`. It must let
+gradients through if the model is to be adapted. LoRA goes into the linear
+layers named in `target_modules` (the default names are those of T5). Such a
+model has no forecast and cannot be pickled; `save_adapter` and
+`load_adapter` work as usual.
+
+This is the general contract: what a family needs is a way to turn a batch of
+series into encoder states. The Chronos families are that plus a forecast.
+It is tested with a small convolutional encoder, not with a pretrained model
+of another library.
 
 ## Online transfer learning
 
