@@ -91,7 +91,9 @@ class _TorchChronos:
 
         pinned = _PINNED.get(model_id)
         revision = revision or (pinned[0] if pinned else None)
-        kwargs = {} if cache_dir is None else {"cache_dir": cache_dir}
+        # float32 on every device: Chronos-3 would otherwise load in float16 on
+        # CUDA, where the head and the adapters (float32) could not train it.
+        kwargs = {"dtype": torch.float32, **({} if cache_dir is None else {"cache_dir": cache_dir})}
         self._torch = torch
         # The base class reads the architecture from config.json.
         self._pipe = BaseChronosPipeline.from_pretrained(

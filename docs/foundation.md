@@ -153,10 +153,11 @@ What these numbers say, for windows of 64 values:
 - Chronos-Bolt is the fastest by far (3 times Chronos-T5 per window, 12 times
   in batches) and the least accurate. A window of 64 values is only 4 patches.
 - Online adaptation reaches 92 to 95 % for Chronos-T5, Chronos-2 and
-  Chronos-3 mini, 80 to 87 % for Chronos-Bolt, and only 68 % for Chronos-3
-  tiny and small. We have not found out why those two recover badly after the
-  drift; a frozen Chronos-3 with a FugaxML classifier on top has no such
-  problem.
+  Chronos-3 mini, and 80 to 87 % for Chronos-Bolt. For Chronos-3 it is not
+  stable after a drift: tiny gets 68 % on CPU and on GPU, and small 68 % on
+  CPU but 92 % on GPU, where only rounding differs. We have not found the
+  cause. A frozen Chronos-3 with a FugaxML classifier on top has no such
+  problem, and for every other model CPU and GPU agree within 0.1 points.
 - Chronos-3 diverges with a LoRA learning rate of 1e-3 (the value used for
   Chronos-T5 in the adaptation report); the default, 1e-4, is stable.
 

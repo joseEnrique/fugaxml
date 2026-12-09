@@ -115,10 +115,48 @@ A full test-then-train pass with LoRA and replay costs about 4.5 ms per
 instance on GPU against 16.7 ms on CPU, and 3.9 of those 4.5 ms are the
 prediction.
 
+## The other models on GPU
+
+Added after the checks above, with the build of commit 08edf45 plus the
+float32 fix below, on the RTX 4060: the eleven supported models through
+`DEVICE=cuda python docs/reports/foundation/bench_models.py` (raw output in
+`foundation/results_models_cuda.json`; the CPU columns are
+`results_models.json`, measured on another machine, a virtual CPU without
+AVX, so the time ratio mixes two machines). Columns: largest difference of an
+embedding from the CPU's; largest difference in accuracy of the frozen
+encoder with an Adaptive Random Forest over the four streams, in points;
+accuracy of drift-aware LoRA on the abrupt stream; milliseconds per window of
+batched embedding and of training.
+
+| Model | Embedding, GPU against CPU | Frozen + ARF, gap | Adapted, CPU | Adapted, GPU | Embed, CPU | Embed, GPU | Step, CPU | Step, GPU |
+|---|---|---|---|---|---|---|---|---|
+| `amazon/chronos-t5-tiny` | 1.6e-07 | 0.0 | 92.0 | 92.0 | 4.46 | 0.10 | 18.7 | 0.62 |
+| `amazon/chronos-t5-mini` | 1.0e-07 | 0.0 | 92.4 | 92.4 | 9.99 | 0.20 | 42.0 | 1.02 |
+| `amazon/chronos-t5-small` | 6.9e-08 | 0.0 | 93.8 | 93.8 | 22.94 | 0.43 | 95.7 | 2.06 |
+| `amazon/chronos-bolt-tiny` | 4.8e-07 | 0.4 | 80.1 | 80.1 | 0.36 | 0.06 | 1.6 | 0.37 |
+| `amazon/chronos-bolt-mini` | 3.9e-07 | 0.1 | 84.3 | 84.3 | 0.79 | 0.06 | 3.4 | 0.36 |
+| `amazon/chronos-bolt-small` | 4.2e-07 | 0.2 | 87.3 | 87.3 | 1.98 | 0.08 | 7.7 | 0.51 |
+| `autogluon/chronos-2-small` | 6.9e-06 | 0.0 | 94.4 | 94.4 | 3.28 | 0.16 | 13.6 | 0.83 |
+| `amazon/chronos-2` | 1.3e-06 | 0.0 | 95.1 | 95.1 | 13.33 | 0.30 | 57.2 | 1.61 |
+| `amazon/chronos-3-tiny` | 2.4e-05 | 0.1 | 67.6 | 67.2 | 1.97 | 0.18 | 7.4 | 0.77 |
+| `amazon/chronos-3-mini` | 3.1e-05 | 0.0 | 92.5 | 92.4 | 4.22 | 0.22 | 16.7 | 0.97 |
+| `amazon/chronos-3-small` | 1.5e-05 | 0.3 | 67.9 | 92.2 | 17.22 | 0.41 | 69.7 | 1.83 |
+
+- One defect found and fixed: on CUDA the official package loads Chronos-3 in
+  float16, and the head and the LoRA adapters, which are float32, could not
+  be applied to it (`RuntimeError: expected mat1 and mat2 to have the same
+  dtype`). Every model is now loaded in float32 on every device.
+- Embeddings agree with the CPU to rounding for every model, and the frozen
+  encoder gives the same accuracy within 0.4 points.
+- Adaptation gives the same accuracy on both devices, within 0.4 points, for
+  ten models. For
+  `amazon/chronos-3-small` it gives 92.2 % on GPU and 67.9 % on CPU: its
+  adaptation after a drift is unstable (see `docs/foundation.md`), so
+  rounding differences are enough to change the outcome.
+
 ## Not checked
 
 - Half precision or `torch.autocast`.
 - `device="mps"` (Apple) and non-NVIDIA GPUs.
-- Models larger than Chronos-T5 tiny, where the GPU should matter more.
 - More than one seed, and the accuracy benchmark on the RTX 2070.
 - Regression targets on GPU (the checks are classification).

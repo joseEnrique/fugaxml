@@ -1,12 +1,14 @@
 """Every supported model on the same footing (table in docs/foundation.md):
 
     python docs/reports/foundation/bench_models.py [model id ...]   # writes results_models.json
+    DEVICE=cuda python docs/reports/foundation/bench_models.py      # writes results_models_cuda.json
 
 Torch backend, CPU, 4 threads, the synthetic streams of bench.py (3,000
 windows of 64 values, seed 1), one run. Per model: the embedding against the
 official `embed` of chronos-forecasting, latency, prequential accuracy of the
 frozen encoder with an Adaptive Random Forest, and of drift-aware LoRA
-adaptation (default learning rates) on the abrupt stream. Downloads about 1.6 GB the first time.
+adaptation (default learning rates) on the abrupt stream. On a GPU, also the
+embedding against the CPU's. Downloads about 1.6 GB the first time.
 """
 import json
 import os
@@ -27,11 +29,12 @@ from fugaxml.foundation import _PINNED, DriftAwareFoundationLearner, FoundationM
 from fugaxml.stream import NumpyStream  # noqa: E402
 
 torch.set_num_threads(4)
-PATH = os.path.join(HERE, "results_models.json")
+DEVICE = os.environ.get("DEVICE", "cpu")
+PATH = os.path.join(HERE, "results_models.json" if DEVICE == "cpu" else f"results_models_{DEVICE.replace(':', '')}.json")
 out = json.load(open(PATH)) if os.path.exists(PATH) else {}
 
 for model_id in sys.argv[1:] or list(_PINNED):
-    encoder = FoundationModel.from_pretrained(model_id, backend="torch")
+    encoder = FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
     info = encoder.info
     row = out[model_id] = {k: info[k] for k in ("architecture", "revision", "n_parameters", "embedding_dim", "context_length", "prediction_length")}
 
@@ -39,6 +42,10 @@ for model_id in sys.argv[1:] or list(_PINNED):
     official = encoder.native._pipe.embed([torch.tensor(row, dtype=torch.float32) for row in X[:32]])[0]
     official = np.stack([e.reshape(-1, e.shape[-1]).mean(0).double().numpy() for e in official])
     row["max_diff_from_official_embed"] = float(np.abs(encoder.embed(X[:32]) - official).max())
+    if DEVICE != "cpu":
+        cpu = FoundationModel.from_pretrained(model_id, backend="torch").embed(X[:32])
+        row["max_diff_from_cpu_embed"] = float(np.abs(encoder.embed(X[:32]) - cpu).max())
+        row["mean_abs_embedding"] = float(np.abs(cpu).mean())
 
     row["accuracy_frozen_arf"] = {}
     for drift in ("abrupt", "gradual", "recurring", "incremental"):
@@ -54,7 +61,7 @@ for model_id in sys.argv[1:] or list(_PINNED):
 
     X, y, changes = make_stream("abrupt", seed=1)
     learner = DriftAwareFoundationLearner(
-        NumpyStream(X, y).get_schema(), FoundationModel.from_pretrained(model_id, backend="torch"), ADWIN(), "continuous",
+        NumpyStream(X, y).get_schema(), FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE), ADWIN(), "continuous",
         adapter=LoRA(rank=8, alpha=16))  # default learning rates
     hits, seconds = bench_adapt.prequential(learner, X, y)
     row["drift_aware_lora_abrupt"] = bench_adapt.row(learner, hits, seconds, changes)
