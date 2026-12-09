@@ -118,7 +118,8 @@ for a given seed.
 |---|---|---|
 | Available from | Python | Python and Rust |
 | Inference on CPU | yes | yes |
-| CUDA, MPS | `device="cuda"` or `"mps"` is passed to PyTorch; not tested (no GPU here) | no |
+| CUDA | `device="cuda"` (or `"cuda:1"`); validated on two NVIDIA cards, see `reports/2026-12-09-foundation-gpu.md` | no |
+| MPS | `device="mps"` is passed to PyTorch; not tested | no |
 | Batched embedding | yes, 64 rows per pass | no, one row per pass |
 | Embedding, 4 threads, per window of 64 | 8.0 ms one by one, 4.2 ms in batches | 13.7 ms |
 | Forecast longer than `prediction_length` | yes | no |
