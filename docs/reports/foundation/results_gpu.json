@@ -1,0 +1,439 @@
+{
+ "A load": {
+  "ok": true,
+  "n_parameters": 8394496,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "seconds": 3.7
+ },
+ "B embedding parity with CPU": {
+  "ok": true,
+  "max_abs_diff_len8": 4.400499165058136e-08,
+  "mean_abs_diff_len8": 7.942184498954674e-09,
+  "mean_abs_value_len8": 0.022624715519538752,
+  "row_vs_batch_len8": 2.1420419216156006e-08,
+  "max_abs_diff_len64": 1.708976924419403e-07,
+  "mean_abs_diff_len64": 3.081380203218131e-08,
+  "mean_abs_value_len64": 0.023599751849321934,
+  "row_vs_batch_len64": 2.514570951461792e-08,
+  "max_abs_diff_len512": 2.4586915969848633e-07,
+  "mean_abs_diff_len512": 5.2018059193414956e-08,
+  "mean_abs_value_len512": 0.02760666157507785,
+  "row_vs_batch_len512": 2.2351741790771484e-08,
+  "max_abs_diff_len600": 2.2165477275848389e-07,
+  "mean_abs_diff_len600": 5.165600078793631e-08,
+  "mean_abs_value_len600": 0.02785552335580731,
+  "row_vs_batch_len600": 1.862645149230957e-08,
+  "seconds": 2.7
+ },
+ "C forecast": {
+  "ok": true,
+  "median_gpu": [
+   104.5,
+   106.33,
+   107.8,
+   109.26,
+   110.0,
+   110.0,
+   110.0,
+   109.63
+  ],
+  "median_cpu": [
+   104.13,
+   106.33,
+   108.53,
+   110.0,
+   110.73,
+   110.73,
+   110.36,
+   110.0
+  ],
+  "same_samples_as_cpu": false,
+  "max_median_diff": 0.7333145141601562,
+  "ramp_median": [
+   100.2,
+   100.9,
+   102.3,
+   103.1,
+   104.2,
+   104.9,
+   105.8,
+   106.1
+  ],
+  "seconds": 0.5
+ },
+ "D invalid input": {
+  "ok": true,
+  "message": [
+   "row 0: series is empty or has NaN or infinite values; impute them first"
+  ],
+  "seconds": 0.1
+ },
+ "E OnlineTransferLearner": {
+  "ok": true,
+  "accuracy": {
+   "cpu": 99.2,
+   "cuda": 99.2
+  },
+  "seconds": 8.4
+ },
+ "F OnlineAdapterLearner (LoRA + reservoir replay)": {
+  "ok": true,
+  "accuracy_5000": 82.0,
+  "first_loss": 1.0986123085021973,
+  "mean_loss_updates_21_40": 0.00046956149717516384,
+  "peak_gpu_mib_per_1000": [
+   306.7,
+   306.7,
+   306.7,
+   306.7,
+   306.7
+  ],
+  "updates": 157,
+  "update_ms_per_instance": 0.601001289820504,
+  "checkpoint_max_probability_diff": {
+   "cuda_to_cuda": 0.0,
+   "cuda_to_cpu": 4.76837158203125e-07,
+   "cpu_to_cuda": 0.0
+  },
+  "seconds": 23.9
+ },
+ "G DriftAwareFoundationLearner policies": {
+  "ok": true,
+  "continuous": {
+   "accuracy": 93.56666666666666,
+   "drifts": 2,
+   "updates": 94,
+   "skipped": 0,
+   "first_drift_at": 1536
+  },
+  "periodic": {
+   "accuracy": 60.633333333333326,
+   "drifts": 2,
+   "updates": 12,
+   "skipped": 82,
+   "first_drift_at": 1536
+  },
+  "drift_triggered": {
+   "accuracy": 80.2,
+   "drifts": 2,
+   "updates": 18,
+   "skipped": 76,
+   "first_drift_at": 1536
+  },
+  "hybrid": {
+   "accuracy": 81.96666666666667,
+   "drifts": 2,
+   "updates": 20,
+   "skipped": 74,
+   "first_drift_at": 1536
+  },
+  "seconds": 49.9
+ },
+ "H pickle": {
+  "ok": true,
+  "seconds": 0.1
+ },
+ "I latency": {
+  "ok": true,
+  "cpu_batch1_ms_per_window": 4.4419255000320845,
+  "cpu_batch64_ms_per_window": 2.482838875000226,
+  "cpu_batch512_ms_per_window": 2.476108638671981,
+  "cuda_batch1_ms_per_window": 3.2468860000562927,
+  "cuda_batch64_ms_per_window": 0.12785329687581282,
+  "cuda_batch512_ms_per_window": 0.1258573300777499,
+  "cpu_threads": 4,
+  "seconds": 15.2
+ },
+ "J accuracy on the four drifting streams": {
+  "ok": true,
+  "3. frozen encoder + online linear head": {
+   "cuda": {
+    "abrupt": {
+     "accuracy": 87.53333333333333,
+     "after_drift": 15.333333333333332,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.2127671443320955,
+     "update_ms_per_instance": 0.15332273300001967
+    },
+    "gradual": {
+     "accuracy": 90.93333333333334,
+     "after_drift": 71.33333333333334,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.217291672998575,
+     "update_ms_per_instance": 0.15372332133332142
+    },
+    "recurring": {
+     "accuracy": 72.39999999999999,
+     "after_drift": 4.500000000000001,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.2206172776685285,
+     "update_ms_per_instance": 0.15317392300024343
+    },
+    "incremental": {
+     "accuracy": 86.33333333333333,
+     "after_drift": 84.66666666666667,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.2289436753349037,
+     "update_ms_per_instance": 0.15277643166715885
+    }
+   },
+   "cpu": {
+    "abrupt": {
+     "accuracy": 87.53333333333333,
+     "after_drift": 15.333333333333332,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 4.515221341334761,
+     "update_ms_per_instance": 1.9766937146666048
+    },
+    "gradual": {
+     "accuracy": 90.93333333333334,
+     "after_drift": 71.33333333333334,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 4.541044343003402,
+     "update_ms_per_instance": 1.9508780416664802
+    },
+    "recurring": {
+     "accuracy": 72.39999999999999,
+     "after_drift": 4.500000000000001,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 4.529819188671202,
+     "update_ms_per_instance": 2.0319722936666644
+    },
+    "incremental": {
+     "accuracy": 86.33333333333333,
+     "after_drift": 84.66666666666667,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 4.474277502673431,
+     "update_ms_per_instance": 1.96888086700028
+    }
+   }
+  },
+  "4. online LoRA": {
+   "cuda": {
+    "abrupt": {
+     "accuracy": 87.6,
+     "after_drift": 10.333333333333334,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.931504996669522,
+     "update_ms_per_instance": 0.37320593000011587
+    },
+    "gradual": {
+     "accuracy": 92.76666666666667,
+     "after_drift": 80.66666666666666,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.952952133667926,
+     "update_ms_per_instance": 0.3743875036670185
+    },
+    "recurring": {
+     "accuracy": 73.83333333333333,
+     "after_drift": 7.166666666666667,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.947340485668974,
+     "update_ms_per_instance": 0.37466902699975435
+    },
+    "incremental": {
+     "accuracy": 87.9,
+     "after_drift": 87.0,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.9605278483328825,
+     "update_ms_per_instance": 0.3753546466665891
+    }
+   },
+   "cpu": {
+    "abrupt": {
+     "accuracy": 87.6,
+     "after_drift": 10.333333333333334,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.290615629999896,
+     "update_ms_per_instance": 5.532396003000259
+    },
+    "gradual": {
+     "accuracy": 92.76666666666667,
+     "after_drift": 80.66666666666666,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.140743604001273,
+     "update_ms_per_instance": 5.720554201666498
+    },
+    "recurring": {
+     "accuracy": 73.83333333333333,
+     "after_drift": 7.166666666666667,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.220826385989464,
+     "update_ms_per_instance": 5.598116908000217
+    },
+    "incremental": {
+     "accuracy": 87.9,
+     "after_drift": 87.0,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.2148201273312225,
+     "update_ms_per_instance": 5.615169119334648
+    }
+   }
+  },
+  "5. online LoRA + reservoir replay": {
+   "cuda": {
+    "abrupt": {
+     "accuracy": 80.23333333333333,
+     "after_drift": 12.666666666666668,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.8911610099969494,
+     "update_ms_per_instance": 0.5640955233333594
+    },
+    "gradual": {
+     "accuracy": 82.46666666666667,
+     "after_drift": 74.0,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.9555289366652837,
+     "update_ms_per_instance": 0.5641077616660368
+    },
+    "recurring": {
+     "accuracy": 78.26666666666667,
+     "after_drift": 27.833333333333332,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.9207097096663497,
+     "update_ms_per_instance": 0.5676704266669882
+    },
+    "incremental": {
+     "accuracy": 81.63333333333334,
+     "after_drift": 78.66666666666666,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 3.9377889619984976,
+     "update_ms_per_instance": 0.565201096333188
+    }
+   },
+   "cpu": {
+    "abrupt": {
+     "accuracy": 80.26666666666667,
+     "after_drift": 12.666666666666668,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.078781329668042,
+     "update_ms_per_instance": 11.623625450000494
+    },
+    "gradual": {
+     "accuracy": 82.43333333333334,
+     "after_drift": 74.0,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.0974039263333,
+     "update_ms_per_instance": 11.654694680333856
+    },
+    "recurring": {
+     "accuracy": 78.23333333333333,
+     "after_drift": 27.833333333333332,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.0693435473313,
+     "update_ms_per_instance": 11.66715494933351
+    },
+    "incremental": {
+     "accuracy": 81.63333333333334,
+     "after_drift": 78.66666666666666,
+     "updates": 94,
+     "drifts": null,
+     "predict_ms": 5.016011534667238,
+     "update_ms_per_instance": 11.491367219332309
+    }
+   }
+  },
+  "6a. drift-aware LoRA, continuous": {
+   "cuda": {
+    "abrupt": {
+     "accuracy": 93.56666666666666,
+     "after_drift": 53.666666666666664,
+     "updates": 94,
+     "drifts": 2,
+     "predict_ms": 3.911586745666227,
+     "update_ms_per_instance": 0.5589925660001427
+    },
+    "gradual": {
+     "accuracy": 93.76666666666667,
+     "after_drift": 86.66666666666667,
+     "updates": 94,
+     "drifts": 4,
+     "predict_ms": 3.9522542176653133,
+     "update_ms_per_instance": 0.5564606276666382
+    },
+    "recurring": {
+     "accuracy": 87.6,
+     "after_drift": 48.833333333333336,
+     "updates": 94,
+     "drifts": 4,
+     "predict_ms": 3.952450206003808,
+     "update_ms_per_instance": 0.5534308746667497
+    },
+    "incremental": {
+     "accuracy": 96.53333333333333,
+     "after_drift": 99.66666666666667,
+     "updates": 94,
+     "drifts": 4,
+     "predict_ms": 3.962244361667748,
+     "update_ms_per_instance": 0.5560803563331925
+    }
+   },
+   "cpu": {
+    "abrupt": {
+     "accuracy": 93.60000000000001,
+     "after_drift": 53.666666666666664,
+     "updates": 94,
+     "drifts": 2,
+     "predict_ms": 5.107800817998016,
+     "update_ms_per_instance": 11.292155678000503
+    },
+    "gradual": {
+     "accuracy": 93.76666666666667,
+     "after_drift": 86.66666666666667,
+     "updates": 94,
+     "drifts": 4,
+     "predict_ms": 5.174642447004771,
+     "update_ms_per_instance": 11.249674123666713
+    },
+    "recurring": {
+     "accuracy": 87.63333333333333,
+     "after_drift": 48.833333333333336,
+     "updates": 94,
+     "drifts": 4,
+     "predict_ms": 5.162912846002048,
+     "update_ms_per_instance": 11.246066508666445
+    },
+    "incremental": {
+     "accuracy": 96.53333333333333,
+     "after_drift": 99.66666666666667,
+     "updates": 94,
+     "drifts": 4,
+     "predict_ms": 5.067705285994786,
+     "update_ms_per_instance": 11.269460051334589
+    }
+   }
+  },
+  "seconds": 812.4
+ },
+ "environment": {
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "fugaxml": "0.2.0",
+  "chronos": "3.0.0"
+ }
+}

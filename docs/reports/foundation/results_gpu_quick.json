@@ -1,0 +1,155 @@
+{
+ "A load": {
+  "ok": true,
+  "n_parameters": 8394496,
+  "gpu": "NVIDIA GeForce RTX 2070",
+  "seconds": 2.7
+ },
+ "B embedding parity with CPU": {
+  "ok": true,
+  "max_abs_diff_len8": 4.284083843231201e-08,
+  "mean_abs_diff_len8": 7.3976917813745045e-09,
+  "mean_abs_value_len8": 0.022624715519538752,
+  "row_vs_batch_len8": 3.725290298461914e-08,
+  "max_abs_diff_len64": 5.587935447692871e-08,
+  "mean_abs_diff_len64": 7.905204792990616e-09,
+  "mean_abs_value_len64": 0.023599751849321934,
+  "row_vs_batch_len64": 3.795139491558075e-08,
+  "max_abs_diff_len512": 4.470348358154297e-08,
+  "mean_abs_diff_len512": 7.097235865671792e-09,
+  "mean_abs_value_len512": 0.02760666157507785,
+  "row_vs_batch_len512": 2.9802322387695312e-08,
+  "max_abs_diff_len600": 4.470348358154297e-08,
+  "mean_abs_diff_len600": 7.140074093081594e-09,
+  "mean_abs_value_len600": 0.02785552335580731,
+  "row_vs_batch_len600": 4.470348358154297e-08,
+  "seconds": 2.1
+ },
+ "C forecast": {
+  "ok": true,
+  "median_gpu": [
+   104.5,
+   106.33,
+   107.8,
+   109.26,
+   110.0,
+   110.0,
+   110.0,
+   109.63
+  ],
+  "median_cpu": [
+   104.13,
+   106.33,
+   108.53,
+   110.0,
+   110.73,
+   110.73,
+   110.36,
+   110.0
+  ],
+  "same_samples_as_cpu": false,
+  "max_median_diff": 0.7333145141601562,
+  "ramp_median": [
+   100.2,
+   100.9,
+   102.3,
+   103.1,
+   104.2,
+   104.9,
+   105.8,
+   106.1
+  ],
+  "seconds": 0.5
+ },
+ "D invalid input": {
+  "ok": true,
+  "message": [
+   "row 0: series is empty or has NaN or infinite values; impute them first"
+  ],
+  "seconds": 0.0
+ },
+ "E OnlineTransferLearner": {
+  "ok": true,
+  "accuracy": {
+   "cpu": 99.2,
+   "cuda:1": 99.2
+  },
+  "seconds": 8.3
+ },
+ "F OnlineAdapterLearner (LoRA + reservoir replay)": {
+  "ok": true,
+  "accuracy_5000": 82.0,
+  "first_loss": 1.0986123085021973,
+  "mean_loss_updates_21_40": 0.0004692909509685705,
+  "peak_gpu_mib_per_1000": [
+   306.7,
+   306.7,
+   306.7,
+   306.7,
+   306.7
+  ],
+  "updates": 157,
+  "update_ms_per_instance": 0.799764932934161,
+  "checkpoint_max_probability_diff": {
+   "cuda:1_to_cuda:1": 0.0,
+   "cuda:1_to_cpu": 2.980232238769531e-07,
+   "cpu_to_cuda:1": 0.0
+  },
+  "seconds": 24.4
+ },
+ "G DriftAwareFoundationLearner policies": {
+  "ok": true,
+  "continuous": {
+   "accuracy": 93.60000000000001,
+   "drifts": 2,
+   "updates": 94,
+   "skipped": 0,
+   "first_drift_at": 1536
+  },
+  "periodic": {
+   "accuracy": 60.633333333333326,
+   "drifts": 2,
+   "updates": 12,
+   "skipped": 82,
+   "first_drift_at": 1536
+  },
+  "drift_triggered": {
+   "accuracy": 80.2,
+   "drifts": 2,
+   "updates": 18,
+   "skipped": 76,
+   "first_drift_at": 1536
+  },
+  "hybrid": {
+   "accuracy": 82.0,
+   "drifts": 2,
+   "updates": 20,
+   "skipped": 74,
+   "first_drift_at": 1536
+  },
+  "seconds": 51.0
+ },
+ "H pickle": {
+  "ok": true,
+  "seconds": 0.1
+ },
+ "I latency": {
+  "ok": true,
+  "cpu_batch1_ms_per_window": 4.438674499851913,
+  "cpu_batch64_ms_per_window": 2.370907523436827,
+  "cpu_batch512_ms_per_window": 2.3568960468747235,
+  "cuda:1_batch1_ms_per_window": 3.3023539999703644,
+  "cuda:1_batch64_ms_per_window": 0.15066850781231267,
+  "cuda:1_batch512_ms_per_window": 0.13422941406249222,
+  "cpu_threads": 4,
+  "seconds": 15.4
+ },
+ "environment": {
+  "device": "cuda:1",
+  "gpu": "NVIDIA GeForce RTX 2070",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "fugaxml": "0.2.0",
+  "chronos": "3.0.0"
+ }
+}
