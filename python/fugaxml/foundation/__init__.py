@@ -33,7 +33,7 @@ from ..stream import Schema
 if not hasattr(_core, "FoundationModel"):
     raise ImportError("this build of fugaxml has no foundation models (built without the 'foundation' feature)")
 
-__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner"]
+__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner", "OnlineForecaster", "rolling_origin_evaluation"]
 
 
 def _download(url: str, path: str) -> None:
@@ -76,10 +76,38 @@ _ARCHITECTURES = {
 }
 
 
+def _impute(x: np.ndarray, missing: str, masks: bool) -> np.ndarray:
+    """What to give the model for a series (or `(variates, length)`) that may
+    have NaN, by the caller's choice: "error", "mask" (the model's own
+    handling of NaN, where it has one) or "ffill" (the last observed value,
+    which uses the past only; values before the first observed one are cut)."""
+    if missing not in ("error", "mask", "ffill"):
+        raise ValueError('missing must be "error", "mask" or "ffill"')
+    if missing == "error":
+        _check_finite(np.atleast_2d(x))
+        return x
+    if x.shape[-1] == 0 or np.isinf(x).any():
+        raise ValueError("series is empty or has infinite values")
+    gaps = np.isnan(x)
+    if not gaps.any():
+        return x
+    if gaps.all(axis=-1).any():
+        raise ValueError("a series with no observed value cannot be used")
+    if missing == "mask":
+        if not masks:
+            raise ValueError('this backend has no handling of missing values: pass missing="ffill" or use backend="torch"')
+        return x
+    rows = np.atleast_2d(x)
+    last = np.maximum.accumulate(np.where(~np.isnan(rows), np.arange(rows.shape[1]), -1), axis=1)  # index of the last observed value
+    start = int((last < 0).sum(axis=1).max())  # the first position where every row has one
+    filled = np.take_along_axis(rows, np.maximum(last, 0), axis=1)[:, start:]
+    return filled if x.ndim == 2 else filled[0]
+
+
 def _check_finite(x: np.ndarray) -> None:
     bad = np.flatnonzero(~np.isfinite(x).all(axis=-1).reshape(-1))
     if x.shape[-1] == 0 or len(bad):
-        raise ValueError(f"row {bad[0] if len(bad) else 0}: series is empty or has NaN or infinite values; impute them first")
+        raise ValueError(f"row {bad[0] if len(bad) else 0}: series is empty or has NaN or infinite values; impute them first (or see the `missing` option)")
 
 
 class _TorchChronos:
@@ -151,9 +179,11 @@ class _TorchChronos:
         hidden, embedding = self.module.encode(context=x)
         return hidden[:, -embedding.inputs_embeds.shape[1]:]  # the positions before these are not the series
 
-    def forecast_quantiles(self, context: np.ndarray, horizon: int, levels: list) -> np.ndarray:
-        """For the models that predict quantiles directly (all but Chronos-T5)."""
-        _check_finite(context)
+    def forecast_quantiles(self, context: np.ndarray, horizon: int, levels: list, past_covariates=None, future_covariates=None) -> np.ndarray:
+        """For the models that predict quantiles directly (all but Chronos-T5).
+        `context` is one series, or `(variates, length)` for Chronos-2 and
+        Chronos-3, which then return `(variates, levels, horizon)`. NaN are
+        missing values, masked by the model."""
         trained = self._pipe.quantiles
         if not 1 <= horizon <= self._info["prediction_length"] or any(not trained[0] <= q <= trained[-1] for q in levels):
             raise ValueError(
@@ -163,14 +193,18 @@ class _TorchChronos:
         series = self._torch.tensor(context, dtype=self._torch.float32)
         if self.kind == "chronos-bolt":
             quantiles = self._pipe.predict_quantiles(series, horizon, quantile_levels=levels)[0][0]
-        else:  # a list of series in, a list of (variates, horizon, levels) out
-            quantiles = self._pipe.predict_quantiles([series], horizon, quantile_levels=levels)[0][0][0]
+        else:  # a list of items in, a list of (variates, horizon, levels) out
+            item = series if past_covariates is None else {
+                "target": context, "past_covariates": past_covariates, **({"future_covariates": future_covariates} if future_covariates else {})}
+            quantiles = self._pipe.predict_quantiles([item], horizon, quantile_levels=levels)[0][0]
+            if context.ndim == 2:
+                return quantiles.permute(0, 2, 1).double().cpu().numpy()
+            quantiles = quantiles[0]
         return quantiles.T.double().cpu().numpy()
 
     def forecast(self, context: np.ndarray, horizon: int, n_samples: int, seed: int) -> np.ndarray:
         if self.kind != "chronos-t5":
             raise ValueError(f"{self.kind} predicts quantiles, not sample paths: use forecast_quantiles")
-        _check_finite(context)
         if horizon < 1 or n_samples < 1:
             raise ValueError("prediction_length and num_samples must be at least 1")
         self._torch.manual_seed(seed)  # sets PyTorch's global generator
@@ -296,37 +330,101 @@ class FoundationModel:
     def embedding_dim(self) -> int:
         return self.info["embedding_dim"]
 
-    def embed(self, x) -> np.ndarray:
+    def embed(self, x, missing: str = "error") -> np.ndarray:
         """Embedding of one input (1-D, returns `(embedding_dim,)`) or of each
-        row (2-D, returns `(rows, embedding_dim)`). Deterministic, and each
-        row is embedded on its own, so embedding a whole stream in one call
-        gives exactly what embedding it instance by instance gives."""
-        x = np.ascontiguousarray(x, dtype=np.float64)
-        if x.ndim == 1:
-            return self.native.embed(x[None, :])[0]
-        return self.native.embed(x)
+        row (2-D, or a list of series of different lengths; returns
+        `(rows, embedding_dim)`). Deterministic, and each row is embedded on
+        its own, so embedding a whole stream in one call gives exactly what
+        embedding it instance by instance gives.
 
-    def forecast(self, context, prediction_length: int, num_samples: int = 20, seed: int = 1) -> np.ndarray:
+        Rows of different lengths are never padded: rows of the same length
+        go through the model together, so no padding reaches the pooling.
+        NaN values raise unless `missing="ffill"`, which replaces each by the
+        last observed value before it and cuts what precedes the first
+        observed value (the row gets shorter); a row with no observed value
+        always raises. Masking inside the model is not offered for
+        embeddings: the pooled positions would include the masked ones."""
+        if missing not in ("error", "ffill"):
+            raise ValueError('missing must be "error" or "ffill" for embeddings')
+        if isinstance(x, np.ndarray) and x.dtype != object and missing == "error":
+            x = np.ascontiguousarray(x, dtype=np.float64)
+            if x.ndim == 1:
+                return self.native.embed(x[None, :])[0]
+            return self.native.embed(x)
+        single = np.ndim(x[0]) == 0
+        rows = [_impute(np.asarray(row, dtype=np.float64), missing, False) for row in ([x] if single else x)]
+        out = np.empty((len(rows), self.embedding_dim))
+        for length in sorted({len(row) for row in rows}):
+            index = [i for i, row in enumerate(rows) if len(row) == length]
+            out[index] = self.native.embed(np.stack([rows[i] for i in index]))
+        return out[0] if single else out
+
+    def forecast(self, context, prediction_length: int, num_samples: int = 20, seed: int = 1, missing: str = "error") -> np.ndarray:
         """Sample paths `(num_samples, prediction_length)` of what follows
-        `context` (past values, oldest first). Only `context` is read."""
+        `context` (past values, oldest first). Only `context` is read.
+        `missing`: see `forecast_quantiles`."""
         context = np.ascontiguousarray(context, dtype=np.float64)
+        if context.ndim == 1:
+            context = _impute(context, missing, self.info["backend"] == "torch")
         return self.native.forecast(context, prediction_length, num_samples, seed)
 
-    def forecast_quantiles(self, context, prediction_length: int, quantile_levels=(0.1, 0.5, 0.9), num_samples: int = 20, seed: int = 1) -> np.ndarray:
+    def forecast_quantiles(self, context, prediction_length: int, quantile_levels=(0.1, 0.5, 0.9), num_samples: int = 20, seed: int = 1,
+                           past_covariates=None, future_covariates=None, missing: str = "error") -> np.ndarray:
         """Quantiles `(len(quantile_levels), prediction_length)` of what
         follows `context`. Chronos-Bolt, Chronos-2 and Chronos-3 output them
         directly (levels within the range the model was trained on, 0.1 to 0.9
         for Bolt; `num_samples` and `seed` are not used); for Chronos-T5 they
-        are the quantiles of `forecast`'s sample paths."""
+        are the quantiles of `forecast`'s sample paths.
+
+        Several variables (Chronos-2 and Chronos-3 only): a 2-D `context` of
+        shape `(variates, length)` is one series with several variables,
+        forecast jointly; the result is `(variates, levels, prediction_length)`.
+        It is not a batch: to forecast independent series, call once per series.
+
+        Covariates (Chronos-2 and Chronos-3 only): `past_covariates` is a
+        dict name -> 1-D array with one value per time step of `context`;
+        `future_covariates` is a dict with the values of some of those same
+        names for the `prediction_length` steps to forecast (known in
+        advance, such as the calendar). Everything is aligned by position:
+        the last value of `context` and of each past covariate is the same
+        time step, and the first value of each future covariate is the step
+        after it. There are no timestamps.
+
+        `missing`: "error" (default) raises on NaN; "mask" lets the model
+        treat NaN as not observed (every architecture on the PyTorch backend);
+        "ffill" replaces a NaN by the last observed value and cuts the values
+        before the first observed one, on any backend. A context with no
+        observed value raises."""
         levels = [float(q) for q in quantile_levels]
         if not levels or any(not 0 <= q <= 1 for q in levels):
             raise ValueError("quantile_levels must be numbers between 0 and 1")
         if "forecasting" not in self.capabilities:
             raise ValueError(f"{self!r} has no forecasting")
+        context = np.ascontiguousarray(context, dtype=np.float64)
+        joint = self.info["architecture"] in ("chronos-2", "chronos-3") and self.info["backend"] == "torch"
+        if context.ndim not in (1, 2):
+            raise ValueError("context must be a series or (variates, length)")
+        if (context.ndim == 2 or past_covariates or future_covariates) and not joint:
+            raise ValueError(f"several variables and covariates need Chronos-2 or Chronos-3 on the PyTorch backend; this model is {self.info['architecture']}")
+        if future_covariates and not past_covariates:
+            raise ValueError("future_covariates needs past_covariates with the same names")
+        if past_covariates:
+            if missing == "ffill":
+                raise ValueError('missing="ffill" would cut the context but not its covariates: impute both first, or use "mask"')
+            past_covariates = {name: np.asarray(values) for name, values in past_covariates.items()}
+            future_covariates = {name: np.asarray(values) for name, values in (future_covariates or {}).items()}
+            wrong = [name for name, values in past_covariates.items() if values.shape != (context.shape[-1],)]
+            wrong += [name for name, values in future_covariates.items() if name not in past_covariates or values.shape != (prediction_length,)]
+            if wrong:
+                raise ValueError(
+                    f"covariates {sorted(set(wrong))}: a past covariate needs one value per step of the context ({context.shape[-1]}), "
+                    f"a future one prediction_length values ({prediction_length}) and a past covariate of the same name")
+        context = _impute(context, missing, self.info["backend"] == "torch")
         if self.info["architecture"] != "chronos-t5":
-            context = np.ascontiguousarray(context, dtype=np.float64)
+            if joint:
+                return self.native.forecast_quantiles(context, prediction_length, levels, past_covariates, future_covariates)
             return self.native.forecast_quantiles(context, prediction_length, levels)
-        return np.quantile(self.forecast(context, prediction_length, num_samples, seed), levels, axis=0)
+        return np.quantile(self.native.forecast(context, prediction_length, num_samples, seed), levels, axis=0)
 
     # Pickle stores where the model came from, not its weights.
     def __reduce__(self):
@@ -425,6 +523,10 @@ def __getattr__(name):
         from . import continual
 
         return getattr(continual, name)
+    if name in ("OnlineForecaster", "rolling_origin_evaluation"):
+        from . import forecasting
+
+        return getattr(forecasting, name)
     if name == "LoRA":
         from .adapters import LoRA
 
