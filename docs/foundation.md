@@ -14,6 +14,27 @@ candle otherwise. Both give the same embeddings (within 1e-4).
 This page describes what is implemented and tested. Planned work is listed
 under [Roadmap](#roadmap) and nowhere else.
 
+## What there is, and how far each part has been checked
+
+"Measured" means run with real pretrained models on data, with a report;
+"tested" means covered by the test suite on small test models.
+
+| Capability | Guide | Status |
+|---|---|---|
+| Embeddings and online transfer learning | this page | measured (CPU and GPU) |
+| Online adaptation: head, LoRA, replay, distillation | this page | measured |
+| Drift-aware adaptation, adapters per concept, label-free drift signals | this page | measured |
+| Tabular models in context (TabICL, TabPFN): classification | [tabular](foundation-tabular.md) | measured |
+| Tabular models in context: regression with a drift detector | [tabular](foundation-tabular.md) | measured with TabICLRegressor and TabPFNRegressor (v2 weights) |
+| Saving a learner and resuming it | [checkpoints](foundation-checkpoints.md) | tested: equal to an uninterrupted run, bit for bit on CPU |
+| Evaluation in blocks; delayed, unordered and missing labels | [evaluation protocols](evaluation-protocols.md) | tested |
+| Forecasting value by value; several variables, covariates, missing values | [forecasting](foundation-forecasting.md) | measured |
+| Online adaptation of the forecaster | [forecasting](foundation-forecasting.md) | measured; a gain in one case of six |
+| Multi-label classification | [multi-label](multi-label.md) | tested; not measured on a public dataset |
+| Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
+| Loaders for TimesFM and MOMENT; forecasts from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
+| Adaptive-rank LoRA, plasticity handling, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental: scripts and results only, not in the API |
+
 ## Quick start
 
 ```python
@@ -63,9 +84,15 @@ A complete program: `cargo run --release -p fugaxml-foundation --example transfe
   default) downloads from the Hugging Face Hub; without it only local
   directories load.
 
-Released wheels with foundation models have not been built yet: the first
-release that includes this code will be the first build for Windows, macOS
-and ARM.
+Version 0.3.0 has wheels for Linux (x86_64 and aarch64, glibc and musl),
+macOS (x86_64 and arm64) and Windows x64. What this page describes beyond
+0.3.0 is in the repository and not yet in a release; see
+[what a release checks](#what-a-release-checks).
+
+Optional packages, with the versions everything here was verified with:
+`chronos-forecasting` 3.0.0, `torch` 2.11 (GPU) and 2.15 (CPU),
+`transformers` 5.27, `tabicl` 2.2.1, `tabpfn` 10.3.0 with scikit-learn 1.9,
+`momentfm` 0.1.4.
 
 ## Architecture
 
@@ -106,9 +133,16 @@ python/fugaxml/foundation
 All are time-series models under Apache-2.0, load at a pinned revision, and
 are covered by the tests that run with `FUGAXML_NETWORK_TESTS=1`. Larger
 sizes (`base`, `large`) use the same code and load by id, but have not been
-tested, so they are not listed as supported. TimesFM, MOMENT, Moirai, TabPFN,
-TabICL and text encoders have no built-in loader; a PyTorch encoder of any
-library can be wrapped with `from_torch` (see "Any PyTorch model").
+tested, so they are not listed as supported. TimesFM 2.5 and MOMENT have
+ready loaders (`load_timesfm`, `load_moment`), verified on GPU; TabPFN and
+TabICL are used through `OnlineInContextLearner`; Moirai and text encoders
+have no loader. A PyTorch encoder of any library can be wrapped with
+`from_torch` (see "Any PyTorch model").
+
+`model.capabilities` lists what a loaded model can do: `"embedding"`,
+`"forecasting"`, `"adaptation"` (its encoder can be trained, PyTorch
+backend) and `"forecast_adaptation"` (its forecasts can be trained:
+Chronos-Bolt, Chronos-2 and Chronos-3).
 
 What differs between families is small. Chronos-T5 reads one token per value
 and samples its forecast. The other three read the series in patches of 16
@@ -225,13 +259,17 @@ model = FoundationModel.from_torch(net, encode, embedding_dim=512, name="my-mode
 `(rows, embedding_dim)` or `(rows, positions, embedding_dim)`.
 [Using your own pretrained model](foundation-custom-models.md) explains it
 step by step, with complete recipes for TimesFM, MOMENT and PatchTST, the
-common mistakes and what we measured with them.
+common mistakes and what we measured with them. The same page covers the
+ready loaders `load_timesfm` and `load_moment`, and the optional `forecast`
+function that gives a custom model forecasting.
 
 ## Tabular models
 
 TabPFN and TabICL are a different kind of model: they are not adapted, they
 read labelled rows as context. `OnlineInContextLearner` manages that context
-on a stream. See [Tabular foundation models on a stream](foundation-tabular.md).
+on a stream, for classification and regression, with an optional drift
+detector, block evaluation and checkpoints. See
+[Tabular foundation models on a stream](foundation-tabular.md).
 
 ## Online transfer learning
 
@@ -292,12 +330,20 @@ learner.save_adapter("adapter.pt")           # head and adapters only
   trainable parameter count.
 - **Labels that arrive late**: call `predict` when the instance arrives and
   `train` when its label does; `train` does not depend on a previous
-  `predict`.
-- **Checkpoints**: `save_adapter(path)` writes the head and the adapters;
-  `load_adapter(path)` reads them into a learner built with the same model,
-  schema and adapter settings.
-- Classification and regression (the target is standardised with running
-  statistics). Not thread-safe.
+  `predict`. `DelayedLabels` keeps track of the pending observations and
+  scores the original predictions
+  ([evaluation protocols](evaluation-protocols.md)).
+- **Batches**: `predict_batch(X)` and `predict_proba_batch(X)` predict many
+  windows in one call; `prequential_evaluation(..., batch_size=N)` uses them.
+- **Saving**: `save_adapter(path)` and `load_adapter(path)` handle the
+  trained weights only (head and adapters), for a learner built with the
+  same model, schema and adapter settings. `save_checkpoint(path)` and
+  `from_checkpoint(path)` save and restore everything, so that learning
+  continues as if it had not stopped
+  ([checkpoints](foundation-checkpoints.md)).
+- Classification, regression (the target is standardised with running
+  statistics) and [multi-label classification](multi-label.md). Not
+  thread-safe.
 - **One learner per loaded model.** The adapters are inserted into the model
   object, so a second learner on the same object is refused; call
   `from_pretrained` again for each learner.
@@ -327,6 +373,13 @@ learner = DriftAwareFoundationLearner(
 - `continuous` steps on every microbatch; `periodic` every `period`
   instances; `drift_triggered` during `warmup` and for `adaptation_window`
   instances after each detection; `hybrid` is periodic plus that window.
+- `observe(instance)` is `predict` for an instance whose label will come
+  later or never: a label-free signal is given to the detector at once.
+- "boost_learning_rate" multiplies the head's learning rate; the adapters
+  keep theirs. Boosting both made Chronos-3 unstable after a drift
+  ([report](reports/2026-12-10-foundation-chronos3.md)). On a stream whose
+  labels are renamed, adding "reset_head" to the actions was the best of
+  the options measured there for all four models.
 - A detection does only what `on_drift` lists. `learner.events` records each
   detection and its actions, and `telemetry` counts the steps the policy
   skipped, so a policy can be judged by what it cost and what it gained (see
@@ -430,35 +483,49 @@ For Chronos-T5 it returns the quantiles of the sample paths of `forecast`.
 The model reads only `past` (its last `context_length` values), so nothing
 after it can leak into the forecast.
 
+[Forecasting a series as it arrives](foundation-forecasting.md) covers the
+rest: `OnlineForecaster` (a forecast kept up to date value by value, frozen
+or adapted online), rolling-origin evaluation, several variables and
+covariates with Chronos-2 and Chronos-3, missing values
+(`missing="mask"` or `"ffill"`) and series of different lengths.
+
+## Choosing a configuration automatically
+
+`FoundationAutoML` is a learner that tries several configurations (encoder,
+head, adapter, replay, drift policy, tabular context) on the stream and
+keeps the one that predicts best, within budgets of time, memory and number
+of candidates. See [AutoML for foundation models](foundation-automl.md).
+
 ## Known limitations
 
-- Missing values (NaN) are rejected by both backends (Candle's T5 takes no
-  attention mask, and the two must behave alike). Impute first. In Rust the transfer wrappers skip such an instance and count
-  it in `skipped()`.
-- Chronos-Bolt, Chronos-2 and Chronos-3: torch backend only, one variable
-  per series, forecasts of at most `prediction_length` steps, and no sample
-  paths (`forecast` raises; use `forecast_quantiles`).
+- Everything that trains, and several variables, covariates and masks of
+  missing values, need the PyTorch backend. The Candle backend runs
+  Chronos-T5 inference only, rejects NaN unless `missing="ffill"`, forecasts
+  one series per forward pass on CPU, and is about 2 times slower than torch
+  on the machine we measured (see the [report](reports/2026-12-08-foundation.md)).
+  In Rust the transfer wrappers skip an instance with NaN and count it in
+  `skipped()`.
+- Chronos-Bolt, Chronos-2 and Chronos-3 give quantiles, not sample paths
+  (`forecast` raises; use `forecast_quantiles`), for at most
+  `prediction_length` steps.
+- The classification, regression and multi-label learners read one variable
+  per window. Several variables and covariates are for forecasts only.
+- Adapting the forecaster: LoRA in the encoder, one variable, not for
+  Chronos-T5 or custom models, and with no full checkpoint.
+- Multi-label learners were verified on the test model only.
 - The default head learning rate is set from the scale of the embeddings at
   the first step (see `OnlineAdapterLearner`). The adaptation report was
   measured with it fixed at 0.2; pass `head_learning_rate=0.2` to reproduce
   it exactly.
-- With candle: a forecast is at most `prediction_length` steps (64 for
-  Chronos-T5), one series per forward pass, CPU only, and about 2 times
-  slower than torch on the machine we measured (see the
-  [report](reports/2026-12-08-foundation.md)).
-- Training is for a classification or regression head on windows. The
-  forecaster is not trained, and multi-label targets are not supported.
-- The whole learner cannot be pickled; `save_adapter` stores the trained
-  weights, not the optimiser state or the replay buffer.
-- CI runs the tests of both backends on Linux and CPU only. The release
-  workflow, which builds the wheels, tests the Rust backend only.
+- Checkpoints hold pickled objects: load only files you trust. On GPU a
+  resumed run is not guaranteed to be bitwise equal to an uninterrupted one.
 - The embedding is the mean of the encoder output. Chronos divides a window
   by its mean absolute value, so the embedding describes the shape of the
   window and not its level.
 - Candle 0.11 scales T5 logits by `sqrt(d_model)` where T5 divides by it.
   `chronos.rs` undoes this; the reference tests fail if Candle changes it.
-- Multi-label classification, anomaly detection and delayed labels have no
-  dedicated support. An anomaly detector can be run on `encoder.embed(X)`.
+- Anomaly detection has no dedicated support. An anomaly detector can be
+  run on `encoder.embed(X)`.
 
 ## Tests
 
@@ -468,26 +535,64 @@ after it can leak into the forecast.
   from PyTorch, so they need no download. `tiny-chronos-bolt`, `tiny-chronos-2`
   and `tiny-chronos-3` are the same for the other families (Python tests,
   torch backend).
-- `pytest python/tests/test_foundation_continual.py` covers LoRA (gradient
-  check, frozen pretrained weights), replay buffers, microbatch semantics,
-  checkpoints and the drift policies. It needs `chronos-forecasting`, like
-  the PyTorch half of `test_foundation.py`; without it they are skipped.
+- With `chronos-forecasting` installed (without it they are skipped):
+  `test_foundation_continual.py` (LoRA, replay, microbatches, drift policies,
+  full checkpoints against an uninterrupted run, delayed labels),
+  `test_foundation_forecasting.py` (forecast adaptation and its causality,
+  rolling origins, several variables, covariates, missing values, lengths,
+  custom forecasts) and the foundation part of `test_multilabel.py`.
+- Without any optional package: `test_evaluation_protocols.py`,
+  `test_foundation_automl.py`, `test_foundation_tabular.py` (needs
+  scikit-learn) and the rest of `test_multilabel.py`.
 - `FUGAXML_NETWORK_TESTS=1` adds the tests of the eleven pretrained models
   (about 1.6 GB of downloads), including Candle against PyTorch for the three
-  Chronos-T5 sizes.
+  Chronos-T5 sizes, and the TimesFM and MOMENT loaders (0.9 GB more;
+  `FUGAXML_TEST_DEVICE=cuda` runs them on a GPU).
 - `tests/fixtures/make_reference.py` regenerates the reference values.
+
+### What a release checks
+
+The publishing workflow (`.github/workflows/wheels.yml`) does not publish
+unless:
+
+1. The whole Python test suite passes with PyTorch (CPU) and
+   `chronos-forecasting` installed. It runs with
+   `FUGAXML_REQUIRE_FOUNDATION=1`, which makes the run fail if those
+   packages are missing instead of skipping the foundation tests.
+2. Every wheel that the workflow can execute installs on a clean machine of
+   its platform and passes `python/tests/smoke_wheel.py` (a model on a
+   stream, the evaluation loop, the array API, saving and loading, and the
+   built-in foundation backend on the test model).
+
+| Platform | Built | Installed and run before publishing |
+|---|---|---|
+| Linux x86_64, glibc (manylinux 2_17) | yes | yes |
+| Linux x86_64, musl (musllinux 1_2) | yes | yes, in an Alpine container |
+| Linux aarch64, glibc | yes | yes, on an ARM runner |
+| Linux aarch64, musl | yes | no |
+| macOS arm64 | yes | yes |
+| macOS x86_64 | yes | no |
+| Windows x64 | yes | yes |
+
+The PyTorch tests run on Linux x86_64 and CPU. CUDA is not part of any
+workflow: the GPU measurements in the reports were run by hand. The
+workflow can be run without publishing from the Actions tab
+("Run workflow"): the publishing jobs only run for a version tag. These
+checks were added after 0.3.0 and **have not yet run on GitHub**; the test
+guard and the smoke script were run locally (Linux x86_64) only.
 
 ## Roadmap
 
 Not implemented. In the order we would do it:
 
-1. Adapting the forecaster itself (self-supervised, on the series) instead of
-   a classification or regression head.
-2. Series of several variables and covariates, which Chronos-2 and Chronos-3
-   accept.
-3. Built-in loaders for more families (TimesFM, MOMENT, a text encoder);
-   today they go through `from_torch`.
-4. AutoML over encoders, heads and adapter settings; adaptive-rank LoRA;
-   plasticity management beyond the telemetry above.
-5. Learning without Forgetting with a frozen copy of the model, and a drift
-   signal from calibration.
+1. Classical multi-label learners (binary relevance and classifier chains
+   over the Rust models), a reader for multi-label files, and a measurement
+   of the foundation learners on a public multi-label dataset.
+2. Forecast adaptation with several variables and covariates, and a full
+   checkpoint for `OnlineForecaster` and `FoundationAutoML`.
+3. Masks of missing values in embeddings (pooling over observed positions
+   only), per architecture.
+4. Loaders for more families (Moirai if its licence allows, a text
+   encoder), and forecast adaptation for TimesFM.
+5. Timestamps and irregular sampling in forecasts and in delayed labels.
+6. Follow-ups of the research report, where its results justify them.

@@ -1062,3 +1062,100 @@ test-then-train embed each instance once.
 In Python the composition is done in Python (`OnlineTransferLearner`), which
 lets any existing classifier or regressor be the head without new bindings.
 
+
+### 11.6 PyTorch is the backend of everything that trains
+
+Adaptation, forecasting adaptation, several variables, covariates, masks of
+missing values and the loaders for other libraries are PyTorch only. The
+Candle backend stays as it was (Chronos-T5 inference without Python) and
+gets no new capability: each of these features exists upstream in PyTorch,
+and reimplementing them natively would double the code to keep in step with
+the official models for no user who needs it today.
+
+### 11.7 Full checkpoints
+
+`save_checkpoint` / `from_checkpoint` are separate from `save_adapter` /
+`load_adapter` because they answer different questions: "deploy these
+weights" and "continue as if nothing happened". Decisions:
+
+- `from_checkpoint` is a constructor, not a method on an existing learner:
+  the checkpoint holds the settings, so the learner is rebuilt from the file
+  and cannot be created with settings that contradict its state.
+- The pretrained weights are not stored, only the model's id, revision,
+  architecture and embedding size, which are compared on load. A model
+  made with `from_torch` must be rebuilt by its owner and passed in; the
+  models of the loaders record how to rebuild themselves.
+- The file is a `torch.save` of a dict with a `format` number. It contains
+  pickled objects (detector, buffer), so the documentation says to load only
+  trusted files. A safer container was not worth a second serialisation of
+  every detector and buffer.
+- PyTorch's global random state is saved because LoRA dropout draws from it.
+- Acceptance: a run saved, loaded and continued equals an uninterrupted run
+  bit for bit on CPU, tested with every feature switched on at once, at a
+  step boundary and in the middle of a microbatch.
+
+### 11.8 Evaluation protocols
+
+`batch_size` of `prequential_evaluation` was accepted and ignored. It now
+selects the protocol, and the result names it (`results.protocol`), because
+a block score and a per-instance score are different quantities. A block is
+predicted in full (through `predict_batch` when the learner has it) before
+any of its labels is learned. The Rust fast path stays for `batch_size=1`.
+
+Delayed labels are a separate object (`DelayedLabels`) instead of options
+of the evaluator: with late labels there is no single loop to run, the
+caller decides when predictions and labels happen. Observations are keyed
+by the caller, never by their values, so identical rows cannot be confused.
+The original prediction is what is scored and what a drift detector is
+given (`train(instance, prediction=...)`); expired and unknown labels are
+counted and ignored, never learned.
+
+### 11.9 Chronos-3 instability after a drift
+
+Reproduced before changing anything (`bench_chronos3.py`). Cause: after a
+change of labels the head is confidently wrong on embeddings of large norm
+(loss near 19), the gradient it sends into the adapters is about 40 times
+larger than the head's own, and the drift action multiplied the adapters'
+rate by 5 during exactly that period. Fix: the boost applies to the head's
+rate only. The expected results of existing tests were not changed. The
+report has the variants that were tried and rejected (separate clipping,
+freezing the adapters in the window, a lower adapter rate).
+
+### 11.10 Multi-label is its own contract
+
+A `MultiLabelSchema` answers False to both `is_classification()` and
+`is_regression()` and raises on `get_num_classes()`, so that a learner
+written for one class per instance fails loudly instead of training on a
+misread target. Metrics are percentages like the classification ones. A
+label without positives has no F1 and is left out of the macro average
+(NaN when nothing is defined) instead of being counted as 0 or 100, both of
+which would be invented numbers.
+
+### 11.11 Forecast adaptation and what was measured
+
+`OnlineForecaster` trains LoRA on each family's own quantile loss, on pairs
+cut from already observed values. It is off by default and its default rate
+is 1e-5, because the measurements show a gain in one case of six and a loss
+at 1e-4 in others. Several variables and covariates are exposed on
+`forecast_quantiles` with positional alignment and no timestamps: the
+Chronos API has none either, and inventing a timestamp layer would be new
+semantics to maintain.
+
+### 11.12 AutoML for foundation models
+
+A new learner (`FoundationAutoML`) instead of the existing
+`fugaxml.automl` selectors, which keep every candidate in memory at once:
+with foundation models the memory of the candidates is the constraint. Two
+candidates at most are loaded (incumbent and challenger), compared on the
+same instances by predictions made before the labels, and all the time
+spent on challengers is counted against the budget. One pass over the
+candidates is the default; `cycles=None` keeps trying the losers again,
+because a choice made before a drift is not informed about what follows it.
+
+### 11.13 Loaders for other libraries
+
+`load_timesfm` and `load_moment` are thin functions over `from_torch` in one
+module, so the architecture-specific code (padding, masks, which output is
+the embedding) is not spread over the learners. `from_torch` gained an
+optional `forecast` function with a fixed contract; capabilities are listed
+explicitly in `model.capabilities` instead of being inferred from the class.
