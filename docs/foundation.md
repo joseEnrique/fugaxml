@@ -30,9 +30,10 @@ under [Roadmap](#roadmap) and nowhere else.
 | Evaluation in blocks; delayed, unordered and missing labels; delays measured in time | [evaluation protocols](evaluation-protocols.md) | tested |
 | Forecasting value by value; several variables, covariates, missing values | [forecasting](foundation-forecasting.md) | measured |
 | Online adaptation of the forecaster, alone or with covariates and several variables | [forecasting](foundation-forecasting.md) | measured; it pays where the series changes or a covariate carries the answer, not on ETTh1 |
-| Irregular observations on a grid (`frequency`, timestamps) | [forecasting](foundation-forecasting.md#timestamps-and-irregular-sampling) | tested; accuracy not measured |
+| Irregular observations on a grid (`frequency`, timestamps) | [forecasting](foundation-forecasting.md#timestamps-and-irregular-sampling) | measured on ETTh1 observed at random times, frozen models |
 | Embeddings of series with gaps (`missing="mask"` or `"ffill"`) | [forecasting](foundation-forecasting.md#series-of-different-lengths-and-gaps-in-embeddings) | measured on two datasets, four families |
-| Multi-label classification: binary relevance, classifier chains, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
+| Multi-label classification: binary relevance, classifier chains and their ensembles, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
+| Several variables per window in the learners (`variates`, `joint`) | [this page](#several-variables-per-window) | measured on PTB-XL and two UEA datasets |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
 | Loaders for TimesFM, MOMENT and a text encoder; forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
 | Shrinking the head at a drift (`"shrink_head"`) | this page | measured on four families and three real datasets with renamed labels; off by default |
@@ -470,6 +471,71 @@ for streams where they may:
 A replay buffer of your own needs `add(x, y)`, `sample(n)`, `clear()` and
 `__len__`.
 
+## Several variables per window
+
+A window can hold several variables (the leads of an ECG, the axes of an
+accelerometer): the values of the first, then those of the second, and so
+on, all of the same length. `variates=n` tells the learner:
+
+```python
+import numpy as np
+
+from fugaxml.classifier import HoeffdingTree
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner, OnlineTransferLearner
+from fugaxml.stream import NumpyStream
+
+# 600 windows of two sensors, 48 values each. The class is whether the two move together.
+rng = np.random.default_rng(0)
+t = np.arange(48)
+first = np.sin(t / 4 + rng.uniform(0, 6, (600, 1))) + rng.normal(0, 0.1, (600, 48))
+y = rng.integers(0, 2, 600)
+second = np.where(y[:, None] == 1, first, -first) + rng.normal(0, 0.1, (600, 48))
+X = np.hstack([first, second])                      # an instance: the 48 values of one sensor, then those of the other
+schema = NumpyStream(X, y).get_schema()
+
+
+def load(model_id="autogluon/chronos-2-small"):
+    return FoundationModel.from_pretrained(model_id, backend="torch")
+
+
+print(load().embed(X[:3], variates=2).shape)        # two embeddings side by side per window
+for name, learner in {
+    "frozen, each sensor on its own": OnlineTransferLearner(schema, load(), HoeffdingTree, variates=2),
+    "frozen, encoded jointly": OnlineTransferLearner(schema, load(), HoeffdingTree, variates=2, joint=True),
+    "LoRA, encoded jointly": OnlineAdapterLearner(schema, load(), adapter=LoRA(rank=4), variates=2, joint=True),
+}.items():
+    print(f"{name:32s} {prequential_evaluation(NumpyStream(X, y), learner).cumulative.accuracy():.1f}")
+```
+
+```text
+(3, 1024)
+frozen, each sensor on its own   61.3
+frozen, encoded jointly          99.0
+LoRA, encoded jointly            91.5
+```
+
+- Each variable goes through the encoder and the learner reads their
+  embeddings side by side (`n * embedding_dim` numbers). This works with
+  every model.
+- `joint=True` (Chronos-2 and Chronos-3) lets the variables attend to each
+  other inside the encoder, as when those models forecast several
+  variables. In the example the class is how the two sensors relate, which
+  no sensor shows alone, so only the joint encoding finds it.
+- `model.embed(x, variates=n, joint=...)`, `OnlineTransferLearner`,
+  `OnlineAdapterLearner` and `DriftAwareFoundationLearner` take the two
+  options; classification, regression and multi-label alike. Checkpoints
+  keep them.
+- Memory and time grow with `n`: every variable is a series through the
+  encoder. If a step does not fit, lower `update_every`.
+
+Measured on PTB-XL (macro-F1 with LoRA, one lead / three / twelve):
+Chronos-Bolt tiny 36.7 / 37.6 / 40.7, Chronos-2 small 37.3 / 41.2 / 51.2,
+Chronos-3 tiny 42.2 / 45.6 / 48.6; and on two UEA datasets accuracy rose by
+18 to 23 points from the first variable to all. Joint encoding added 0.1
+to 1.8 points in 13 comparisons of 15. See the
+[report](reports/2026-12-11-foundation-variates.md).
+
 ## Forecasting
 
 ```python
@@ -520,8 +586,9 @@ of candidates. See [AutoML for foundation models](foundation-automl.md).
 - Chronos-Bolt, Chronos-2 and Chronos-3 give quantiles, not sample paths
   (`forecast` raises; use `forecast_quantiles`), for at most
   `prediction_length` steps.
-- The classification, regression and multi-label learners read one variable
-  per window. Several variables and covariates are for forecasts only.
+- Several variables in a window must have the same length. With
+  `joint=True` the adapters still go into the layers that read one series
+  only. Covariates are for forecasts only.
 - Adapting the forecaster: LoRA in the encoder, not for Chronos-T5.
   Several variables and covariates need Chronos-2 or Chronos-3; a custom
   model brings its own loss and takes one variable.
@@ -604,14 +671,16 @@ guard and the smoke script were run locally (Linux x86_64) only.
 
 Not implemented. In the order we would do it:
 
-1. Several variables per window in the classification, regression and
-   multi-label learners (today they are for forecasts only).
-2. Accuracy of forecasts on irregularly sampled series, measured on a
-   public dataset, and a rolling-origin evaluation that takes timestamps.
-3. Text: other encoders, texts longer than the token limit, and a
+1. Text: other encoders, texts longer than the token limit, and a
    multi-label text measurement.
-4. Forecast adaptation with covariates for models that bring their own
-   loss (today one variable).
-5. Multi-label methods beyond one learner per label (ensembles of chains,
-   thresholds learned online).
-6. Follow-ups of the research report, where its results justify them.
+2. Variables of different lengths or sampling in one window, and adapters
+   in the layers that mix the variables.
+3. Irregular sampling on a dataset that is irregular at its source, and
+   adaptation of the forecaster on such observations.
+4. Multi-label: thresholds learned online, for the learners and for the
+   vote of an ensemble of chains.
+5. Follow-ups of the research report, where its results justify them.
+
+Considered and left out: covariates when adapting a model that brings its
+own loss. No supported model of that kind takes covariates (TimesFM's loss
+reads one series).

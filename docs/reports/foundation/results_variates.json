@@ -1,0 +1,742 @@
+{
+ "device": "cuda:0 (RTX 4060) for Chronos-2, cuda:1 (RTX 2070) for Chronos-Bolt and Chronos-3",
+ "torch": "2.11.0+cu128",
+ "LSST shape": [
+  4925,
+  6,
+  36,
+  14
+ ],
+ "WalkingSittingStanding shape": [
+  10299,
+  3,
+  206,
+  6
+ ],
+ "ptbxl | lead II | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "macro_f1": 36.02879541149994,
+  "micro_f1": 54.80503530856617,
+  "hamming_loss": 19.62666666666646,
+  "exact_match": 45.53333333333333,
+  "macro_f1_last_1000": 40.10533042509547,
+  "seconds": 14.216306062997319
+ },
+ "ptbxl | lead II | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "macro_f1": 35.06037225494765,
+  "micro_f1": 54.37731196054254,
+  "hamming_loss": 19.73333333333314,
+  "exact_match": 45.56666666666667,
+  "macro_f1_last_1000": 38.79372875581696,
+  "seconds": 13.46858597001119
+ },
+ "ptbxl | lead II | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 37.648734941838896,
+  "micro_f1": 55.653495440729486,
+  "hamming_loss": 19.453333333333138,
+  "exact_match": 46.03333333333333,
+  "macro_f1_last_1000": 42.77265486477624,
+  "seconds": 16.763966940008686
+ },
+ "ptbxl | lead II | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 35.82416470089106,
+  "micro_f1": 54.88086087624904,
+  "hamming_loss": 19.56666666666647,
+  "exact_match": 45.6,
+  "macro_f1_last_1000": 41.85237333268634,
+  "seconds": 16.806895385991083
+ },
+ "ptbxl | lead II | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "macro_f1": 35.14095832939648,
+  "micro_f1": 54.2457231726283,
+  "hamming_loss": 19.61333333333313,
+  "exact_match": 44.8,
+  "macro_f1_last_1000": 38.74045558518951,
+  "seconds": 36.571812833994045
+ },
+ "ptbxl | lead II | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "macro_f1": 35.50527335053953,
+  "micro_f1": 54.44944867215406,
+  "hamming_loss": 19.553333333333118,
+  "exact_match": 45.166666666666664,
+  "macro_f1_last_1000": 39.86399802471388,
+  "seconds": 36.62125452100008
+ },
+ "ptbxl | lead II | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 42.0862751036078,
+  "micro_f1": 57.39680626694788,
+  "hamming_loss": 18.853333333333076,
+  "exact_match": 46.0,
+  "macro_f1_last_1000": 46.57341400847257,
+  "seconds": 41.379924132997985
+ },
+ "ptbxl | lead II | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 42.384199799474786,
+  "micro_f1": 57.85746572246497,
+  "hamming_loss": 18.646666666666405,
+  "exact_match": 46.3,
+  "macro_f1_last_1000": 45.269314689652056,
+  "seconds": 41.35401560000901
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "macro_f1": 36.03491452169982,
+  "micro_f1": 55.58846453624318,
+  "hamming_loss": 18.993333333333073,
+  "exact_match": 46.13333333333333,
+  "macro_f1_last_1000": 42.10470574304791,
+  "seconds": 14.712298534999718
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "macro_f1": 35.08507928995382,
+  "micro_f1": 54.79195885928004,
+  "hamming_loss": 19.339999999999748,
+  "exact_match": 45.56666666666667,
+  "macro_f1_last_1000": 41.621897428054524,
+  "seconds": 14.483460301999003
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 37.38870026189177,
+  "micro_f1": 56.466973886328724,
+  "hamming_loss": 18.893333333333086,
+  "exact_match": 47.0,
+  "macro_f1_last_1000": 45.108406862937485,
+  "seconds": 19.012212971996632
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 37.83768256928462,
+  "micro_f1": 56.803821852365544,
+  "hamming_loss": 18.6866666666664,
+  "exact_match": 47.13333333333333,
+  "macro_f1_last_1000": 46.557424031591445,
+  "seconds": 18.9423731299903
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "macro_f1": 37.70299241495314,
+  "micro_f1": 56.978193146417446,
+  "hamming_loss": 18.413333333333092,
+  "exact_match": 46.96666666666667,
+  "macro_f1_last_1000": 45.3928060676127,
+  "seconds": 39.94781107601011
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "macro_f1": 36.76647358954756,
+  "micro_f1": 56.60377358490566,
+  "hamming_loss": 18.553333333333075,
+  "exact_match": 46.9,
+  "macro_f1_last_1000": 43.98599009198229,
+  "seconds": 40.05876145498769
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 44.52481413369717,
+  "micro_f1": 60.42413381123058,
+  "hamming_loss": 17.666666666666345,
+  "exact_match": 48.166666666666664,
+  "macro_f1_last_1000": 51.036823911568625,
+  "seconds": 51.388107487000525
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 46.75291011951548,
+  "micro_f1": 62.08314969883943,
+  "hamming_loss": 17.206666666666308,
+  "exact_match": 50.266666666666666,
+  "macro_f1_last_1000": 53.09736437214944,
+  "seconds": 51.561375206001685
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | joint | linear head | 1": {
+  "macro_f1": 38.498142322052715,
+  "micro_f1": 57.69171185127808,
+  "hamming_loss": 18.2066666666664,
+  "exact_match": 47.8,
+  "macro_f1_last_1000": 46.38513049228023,
+  "seconds": 57.61126413899183
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | joint | linear head | 2": {
+  "macro_f1": 37.14516890171754,
+  "micro_f1": 56.562838989617234,
+  "hamming_loss": 18.686666666666394,
+  "exact_match": 47.233333333333334,
+  "macro_f1_last_1000": 44.28280470353737,
+  "seconds": 59.023375717995805
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | joint | LoRA rank 8 | 1": {
+  "macro_f1": 44.9896665985565,
+  "micro_f1": 60.206062416007164,
+  "hamming_loss": 17.766666666666325,
+  "exact_match": 47.9,
+  "macro_f1_last_1000": 52.393702485902374,
+  "seconds": 76.20704203900823
+ },
+ "ptbxl | leads I, II and V2 | amazon/chronos-3-tiny | joint | LoRA rank 8 | 2": {
+  "macro_f1": 46.06486555033518,
+  "micro_f1": 61.712772218952324,
+  "hamming_loss": 17.3466666666663,
+  "exact_match": 50.13333333333333,
+  "macro_f1_last_1000": 52.39043851852131,
+  "seconds": 75.84909974799666
+ },
+ "ptbxl | all 12 leads | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "macro_f1": 38.53586744183952,
+  "micro_f1": 57.125077784691975,
+  "hamming_loss": 18.37333333333304,
+  "exact_match": 47.03333333333333,
+  "macro_f1_last_1000": 45.927710452940865,
+  "seconds": 20.2489912059973
+ },
+ "ptbxl | all 12 leads | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "macro_f1": 38.1651240272286,
+  "micro_f1": 56.89413959272501,
+  "hamming_loss": 18.486666666666405,
+  "exact_match": 46.8,
+  "macro_f1_last_1000": 45.93260953663339,
+  "seconds": 20.25135765199957
+ },
+ "ptbxl | all 12 leads | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 41.11647755130208,
+  "micro_f1": 58.99324739103745,
+  "hamming_loss": 17.813333333333034,
+  "exact_match": 48.766666666666666,
+  "macro_f1_last_1000": 50.44499268077068,
+  "seconds": 32.25646557599248
+ },
+ "ptbxl | all 12 leads | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 40.20377191064511,
+  "micro_f1": 58.65767698437021,
+  "hamming_loss": 17.986666666666384,
+  "exact_match": 48.96666666666667,
+  "macro_f1_last_1000": 48.97060366481115,
+  "seconds": 32.284975855000084
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "macro_f1": 39.40828734112095,
+  "micro_f1": 58.28943290982337,
+  "hamming_loss": 17.946666666666392,
+  "exact_match": 48.53333333333333,
+  "macro_f1_last_1000": 48.40916220942317,
+  "seconds": 59.34787796800083
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "macro_f1": 39.0838922757502,
+  "micro_f1": 58.24074074074074,
+  "hamming_loss": 18.039999999999726,
+  "exact_match": 48.56666666666667,
+  "macro_f1_last_1000": 47.16625111457425,
+  "seconds": 57.612798900998314
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 47.67453738539805,
+  "micro_f1": 62.199261992619924,
+  "hamming_loss": 17.073333333332965,
+  "exact_match": 50.06666666666667,
+  "macro_f1_last_1000": 55.91334379334806,
+  "seconds": 95.55636673599656
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 49.50656824210889,
+  "micro_f1": 63.76685515441496,
+  "hamming_loss": 16.65999999999965,
+  "exact_match": 51.666666666666664,
+  "macro_f1_last_1000": 56.73638894016828,
+  "seconds": 96.46568999100418
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | joint | linear head | 1": {
+  "macro_f1": 38.81359113395157,
+  "micro_f1": 57.65035836709255,
+  "hamming_loss": 18.119999999999713,
+  "exact_match": 47.833333333333336,
+  "macro_f1_last_1000": 48.35343110501451,
+  "seconds": 95.88563132799754
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | joint | linear head | 2": {
+  "macro_f1": 37.24238739386428,
+  "micro_f1": 57.027488740487655,
+  "hamming_loss": 18.4466666666664,
+  "exact_match": 47.766666666666666,
+  "macro_f1_last_1000": 45.1180015467158,
+  "seconds": 96.27816548199917
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | joint | LoRA rank 8 | 1": {
+  "out_of_memory": 1.0
+ },
+ "ptbxl | all 12 leads | amazon/chronos-3-tiny | joint | LoRA rank 8 | 2": {
+  "out_of_memory": 1.0
+ },
+ "LSST | first variable | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "accuracy": 34.47715736040609,
+  "last_1000": 35.5,
+  "seconds": 19.8623798690096
+ },
+ "LSST | first variable | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 34.598984771573605,
+  "last_1000": 35.699999999999996,
+  "seconds": 24.379995785973733
+ },
+ "LSST | first variable | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "accuracy": 38.192893401015226,
+  "last_1000": 40.1,
+  "seconds": 53.541720392007846
+ },
+ "LSST | first variable | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 39.85786802030457,
+  "last_1000": 43.1,
+  "seconds": 59.46136296601617
+ },
+ "LSST | all variables | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "accuracy": 56.548223350253814,
+  "last_1000": 61.0,
+  "seconds": 20.77631842100527
+ },
+ "LSST | all variables | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 56.9746192893401,
+  "last_1000": 62.9,
+  "seconds": 25.605353277001996
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "accuracy": 60.994923857868024,
+  "last_1000": 65.2,
+  "seconds": 55.95674845200847
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 62.35532994923858,
+  "last_1000": 66.7,
+  "seconds": 63.163483176002046
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | joint | linear head | 1": {
+  "accuracy": 60.994923857868024,
+  "last_1000": 64.9,
+  "seconds": 81.30850104801357
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | joint | LoRA rank 8 | 1": {
+  "accuracy": 63.71573604060914,
+  "last_1000": 67.60000000000001,
+  "seconds": 92.74004135900759
+ },
+ "LSST | first variable | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "accuracy": 32.52791878172589,
+  "last_1000": 30.7,
+  "seconds": 19.568611099006375
+ },
+ "LSST | first variable | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 33.86802030456853,
+  "last_1000": 32.1,
+  "seconds": 23.868509674008237
+ },
+ "LSST | first variable | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "accuracy": 37.27918781725889,
+  "last_1000": 37.4,
+  "seconds": 52.76618666999275
+ },
+ "LSST | first variable | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 39.91878172588832,
+  "last_1000": 39.4,
+  "seconds": 57.615939755982254
+ },
+ "LSST | all variables | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "accuracy": 55.30964467005076,
+  "last_1000": 57.9,
+  "seconds": 20.18618872098159
+ },
+ "LSST | all variables | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 56.223350253807105,
+  "last_1000": 59.0,
+  "seconds": 24.83664639099152
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "accuracy": 59.329949238578685,
+  "last_1000": 64.0,
+  "seconds": 55.85229339302168
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 61.766497461928935,
+  "last_1000": 65.7,
+  "seconds": 63.179512528993655
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | joint | linear head | 2": {
+  "accuracy": 59.69543147208122,
+  "last_1000": 63.5,
+  "seconds": 81.4621171230101
+ },
+ "LSST | all variables | amazon/chronos-3-tiny | joint | LoRA rank 8 | 2": {
+  "accuracy": 62.964467005076145,
+  "last_1000": 68.89999999999999,
+  "seconds": 91.13071679198765
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "accuracy": 66.62,
+  "last_1000": 71.5,
+  "seconds": 20.00711217999924
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 66.92,
+  "last_1000": 74.5,
+  "seconds": 24.473753378988476
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "accuracy": 73.2,
+  "last_1000": 77.10000000000001,
+  "seconds": 55.369498075015144
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 75.28,
+  "last_1000": 80.9,
+  "seconds": 61.69347491598455
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-bolt-tiny | each on its own | linear head | 1": {
+  "accuracy": 84.82,
+  "last_1000": 90.60000000000001,
+  "seconds": 20.495105887006503
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 86.16,
+  "last_1000": 92.0,
+  "seconds": 25.86495108102099
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | each on its own | linear head | 1": {
+  "accuracy": 87.03999999999999,
+  "last_1000": 91.7,
+  "seconds": 57.42506190499989
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 89.34,
+  "last_1000": 92.60000000000001,
+  "seconds": 65.31109044500045
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | joint | linear head | 1": {
+  "accuracy": 87.83999999999999,
+  "last_1000": 93.0,
+  "seconds": 83.18365299099241
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | joint | LoRA rank 8 | 1": {
+  "accuracy": 90.32,
+  "last_1000": 93.10000000000001,
+  "seconds": 93.39549507398624
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "accuracy": 64.96,
+  "last_1000": 70.89999999999999,
+  "seconds": 20.158318907982903
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 66.34,
+  "last_1000": 71.6,
+  "seconds": 24.439982315001544
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "accuracy": 71.17999999999999,
+  "last_1000": 77.60000000000001,
+  "seconds": 54.640901706996374
+ },
+ "WalkingSittingStanding | first variable | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 74.42,
+  "last_1000": 81.2,
+  "seconds": 60.48182101701968
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-bolt-tiny | each on its own | linear head | 2": {
+  "accuracy": 84.22,
+  "last_1000": 88.6,
+  "seconds": 20.676828975003446
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-bolt-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 85.86,
+  "last_1000": 90.4,
+  "seconds": 25.896449664985994
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | each on its own | linear head | 2": {
+  "accuracy": 85.78,
+  "last_1000": 90.7,
+  "seconds": 56.74047542901826
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 87.46000000000001,
+  "last_1000": 93.0,
+  "seconds": 64.5589980870136
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | joint | linear head | 2": {
+  "accuracy": 87.14,
+  "last_1000": 92.10000000000001,
+  "seconds": 82.23233605298446
+ },
+ "WalkingSittingStanding | all variables | amazon/chronos-3-tiny | joint | LoRA rank 8 | 2": {
+  "accuracy": 89.78,
+  "last_1000": 93.8,
+  "seconds": 92.34858430500026
+ },
+ "ptbxl | lead II | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "macro_f1": 32.2494567853759,
+  "micro_f1": 52.28656157327923,
+  "hamming_loss": 20.379999999999807,
+  "exact_match": 44.06666666666667,
+  "macro_f1_last_1000": 36.3904322242946,
+  "seconds": 39.27145934799046
+ },
+ "ptbxl | lead II | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "macro_f1": 31.49760491181396,
+  "micro_f1": 52.206690749175436,
+  "hamming_loss": 20.286666666666484,
+  "exact_match": 44.166666666666664,
+  "macro_f1_last_1000": 35.98723304974627,
+  "seconds": 38.3624666609976
+ },
+ "ptbxl | lead II | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 37.13836123948874,
+  "micro_f1": 55.333642978789285,
+  "hamming_loss": 19.233333333333103,
+  "exact_match": 44.7,
+  "macro_f1_last_1000": 43.37582765376297,
+  "seconds": 48.364558155997656
+ },
+ "ptbxl | lead II | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 37.5121484621538,
+  "micro_f1": 55.88008035852264,
+  "hamming_loss": 19.03333333333305,
+  "exact_match": 45.86666666666667,
+  "macro_f1_last_1000": 43.54458813124807,
+  "seconds": 47.89462842600187
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "macro_f1": 32.04952404648054,
+  "micro_f1": 52.78219395866455,
+  "hamming_loss": 19.799999999999777,
+  "exact_match": 43.9,
+  "macro_f1_last_1000": 39.723871166830264,
+  "seconds": 45.7909706109931
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "macro_f1": 31.74859515508236,
+  "micro_f1": 52.94210443287585,
+  "hamming_loss": 19.886666666666457,
+  "exact_match": 44.5,
+  "macro_f1_last_1000": 39.454169690910966,
+  "seconds": 46.08257432599203
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 40.20373846754477,
+  "micro_f1": 57.58873929008568,
+  "hamming_loss": 18.479999999999713,
+  "exact_match": 46.06666666666667,
+  "macro_f1_last_1000": 47.2942812687566,
+  "seconds": 68.56723279399739
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 42.29602690288,
+  "micro_f1": 59.06264219626877,
+  "hamming_loss": 17.993333333333037,
+  "exact_match": 47.5,
+  "macro_f1_last_1000": 50.53798256730678,
+  "seconds": 68.48153998899215
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | joint | linear head | 1": {
+  "macro_f1": 33.88901481886476,
+  "micro_f1": 54.07454200884397,
+  "hamming_loss": 19.38666666666644,
+  "exact_match": 44.63333333333333,
+  "macro_f1_last_1000": 41.06442397543719,
+  "seconds": 45.35814274700533
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | joint | linear head | 2": {
+  "macro_f1": 33.56108850019317,
+  "micro_f1": 54.094759962347034,
+  "hamming_loss": 19.506666666666447,
+  "exact_match": 45.06666666666667,
+  "macro_f1_last_1000": 41.302165855284656,
+  "seconds": 45.50705876799475
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | joint | LoRA rank 8 | 1": {
+  "macro_f1": 40.06270984886064,
+  "micro_f1": 57.66098048255724,
+  "hamming_loss": 18.36666666666639,
+  "exact_match": 46.233333333333334,
+  "macro_f1_last_1000": 48.30949024323623,
+  "seconds": 72.78466390300309
+ },
+ "ptbxl | leads I, II and V2 | autogluon/chronos-2-small | joint | LoRA rank 8 | 2": {
+  "macro_f1": 42.58854251083092,
+  "micro_f1": 59.06344410876133,
+  "hamming_loss": 18.06666666666639,
+  "exact_match": 47.266666666666666,
+  "macro_f1_last_1000": 50.94454443450417,
+  "seconds": 75.52923275501234
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "macro_f1": 50.785299673807614,
+  "micro_f1": 64.6171863563168,
+  "hamming_loss": 16.113333333333,
+  "exact_match": 51.7,
+  "macro_f1_last_1000": 56.974358697702165,
+  "seconds": 181.15634005299944
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "macro_f1": 51.612868828841215,
+  "micro_f1": 64.75218658892128,
+  "hamming_loss": 16.11999999999965,
+  "exact_match": 51.5,
+  "macro_f1_last_1000": 56.88693669703031,
+  "seconds": 180.85615156400308
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | joint | linear head | 1": {
+  "macro_f1": 44.81056225054433,
+  "micro_f1": 59.763851044504996,
+  "hamming_loss": 17.719999999999697,
+  "exact_match": 48.4,
+  "macro_f1_last_1000": 49.645911812957486,
+  "seconds": 100.64780196400534
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | joint | linear head | 2": {
+  "macro_f1": 43.17343706633029,
+  "micro_f1": 58.521094813246634,
+  "hamming_loss": 18.286666666666395,
+  "exact_match": 47.43333333333333,
+  "macro_f1_last_1000": 48.36260938409312,
+  "seconds": 100.66780090800603
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | joint | LoRA rank 8 | 1": {
+  "macro_f1": 52.26581610716251,
+  "micro_f1": 65.05180213045382,
+  "hamming_loss": 15.966666666666343,
+  "exact_match": 51.7,
+  "macro_f1_last_1000": 57.65159511595756,
+  "seconds": 180.6410730790085
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | joint | LoRA rank 8 | 2": {
+  "macro_f1": 53.047234638818644,
+  "micro_f1": 65.40023201856148,
+  "hamming_loss": 15.906666666666329,
+  "exact_match": 51.93333333333333,
+  "macro_f1_last_1000": 58.36196409894605,
+  "seconds": 180.54181994999817
+ },
+ "LSST | first variable | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "accuracy": 34.233502538071065,
+  "last_1000": 35.0,
+  "seconds": 53.761909445995116
+ },
+ "LSST | first variable | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 35.18781725888325,
+  "last_1000": 37.3,
+  "seconds": 61.322959669996635
+ },
+ "LSST | all variables | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "accuracy": 57.17766497461929,
+  "last_1000": 60.6,
+  "seconds": 54.291174048994435
+ },
+ "LSST | all variables | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 58.497461928934015,
+  "last_1000": 62.7,
+  "seconds": 64.8528600110003
+ },
+ "LSST | all variables | autogluon/chronos-2-small | joint | linear head | 1": {
+  "accuracy": 57.56345177664974,
+  "last_1000": 61.1,
+  "seconds": 53.96421517600538
+ },
+ "LSST | all variables | autogluon/chronos-2-small | joint | LoRA rank 8 | 1": {
+  "accuracy": 58.700507614213194,
+  "last_1000": 62.8,
+  "seconds": 64.94019122200552
+ },
+ "LSST | first variable | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "accuracy": 33.6243654822335,
+  "last_1000": 33.800000000000004,
+  "seconds": 53.419150879999506
+ },
+ "LSST | first variable | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 35.47208121827411,
+  "last_1000": 35.9,
+  "seconds": 60.71196964800765
+ },
+ "LSST | all variables | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "accuracy": 55.63451776649746,
+  "last_1000": 61.4,
+  "seconds": 53.82711000100244
+ },
+ "LSST | all variables | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 57.58375634517766,
+  "last_1000": 61.1,
+  "seconds": 65.33109886600869
+ },
+ "LSST | all variables | autogluon/chronos-2-small | joint | linear head | 2": {
+  "accuracy": 55.55329949238579,
+  "last_1000": 60.3,
+  "seconds": 54.45515045399952
+ },
+ "LSST | all variables | autogluon/chronos-2-small | joint | LoRA rank 8 | 2": {
+  "accuracy": 58.09137055837563,
+  "last_1000": 63.0,
+  "seconds": 65.51434453100956
+ },
+ "WalkingSittingStanding | first variable | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "accuracy": 64.75999999999999,
+  "last_1000": 71.1,
+  "seconds": 54.66733278799802
+ },
+ "WalkingSittingStanding | first variable | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 69.5,
+  "last_1000": 75.8,
+  "seconds": 62.268749526003376
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "accuracy": 85.18,
+  "last_1000": 91.0,
+  "seconds": 55.62081632600166
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 1": {
+  "accuracy": 87.06,
+  "last_1000": 92.7,
+  "seconds": 67.74592770800518
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | joint | linear head | 1": {
+  "accuracy": 86.76,
+  "last_1000": 92.80000000000001,
+  "seconds": 55.63713285099948
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | joint | LoRA rank 8 | 1": {
+  "accuracy": 88.8,
+  "last_1000": 93.10000000000001,
+  "seconds": 67.79803407299914
+ },
+ "WalkingSittingStanding | first variable | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "accuracy": 63.22,
+  "last_1000": 71.0,
+  "seconds": 54.64891698000429
+ },
+ "WalkingSittingStanding | first variable | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 67.94,
+  "last_1000": 75.2,
+  "seconds": 62.164304320001975
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "accuracy": 84.34,
+  "last_1000": 89.0,
+  "seconds": 55.52504145400599
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | each on its own | LoRA rank 8 | 2": {
+  "accuracy": 86.08,
+  "last_1000": 92.10000000000001,
+  "seconds": 67.68254945499939
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | joint | linear head | 2": {
+  "accuracy": 85.2,
+  "last_1000": 91.10000000000001,
+  "seconds": 56.08571049699094
+ },
+ "WalkingSittingStanding | all variables | autogluon/chronos-2-small | joint | LoRA rank 8 | 2": {
+  "accuracy": 87.64,
+  "last_1000": 92.4,
+  "seconds": 68.41089446100523
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | each on its own | linear head | 1": {
+  "macro_f1": 43.43736760728676,
+  "micro_f1": 59.08746399878733,
+  "hamming_loss": 17.993333333333055,
+  "exact_match": 47.96666666666667,
+  "macro_f1_last_1000": 47.94763956513053,
+  "seconds": 101.82786598199164
+ },
+ "ptbxl | all 12 leads | autogluon/chronos-2-small | each on its own | linear head | 2": {
+  "macro_f1": 42.60599911321405,
+  "micro_f1": 57.97233622131023,
+  "hamming_loss": 18.43333333333307,
+  "exact_match": 46.733333333333334,
+  "macro_f1_last_1000": 49.95225254272045,
+  "seconds": 101.13566559698666
+ }
+}

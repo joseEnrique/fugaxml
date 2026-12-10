@@ -242,7 +242,7 @@ More guides, each with a complete example that was run as written:
 | Forecast a series as it arrives, with covariates, several variables, missing values or irregular timestamps | [Forecasting](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-forecasting.md) |
 | Let the stream choose among model configurations, within a budget | [AutoML for foundation models](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-automl.md) |
 | Evaluate in blocks, or with labels that arrive late, out of order or never | [Evaluation protocols](https://github.com/joseEnrique/fugaxml/blob/main/docs/evaluation-protocols.md) |
-| Predict several labels per instance (binary relevance, classifier chains, foundation models) | [Multi-label classification](https://github.com/joseEnrique/fugaxml/blob/main/docs/multi-label.md) |
+| Predict several labels per instance (binary relevance, classifier chains and ensembles, foundation models) | [Multi-label classification](https://github.com/joseEnrique/fugaxml/blob/main/docs/multi-label.md) |
 
 ## Usage with NumPy arrays
 

@@ -1219,3 +1219,25 @@ value for an empty step) rather than modelling time continuously, which no
 supported model does. `DelayedLabels` takes timestamps to measure and limit
 delays in time (`max_delay`); expiry happens inside the calls, there is no
 timer.
+
+### 11.20 Several variables in a window: side by side, jointly on request
+
+An instance stays a flat vector; `variates=n` says it holds `n` series of
+equal length. Each goes through the encoder and their embeddings are
+concatenated, which works for every model. `joint=True` is separate and
+off by default because only Chronos-2 and Chronos-3 have it and it was
+measured as a small addition (`docs/reports/2026-12-11-foundation-variates.md`);
+it is the option to choose when the class is in how the variables relate.
+
+### 11.21 Ensembles of chains are offered, not recommended by default
+
+`EnsembleOfChains` improved macro-F1 with unstable base learners on small
+label sets and lowered it where labels are rare, for 5 to 10 times the
+time (`docs/reports/2026-12-11-multilabel.md`). It stays a plain option.
+
+### 11.22 Evaluation on a grid scores what was observed
+
+`rolling_origin_evaluation(..., timestamps=...)` scores a forecast against
+the mean of the observations of each later grid step and skips empty
+steps: it is what a user has. The benchmark that scores against the true
+signal does so in its own script, because only a constructed case has one.
