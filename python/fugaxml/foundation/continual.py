@@ -45,6 +45,24 @@ class _Stored(np.ndarray):
         super().__setstate__(state[:-1])
 
 
+def _checkpoint_model(state: dict, model, device):
+    """The base model a checkpoint was made with: `model` if given, else loaded again; checked against what was saved."""
+    saved = state["model"]
+    if model is None and state.get("model_rebuild"):  # a model of fugaxml.foundation.loaders
+        loader, kwargs = state["model_rebuild"]
+        model = loader(**{**kwargs, "device": device or kwargs["device"]})
+    if model is None:
+        if state["model_load_args"] is None:
+            raise ValueError(f"the base model {saved['id']!r} was made with from_torch: build it again and pass it as model=")
+        model_id, revision, _, cache_dir, backend, old_device = state["model_load_args"]
+        model = FoundationModel.from_pretrained(model_id, saved["revision"] or revision, cache_dir=cache_dir,
+                                                backend=state.get("backend", "torch"), device=device or old_device)
+    mismatch = [k for k in saved if model.info[k] != saved[k]]
+    if mismatch:
+        raise ValueError("the checkpoint was made with another base model: " + ", ".join(f"{k} {saved[k]!r} != {model.info[k]!r}" for k in mismatch))
+    return model
+
+
 class OnlineAdapterLearner:
     """A pretrained encoder with a trainable head and optional LoRA adapters.
 
@@ -450,19 +468,7 @@ class OnlineAdapterLearner:
             raise ValueError(f"checkpoint format {state['format']} is newer than this version of fugaxml reads ({CHECKPOINT_FORMAT})")
         if state["learner"] != cls.__name__:
             raise ValueError(f"the checkpoint is of a {state['learner']}; load it with {state['learner']}.from_checkpoint")
-        saved = state["model"]
-        if model is None and state.get("model_rebuild"):  # a model of fugaxml.foundation.loaders
-            loader, kwargs = state["model_rebuild"]
-            model = loader(**{**kwargs, "device": device or kwargs["device"]})
-        if model is None:
-            if state["model_load_args"] is None:
-                raise ValueError(f"the base model {saved['id']!r} was made with from_torch: build it again and pass it as model=")
-            model_id, revision, _, cache_dir, _, old_device = state["model_load_args"]
-            model = FoundationModel.from_pretrained(model_id, saved["revision"] or revision, cache_dir=cache_dir, backend="torch", device=device or old_device)
-        mismatch = [k for k in saved if model.info[k] != saved[k]]
-        if mismatch:
-            raise ValueError("the checkpoint was made with another base model: " + ", ".join(f"{k} {saved[k]!r} != {model.info[k]!r}" for k in mismatch))
-        learner = cls(state["schema"], model, **state["init"])
+        learner = cls(state["schema"], _checkpoint_model(state, model, device), **state["init"])
         learner._restore(state)
         return learner
 

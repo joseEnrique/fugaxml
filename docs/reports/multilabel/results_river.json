@@ -1,0 +1,74 @@
+{
+ "Yeast": {
+  "instances": 2417,
+  "features": 103,
+  "labels": 14,
+  "labels_per_instance": 4.237070748862226,
+  "runs": {
+   "river ClassifierChain, Hoeffding tree": {
+    "instances": 2417.0,
+    "macro_f1": 29.202881322454434,
+    "micro_f1": 61.63088335161678,
+    "hamming_loss": 21.70636562444593,
+    "exact_match": 10.508895324782788,
+    "seconds": 0.6848294190131128
+   },
+   "river ClassifierChain, Naive Bayes": {
+    "instances": 2417.0,
+    "macro_f1": 43.662304835859096,
+    "micro_f1": 52.27632272807172,
+    "hamming_loss": 32.09409539570893,
+    "exact_match": 8.605709557302442,
+    "seconds": 13.086409437004477
+   }
+  }
+ },
+ "Scene": {
+  "instances": 2407,
+  "features": 294,
+  "labels": 6,
+  "labels_per_instance": 1.0739509763190693,
+  "runs": {
+   "river ClassifierChain, Hoeffding tree": {
+    "instances": 2407.0,
+    "macro_f1": 34.53261823703111,
+    "micro_f1": 43.165115139637436,
+    "hamming_loss": 16.064257028112646,
+    "exact_match": 25.71665974241795,
+    "seconds": 0.6659076728392392
+   },
+   "river ClassifierChain, Naive Bayes": {
+    "instances": 2407.0,
+    "macro_f1": 61.984285289508925,
+    "micro_f1": 59.07482636613812,
+    "hamming_loss": 21.624428749480828,
+    "exact_match": 26.46447860407146,
+    "seconds": 9.985318813007325
+   }
+  }
+ },
+ "Music": {
+  "instances": 592,
+  "features": 71,
+  "labels": 6,
+  "labels_per_instance": 1.8699324324324325,
+  "runs": {
+   "river ClassifierChain, Hoeffding tree": {
+    "instances": 592.0,
+    "macro_f1": 46.406782456236236,
+    "micro_f1": 57.37470167064439,
+    "hamming_loss": 25.140765765765753,
+    "exact_match": 19.08783783783784,
+    "seconds": 0.08359235594980419
+   },
+   "river ClassifierChain, Naive Bayes": {
+    "instances": 592.0,
+    "macro_f1": 63.172703575154934,
+    "micro_f1": 63.829787234042556,
+    "hamming_loss": 26.323198198198206,
+    "exact_match": 18.58108108108108,
+    "seconds": 1.0503042619675398
+   }
+  }
+ }
+}

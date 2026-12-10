@@ -639,3 +639,38 @@ def test_drift_boost_raises_the_head_rate_only():
     assert rates[first - 1] == (5e-2, 1e-3), "the head is boosted, the adapters are not"
     assert {r[1] for r in rates} == {1e-3}
     assert (1e-2, 1e-3) in rates[first + 64:], "and the head's rate comes back after the window"
+
+
+def test_automl_checkpoint_with_foundation_candidates(tmp_path):
+    """The selector's checkpoint relies on its candidates' own: a transfer learner (save/load) and an adapter learner (save_checkpoint/from_checkpoint)."""
+    from fugaxml.classifier import NaiveBayes
+    from fugaxml.foundation import FoundationAutoML, OnlineTransferLearner
+
+    X, y = windows(260)
+    instances = list(NumpyStream(X, y))
+    schema = instances[0].schema
+
+    def candidates():
+        return {"frozen + Naive Bayes": lambda: OnlineTransferLearner(schema, model(), NaiveBayes),
+                "LoRA": lambda: OnlineAdapterLearner(schema, model(), adapter=LoRA(rank=2, dropout=0.1), update_every=8)}
+
+    def feed(automl, part):
+        out = []
+        for instance in part:
+            out.append(automl.predict(instance))
+            automl.train(instance)
+        return out
+
+    torch.manual_seed(5)
+    whole = FoundationAutoML(schema, candidates(), grace_period=200, warm_start=20)
+    expected = feed(whole, instances)
+    torch.manual_seed(5)
+    first = FoundationAutoML(schema, candidates(), grace_period=200, warm_start=20)
+    got = feed(first, instances[:101])  # both candidates loaded, the adapter learner between two steps
+    first.save_checkpoint(tmp_path / "automl")
+    del first
+    torch.manual_seed(77)
+    resumed = FoundationAutoML.from_checkpoint(tmp_path / "automl", candidates())
+    got += feed(resumed, instances[101:])
+    assert got == expected and resumed.incumbent == whole.incumbent
+    assert [h["score"] for h in resumed.history] == [h["score"] for h in whole.history]

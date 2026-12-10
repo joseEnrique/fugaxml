@@ -10,12 +10,16 @@ before their labels were seen, and its whole cost is measured.
 """
 from __future__ import annotations
 
+import os
+import pickle
 import time
 from collections import deque
 
 import numpy as np
 
 __all__ = ["FoundationAutoML"]
+
+CHECKPOINT_FORMAT = 1
 
 
 def _memory(learner) -> int:
@@ -77,20 +81,25 @@ class FoundationAutoML:
             raise ValueError("at least one candidate is needed")
         if grace_period < 1 or warm_start < 0 or (cycles is not None and cycles < 1):
             raise ValueError("grace_period and cycles must be at least 1 and warm_start at least 0")
-        self.schema, self.grace_period, self.margin = schema, grace_period, margin
-        self.max_candidates, self.time_budget, self.memory_budget = max_candidates, time_budget, memory_budget
-        self._specs = [(name, *(spec if isinstance(spec, tuple) else (spec, None))) for name, spec in candidates.items()]
+        self._configure(schema, candidates, dict(grace_period=grace_period, warm_start=warm_start, margin=margin, max_candidates=max_candidates,
+                                                 time_budget=time_budget, memory_budget=memory_budget, cycles=cycles))
         self._queue, self._cycles_left, self._unfit = list(self._specs), None if cycles is None else cycles - 1, set()
-        self._recent = deque(maxlen=warm_start)
-        self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
         self.history, self._built = [], 0
         self.telemetry = {"selection_seconds": 0.0, "incumbent_seconds": 0.0, "instances": 0, "switches": 0}
-        self._challenger = self._last = self._incumbent = None
         self._incumbent = self._next(0, challenger=False)
         if self._incumbent is None:
             raise ValueError("no candidate fits the memory budget: " + "; ".join(f"{h['candidate']}: {h['outcome']}" for h in self.history))
         self._incumbent["entry"]["outcome"] = "incumbent"
         self._challenger = self._next(self._incumbent["memory"])
+
+    def _configure(self, schema, candidates: dict, options: dict) -> None:
+        self._options = options
+        self.schema, self.grace_period, self.margin = schema, options["grace_period"], options["margin"]
+        self.max_candidates, self.time_budget, self.memory_budget = options["max_candidates"], options["time_budget"], options["memory_budget"]
+        self._specs = [(name, *(spec if isinstance(spec, tuple) else (spec, None))) for name, spec in candidates.items()]
+        self._recent = deque(maxlen=options["warm_start"])
+        self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
+        self._challenger = self._last = self._incumbent = None
 
     @property
     def incumbent(self) -> str:
@@ -226,6 +235,82 @@ class FoundationAutoML:
         self._release(loser.pop("learner"))
         self._incumbent["sum"], self._incumbent["n"] = 0.0, 0  # the next comparison is over the same instances for both
         self._challenger = self._next(self._incumbent["memory"])
+
+    # -- stopping and resuming ---------------------------------------------------
+    def save_checkpoint(self, directory) -> None:
+        """Saves the selection and the one or two loaded candidates into
+        `directory` (created if needed), to continue with `from_checkpoint`.
+
+        Each loaded candidate is saved with its own `save_checkpoint(path)`
+        if it has one, else its `save(path)`, else with pickle; a learner
+        that offers none of the three makes this raise. The candidates that
+        are not loaded need nothing: they are functions, given again on
+        resuming. The files hold pickled objects: load only checkpoints you
+        trust."""
+        os.makedirs(directory, exist_ok=True)
+        live = {}
+        for role, candidate in (("incumbent", self._incumbent), ("challenger", self._challenger)):
+            if candidate is None:
+                continue
+            learner, path = candidate["learner"], os.path.join(directory, role + ".ckpt")
+            how = next((name for name in ("save_checkpoint", "save") if callable(getattr(learner, name, None))), "pickle")
+            try:
+                if how == "pickle":
+                    with open(path, "wb") as f:
+                        pickle.dump(learner, f)
+                else:
+                    getattr(learner, how)(path)
+            except Exception as error:
+                raise ValueError(f"candidate {candidate['name']!r} cannot be saved ({error!r}); give it save_checkpoint(path) or make it picklable") from error
+            live[role] = {"name": candidate["name"], "memory": candidate["memory"], "entry": self.history.index(candidate["entry"]),
+                          "sum": candidate["sum"], "n": candidate["n"], "how": how, "class": type(learner)}
+        state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema, "options": self._options,
+                 "candidates": [name for name, _, _ in self._specs], "queue": [name for name, _, _ in self._queue],
+                 "cycles_left": self._cycles_left, "unfit": set(self._unfit), "recent": list(self._recent), "history": self.history,
+                 "built": self._built, "telemetry": dict(self.telemetry), "live": live}
+        with open(os.path.join(directory, "automl.pkl"), "wb") as f:
+            pickle.dump(state, f)
+
+    @classmethod
+    def from_checkpoint(cls, directory, candidates: dict, restore=None):
+        """The selector saved by `save_checkpoint`, ready to continue.
+
+        `candidates` is the same dict as before (same names, in the same
+        order). The loaded candidates are restored with their class's
+        `from_checkpoint(path)` or `load(path)`, or with pickle, matching how
+        they were saved. A learner that needs more than a path (an
+        `OnlineInContextLearner` needs its estimator) is restored by you:
+        `restore(name, path)` returns the learner, or None to use the
+        default. Time and candidate budgets continue from what was spent."""
+        with open(os.path.join(directory, "automl.pkl"), "rb") as f:
+            state = pickle.load(f)
+        if not isinstance(state, dict) or state.get("learner") != cls.__name__:
+            raise ValueError("not a FoundationAutoML checkpoint")
+        if state["format"] > CHECKPOINT_FORMAT:
+            raise ValueError(f"checkpoint format {state['format']} is newer than this version of fugaxml reads ({CHECKPOINT_FORMAT})")
+        if list(candidates) != state["candidates"]:
+            raise ValueError(f"candidates must be the ones the checkpoint was made with, in order: {state['candidates']}")
+        automl = cls.__new__(cls)
+        automl._configure(state["schema"], candidates, state["options"])
+        specs = {spec[0]: spec for spec in automl._specs}
+        automl._queue, automl._cycles_left, automl._unfit = [specs[name] for name in state["queue"]], state["cycles_left"], set(state["unfit"])
+        automl._recent.extend(state["recent"])
+        automl.history, automl._built, automl.telemetry = state["history"], state["built"], dict(state["telemetry"])
+        for role, saved in state["live"].items():
+            path = os.path.join(directory, role + ".ckpt")
+            learner = restore(saved["name"], path) if restore is not None else None
+            if learner is None:
+                try:
+                    if saved["how"] == "pickle":
+                        with open(path, "rb") as f:
+                            learner = pickle.load(f)
+                    else:
+                        learner = getattr(saved["class"], "from_checkpoint" if saved["how"] == "save_checkpoint" else "load")(path)
+                except TypeError as error:
+                    raise ValueError(f"candidate {saved['name']!r} needs more than its file to be restored ({error}); pass restore=") from error
+            setattr(automl, "_" + role, {"name": saved["name"], "learner": learner, "memory": saved["memory"],
+                                         "entry": automl.history[saved["entry"]], "sum": saved["sum"], "n": saved["n"]})
+        return automl
 
     def __str__(self) -> str:
         return f"FoundationAutoML({self.incumbent})"

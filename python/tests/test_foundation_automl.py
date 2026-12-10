@@ -155,3 +155,67 @@ def test_cycles_try_the_losers_again_after_the_stream_changes():
     assert len(once.history) == 2 and len(forever.history) > 10
     run(twice)
     assert len(twice.history) == 3, "the list is gone through twice: the loser gets one more try"
+
+
+class WithCheckpoint(Skilled):
+    """A candidate with its own checkpoint, like the foundation learners."""
+
+    def save_checkpoint(self, path):
+        with open(path, "w") as f:
+            f.write(f"{self.skill} {self.trained} {self.rng.bit_generator.state['state']['state']} {self.rng.bit_generator.state['state']['inc']}")
+
+    @classmethod
+    def from_checkpoint(cls, path):
+        skill, trained, state, inc = open(path).read().split()
+        learner = cls(float(skill))
+        learner.trained = int(trained)
+        learner.rng.bit_generator.state = {**learner.rng.bit_generator.state, "state": {"state": int(state), "inc": int(inc)}}
+        return learner
+
+
+class NeedsMore(WithCheckpoint):
+    @classmethod
+    def from_checkpoint(cls, path, extra):
+        return WithCheckpoint.from_checkpoint.__func__(cls, path)
+
+
+def test_checkpoint_resumes_the_selection_exactly(tmp_path):
+    def candidates():  # picklable (Skilled), with their own checkpoint, and one that needs help to be restored
+        return {"60": lambda: Skilled(0.6), "90": lambda: WithCheckpoint(0.9), "75": lambda: NeedsMore(0.75), "95": lambda: Skilled(0.95), "50": lambda: Skilled(0.5)}
+
+    def run(automl, instances):
+        out = []
+        for instance in instances:
+            out.append(automl.predict(instance))
+            automl.train(instance)
+        return out
+
+    instances = list(stream(900))
+    whole = FoundationAutoML(instances[0].schema, candidates(), grace_period=100, warm_start=30, cycles=2)
+    expected = run(whole, instances)
+
+    for stop in (50, 130, 260, 470):  # with a challenger of each kind loaded, and in the second cycle
+        first = FoundationAutoML(instances[0].schema, candidates(), grace_period=100, warm_start=30, cycles=2)
+        got = run(first, instances[:stop])
+        first.save_checkpoint(tmp_path / str(stop))
+        loaded = [first._incumbent["name"]] + ([first._challenger["name"]] if first._challenger else [])
+        restore = lambda name, path: NeedsMore.from_checkpoint(path, extra=1) if name == "75" else None  # noqa: E731
+        resumed = FoundationAutoML.from_checkpoint(tmp_path / str(stop), candidates(), restore=restore)
+        got += run(resumed, instances[stop:])
+        assert got == expected, (stop, loaded)
+        assert resumed.incumbent == whole.incumbent and resumed.telemetry["switches"] == whole.telemetry["switches"]
+        key = lambda h: (h["candidate"], h["outcome"], h["instances"], h["score"])  # noqa: E731
+        assert [key(h) for h in resumed.history] == [key(h) for h in whole.history]
+
+    first = FoundationAutoML(instances[0].schema, candidates(), grace_period=100, warm_start=30)
+    run(first, instances[:150])
+    assert "75" in (first._incumbent["name"], first._challenger["name"])
+    first.save_checkpoint(tmp_path / "plain")
+    with pytest.raises(ValueError, match="needs more than its file"):
+        FoundationAutoML.from_checkpoint(tmp_path / "plain", candidates())
+    with pytest.raises(ValueError, match="in order"):
+        FoundationAutoML.from_checkpoint(tmp_path / "plain", {"60": lambda: Skilled(0.6)})
+
+    unsaveable = FoundationAutoML(instances[0].schema, {"a": lambda: type("Local", (Skilled,), {"__reduce__": lambda self: 1 / 0})(0.6)})
+    with pytest.raises(ValueError, match="cannot be saved"):
+        unsaveable.save_checkpoint(tmp_path / "bad")

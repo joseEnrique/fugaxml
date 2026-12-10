@@ -285,3 +285,114 @@ def test_loaders_of_timesfm_and_moment(tmp_path):
         resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "learner.pt")  # rebuilds the base model from id and revision
         instance = next(iter(NumpyStream(X, y)))
         assert np.allclose(resumed.predict_proba(instance), learner.predict_proba(instance), atol=1e-5)
+
+
+# -- several variables and covariates when adapting; checkpoints ---------------------------
+def joint_data(n=260, seed=0):
+    rng = np.random.default_rng(seed)
+    t = np.arange(n)
+    driver = np.sin(t / 7) + rng.normal(0, 0.05, n)
+    target = np.stack([10 + 3 * driver + rng.normal(0, 0.1, n), 5 - 2 * driver + rng.normal(0, 0.1, n)])
+    return target, {"driver": driver, "hour": (t % 24).astype(float)}
+
+
+@pytest.mark.parametrize("kind", ["chronos-2", "chronos-3"])
+def test_forecaster_with_several_variables_and_covariates_adapts_and_never_reads_ahead(kind):
+    target, covariates = joint_data()
+    make = lambda: OnlineForecaster(load(kind), prediction_length=8, context_length=64, adapter=LoRA(rank=2), learning_rate=1e-2,  # noqa: E731
+                                    update_every=4, variates=2, past_covariates=["driver"], future_covariates=["hour"])
+    forecaster = make()
+    seen = []
+    loss = forecaster._loss
+
+    def recording(batch):
+        seen.append([(c.copy(), t.copy()) for c, t in batch])
+        return loss(batch)
+
+    forecaster._loss = recording
+    for t in range(120):
+        forecaster.update(target[:, t], {name: values[t] for name, values in covariates.items()})
+    assert forecaster.telemetry["updates"] > 5 and np.isfinite(forecaster.telemetry["last_loss"])
+    context, future = seen[-1][0]  # the newest pair: two variables, the driver, the hour
+    assert context.shape[0] == 4 and future.shape == (4, 8)
+    end = 120 - forecaster._since_step  # the pair was cut at the last step, `_since_step` values ago
+    rows = np.stack([target[0], target[1], covariates["driver"], covariates["hour"]])
+    assert np.array_equal(np.concatenate([context, future], axis=1), rows[:, end - context.shape[1] - 8:end]), "only steps already given"
+
+    quantiles = forecaster.forecast({"hour": covariates["hour"][120:128]})
+    assert quantiles.shape == (2, 3, 8) and np.isfinite(quantiles).all()
+    other = forecaster.forecast({"hour": covariates["hour"][120:128] + 5})
+    assert not np.allclose(quantiles, other), "the values known ahead reach the model"
+
+    with pytest.raises(ValueError, match="one value of each covariate"):
+        forecaster.update(target[:, 120])
+    with pytest.raises(ValueError, match="needs the next 8 values"):
+        forecaster.forecast()
+    with pytest.raises(ValueError, match="unique"):
+        OnlineForecaster(load(kind), 8, past_covariates=["a"], future_covariates=["a"])
+
+    # the loss ignores the future of a past-only covariate: changing it changes nothing
+    forecaster._loss = loss
+    context, future = seen[-1][0]
+    changed = future.copy()
+    changed[2] += 100.0  # row 2 is the past-only covariate
+    with torch.no_grad():
+        assert float(loss([(context, future)])) == float(loss([(context, changed)]))
+        moved = future.copy()
+        moved[3] += 100.0  # row 3 is known ahead: it is an input
+        assert float(loss([(context, future)])) != float(loss([(context, moved)]))
+
+
+def test_bolt_refuses_several_variables_and_covariates():
+    for options in (dict(variates=2), dict(past_covariates=["x"]), dict(future_covariates=["x"])):
+        with pytest.raises(ValueError, match="Chronos-2 or Chronos-3"):
+            OnlineForecaster(load("chronos-bolt"), 8, **options)
+
+
+def test_rolling_origin_with_several_variables_and_covariates():
+    target, covariates = joint_data()
+    forecaster = OnlineForecaster(load("chronos-2"), prediction_length=8, context_length=64, variates=2, past_covariates=["driver"], future_covariates=["hour"])
+    scores = rolling_origin_evaluation(forecaster, target, start=100, covariates=covariates)
+    assert scores["origins"] == list(range(100, 253, 8)) and np.isfinite(scores["mase"]) and np.isfinite(scores["wql"])
+    with pytest.raises(ValueError, match="one value per step"):
+        rolling_origin_evaluation(forecaster, target, start=100, covariates={"driver": covariates["driver"][:50], "hour": covariates["hour"]})
+
+
+@pytest.mark.parametrize("options", [dict(), dict(adapter=True), dict(adapter=True, variates=2, past_covariates=["driver"], future_covariates=["hour"])],
+                         ids=["frozen", "adapted", "adapted, joint"])
+def test_forecaster_checkpoint_resumes_exactly(tmp_path, options):
+    target, covariates = joint_data()
+    joint = "variates" in options
+
+    def make():
+        opts = {**options, "adapter": LoRA(rank=2, dropout=0.1) if options.get("adapter") else None}
+        return OnlineForecaster(load("chronos-2"), prediction_length=8, context_length=64, learning_rate=1e-2, update_every=4, **opts)
+
+    def feed(forecaster, start, stop):
+        for t in range(start, stop):
+            if joint:
+                forecaster.update(target[:, t], {name: values[t] for name, values in covariates.items()})
+            else:
+                forecaster.update(target[0, t])
+
+    ahead = {"hour": covariates["hour"][150:158]} if joint else None
+    torch.manual_seed(3)
+    whole = make()
+    feed(whole, 0, 150)
+    torch.manual_seed(3)
+    first = make()
+    feed(first, 0, 86)  # in the middle of the four values between two steps
+    path = tmp_path / "forecaster.ckpt"
+    first.save_checkpoint(path)
+    torch.manual_seed(99)  # the checkpoint brings its own random state
+    resumed = OnlineForecaster.from_checkpoint(path)
+    feed(resumed, 86, 150)
+    assert resumed.telemetry == whole.telemetry and resumed._seen == 150
+    assert np.array_equal(resumed.forecast(ahead) if joint else resumed.forecast(), whole.forecast(ahead) if joint else whole.forecast())
+    if options.get("adapter"):
+        assert all(torch.equal(a, b) for a, b in zip(resumed.adapter_state().values(), whole.adapter_state().values()))
+        assert whole.telemetry["updates"] > 10
+
+    path.write_bytes(path.read_bytes()[:0] + b"junk")
+    with pytest.raises(Exception):
+        OnlineForecaster.from_checkpoint(path)

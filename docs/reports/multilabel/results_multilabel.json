@@ -244,6 +244,78 @@
     "hamming_loss": 8.136363636363102,
     "exact_match": 17.07,
     "seconds": 61.82605162495747
+   },
+   "classifier chain, random forest of 10": {
+    "instances": 10000.0,
+    "macro_f1": 40.72869598861966,
+    "micro_f1": 59.53049533864989,
+    "hamming_loss": 8.188636363635831,
+    "exact_match": 17.07,
+    "seconds": 65.76763188187033
+   }
+  }
+ },
+ "20NG": {
+  "instances": 10000,
+  "features": 1006,
+  "labels": 20,
+  "labels_per_instance": 1.0347,
+  "runs": {
+   "no labels": {
+    "instances": 10000.0,
+    "macro_f1": 0.0,
+    "micro_f1": 0.0,
+    "hamming_loss": 5.173500000000741,
+    "exact_match": 0.0,
+    "seconds": 1.0410970652010292
+   },
+   "binary relevance, Naive Bayes": {
+    "instances": 10000.0,
+    "macro_f1": 40.871816705637414,
+    "micro_f1": 42.16318561031892,
+    "hamming_loss": 4.887500000000483,
+    "exact_match": 23.22,
+    "seconds": 5.605771363945678
+   },
+   "binary relevance, Hoeffding tree": {
+    "instances": 10000.0,
+    "macro_f1": 45.32691162960264,
+    "micro_f1": 46.63126843657817,
+    "hamming_loss": 4.523000000000469,
+    "exact_match": 27.96,
+    "seconds": 7.638093459885567
+   },
+   "classifier chain, Naive Bayes": {
+    "instances": 10000.0,
+    "macro_f1": 40.96794228094642,
+    "micro_f1": 42.298084929225645,
+    "hamming_loss": 4.851000000000485,
+    "exact_match": 23.3,
+    "seconds": 6.535216433927417
+   },
+   "classifier chain, Hoeffding tree": {
+    "instances": 10000.0,
+    "macro_f1": 45.60276555822669,
+    "micro_f1": 46.958465701847274,
+    "hamming_loss": 4.50800000000046,
+    "exact_match": 28.33,
+    "seconds": 9.48403323884122
+   },
+   "binary relevance, random forest of 10": {
+    "instances": 10000.0,
+    "macro_f1": 46.985972609327796,
+    "micro_f1": 48.18716650704611,
+    "hamming_loss": 5.680500000000292,
+    "exact_match": 28.43,
+    "seconds": 106.00615695700981
+   },
+   "classifier chain, random forest of 10": {
+    "instances": 10000.0,
+    "macro_f1": 47.99437297141755,
+    "micro_f1": 49.33542551227617,
+    "hamming_loss": 5.489000000000369,
+    "exact_match": 30.25,
+    "seconds": 114.78863820503466
    }
   }
  }

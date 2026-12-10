@@ -76,6 +76,49 @@ def adapt(results):
                     json.dump(results, open(OUT, "w"), indent=1)
 
 
+def driven(seed=0):
+    """A series that follows a signal known ahead (a plan): 10 + gain x plan + noise. The
+    plan holds a random level for 12 steps; the gain goes from 2 to -2 at the middle."""
+    rng = np.random.default_rng(seed)
+    plan = np.repeat(rng.uniform(-1, 1, N // 12 + 1), 12)[:N]
+    gain = np.where(np.arange(N) < N // 2, 2.0, -2.0)
+    return 10 + gain * plan + rng.normal(0, 0.1, N), plan
+
+
+def joint(results):
+    """Adapting the forecaster when it also reads covariates or forecasts several variables."""
+    columns = etth1()
+    loads = {name: values for name, values in columns.items() if name != "OT"}
+    hour = (np.arange(N) % 24).astype(float)
+    series, plan = driven()
+    tasks = {
+        "ETTh1 OT, alone": (columns["OT"], {}, (), ()),
+        "ETTh1 OT, six loads (past) and the hour (known ahead)": (columns["OT"], {**loads, "hour": hour}, tuple(loads), ("hour",)),
+        "ETTh1, seven variables jointly": (np.stack([columns["OT"]] + list(loads.values())), {}, (), ()),
+        "driven series, alone": (series, {}, (), ()),
+        "driven series, its plan known ahead": (series, {"plan": plan}, (), ("plan",)),
+    }
+    for model_id in MODELS:
+        if "bolt" in model_id:
+            continue
+        for task, (values, covariates, past, known) in tasks.items():
+            for variant, rate in {"frozen": None, "LoRA 1e-5": 1e-5, "LoRA 1e-4": 1e-4}.items():
+                for seed in ((1,) if rate is None else (1, 2, 3)):
+                    key = f"joint | {model_id} | {task} | {variant} | {seed}"
+                    if key in results:
+                        continue
+                    forecaster = OnlineForecaster(load(model_id), HORIZON, CONTEXT, adapter=None if rate is None else LoRA(rank=4, alpha=8),
+                                                  learning_rate=rate or 0.0, seed=seed, variates=np.ndim(values) and len(np.atleast_2d(values)),
+                                                  past_covariates=past, future_covariates=known)
+                    start = time.perf_counter()
+                    r = rolling_origin_evaluation(forecaster, values, START, covariates=covariates or None)
+                    first, second = halves(r)
+                    results[key] = {"mase": r["mase"], "wql": r["wql"], "mae_first_half": first, "mae_second_half": second,
+                                    "seconds": time.perf_counter() - start, "updates": forecaster.telemetry["updates"], "origins": len(r["origins"])}
+                    print(key, results[key], flush=True)
+                    json.dump(results, open(OUT, "w"), indent=1)
+
+
 def score(forecast, actual, past, levels):
     diff = actual[None, :] - forecast
     pinball = np.maximum(levels[:, None] * diff, (levels[:, None] - 1) * diff).mean(axis=0).sum()
@@ -148,4 +191,4 @@ def missing(results):
 if __name__ == "__main__":
     results = json.load(open(OUT)) if os.path.exists(OUT) else {"device": DEVICE, "torch": torch.__version__}
     for part in PARTS:
-        {"adapt": adapt, "covariates": covariates, "missing": missing}[part](results)
+        {"adapt": adapt, "covariates": covariates, "missing": missing, "joint": joint}[part](results)
