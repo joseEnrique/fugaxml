@@ -119,11 +119,38 @@ What it guarantees:
   predicted or was already labelled is ignored: `label` returns `False` and
   adds one to `unknown`. Nothing is scored or learned twice.
 
+- **Delays in time.** Give `predict` and `label` a `timestamp` (numbers, or
+  datetimes) and delays are measured in time. `max_delay` drops an
+  observation whose label has not come that long after its prediction, and
+  ignores a label that comes later than that; `mean_delay` is the average
+  wait of the labelled ones.
+
+```python
+from datetime import datetime, timedelta
+
+timed = DelayedLabels(HoeffdingTree(schema), schema, max_delay=timedelta(hours=1))
+noon = datetime(2026, 3, 1, 12)
+rows = [instance for _, instance in zip(range(3), SEA(instance_random_seed=2))]
+for minute, row in zip((0, 10, 20), rows):
+    timed.predict(minute, row, timestamp=noon + timedelta(minutes=minute))
+print(timed.label(10, rows[1].y_index, timestamp=noon + timedelta(minutes=40)))     # 30 minutes later: used
+print(timed.label(0, rows[0].y_index, timestamp=noon + timedelta(minutes=75)))      # 75 minutes later: too late
+print(timed.mean_delay, timed.pending, timed.expired)
+```
+
+<!-- output -->
+```text
+True
+False
+0:30:00 1 1
+```
+
 | | Default | Meaning |
 |---|---|---|
-| `DelayedLabels(learner, schema, max_pending, max_age, window_size)` | 10,000, `None`, `None` | `max_pending` and `max_age` must be at least 1 |
-| `predict(key, instance)` | | returns the prediction; a key that is already waiting raises `ValueError` |
-| `label(key, y)` | | `y`: class index, number (regression) or 0/1 vector (multi-label); returns whether it was used |
+| `DelayedLabels(learner, schema, max_pending, max_age, window_size, max_delay)` | 10,000, `None`, `None`, `None` | `max_pending` and `max_age` must be at least 1; `max_delay` in the units of the timestamps |
+| `predict(key, instance, timestamp=None)` | | returns the prediction; a key that is already waiting raises `ValueError` |
+| `label(key, y, timestamp=None)` | | `y`: class index, number (regression) or 0/1 vector (multi-label); returns whether it was used |
+| `mean_delay` | | average time between prediction and label; `None` without timestamps |
 | `evaluator` | | a `ClassificationEvaluator`, `RegressionEvaluator` or `MultiLabelEvaluator`, by the schema |
 | `pending`, `expired`, `unknown`, `labelled` | | counters |
 
@@ -157,12 +184,14 @@ prediction. See [foundation models](foundation.md#drift-aware-adaptation).
 `python/tests/test_evaluation_protocols.py`: a block is predicted before any
 of its labels is learned (with and without `predict_batch`), the protocol is
 named, out-of-order labels, identical rows, expiry by count and by age,
-unknown and repeated labels, regression. Run them with
+unknown and repeated labels, regression, timestamps (expiry by time,
+late labels, datetimes). Run them with
 `pytest python/tests/test_evaluation_protocols.py`.
 
 ## Limits
 
 - Block evaluation runs in Python even for models with a fast path.
-- `DelayedLabels` has no timestamps: age is counted in predictions made, not
-  in seconds.
+- With `max_delay` every `predict` and `label` needs a timestamp. Old
+  observations are dropped as time advances in the calls: nothing happens
+  between calls.
 - The anomaly and clustering evaluators have no block or delayed mode.

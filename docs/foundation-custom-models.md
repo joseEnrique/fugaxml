@@ -272,8 +272,59 @@ With `forecast`, the model lists `"forecasting"`, and `forecast_quantiles`,
 `rolling_origin_evaluation` and a frozen `OnlineForecaster` work with it. A
 result of the wrong shape raises `ValueError`. Missing values never reach
 your function: `missing="ffill"` imputes before the call and `"mask"` is
-refused for custom models. Adapting a custom model's forecasts online is not
-available (only its embeddings, through `OnlineAdapterLearner`).
+refused for custom models.
+
+To let `OnlineForecaster` adapt the model's forecasts with LoRA, give
+`from_torch` the model's training loss too:
+
+```
+forecast_loss(contexts, targets)
+    contexts: list of float32 tensors (length,), of different lengths
+    targets: float32 tensor (len(contexts), prediction_length), what followed each
+    returns a scalar tensor, with gradients
+```
+
+```python
+from fugaxml.foundation import LoRA
+
+
+class Drift(torch.nn.Module):
+    """Forecasts the last value plus a learned step for each horizon."""
+
+    def __init__(self):
+        super().__init__()
+        self.proj, self.step = torch.nn.Linear(1, 8), torch.nn.Linear(1, 4, bias=False)
+
+    def forward(self, x):
+        return self.proj(x.unsqueeze(-1))
+
+    def path(self, context):
+        return context[-1] + self.step(torch.ones(1, device=context.device))
+
+    def forecast(self, context, prediction_length, quantile_levels):
+        return self.path(context)[:prediction_length].unsqueeze(0).repeat(len(quantile_levels), 1)
+
+    def loss(self, contexts, targets):
+        return ((torch.stack([self.path(c) for c in contexts]) - targets) ** 2).mean()
+
+
+net = Drift()
+with torch.no_grad():
+    net.step.weight.zero_()                                # starts as "repeat the last value"
+model = FoundationModel.from_torch(net, net, embedding_dim=8, forecast=net.forecast, forecast_loss=net.loss)
+print(model.capabilities)
+
+ramp = 0.5 * np.arange(400)                                # rises by 0.5 each step
+forecaster = OnlineForecaster(model, prediction_length=4, context_length=16, adapter=LoRA(rank=1, target_modules=("step",)),
+                              learning_rate=0.05, update_every=1, min_context=4)
+for value in ramp[:300]:
+    forecaster.update(value)
+print(forecaster.forecast()[1].round(1), ramp[300:304])
+```
+
+The model then lists `"forecast_adaptation"`. Pairs that contain a missing
+value are not given to your loss, and the forecaster handles one variable.
+`load_timesfm` passes TimesFM's own loss this way.
 
 ## Recipes
 

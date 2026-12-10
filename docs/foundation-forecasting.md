@@ -228,6 +228,12 @@ alone = rolling_origin_evaluation(OnlineForecaster(chronos2(), 12, 256), output,
 print(f"MASE with covariates {scores['mase']:.2f}, alone {alone['mase']:.2f}")
 ```
 
+<!-- output -->
+```text
+(3, 12) 17
+MASE with covariates 0.86, alone 6.23
+```
+
 - `past_covariates` and `future_covariates` are lists of names. A name is in
   one of them: past-only (measured, never known ahead) or known ahead.
 - `update(value, covariates)` takes one value of every covariate for that
@@ -278,6 +284,12 @@ for minutes, value in [(0, 20.1), (25, 20.5), (65, 21.0), (130, 21.8), (310, 23.
     irregular.update(value, timestamp=start + np.timedelta64(minutes, "m"))
 print(np.round(np.concatenate(list(irregular._history)), 2))     # the steps that are complete
 print(irregular.forecast().shape, irregular.forecast_timestamps()[0])
+```
+
+<!-- output -->
+```text
+[20.3 21.  21.8  nan  nan]
+(3, 6) 2026-03-01T06:00
 ```
 
 - The grid starts at the first timestamp. Observations in the same step are
@@ -379,6 +391,11 @@ For embeddings `missing` is `"error"` (default), `"ffill"` or `"mask"`:
 ```python
 masked = model.embed(with_gap, missing="mask")
 print(masked.shape, np.allclose(model.embed(np.r_[np.full(16, np.nan), series[16:64]], missing="mask"), model.embed(series[16:64]), atol=1e-4))
+```
+
+<!-- output -->
+```text
+(256,) True
 ```
 
 `"mask"` (the Chronos families on the PyTorch backend) lets the model treat

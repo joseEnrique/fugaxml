@@ -160,6 +160,44 @@ candidate alone and then the selector. Accuracy in percent:
 Full tables, what was chosen and the cost of each run:
 [the AutoML report](reports/2026-12-10-foundation-automl.md).
 
+## Stopping and resuming
+
+`save_checkpoint(folder)` writes the state of the selection and the
+learners that are loaded (the incumbent and, if there is one, the
+challenger); `from_checkpoint(folder, candidates)` continues, with the same
+dict of candidates:
+
+```python
+import tempfile
+
+instances = list(NumpyStream(X, y))
+first = FoundationAutoML(schema, candidates, grace_period=200, cycles=None)
+hits = 0
+for instance in instances[:700]:                       # stops in the middle of a comparison
+    hits += first.predict(instance) == instance.y_index
+    first.train(instance)
+folder = tempfile.mkdtemp()
+first.save_checkpoint(folder)
+del first
+
+resumed = FoundationAutoML.from_checkpoint(folder, candidates)
+for instance in instances[700:]:
+    hits += resumed.predict(instance) == instance.y_index
+    resumed.train(instance)
+print(f"accuracy {100 * hits / 1500:.1f}, chosen: {resumed.incumbent}, switches: {resumed.telemetry['switches']}")
+```
+
+<!-- output -->
+```text
+accuracy 79.1, chosen: bolt-tiny + Hoeffding tree, switches: 2
+```
+
+The result is that of the uninterrupted run above. Budgets continue from
+what was spent. A candidate that needs more than its file to be restored
+(an `OnlineInContextLearner` needs its estimator) is restored by a function
+you pass as `restore`; see
+[checkpoints](foundation-checkpoints.md#the-automl-selector).
+
 ## Common mistakes
 
 - Expecting the best model of the whole stream. The selector sees each
@@ -179,14 +217,16 @@ Full tables, what was chosen and the cost of each run:
 `python/tests/test_foundation_automl.py`, with stand-in learners so that no
 model is needed: the best candidate is selected, never more than two are
 alive, a challenger is warmed up on past instances only, each budget and
-its recorded outcome, cycles, regression. The measurements:
+its recorded outcome, cycles, regression, and a checkpoint taken at four
+different moments continues as the uninterrupted run. The measurements:
 `python docs/reports/foundation/bench_automl.py cuda out.json`.
 
 ## Limits
 
 - Candidates are compared one at a time against the incumbent, not all
   against all: with many similar candidates the order matters.
-- No checkpoint: a restart begins the selection again.
+- With a time budget a resumed run can differ from an uninterrupted one:
+  time is measured, not replayed.
 - `predict_proba` is the incumbent's, if it has one.
 - The memory measure counts pretrained weights, not activations, replay
   buffers or the classical model on top.
