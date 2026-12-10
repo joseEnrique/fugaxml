@@ -195,7 +195,7 @@ def test_embedding_rows_of_different_lengths_and_with_gaps(fixture):
     with pytest.raises(ValueError, match="no observed value"):
         model.embed([rows[0], np.full(48, np.nan)], missing="ffill")
     with pytest.raises(ValueError, match="missing must be"):
-        model.embed(gaps, missing="mask")
+        model.embed(gaps, missing="zero")
 
 
 # -- models of other libraries ---------------------------------------------------------
@@ -396,3 +396,81 @@ def test_forecaster_checkpoint_resumes_exactly(tmp_path, options):
     path.write_bytes(path.read_bytes()[:0] + b"junk")
     with pytest.raises(Exception):
         OnlineForecaster.from_checkpoint(path)
+
+
+# -- masks of missing values in embeddings ---------------------------------------------------
+ALL = {"chronos-t5": TINY, **{kind: os.path.join(FIXTURES, name) for kind, name in FAMILIES.items()}}
+
+
+@pytest.mark.parametrize("kind", sorted(ALL))
+def test_masked_embedding_leaves_missing_positions_out_of_the_pooling(kind):
+    from chronos import BaseChronosPipeline  # noqa: F401
+
+    model = FoundationModel.from_pretrained(ALL[kind], backend="torch")
+    native = model.native
+    patch = 1 if kind == "chronos-t5" else native.module.chronos_config.input_patch_size
+    values = series(8 * patch if patch > 1 else 48)
+    complete = model.embed(values)
+    assert np.allclose(model.embed(values, missing="mask"), complete, atol=1e-6), "without NaN the mask changes nothing"
+
+    # Missing values in front, in whole patches: the model masks them, so the embedding is that of the rest of the series alone.
+    gap = 2 * patch if patch > 1 else 10
+    holed = values.copy()
+    holed[:gap] = np.nan
+    masked = model.embed(holed, missing="mask")
+    assert np.isfinite(masked).all()
+    assert np.allclose(masked, model.embed(values[gap:]), atol=1e-4), np.abs(masked - model.embed(values[gap:])).max()
+
+    # The plain mean over every position, masked ones included, is a different vector: that is the contamination avoided.
+    with torch.no_grad():
+        plain = native.states(torch.tensor(holed[None], dtype=torch.float32)).mean(dim=1)[0].double().cpu().numpy()
+    assert not np.allclose(plain, masked, atol=1e-4)
+
+    # Gaps inside the series, and rows of different lengths in one call.
+    inside = values.copy()
+    inside[5 * patch if patch > 1 else 20: (6 * patch if patch > 1 else 26)] = np.nan
+    both = model.embed([holed, inside[: len(inside) - patch]], missing="mask")
+    assert both.shape == (2, model.embedding_dim) and np.allclose(both[0], masked, atol=1e-6) and np.isfinite(both).all()
+    assert not np.allclose(model.embed(inside, missing="mask"), complete, atol=1e-4)
+
+    with pytest.raises(ValueError, match="no observed value"):
+        model.embed(np.full(len(values), np.nan), missing="mask")
+    with pytest.raises(ValueError):
+        model.embed(holed)
+
+
+def test_mask_is_refused_where_there_is_none():
+    candle = FoundationModel.from_pretrained(TINY, backend="candle")
+    with pytest.raises(ValueError, match="no handling of missing values"):
+        candle.embed(np.array([1.0, np.nan, 2.0, 3.0]), missing="mask")
+    net = torch.nn.Linear(16, 4)
+    custom = FoundationModel.from_torch(net, lambda x: net(x), embedding_dim=4, name="custom")
+    with pytest.raises(ValueError, match="no handling of missing values"):
+        custom.embed(np.r_[np.nan, np.ones(15)], missing="mask")
+
+
+def test_learners_with_masked_missing_values():
+    from fugaxml.classifier import NaiveBayes
+    from fugaxml.foundation import OnlineAdapterLearner, OnlineTransferLearner
+    from fugaxml.stream import NumpyStream
+
+    rng = np.random.default_rng(0)
+    t = np.arange(48)
+    y = rng.integers(0, 2, 200)
+    X = np.where(y[:, None] == 1, np.sin(t / 3), (t % 12) / 6.0) * 5 + 10 + rng.normal(0, 0.2, (200, 48))
+    X[rng.random(X.shape) < 0.15] = np.nan  # 15 % of the values are missing
+    X[:, 0] = 10.0                          # and every row has an observed value
+    for build in (lambda s: OnlineAdapterLearner(s, FoundationModel.from_pretrained(TINY, backend="torch"), adapter=LoRA(rank=2), update_every=8, missing="mask"),
+                  lambda s: OnlineTransferLearner(s, FoundationModel.from_pretrained(TINY, backend="torch"), NaiveBayes, missing="mask")):
+        stream = NumpyStream(X, y)
+        learner, hits = build(stream.get_schema()), []
+        for instance in stream:
+            hits.append(learner.predict(instance) == instance.y_index)
+            learner.train(instance)
+        assert np.mean(hits[100:]) > 0.9, np.mean(hits[100:])
+    stream = NumpyStream(X, y)
+    strict = OnlineAdapterLearner(stream.get_schema(), FoundationModel.from_pretrained(TINY, backend="torch"))
+    with pytest.raises(ValueError, match='missing="mask"'):
+        strict.predict(next(iter(stream)) if not np.isnan(X[0]).any() else stream.next_instance())
+    with pytest.raises(ValueError, match="missing must be"):
+        OnlineAdapterLearner(stream.get_schema(), FoundationModel.from_pretrained(TINY, backend="torch"), missing="ffill")

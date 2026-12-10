@@ -123,9 +123,13 @@ class OnlineAdapterLearner:
         ewc: float = 0.0,
         distill: float = 0.0,
         seed: int = 1,
+        missing: str = "error",
     ):
         if model.info["backend"] != "torch":
             raise ValueError("training needs the PyTorch backend: FoundationModel.from_pretrained(..., backend='torch')")
+        if missing not in ("error", "mask") or (missing == "mask" and not model._masks()):
+            raise ValueError('missing must be "error" or "mask" (the Chronos models; a from_torch model must handle NaN in its encode)')
+        self.missing = missing
         if update_every < 1 or accumulate < 1 or replay_ratio < 0:
             raise ValueError("update_every and accumulate must be at least 1 and replay_ratio at least 0")
         if ewc < 0 or distill < 0:
@@ -137,7 +141,7 @@ class OnlineAdapterLearner:
         self._init = dict(
             adapter=adapter, learning_rate=learning_rate, head_learning_rate=head_learning_rate, update_every=update_every,
             replay=replay, replay_buffer_size=replay_buffer_size, replay_ratio=replay_ratio, gradient_clip=gradient_clip,
-            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed)
+            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed, missing=missing)
         self._torch = torch
         self.schema, self.model, self.adapter = schema, model, adapter
         self.update_every, self.replay_ratio = update_every, replay_ratio
@@ -189,9 +193,14 @@ class OnlineAdapterLearner:
     def _outputs(self, X: np.ndarray):
         """Head outputs for the rows of `X`; gradients follow the caller's mode."""
         torch = self._torch
-        if X.shape[1] == 0 or not np.isfinite(X).all():
-            raise ValueError("series is empty or has NaN or infinite values; impute them first")
-        pooled = self._native.states(torch.tensor(X, dtype=torch.float32)).mean(dim=1)
+        if self.missing == "mask":
+            if X.shape[1] == 0 or np.isinf(X).any() or np.isnan(X).all(axis=1).any():
+                raise ValueError("series is empty, has infinite values or has no observed value")
+            pooled = self._native.pooled(torch.tensor(X, dtype=torch.float32))
+        else:
+            if X.shape[1] == 0 or not np.isfinite(X).all():
+                raise ValueError('series is empty or has NaN or infinite values; impute them first, or pass missing="mask"')
+            pooled = self._native.states(torch.tensor(X, dtype=torch.float32)).mean(dim=1)
         if self._auto_head_rate and torch.is_grad_enabled():  # the first step
             self._auto_head_rate = False
             rate = 1.5 / (1.0 + float(pooled.detach().abs().sum(dim=1).mean()))
@@ -604,7 +613,7 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
                 return float(np.mean(np.asarray(prediction) != np.asarray(instance.y_labels)))
             return float(prediction != instance.y_index)
         # Test-then-train has just predicted this instance: reuse that output.
-        if self._last_x is None or not np.array_equal(self._last_x, instance.x):
+        if self._last_x is None or not np.array_equal(self._last_x, instance.x, equal_nan=True):
             self.predict(instance)
         out = self._last_output
         if self.signal == "embedding":

@@ -152,15 +152,46 @@ class _TorchChronos:
     def info(self) -> dict:
         return dict(self._info)
 
-    def embed(self, x: np.ndarray) -> np.ndarray:
-        _check_finite(x)
+    def embed(self, x: np.ndarray, masked: bool = False) -> np.ndarray:
+        if not masked:
+            _check_finite(x)
         out = np.empty((len(x), self._info["embedding_dim"]))
         # Rows have the same length, so a batch needs no padding and equals row by row.
         with self._torch.no_grad():
             for start in range(0, len(x), 64):
-                states = self.states(self._torch.tensor(x[start:start + 64], dtype=self._torch.float32))
-                out[start:start + 64] = states.mean(dim=1).double().cpu().numpy()
+                batch = self._torch.tensor(x[start:start + 64], dtype=self._torch.float32)
+                pooled = self.pooled(batch) if masked else self.states(batch).mean(dim=1)
+                out[start:start + 64] = pooled.double().cpu().numpy()
         return out
+
+    def pooled(self, x):
+        """Mean of the encoder output over the positions that hold observed
+        values, for series that may have NaN (missing values): `(rows,
+        embedding_dim)`. A position is left out when the model itself masks
+        it: a missing value for Chronos-T5, a patch with no observed value
+        for the others. Without NaN this is the plain mean of `states`."""
+        torch = self._torch
+        if not torch.isnan(x).any():
+            return self.states(x).mean(dim=1)
+        if self.kind == "chronos-t5":
+            ids, mask, _ = self._pipe.tokenizer.context_input_transform(x)
+            states = self.encoder(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).last_hidden_state
+        else:
+            x = x[..., -self._info["context_length"]:].to(self.device)
+            if self.kind == "chronos-bolt":
+                states, _, _, mask = self.module.encode(context=x)
+            elif self.kind == "chronos-2":
+                states = self.module.encode(context=x)[0][0]
+                mask = self.module._prepare_patched_context(context=x)[1]
+            else:
+                hidden, embedding = self.module.encode(context=x)
+                states = hidden[:, -embedding.inputs_embeds.shape[1]:]
+                mask = embedding.attention_mask
+        mask = mask.to(self.device) > 0
+        if mask.shape[1] < states.shape[1]:  # the special positions after the series ([REG], the forecast patch) always count
+            mask = torch.cat([mask, mask.new_ones(len(mask), states.shape[1] - mask.shape[1])], dim=1)
+        weights = mask[:, -states.shape[1]:].to(states.dtype).unsqueeze(-1)
+        return (states * weights).sum(dim=1) / weights.sum(dim=1)
 
     def states(self, x):
         """Encoder output `(rows, positions, embedding_dim)` for a float32
@@ -243,6 +274,11 @@ class _TorchModule:
         return out.float() if out.ndim == 3 else out.float().unsqueeze(1)
 
     embed = _TorchChronos.embed
+
+    def pooled(self, x):
+        if self._torch.isnan(x).any():
+            raise ValueError("a from_torch model has no mask for missing values here: impute them, or make `encode` handle them and return one embedding per row")
+        return self.states(x).mean(dim=1)
 
     def forecast(self, *args):
         if self._forecast is None:
@@ -363,13 +399,24 @@ class FoundationModel:
 
         Rows of different lengths are never padded: rows of the same length
         go through the model together, so no padding reaches the pooling.
-        NaN values raise unless `missing="ffill"`, which replaces each by the
-        last observed value before it and cuts what precedes the first
-        observed value (the row gets shorter); a row with no observed value
-        always raises. Masking inside the model is not offered for
-        embeddings: the pooled positions would include the masked ones."""
-        if missing not in ("error", "ffill"):
-            raise ValueError('missing must be "error" or "ffill" for embeddings')
+        NaN values raise unless `missing` says what to do with them:
+        "ffill" replaces each by the last observed value before it and cuts
+        what precedes the first observed value (the row gets shorter);
+        "mask" (the Chronos families on the PyTorch backend) lets the model
+        treat them as not observed, and averages only the positions that
+        hold observed values (a value for Chronos-T5, a patch with at least
+        one observed value for the others), so the masked positions do not
+        enter the embedding. A row with no observed value always raises."""
+        if missing not in ("error", "ffill", "mask"):
+            raise ValueError('missing must be "error", "ffill" or "mask"')
+        if missing == "mask":
+            rows = [x] if np.ndim(x[0]) == 0 else list(x)
+            rows = [_impute(np.asarray(row, dtype=np.float64), "mask", self._masks()) for row in rows]
+            out = np.empty((len(rows), self.embedding_dim))
+            for length in sorted({len(row) for row in rows}):
+                index = [i for i, row in enumerate(rows) if len(row) == length]
+                out[index] = self.native.embed(np.stack([rows[i] for i in index]), True)
+            return out[0] if np.ndim(x[0]) == 0 else out
         if isinstance(x, np.ndarray) and x.dtype != object and missing == "error":
             x = np.ascontiguousarray(x, dtype=np.float64)
             if x.ndim == 1:
@@ -490,12 +537,17 @@ class OnlineTransferLearner:
     `prequential_evaluation` takes it. Each instance is embedded once even
     when it is predicted and then learned.
 
-    `normalize=True` scales each embedding to unit length.
+    `normalize=True` scales each embedding to unit length. `missing` says
+    what to do with NaN in an instance, as in `FoundationModel.embed`:
+    "error" (default), "ffill" or "mask".
     """
 
-    def __init__(self, schema: Schema, encoder: FoundationModel, estimator, normalize: bool = False):
+    def __init__(self, schema: Schema, encoder: FoundationModel, estimator, normalize: bool = False, missing: str = "error"):
         if "embedding" not in encoder.capabilities:
             raise ValueError(f"{encoder!r} does not produce embeddings")
+        if missing not in ("error", "ffill", "mask") or (missing == "mask" and not encoder._masks()):
+            raise ValueError('missing must be "error", "ffill" or "mask" (the last one: Chronos models on the PyTorch backend)')
+        self.missing = missing
         self.schema = schema
         self.encoder = encoder
         self.normalize = normalize
@@ -508,7 +560,8 @@ class OnlineTransferLearner:
     def _embedded(self, instance: Instance) -> Instance:
         x, cached = self._last
         if x is None or not np.array_equal(x, instance.x, equal_nan=True):
-            e = self.encoder.embed(instance.x)
+            missing = getattr(self, "missing", "error")
+            e = self.encoder.embed(instance.x) if missing == "error" else self.encoder.embed(instance.x, missing=missing)
             if self.normalize:
                 e /= np.linalg.norm(e) or 1.0
             cached = e

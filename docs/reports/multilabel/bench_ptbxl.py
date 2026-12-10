@@ -36,9 +36,19 @@ def fetch(name):
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         request = urllib.request.Request(BASE + name, headers={"User-Agent": "python-urllib"})
-        with urllib.request.urlopen(request, timeout=120) as response, open(path + ".part", "wb") as f:
-            f.write(response.read())
-        os.replace(path + ".part", path)
+        for attempt in range(6):  # PhysioNet drops a connection now and then
+            try:
+                with urllib.request.urlopen(request, timeout=120) as response:
+                    data = response.read()
+                break
+            except OSError:
+                if attempt == 5:
+                    raise
+                time.sleep(5 * (attempt + 1))
+        part = f"{path}.{os.getpid()}.part"
+        with open(part, "wb") as f:
+            f.write(data)
+        os.replace(part, path)
     return path
 
 
