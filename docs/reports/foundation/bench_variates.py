@@ -122,6 +122,10 @@ if __name__ == "__main__":
                             todo.append((key, run))
     for key, run in todo:
         if key not in results:
-            results[key] = run()
+            try:
+                results[key] = run()
+            except torch.OutOfMemoryError:  # recorded, not worked around: the cell is reported as not fitting in 8 GB
+                results[key] = {"out_of_memory": 1.0}
+                torch.cuda.empty_cache()
             print(key, {k: round(v, 1) for k, v in results[key].items()}, flush=True)
             json.dump(results, open(OUT, "w"), indent=1)
