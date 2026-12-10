@@ -196,3 +196,92 @@ def test_embedding_rows_of_different_lengths_and_with_gaps(fixture):
         model.embed([rows[0], np.full(48, np.nan)], missing="ffill")
     with pytest.raises(ValueError, match="missing must be"):
         model.embed(gaps, missing="mask")
+
+
+# -- models of other libraries ---------------------------------------------------------
+class Naive(torch.nn.Module):
+    """A custom model with a forecast: the last value, spread by the level."""
+
+    def __init__(self):
+        super().__init__()
+        self.proj = torch.nn.Linear(1, 6)
+
+    def forward(self, x):
+        return self.proj(x.unsqueeze(-1))
+
+    def forecast(self, context, prediction_length, quantile_levels):
+        assert context.ndim == 1 and context.dtype == torch.float32 and not torch.is_grad_enabled()
+        return torch.stack([context[-1] + (q - 0.5) for q in quantile_levels]).unsqueeze(1).repeat(1, prediction_length)
+
+
+def test_forecast_contract_of_a_custom_model():
+    net = Naive()
+    plain = FoundationModel.from_torch(net, net, embedding_dim=6)
+    assert plain.capabilities == ["embedding", "adaptation"]
+    with pytest.raises(ValueError, match="no forecasting"):
+        plain.forecast_quantiles(np.arange(10.0), 3)
+    model = FoundationModel.from_torch(net, net, embedding_dim=6, forecast=net.forecast)
+    assert model.capabilities == ["embedding", "forecasting", "adaptation"]
+    quantiles = model.forecast_quantiles(np.arange(10.0), 3)
+    assert quantiles.shape == (3, 3) and np.allclose(quantiles[:, 0], [8.6, 9.0, 9.4])
+    gaps = np.arange(10.0)
+    gaps[9] = np.nan
+    assert np.allclose(model.forecast_quantiles(gaps, 3, missing="ffill")[1], 8.0)
+    with pytest.raises(ValueError, match="ffill"):
+        model.forecast_quantiles(gaps, 3, missing="mask")  # a custom model is never handed NaN
+    forecaster = OnlineForecaster(model, prediction_length=3)
+    result = rolling_origin_evaluation(forecaster, series(80), start=20)
+    assert len(result["origins"]) == 20 and result["mase"] > 0
+    with pytest.raises(ValueError, match="chronos"):
+        OnlineForecaster(model, 3, adapter=LoRA(rank=2))
+    wrong = FoundationModel.from_torch(net, net, embedding_dim=6, forecast=lambda c, h, q: torch.zeros(h))
+    with pytest.raises(ValueError, match="expected"):
+        wrong.forecast_quantiles(np.arange(10.0), 3)
+    assert "forecast_adaptation" in load("chronos-bolt").capabilities
+    assert "forecast_adaptation" not in FoundationModel.from_pretrained(TINY, backend="torch").capabilities
+
+
+@pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads TimesFM (0.9 GB) and MOMENT; set FUGAXML_NETWORK_TESTS=1")
+def test_loaders_of_timesfm_and_moment(tmp_path):
+    import pickle
+
+    from fugaxml.foundation import OnlineAdapterLearner, load_moment, load_timesfm
+    from fugaxml.foundation.loaders import PINNED
+    from fugaxml.stream import NumpyStream
+
+    from test_foundation import windows
+
+    device = os.environ.get("FUGAXML_TEST_DEVICE", "cpu")
+    X, y = windows(96)
+    values = series(300)
+    timesfm = load_timesfm(device=device)
+    assert timesfm.capabilities == ["embedding", "forecasting", "adaptation"]
+    assert timesfm.info["revision"] == PINNED[timesfm.info["id"]][0] and timesfm.info["architecture"] == "timesfm-2.5" and timesfm.info["license"] == "Apache-2.0"
+    assert timesfm.embed(X[:4]).shape == (4, 1280)
+    quantiles = timesfm.forecast_quantiles(values[:256], 24, (0.1, 0.25, 0.5, 0.9))
+    assert quantiles.shape == (4, 24) and (np.diff(quantiles, axis=0) >= -1e-4).all(), "levels in order; 0.25 is interpolated"
+    assert np.abs(quantiles[2] - values[256:280]).mean() < np.abs(values[255] - values[256:280]).mean(), "better than repeating the last value"
+    with pytest.raises(ValueError, match="at most 128"):
+        timesfm.forecast_quantiles(values, 200)
+    assert rolling_origin_evaluation(OnlineForecaster(timesfm, 24, context_length=256), values, start=200)["mase"] > 0
+
+    moment = load_moment(device=device)
+    assert moment.capabilities == ["embedding", "adaptation"] and moment.info["architecture"] == "moment" and moment.info["license"] == "MIT"
+    assert moment.embed(X[:4]).shape == (4, moment.embedding_dim)
+    with pytest.raises(ValueError, match="no forecasting"):
+        moment.forecast_quantiles(values, 8)
+
+    for model, adapter in ((timesfm, LoRA(rank=2, target_modules=("q_proj", "v_proj"))), (moment, LoRA(rank=2))):
+        before = model.embed(X[:4])
+        again = pickle.loads(pickle.dumps(model))  # stored as where it came from, not as weights
+        assert again.info["revision"] == model.info["revision"] and np.allclose(again.embed(X[:4]), before, atol=1e-5)
+        del again
+        stream = NumpyStream(X, y)
+        learner = OnlineAdapterLearner(stream.get_schema(), model, adapter=adapter, update_every=16)
+        for instance in stream:
+            learner.train(instance)
+        assert learner.telemetry["updates"] == 6
+        learner.save_checkpoint(tmp_path / "learner.pt")
+        resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "learner.pt")  # rebuilds the base model from id and revision
+        instance = next(iter(NumpyStream(X, y)))
+        assert np.allclose(resumed.predict_proba(instance), learner.predict_proba(instance), atol=1e-5)

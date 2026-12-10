@@ -149,7 +149,7 @@ def test_from_torch_runs_every_learner(tmp_path):
         return FoundationModel.from_torch(net, net, embedding_dim=12, name="tiny-encoder")
 
     m = custom()
-    assert m.info["architecture"] == "custom" and m.capabilities == ["embedding"] and m.info["n_parameters"] == 72 + 156
+    assert m.info["architecture"] == "custom" and m.capabilities == ["embedding", "adaptation"] and m.info["n_parameters"] == 72 + 156
     assert m.embed(X).shape == (400, 12)
     np.testing.assert_allclose(m.embed(X[:5]), np.stack([m.embed(row) for row in X[:5]]), atol=1e-6)
     with pytest.raises(ValueError, match="no forecasting"):

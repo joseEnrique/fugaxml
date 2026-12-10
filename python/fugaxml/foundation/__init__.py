@@ -33,7 +33,7 @@ from ..stream import Schema
 if not hasattr(_core, "FoundationModel"):
     raise ImportError("this build of fugaxml has no foundation models (built without the 'foundation' feature)")
 
-__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner", "OnlineForecaster", "rolling_origin_evaluation"]
+__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner", "OnlineForecaster", "rolling_origin_evaluation", "load_timesfm", "load_moment"]
 
 
 def _download(url: str, path: str) -> None:
@@ -145,7 +145,8 @@ class _TorchChronos:
             "prediction_length": self._pipe.model_prediction_length,
             "backend": "torch",
             "device": str(device),
-            "capabilities": ["embedding", "forecasting"],
+            # "adaptation": the encoder can be trained (OnlineAdapterLearner); "forecast_adaptation": so can its forecasts (OnlineForecaster).
+            "capabilities": ["embedding", "forecasting", "adaptation"] + (["forecast_adaptation"] if self.kind != "chronos-t5" else []),
         }
 
     def info(self) -> dict:
@@ -215,10 +216,10 @@ class _TorchChronos:
 class _TorchModule:
     """Any PyTorch encoder, behind the methods of the native model (`from_torch`)."""
 
-    def __init__(self, module, encode, embedding_dim, name, encoder):
+    def __init__(self, module, encode, embedding_dim, name, encoder, forecast=None):
         import torch
 
-        self._torch, self._encode = torch, encode
+        self._torch, self._encode, self._forecast = torch, encode, forecast
         self.module, self.encoder = module.eval(), encoder if encoder is not None else module
         first = next(module.parameters(), None)
         self.device = first.device if first is not None else torch.device("cpu")
@@ -226,7 +227,7 @@ class _TorchModule:
             "id": name, "revision": None, "architecture": "custom", "license": None, "sha256": None,
             "n_parameters": sum(p.numel() for p in module.parameters()), "embedding_dim": int(embedding_dim),
             "context_length": None, "prediction_length": None, "backend": "torch", "device": str(self.device),
-            "capabilities": ["embedding"],
+            "capabilities": ["embedding"] + (["forecasting"] if forecast is not None else []) + ["adaptation"],
         }
 
     def info(self) -> dict:
@@ -244,7 +245,17 @@ class _TorchModule:
     embed = _TorchChronos.embed
 
     def forecast(self, *args):
-        raise ValueError("this model has no forecasting (it was built with from_torch)")
+        raise ValueError("this model gives quantiles, not sample paths: use forecast_quantiles")
+
+    def forecast_quantiles(self, context: np.ndarray, horizon: int, levels: list) -> np.ndarray:
+        if horizon < 1:
+            raise ValueError("prediction_length must be at least 1")
+        with self._torch.no_grad():
+            out = self._forecast(self._torch.tensor(context, dtype=self._torch.float32, device=self.device), horizon, list(levels))
+        out = np.asarray(out.detach().cpu() if hasattr(out, "detach") else out, dtype=np.float64)
+        if out.shape != (len(levels), horizon):
+            raise ValueError(f"forecast returned shape {out.shape}; expected (quantile levels, prediction_length) = ({len(levels)}, {horizon})")
+        return out
 
 
 class FoundationModel:
@@ -254,6 +265,7 @@ class FoundationModel:
     def __init__(self, native, load_args: tuple):
         self.native = native
         self._load_args = load_args
+        self._rebuild = None  # (loader, keyword arguments) for a model made by fugaxml.foundation.loaders
         self.info: dict = native.info()
 
     @classmethod
@@ -305,7 +317,7 @@ class FoundationModel:
         return cls(_core.FoundationModel.from_pretrained(*args, offline=True), args + (backend, device))
 
     @classmethod
-    def from_torch(cls, module, encode, embedding_dim: int, name: str = "custom", encoder=None) -> "FoundationModel":
+    def from_torch(cls, module, encode, embedding_dim: int, name: str = "custom", encoder=None, forecast=None) -> "FoundationModel":
         """Wraps any PyTorch encoder, so that every learner of this package
         works with it.
 
@@ -317,10 +329,20 @@ class FoundationModel:
         `encoder` is the part of `module` that LoRA adapters go into (default:
         all of it); name its linear layers in `LoRA(target_modules=...)`.
 
-        The result embeds and can be trained, but has no forecast and cannot
-        be pickled (there is no id to load it again from).
+        `forecast` (optional) gives the model forecasting. It is called as
+        `forecast(context, prediction_length, quantile_levels)`, without
+        gradients, with one series as a float32 tensor `(length,)` on the
+        module's device and a list of levels, and returns
+        `(len(quantile_levels), prediction_length)` (a tensor or an array).
+        The model then lists "forecasting" in `capabilities` and
+        `forecast_quantiles` and a frozen `OnlineForecaster` work with it.
+        NaN never reach it: `missing="ffill"` imputes before the call.
+
+        The result can be trained, and cannot be pickled (there is no id to
+        load it again from); the loaders of `fugaxml.foundation.loaders`
+        return models that can.
         """
-        return cls(_TorchModule(module, encode, embedding_dim, name, encoder), None)
+        return cls(_TorchModule(module, encode, embedding_dim, name, encoder, forecast), None)
 
     @property
     def capabilities(self) -> list[str]:
@@ -365,7 +387,7 @@ class FoundationModel:
         `missing`: see `forecast_quantiles`."""
         context = np.ascontiguousarray(context, dtype=np.float64)
         if context.ndim == 1:
-            context = _impute(context, missing, self.info["backend"] == "torch")
+            context = _impute(context, missing, self._masks())
         return self.native.forecast(context, prediction_length, num_samples, seed)
 
     def forecast_quantiles(self, context, prediction_length: int, quantile_levels=(0.1, 0.5, 0.9), num_samples: int = 20, seed: int = 1,
@@ -419,15 +441,21 @@ class FoundationModel:
                 raise ValueError(
                     f"covariates {sorted(set(wrong))}: a past covariate needs one value per step of the context ({context.shape[-1]}), "
                     f"a future one prediction_length values ({prediction_length}) and a past covariate of the same name")
-        context = _impute(context, missing, self.info["backend"] == "torch")
+        context = _impute(context, missing, self._masks())
         if self.info["architecture"] != "chronos-t5":
             if joint:
                 return self.native.forecast_quantiles(context, prediction_length, levels, past_covariates, future_covariates)
             return self.native.forecast_quantiles(context, prediction_length, levels)
         return np.quantile(self.native.forecast(context, prediction_length, num_samples, seed), levels, axis=0)
 
+    def _masks(self) -> bool:
+        """Whether the model handles NaN itself (the Chronos families on PyTorch)."""
+        return self.info["backend"] == "torch" and self.info["architecture"].startswith("chronos")
+
     # Pickle stores where the model came from, not its weights.
     def __reduce__(self):
+        if self._rebuild is not None:
+            return (_call, self._rebuild)
         if self._load_args is None:
             raise TypeError("a model built with from_torch cannot be pickled: build it again and load the learner's weights")
         model_id, revision, sha256, cache_dir, backend, device = self._load_args
@@ -436,6 +464,10 @@ class FoundationModel:
 
     def __repr__(self) -> str:
         return f"FoundationModel({self.info['id']!r}, backend={self.info['backend']!r}, device={self.info['device']!r})"
+
+
+def _call(function, kwargs):
+    return function(**kwargs)
 
 
 def _reload(model_id, revision, sha256, cache_dir, backend, device):
@@ -527,6 +559,10 @@ def __getattr__(name):
         from . import forecasting
 
         return getattr(forecasting, name)
+    if name in ("load_timesfm", "load_moment"):
+        from . import loaders
+
+        return getattr(loaders, name)
     if name == "LoRA":
         from .adapters import LoRA
 

@@ -389,8 +389,8 @@ class OnlineAdapterLearner:
         return {
             "format": CHECKPOINT_FORMAT, "learner": type(self).__name__,
             "model": {k: info[k] for k in ("id", "revision", "architecture", "embedding_dim")},
-            # How to load the base model again; None for a from_torch model, which only its owner can rebuild.
-            "model_load_args": None if info["architecture"] == "custom" else self.model._load_args,
+            # How to load the base model again; both None for a from_torch model, which only its owner can rebuild.
+            "model_load_args": self.model._load_args, "model_rebuild": self.model._rebuild,
             "schema": self.schema, "init": self._init,
             "adapter": self.adapter_state(), "optimizer": self._optimizer.state_dict(),
             "base_lrs": list(self._base_lrs), "auto_head_rate": self._auto_head_rate,
@@ -449,6 +449,9 @@ class OnlineAdapterLearner:
         if state["learner"] != cls.__name__:
             raise ValueError(f"the checkpoint is of a {state['learner']}; load it with {state['learner']}.from_checkpoint")
         saved = state["model"]
+        if model is None and state.get("model_rebuild"):  # a model of fugaxml.foundation.loaders
+            loader, kwargs = state["model_rebuild"]
+            model = loader(**{**kwargs, "device": device or kwargs["device"]})
         if model is None:
             if state["model_load_args"] is None:
                 raise ValueError(f"the base model {saved['id']!r} was made with from_torch: build it again and pass it as model=")
