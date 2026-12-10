@@ -302,7 +302,7 @@ def test_loaders_of_timesfm_and_moment(tmp_path):
 
     # its forecasts can be trained online, on its own loss, and resumed from a checkpoint
     adapting = OnlineForecaster(load_timesfm(device=device), 24, context_length=256, adapter=LoRA(rank=2, target_modules=("q_proj", "v_proj")),
-                                learning_rate=1e-4, update_every=8)
+                                learning_rate=1e-4, update_every=8, batch_size=2)  # small steps: two copies of the model are loaded here
     for v in values[:200]:
         adapting.update(v)
     assert adapting.telemetry["updates"] > 10 and np.isfinite(adapting.telemetry["last_loss"])
