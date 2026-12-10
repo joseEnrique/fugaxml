@@ -1,0 +1,532 @@
+{
+ "device": "cuda:0",
+ "torch": "2.11.0+cu128",
+ "irregular | amazon/chronos-bolt-tiny | every hour | grid 1 | 1": {
+  "origins": 207,
+  "observations": 5999,
+  "empty_steps": 0.0,
+  "mae_4h_means": 1.7030889874147197,
+  "mae_hourly": 1.7503826723354488,
+  "mase": 3.0233782030397416
+ },
+ "irregular | amazon/chronos-bolt-tiny | 4 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 24002,
+  "empty_steps": 0.016836139356559476,
+  "mae_4h_means": 1.7317197587215045,
+  "mae_hourly": 1.7773388770143408,
+  "mase": 3.0675148417994196
+ },
+ "irregular | amazon/chronos-bolt-tiny | 4 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 23886,
+  "empty_steps": 0.0178363060510085,
+  "mae_4h_means": 1.715260829896498,
+  "mae_hourly": 1.7647602322320843,
+  "mase": 3.045916675063203
+ },
+ "irregular | amazon/chronos-bolt-tiny | 4 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 23740,
+  "empty_steps": 0.021836972828804813,
+  "mae_4h_means": 1.729193701542274,
+  "mae_hourly": 1.7766087490303353,
+  "mase": 3.066973571485619
+ },
+ "irregular | amazon/chronos-bolt-tiny | 1 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 6002,
+  "empty_steps": 0.3563927321220204,
+  "mae_4h_means": 2.0137276382345966,
+  "mae_hourly": 2.0570989340339763,
+  "mase": 3.543356536743854
+ },
+ "irregular | amazon/chronos-bolt-tiny | 1 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 5944,
+  "empty_steps": 0.3742290381730289,
+  "mae_4h_means": 1.9257336044309117,
+  "mae_hourly": 1.9730114148158833,
+  "mase": 3.3977305878362265
+ },
+ "irregular | amazon/chronos-bolt-tiny | 1 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 5872,
+  "empty_steps": 0.3847307884647442,
+  "mae_4h_means": 1.9894607376349231,
+  "mae_hourly": 2.0367594609477924,
+  "mase": 3.505374681660867
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.6028676225408469,
+  "mae_4h_means": 2.1764611359175743,
+  "mae_hourly": 2.2193697678905995,
+  "mase": 3.8100292013907002
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.6087681280213368,
+  "mae_4h_means": 2.108913244562589,
+  "mae_hourly": 2.1511906493461117,
+  "mase": 3.692475686322405
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.6163721240413471,
+  "mae_4h_means": 2.1078494753802537,
+  "mae_hourly": 2.1562970861756536,
+  "mase": 3.700988434124748
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.7770923641213738,
+  "mae_4h_means": 2.2735277510963474,
+  "mae_hourly": 2.3186118150138886,
+  "mase": 3.9773069265187724
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.7796299383230538,
+  "mae_4h_means": 2.383488183214224,
+  "mae_hourly": 2.4263971982262795,
+  "mase": 4.157639395201899
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.7872624208069356,
+  "mae_4h_means": 2.231529422494283,
+  "mae_hourly": 2.279241578704444,
+  "mase": 3.904277993479897
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 2 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.3581193731243748,
+  "mae_4h_means": 2.1634427669147636
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 2 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.373,
+  "mae_4h_means": 2.11408644597287
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 2 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.3844614871623875,
+  "mae_4h_means": 2.1305485911691338
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 4 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.1246666666666667,
+  "mae_4h_means": 2.227763617906156
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 4 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.13866666666666672,
+  "mae_4h_means": 2.233195464986099
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.5 | grid 4 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.15000000000000002,
+  "mae_4h_means": 2.278452961527157
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 2 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.600866955651884,
+  "mae_4h_means": 2.343364307575897
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 2 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.609,
+  "mae_4h_means": 2.326125036229205
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 2 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.6195398466155385,
+  "mae_4h_means": 2.225972311238303
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 4 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.3526666666666667,
+  "mae_4h_means": 2.407590847630382
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 4 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.3686666666666667,
+  "mae_4h_means": 2.404264854318227
+ },
+ "irregular | amazon/chronos-bolt-tiny | 0.25 | grid 4 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.378,
+  "mae_4h_means": 2.2856181922538146
+ },
+ "irregular | autogluon/chronos-2-small | every hour | grid 1 | 1": {
+  "origins": 207,
+  "observations": 5999,
+  "empty_steps": 0.0,
+  "mae_4h_means": 1.6642940253583178,
+  "mae_hourly": 1.710203845353848,
+  "mase": 2.950731890818535
+ },
+ "irregular | autogluon/chronos-2-small | 4 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 24002,
+  "empty_steps": 0.016836139356559476,
+  "mae_4h_means": 1.7136260621345598,
+  "mae_hourly": 1.7561232653924845,
+  "mase": 3.0276039782663755
+ },
+ "irregular | autogluon/chronos-2-small | 4 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 23886,
+  "empty_steps": 0.0178363060510085,
+  "mae_4h_means": 1.6925375920310932,
+  "mae_hourly": 1.7397631076306956,
+  "mase": 2.9981843489720617
+ },
+ "irregular | autogluon/chronos-2-small | 4 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 23740,
+  "empty_steps": 0.021836972828804813,
+  "mae_4h_means": 1.6984923769826343,
+  "mae_hourly": 1.7430845643191195,
+  "mase": 3.006498969191203
+ },
+ "irregular | autogluon/chronos-2-small | 1 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 6002,
+  "empty_steps": 0.3563927321220204,
+  "mae_4h_means": 1.933647201922921,
+  "mae_hourly": 1.9717241817854305,
+  "mase": 3.391494522549859
+ },
+ "irregular | autogluon/chronos-2-small | 1 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 5944,
+  "empty_steps": 0.3742290381730289,
+  "mae_4h_means": 1.906650295094154,
+  "mae_hourly": 1.948110023528427,
+  "mase": 3.3498176970372886
+ },
+ "irregular | autogluon/chronos-2-small | 1 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 5872,
+  "empty_steps": 0.3847307884647442,
+  "mae_4h_means": 1.9059374782282248,
+  "mae_hourly": 1.9547267194159423,
+  "mase": 3.365816054608997
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.6028676225408469,
+  "mae_4h_means": 2.1162726170714814,
+  "mae_hourly": 2.1599437903414853,
+  "mase": 3.7125748970478063
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.6087681280213368,
+  "mae_4h_means": 2.0854524514321384,
+  "mae_hourly": 2.1301044750292752,
+  "mase": 3.6519155502496172
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.6163721240413471,
+  "mae_4h_means": 2.096250696092745,
+  "mae_hourly": 2.140549403427827,
+  "mase": 3.681541040819766
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.7770923641213738,
+  "mae_4h_means": 2.241662787732438,
+  "mae_hourly": 2.2840565273811166,
+  "mase": 3.9272466683848006
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.7796299383230538,
+  "mae_4h_means": 2.3640216232101965,
+  "mae_hourly": 2.402606142813791,
+  "mase": 4.124215386469324
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.7872624208069356,
+  "mae_4h_means": 2.208635893198938,
+  "mae_hourly": 2.2598970237453475,
+  "mase": 3.863904180101262
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 2 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.3581193731243748,
+  "mae_4h_means": 2.1063744494100565
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 2 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.373,
+  "mae_4h_means": 2.060077433682819
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 2 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.3844614871623875,
+  "mae_4h_means": 2.072636285835754
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 4 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.1246666666666667,
+  "mae_4h_means": 2.1259204032568415
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 4 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.13866666666666672,
+  "mae_4h_means": 2.0765763120410803
+ },
+ "irregular | autogluon/chronos-2-small | 0.5 | grid 4 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.15000000000000002,
+  "mae_4h_means": 2.108478318371967
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 2 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.600866955651884,
+  "mae_4h_means": 2.2357206634889173
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 2 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.609,
+  "mae_4h_means": 2.3037670602820985
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 2 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.6195398466155385,
+  "mae_4h_means": 2.120519982773851
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 4 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.3526666666666667,
+  "mae_4h_means": 2.2394962306651793
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 4 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.3686666666666667,
+  "mae_4h_means": 2.2929494015920433
+ },
+ "irregular | autogluon/chronos-2-small | 0.25 | grid 4 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.378,
+  "mae_4h_means": 2.1681856569592584
+ },
+ "irregular | amazon/chronos-3-tiny | every hour | grid 1 | 1": {
+  "origins": 207,
+  "observations": 5999,
+  "empty_steps": 0.0,
+  "mae_4h_means": 1.6714166024828747,
+  "mae_hourly": 1.7181577429763202,
+  "mase": 2.9653769197317827
+ },
+ "irregular | amazon/chronos-3-tiny | 4 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 24002,
+  "empty_steps": 0.016836139356559476,
+  "mae_4h_means": 1.7036480172184794,
+  "mae_hourly": 1.7460134983146678,
+  "mase": 3.0122772228574854
+ },
+ "irregular | amazon/chronos-3-tiny | 4 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 23886,
+  "empty_steps": 0.0178363060510085,
+  "mae_4h_means": 1.6803652945479963,
+  "mae_hourly": 1.7261694975365234,
+  "mase": 2.9772383725017306
+ },
+ "irregular | amazon/chronos-3-tiny | 4 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 23740,
+  "empty_steps": 0.021836972828804813,
+  "mae_4h_means": 1.688313751638939,
+  "mae_hourly": 1.7351261661380424,
+  "mase": 2.9935721057408613
+ },
+ "irregular | amazon/chronos-3-tiny | 1 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 6002,
+  "empty_steps": 0.3563927321220204,
+  "mae_4h_means": 1.8470850706088402,
+  "mae_hourly": 1.8942258035443114,
+  "mase": 3.2642893103623
+ },
+ "irregular | amazon/chronos-3-tiny | 1 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 5944,
+  "empty_steps": 0.3742290381730289,
+  "mae_4h_means": 1.8546953278019298,
+  "mae_hourly": 1.8997847276669237,
+  "mase": 3.2724731715273676
+ },
+ "irregular | amazon/chronos-3-tiny | 1 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 5872,
+  "empty_steps": 0.3847307884647442,
+  "mae_4h_means": 1.8481307721452298,
+  "mae_hourly": 1.8952445565466398,
+  "mase": 3.2655366414895823
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.6028676225408469,
+  "mae_4h_means": 1.9494371420123395,
+  "mae_hourly": 2.000251468175031,
+  "mase": 3.438420330018578
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.6087681280213368,
+  "mae_4h_means": 1.972328361051812,
+  "mae_hourly": 2.021837565747961,
+  "mase": 3.4748108879601025
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.6163721240413471,
+  "mae_4h_means": 1.9403175527766774,
+  "mae_hourly": 1.9880493600311364,
+  "mase": 3.41961803282988
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 1 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.7770923641213738,
+  "mae_4h_means": 2.0551974787984193,
+  "mae_hourly": 2.1065266932782234,
+  "mase": 3.615827277345347
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 1 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.7796299383230538,
+  "mae_4h_means": 2.163544345059208,
+  "mae_hourly": 2.212511433417427,
+  "mase": 3.7983415591279304
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 1 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.7872624208069356,
+  "mae_4h_means": 2.059164428738531,
+  "mae_hourly": 2.115061066534829,
+  "mase": 3.618957381803919
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 2 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.3581193731243748,
+  "mae_4h_means": 1.9696912006707459
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 2 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.373,
+  "mae_4h_means": 1.9555619341679695
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 2 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.3844614871623875,
+  "mae_4h_means": 1.9748371236218245
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 4 | 1": {
+  "origins": 207,
+  "observations": 3002,
+  "empty_steps": 0.1246666666666667,
+  "mae_4h_means": 1.9843600606800722
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 4 | 2": {
+  "origins": 207,
+  "observations": 2961,
+  "empty_steps": 0.13866666666666672,
+  "mae_4h_means": 1.9561707319784747
+ },
+ "irregular | amazon/chronos-3-tiny | 0.5 | grid 4 | 3": {
+  "origins": 207,
+  "observations": 2910,
+  "empty_steps": 0.15000000000000002,
+  "mae_4h_means": 1.9738818929619137
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 2 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.600866955651884,
+  "mae_4h_means": 2.1484529412922915
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 2 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.609,
+  "mae_4h_means": 2.1882669946985613
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 2 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.6195398466155385,
+  "mae_4h_means": 2.1294537086261736
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 4 | 1": {
+  "origins": 207,
+  "observations": 1502,
+  "empty_steps": 0.3526666666666667,
+  "mae_4h_means": 2.151876605645229
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 4 | 2": {
+  "origins": 207,
+  "observations": 1473,
+  "empty_steps": 0.3686666666666667,
+  "mae_4h_means": 2.164852703940991
+ },
+ "irregular | amazon/chronos-3-tiny | 0.25 | grid 4 | 3": {
+  "origins": 207,
+  "observations": 1437,
+  "empty_steps": 0.378,
+  "mae_4h_means": 2.067606594773449
+ }
+}

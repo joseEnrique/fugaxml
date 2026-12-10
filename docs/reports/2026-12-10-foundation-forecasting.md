@@ -212,6 +212,64 @@ bounds.
 `MODELS=google/timesfm-2.5-200m-transformers python docs/reports/foundation/bench_forecasting.py DEVICE OUT.json adapt`;
 raw output in `foundation/results_forecasting_timesfm.json`.
 
+## Irregular sampling
+
+Added on 2026-12-11. What does a forecast lose when the series is observed
+at irregular times? `OnlineForecaster(frequency=...)` puts the
+observations on a grid; frozen models.
+
+- ETTh1's `OT` is taken as a continuous signal (straight lines between its
+  hourly values). Observation times are a Poisson process of a given rate
+  per hour over the 6,000 hours (seeds 1 to 3 for the times); each
+  observation is the value of the signal at its time.
+- The forecaster's grid is 1, 2 or 4 hours; the context is the last 512
+  hours and the horizon the next 24, in steps of the grid. 207 origins,
+  one per day, through `rolling_origin_evaluation(..., timestamps=...)`.
+- Forecasts are scored against the true means of the signal, which the
+  forecaster never sees: mean absolute error of the median forecast, in
+  degrees, on means of 4 hours (comparable between grids), and on hourly
+  means for the grid of 1 hour. "Every hour" is the reference: one
+  observation per hour, nothing missing. These scores are not comparable
+  with the MASE of the other sections, where the target is the hourly
+  value itself.
+
+Absolute error on 4-hour means, grid of 1 hour (mean of three seeds):
+
+| Observations | Empty steps | Chronos-Bolt tiny | Chronos-2 small | Chronos-3 tiny |
+|---|---|---|---|---|
+| Every hour | 0 % | 1.703 | 1.664 | 1.671 |
+| 4 per hour on average | 2 % | 1.725 | 1.702 | 1.691 |
+| 1 per hour | 37 % | 1.976 | 1.915 | 1.850 |
+| 1 every 2 hours | 61 % | 2.131 | 2.099 | 1.954 |
+| 1 every 4 hours | 78 % | 2.296 | 2.271 | 2.093 |
+
+The same observations on coarser grids:
+
+| Observations | Grid | Empty steps | Chronos-Bolt tiny | Chronos-2 small | Chronos-3 tiny |
+|---|---|---|---|---|---|
+| 1 every 2 hours | 1 hour | 61 % | 2.131 | 2.099 | 1.954 |
+| 1 every 2 hours | 2 hours | 37 % | 2.136 | 2.080 | 1.967 |
+| 1 every 2 hours | 4 hours | 14 % | 2.246 | 2.104 | 1.971 |
+| 1 every 4 hours | 1 hour | 78 % | 2.296 | 2.271 | 2.093 |
+| 1 every 4 hours | 2 hours | 61 % | 2.298 | 2.220 | 2.155 |
+| 1 every 4 hours | 4 hours | 37 % | 2.366 | 2.234 | 2.128 |
+
+- The loss is gradual. With as many observations as hours, but at random
+  times (37 % of the steps empty), the error is 11 to 16 % above the
+  reference; with a quarter of them (78 % empty), 25 to 37 %.
+- Four observations per hour, averaged within each step, give the
+  reference within 1 to 2 %.
+- A coarser grid does not help: with the same observations, grids of 1, 2
+  and 4 hours are within 3 % of each other for Chronos-2 and Chronos-3
+  (the spread between seeds is about as large), and for Chronos-Bolt the
+  4-hour grid is 3 to 5 % worse. The models cope with steps that are
+  mostly empty, so the grid can be as fine as the forecast needs.
+
+`python docs/reports/foundation/bench_forecasting.py DEVICE OUT.json irregular`;
+raw output in `foundation/results_forecasting_irregular.json`. Limits: one
+series, sampling times made by us (independent of the signal), frozen
+models, and nothing about adaptation on irregular observations.
+
 ## Limits of these measurements
 
 - One real dataset and one synthetic series; the smallest model of each

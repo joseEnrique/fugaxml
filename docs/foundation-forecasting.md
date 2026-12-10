@@ -304,13 +304,20 @@ print(irregular.forecast().shape, irregular.forecast_timestamps()[0])
   step.
 - Adaptation, covariates and checkpoints work as without timestamps; a
   covariate is averaged and left missing in the same way.
-- Choose the step yourself: there is no automatic choice. A step much
-  shorter than the usual gap between observations gives a series that is
-  mostly missing values.
+- Choose the step yourself: there is no automatic choice. It can be as
+  fine as the forecast needs: in the measurement below, a grid on which 6
+  to 8 steps of 10 were empty did as well as a coarser one.
+- `rolling_origin_evaluation(forecaster, values, start, step,
+  timestamps=times)` evaluates on the grid: `start` and `step` count grid
+  steps, and each forecast is scored against the mean of the observations
+  of every later step that has any.
 
-No accuracy was measured for irregular series; the tests check the
-bookkeeping (a series with one observation per step, at jittered times,
-gives exactly the forecasts of the plain series).
+Measured on ETTh1's oil temperature observed at random times instead of
+every hour (frozen models, error on the true signal, which the forecaster
+never sees): with as many observations as hours the error was 11 to 16 %
+above that of the hourly series, and with a quarter of them 25 to 37 %.
+Details in the
+[report](reports/2026-12-10-foundation-forecasting.md#irregular-sampling).
 
 ## Missing values
 
