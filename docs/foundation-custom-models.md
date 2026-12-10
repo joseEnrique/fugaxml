@@ -190,7 +190,7 @@ from fugaxml.foundation import load_moment, load_timesfm
 timesfm = load_timesfm(device="cuda")     # google/timesfm-2.5-200m-transformers, needs transformers
 moment = load_moment(device="cuda")       # AutonLab/MOMENT-1-small, needs: pip install --no-deps momentfm
 
-print(timesfm.capabilities)               # ['embedding', 'forecasting', 'adaptation']
+print(timesfm.capabilities)               # ['embedding', 'forecasting', 'adaptation', 'forecast_adaptation']
 print(moment.capabilities)                # ['embedding', 'adaptation']
 quantiles = timesfm.forecast_quantiles(series, prediction_length=24)   # (3, 24)
 ```
@@ -320,6 +320,11 @@ forecaster = OnlineForecaster(model, prediction_length=4, context_length=16, ada
 for value in ramp[:300]:
     forecaster.update(value)
 print(forecaster.forecast()[1].round(1), ramp[300:304])
+```
+
+```text
+['embedding', 'forecasting', 'adaptation', 'forecast_adaptation']
+[150.  150.5 151.  151.5] [150.  150.5 151.  151.5]
 ```
 
 The model then lists `"forecast_adaptation"`. Pairs that contain a missing

@@ -11,6 +11,7 @@ here and nowhere else.
 |---|---|---|---|---|
 | `load_timesfm` | yes | yes, and its adaptation | yes | `transformers` |
 | `load_moment` | yes | no (its forecasting head is not pretrained) | yes | `momentfm` |
+| `load_text_encoder` | yes, of token ids (`model.tokenize(texts)`) | no | yes | `transformers` |
 """
 from __future__ import annotations
 
@@ -18,12 +19,13 @@ import numpy as np
 
 from . import FoundationModel
 
-__all__ = ["load_timesfm", "load_moment", "PINNED"]
+__all__ = ["load_timesfm", "load_moment", "load_text_encoder", "PINNED"]
 
 # Model id -> (commit that was tested, licence).
 PINNED = {
     "google/timesfm-2.5-200m-transformers": ("5a9806b9b291fad9233b5249d88263f1846304d3", "Apache-2.0"),
     "AutonLab/MOMENT-1-small": ("411e288267f82cce86296dbe4d6c8bc533cc162f", "MIT"),
+    "sentence-transformers/all-MiniLM-L6-v2": ("1110a243fdf4706b3f48f1d95db1a4f5529b4d41", "Apache-2.0"),
 }
 
 
@@ -110,3 +112,38 @@ def load_moment(model_id: str = "AutonLab/MOMENT-1-small", revision: str | None 
 
     model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.d_model, name=model_id)
     return _finish(model, load_moment, model_id, revision, device, "moment", context_length=512)
+
+
+def load_text_encoder(model_id: str = "sentence-transformers/all-MiniLM-L6-v2", revision: str | None = None, device: str = "cpu") -> FoundationModel:
+    """A text encoder from `transformers` (default: all-MiniLM-L6-v2, 23 M
+    parameters, Apache-2.0, 384 numbers per text).
+
+    An instance holds the token ids of a text, padded to a fixed length:
+    `model.tokenize(texts, max_length=128)` returns that array, one row per
+    text, and it is what a stream is made of. The embedding is the mean of
+    the last states over the real tokens, as the model was trained to be
+    used. LoRA: `LoRA(target_modules=("query", "value"))`. Other BERT-like
+    models of `transformers` work if their pad token id is not a token of
+    the text; only the default was tested."""
+    from transformers import AutoModel, AutoTokenizer
+
+    pinned = PINNED.get(model_id)
+    revision = revision or (pinned[0] if pinned else None)
+    net = AutoModel.from_pretrained(model_id, revision=revision).to(device)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
+    pad = tokenizer.pad_token_id
+
+    def encode(x):
+        ids = x.long()
+        ids = ids[:, :max(int((ids != pad).sum(1).max()), 1)]  # drop the columns that are padding in every row
+        mask = (ids != pad).to(x.dtype)
+        states = net(input_ids=ids, attention_mask=mask.long()).last_hidden_state
+        return (states * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True).clamp(min=1)
+
+    def tokenize(texts, max_length: int = 128) -> np.ndarray:
+        """Token ids `(len(texts), max_length)`, truncated and padded."""
+        return np.asarray(tokenizer(list(texts), padding="max_length", truncation=True, max_length=max_length)["input_ids"], dtype=np.float64)
+
+    model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.hidden_size, name=model_id)
+    model.tokenize = tokenize
+    return _finish(model, load_text_encoder, model_id, revision, device, "text-encoder", context_length=net.config.max_position_embeddings)

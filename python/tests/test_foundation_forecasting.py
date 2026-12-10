@@ -334,6 +334,43 @@ def test_loaders_of_timesfm_and_moment(tmp_path):
         assert np.allclose(resumed.predict_proba(instance), learner.predict_proba(instance), atol=1e-5)
 
 
+@pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads a text encoder (90 MB); set FUGAXML_NETWORK_TESTS=1")
+def test_loader_of_a_text_encoder(tmp_path):
+    import pickle
+
+    from fugaxml.foundation import OnlineAdapterLearner, load_text_encoder
+    from fugaxml.stream import NumpyStream
+
+    device = os.environ.get("FUGAXML_TEST_DEVICE", "cpu")
+    model = load_text_encoder(device=device)
+    assert model.capabilities == ["embedding", "adaptation"] and model.info["architecture"] == "text-encoder" and model.info["license"] == "Apache-2.0"
+    texts = ["the cat sat on the mat", "a kitten rests on a rug", "interest rates rose again this quarter", "the central bank raised rates"]
+    X = model.tokenize(texts, max_length=32)
+    assert X.shape == (4, 32) and X[0, -1] == 0, "padded to a fixed length"
+    E = model.embed(X)
+    E = E / np.linalg.norm(E, axis=1, keepdims=True)
+    assert E.shape == (4, 384) and E[0] @ E[1] > E[0] @ E[2] and E[2] @ E[3] > E[1] @ E[3], "texts on the same subject are closer"
+    assert np.allclose(model.embed(model.tokenize(texts[:1], max_length=64)), model.embed(X[:1]), atol=1e-4), "padding does not change an embedding"
+    again = pickle.loads(pickle.dumps(model))
+    assert np.allclose(again.embed(again.tokenize(texts, 32)), model.embed(X), atol=1e-5)
+    del again
+
+    animals = ["the dog barked at the cat", "a horse and a cow in the field", "birds sing in the tree", "the fish swims in the pond"]
+    money = ["the bank raised its interest rate", "stocks fell on the market today", "the company reported a profit", "investors bought more bonds"]
+    X, y = model.tokenize((animals + money) * 12, 16), np.array(([0] * 4 + [1] * 4) * 12)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model, adapter=LoRA(rank=2, target_modules=("query", "value")), update_every=8)
+    hits = []
+    for instance in stream:
+        hits.append(learner.predict(instance) == instance.y_index)
+        learner.train(instance)
+    assert learner.telemetry["updates"] == 12 and np.mean(hits[48:]) > 0.9
+    learner.save_checkpoint(tmp_path / "text.pt")
+    resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "text.pt")
+    instance = next(iter(NumpyStream(X, y)))
+    assert np.allclose(resumed.predict_proba(instance), learner.predict_proba(instance), atol=1e-5)
+
+
 # -- several variables and covariates when adapting; checkpoints ---------------------------
 def joint_data(n=260, seed=0):
     rng = np.random.default_rng(seed)

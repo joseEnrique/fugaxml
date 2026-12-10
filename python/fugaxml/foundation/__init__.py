@@ -631,7 +631,7 @@ def __getattr__(name):
         from .automl import FoundationAutoML
 
         return FoundationAutoML
-    if name in ("load_timesfm", "load_moment"):
+    if name in ("load_timesfm", "load_moment", "load_text_encoder"):
         from . import loaders
 
         return getattr(loaders, name)
