@@ -1,0 +1,161 @@
+"""Online in-context learning with tabular foundation models (TabPFN, TabICL).
+
+These models are not trained on the stream. They read a set of labelled rows,
+the context, together with the rows to predict, in one forward pass. Learning
+online is therefore deciding which labelled rows are in the context."""
+
+from __future__ import annotations
+
+import time
+from collections import deque
+
+import numpy as np
+
+from .replay import FIFOReplay
+
+__all__ = ["OnlineInContextLearner"]
+
+
+class OnlineInContextLearner:
+    """Keeps a bounded context of labelled instances and predicts with a
+    model that learns from it in context.
+
+        from tabicl import TabICLClassifier
+        learner = OnlineInContextLearner(schema, TabICLClassifier(), context_size=1000)
+
+    `estimator` is any object with `fit(X, y)` and `predict_proba(X)` (with
+    `classes_`), or `predict(X)` for a regression schema: `TabPFNClassifier`,
+    `TabICLClassifier`, their regressors, or a scikit-learn estimator.
+
+    `train` stores the instance in the context; nothing else is learned.
+    `context` chooses what the context keeps when it is full: by default the
+    newest `context_size` instances (`FIFOReplay`); `ReservoirReplay` keeps a
+    uniform sample of the whole stream, `ClassBalancedReplay` the same number
+    per class.
+
+    The model is given the context again (`fit`) at a prediction after
+    `refit_every` new instances, and more often while the context is smaller
+    than that or when a class appears that it has not seen, so predictions
+    use labels that are at most `refit_every` instances old. A lower value follows the stream more closely and costs a
+    `fit` more often.
+
+    With a `detector` (a FugaxML drift detector, classification only) each
+    trained instance feeds it the prediction error, and a detection empties
+    the context except for the newest `keep_on_drift` instances.
+
+    `telemetry` counts fits, predictions, detections and their seconds;
+    `events` lists the detections.
+    """
+
+    def __init__(self, schema, estimator, context_size: int = 1000, context=None, refit_every: int = 32,
+                 detector=None, keep_on_drift: int = 64, seed: int = 1):
+        if refit_every < 1 or keep_on_drift < 1:
+            raise ValueError("refit_every and keep_on_drift must be at least 1")
+        self._regression = schema.is_regression()
+        if not hasattr(estimator, "fit") or not hasattr(estimator, "predict" if self._regression else "predict_proba"):
+            raise ValueError("estimator needs fit(X, y) and " + ("predict(X)" if self._regression else "predict_proba(X)"))
+        if detector is not None and self._regression:
+            raise ValueError("a drift detector is supported for classification only")
+        self.schema, self.estimator, self.refit_every, self.detector = schema, estimator, refit_every, detector
+        self.context = context if context is not None else FIFOReplay(context_size, seed)
+        self._classes = 0 if self._regression else schema.get_num_classes()
+        self._recent = deque(maxlen=keep_on_drift)
+        self._new, self._seen = 0, 0          # instances added since the last fit; instances trained
+        self._constant, self._fitted = None, False  # a context with one class (or one row) needs no model
+        self._known = set()                   # classes in the context at the last fit
+        self._predicted = {}                  # row bytes -> predicted class, for the detector
+        self.events = []
+        self.telemetry = {"fits": 0, "fit_seconds": 0.0, "predictions": 0, "predict_seconds": 0.0, "drifts": 0, "context": 0}
+
+    # -- the context -----------------------------------------------------------
+    def _refit(self) -> None:
+        size = len(self.context)
+        if not self._new or self._new < min(self.refit_every, size):
+            return
+        start = time.perf_counter()
+        items = self.context.sample(size)  # every item
+        X, y = np.stack([x for x, _ in items]), np.array([y for _, y in items])
+        self._constant, self._fitted = None, False
+        if self._regression and size < 2:
+            self._constant = float(y[0])
+        elif not self._regression and len(np.unique(y)) < 2:
+            self._constant = int(y[0])
+        else:
+            self.estimator.fit(X, y)
+            self._fitted = True
+            self.telemetry["fits"] += 1
+        self._new, self._known = 0, set(y.tolist())
+        self.telemetry["fit_seconds"] += time.perf_counter() - start
+        self.telemetry["context"] = size
+
+    def train(self, instance) -> None:
+        y = instance.y_value if self._regression else instance.y_index
+        x = np.array(instance.x, dtype=np.float64)
+        if self.detector is not None:
+            # Test-then-train has just predicted this instance: reuse that output.
+            predicted = self._predicted.pop(x.tobytes(), None)
+            if predicted is None:
+                predicted = int(self.predict_proba_batch(x[None, :])[0].argmax())
+            self.detector.add_element(float(predicted != y))
+        self.context.add(x, y)
+        self._recent.append((x, y))
+        self._new = self._new + 1 if self._regression or y in self._known else max(self._new + 1, self.refit_every)
+        self._seen += 1
+        if self.detector is not None and self.detector.detected_change():
+            self.context.clear()
+            for kept in self._recent:
+                self.context.add(*kept)
+            self._new = max(self._new, self.refit_every)  # the next prediction fits again
+            self.telemetry["drifts"] += 1
+            self.events.append({"instance": self._seen, "event": "drift", "kept": len(self.context)})
+
+    # -- prediction ------------------------------------------------------------
+    def predict_proba_batch(self, X) -> np.ndarray:
+        """Class probabilities for the rows of `X`, one row per instance and
+        one column per class of the schema, in one call to the model."""
+        if self._regression:
+            raise ValueError("predict_proba is for classification")
+        X = np.asarray(X, dtype=np.float64)
+        self._refit()
+        start = time.perf_counter()
+        out = np.zeros((len(X), self._classes))
+        if self._fitted:
+            # The model only knows the classes present in the context.
+            out[:, np.asarray(self.estimator.classes_, dtype=int)] = self.estimator.predict_proba(X)
+        elif self._constant is not None:
+            out[:, self._constant] = 1.0
+        else:
+            out[:] = 1.0 / self._classes
+        self.telemetry["predictions"] += len(X)
+        self.telemetry["predict_seconds"] += time.perf_counter() - start
+        if self.detector is not None:
+            if len(self._predicted) > 4096:  # predictions that were never followed by their label
+                self._predicted.clear()
+            self._predicted.update(zip((x.tobytes() for x in X), out.argmax(axis=1).tolist()))
+        return out
+
+    def predict_batch(self, X) -> np.ndarray:
+        """Class indices, or values for a regression schema, for the rows of `X`."""
+        if not self._regression:
+            return self.predict_proba_batch(X).argmax(axis=1)
+        X = np.asarray(X, dtype=np.float64)
+        self._refit()
+        start = time.perf_counter()
+        if self._fitted:
+            out = np.asarray(self.estimator.predict(X), dtype=np.float64)
+        else:
+            out = np.full(len(X), self._constant or 0.0)
+        self.telemetry["predictions"] += len(X)
+        self.telemetry["predict_seconds"] += time.perf_counter() - start
+        return out
+
+    def predict_proba(self, instance):
+        return self.predict_proba_batch(np.asarray(instance.x)[None, :])[0]
+
+    def predict(self, instance):
+        if self._regression:
+            return float(self.predict_batch(np.asarray(instance.x)[None, :])[0])
+        return int(np.argmax(self.predict_proba(instance)))
+
+    def __str__(self) -> str:
+        return f"OnlineInContextLearner({type(self.estimator).__name__}, context={self.context.capacity if hasattr(self.context, 'capacity') else len(self.context)})"

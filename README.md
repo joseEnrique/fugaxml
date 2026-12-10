@@ -223,6 +223,10 @@ Models from other libraries (TimesFM, MOMENT, PatchTST, a network of your own)
 plug in with `FoundationModel.from_torch`; the step-by-step guide is
 [docs/foundation-custom-models.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-custom-models.md).
 
+Tabular foundation models (TabICL, TabPFN) learn in context: `OnlineInContextLearner`
+keeps a bounded set of labelled instances as their context. The step-by-step guide is
+[docs/foundation-tabular.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-tabular.md).
+
 ## Usage with NumPy arrays
 
 ```python

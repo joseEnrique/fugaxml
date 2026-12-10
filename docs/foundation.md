@@ -227,6 +227,12 @@ model = FoundationModel.from_torch(net, encode, embedding_dim=512, name="my-mode
 step by step, with complete recipes for TimesFM, MOMENT and PatchTST, the
 common mistakes and what we measured with them.
 
+## Tabular models
+
+TabPFN and TabICL are a different kind of model: they are not adapted, they
+read labelled rows as context. `OnlineInContextLearner` manages that context
+on a stream. See [Tabular foundation models on a stream](foundation-tabular.md).
+
 ## Online transfer learning
 
 `OnlineTransferLearner(schema, encoder, estimator, normalize=False)` embeds

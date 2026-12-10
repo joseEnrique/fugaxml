@@ -1,0 +1,283 @@
+{
+ "electricity": {
+  "instances": 10000,
+  "features": 8,
+  "classes": 2,
+  "runs": {
+   "Hoeffding Tree": {
+    "accuracy": 85.56,
+    "last_half": 84.06,
+    "after_middle_500": 80.60000000000001,
+    "seconds": 0.03242013600538485
+   },
+   "Adaptive Random Forest, 10 trees": {
+    "accuracy": 91.3,
+    "last_half": 90.72,
+    "after_middle_500": 88.2,
+    "seconds": 0.1394731780019356
+   },
+   "TabICL, newest 1,000": {
+    "accuracy": 86.32,
+    "last_half": 85.66,
+    "after_middle_500": 83.39999999999999,
+    "seconds": 205.25016568299907,
+    "fits": 312,
+    "fit_seconds": 121.92192011688894,
+    "predict_seconds": 81.093365207038,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, newest 250": {
+    "accuracy": 85.84,
+    "last_half": 85.6,
+    "after_middle_500": 83.2,
+    "seconds": 143.27428315399447,
+    "fits": 312,
+    "fit_seconds": 119.98579572384187,
+    "predict_seconds": 23.2587835991435,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, reservoir of 1,000": {
+    "accuracy": 84.58,
+    "last_half": 82.98,
+    "after_middle_500": 86.2,
+    "seconds": 202.0231204800075,
+    "fits": 312,
+    "fit_seconds": 121.34217737689323,
+    "predict_seconds": 80.64609449991258,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, newest 1,000 + ADWIN": {
+    "accuracy": 86.53,
+    "last_half": 85.56,
+    "after_middle_500": 81.8,
+    "seconds": 180.74407531200268,
+    "fits": 312,
+    "fit_seconds": 120.62497418289422,
+    "predict_seconds": 60.07066327887878,
+    "drifts": 8,
+    "detections_at": [
+     224,
+     1728,
+     2816,
+     4256,
+     4384,
+     4416,
+     5088,
+     9376
+    ]
+   },
+   "TabICL, reservoir of 1,000 + ADWIN": {
+    "accuracy": 86.15,
+    "last_half": 85.24000000000001,
+    "after_middle_500": 81.8,
+    "seconds": 176.71019048300514,
+    "fits": 312,
+    "fit_seconds": 120.82480773990392,
+    "predict_seconds": 55.838812802161556,
+    "drifts": 9,
+    "detections_at": [
+     224,
+     2048,
+     2432,
+     2816,
+     4384,
+     4416,
+     5088,
+     6336,
+     9344
+    ]
+   },
+   "TabPFN v2, newest 1,000": {
+    "accuracy": 87.03999999999999,
+    "last_half": 87.02,
+    "after_middle_500": 86.0,
+    "seconds": 86.37868075098959,
+    "fits": 312,
+    "fit_seconds": 28.935290051042102,
+    "predict_seconds": 56.66705980191182,
+    "drifts": 0,
+    "detections_at": []
+   }
+  }
+ },
+ "covtype": {
+  "instances": 10000,
+  "features": 54,
+  "classes": 7,
+  "runs": {
+   "Hoeffding Tree": {
+    "accuracy": 60.160000000000004,
+    "last_half": 57.78,
+    "after_middle_500": 63.6,
+    "seconds": 0.0615864400024293
+   },
+   "Adaptive Random Forest, 10 trees": {
+    "accuracy": 80.2,
+    "last_half": 79.84,
+    "after_middle_500": 77.0,
+    "seconds": 0.5220542760071112
+   },
+   "TabICL, newest 1,000": {
+    "accuracy": 83.38,
+    "last_half": 82.6,
+    "after_middle_500": 91.8,
+    "seconds": 379.66744682900026,
+    "fits": 312,
+    "fit_seconds": 219.76495175203308,
+    "predict_seconds": 159.86422404386394,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, newest 250": {
+    "accuracy": 84.46000000000001,
+    "last_half": 83.98,
+    "after_middle_500": 91.0,
+    "seconds": 238.04922862999956,
+    "fits": 312,
+    "fit_seconds": 191.19996888990863,
+    "predict_seconds": 46.81673206499545,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, reservoir of 1,000": {
+    "accuracy": 76.38000000000001,
+    "last_half": 72.88,
+    "after_middle_500": 77.60000000000001,
+    "seconds": 416.42166572601127,
+    "fits": 312,
+    "fit_seconds": 238.55104299189406,
+    "predict_seconds": 177.83344169791962,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, newest 1,000 + ADWIN": {
+    "accuracy": 83.66,
+    "last_half": 83.16,
+    "after_middle_500": 91.8,
+    "seconds": 366.9568693170004,
+    "fits": 312,
+    "fit_seconds": 216.79979086310777,
+    "predict_seconds": 150.10346211314027,
+    "drifts": 3,
+    "detections_at": [
+     6432,
+     6464,
+     6528
+    ]
+   },
+   "TabICL, reservoir of 1,000 + ADWIN": {
+    "accuracy": 80.13,
+    "last_half": 80.38,
+    "after_middle_500": 77.60000000000001,
+    "seconds": 379.2764745329914,
+    "fits": 312,
+    "fit_seconds": 225.7940765707899,
+    "predict_seconds": 153.32582798899966,
+    "drifts": 2,
+    "detections_at": [
+     5696,
+     6944
+    ]
+   },
+   "TabPFN v2, newest 1,000": {
+    "accuracy": 83.38,
+    "last_half": 83.36,
+    "after_middle_500": 91.0,
+    "seconds": 217.21209368899872,
+    "fits": 312,
+    "fit_seconds": 74.71869935399445,
+    "predict_seconds": 142.45550295276917,
+    "drifts": 0,
+    "detections_at": []
+   }
+  }
+ },
+ "sea": {
+  "instances": 10000,
+  "features": 3,
+  "classes": 2,
+  "runs": {
+   "Hoeffding Tree": {
+    "accuracy": 85.27,
+    "last_half": 86.22,
+    "after_middle_500": 84.0,
+    "seconds": 0.03173422400141135
+   },
+   "Adaptive Random Forest, 10 trees": {
+    "accuracy": 86.78,
+    "last_half": 87.02,
+    "after_middle_500": 85.0,
+    "seconds": 0.12791424000170082
+   },
+   "TabICL, newest 1,000": {
+    "accuracy": 88.88000000000001,
+    "last_half": 89.44,
+    "after_middle_500": 86.2,
+    "seconds": 202.29742018599063,
+    "fits": 312,
+    "fit_seconds": 127.40676165706827,
+    "predict_seconds": 74.85417462199985,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, newest 250": {
+    "accuracy": 87.35000000000001,
+    "last_half": 88.18,
+    "after_middle_500": 88.2,
+    "seconds": 149.19201126499684,
+    "fits": 312,
+    "fit_seconds": 126.8798646479263,
+    "predict_seconds": 22.280326590829645,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, reservoir of 1,000": {
+    "accuracy": 86.66,
+    "last_half": 85.24000000000001,
+    "after_middle_500": 84.0,
+    "seconds": 202.16094280900143,
+    "fits": 312,
+    "fit_seconds": 127.40038368098612,
+    "predict_seconds": 74.72548816900235,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, newest 1,000 + ADWIN": {
+    "accuracy": 88.88000000000001,
+    "last_half": 89.44,
+    "after_middle_500": 86.2,
+    "seconds": 202.26826789601182,
+    "fits": 312,
+    "fit_seconds": 127.221176900086,
+    "predict_seconds": 74.99674539193802,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabICL, reservoir of 1,000 + ADWIN": {
+    "accuracy": 86.66,
+    "last_half": 85.24000000000001,
+    "after_middle_500": 84.0,
+    "seconds": 201.82551285899535,
+    "fits": 312,
+    "fit_seconds": 126.98773461805831,
+    "predict_seconds": 74.78822398319608,
+    "drifts": 0,
+    "detections_at": []
+   },
+   "TabPFN v2, newest 1,000": {
+    "accuracy": 88.75,
+    "last_half": 89.25999999999999,
+    "after_middle_500": 85.8,
+    "seconds": 78.69934940099483,
+    "fits": 312,
+    "fit_seconds": 27.65138352388749,
+    "predict_seconds": 51.01230560678232,
+    "drifts": 0,
+    "detections_at": []
+   }
+  }
+ }
+}

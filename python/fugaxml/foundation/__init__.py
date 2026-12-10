@@ -33,7 +33,7 @@ from ..stream import Schema
 if not hasattr(_core, "FoundationModel"):
     raise ImportError("this build of fugaxml has no foundation models (built without the 'foundation' feature)")
 
-__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA"]
+__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner"]
 
 
 def _download(url: str, path: str) -> None:
@@ -414,6 +414,9 @@ class OnlineTransferLearner:
 
     def __str__(self) -> str:
         return f"OnlineTransferLearner({self.encoder.info['id']} -> {self.estimator})"
+
+
+from .tabular import OnlineInContextLearner  # noqa: E402
 
 
 def __getattr__(name):

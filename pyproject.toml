@@ -33,6 +33,8 @@ compat = ["pandas", "matplotlib"]
 bench = ["capymoa", "river", "psutil"]
 # PyTorch backend for fugaxml.foundation (the built-in Rust backend needs nothing).
 foundation = ["chronos-forecasting>=2"]
+# A tabular foundation model for fugaxml.foundation.OnlineInContextLearner.
+tabular = ["tabicl>=2"]
 
 [tool.maturin]
 manifest-path = "crates/fugaxml-py/Cargo.toml"
