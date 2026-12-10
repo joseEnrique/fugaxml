@@ -1,0 +1,1107 @@
+{
+ "device": "cuda:1 (RTX 2070) for Chronos-T5 and Chronos-Bolt, cuda:0 (RTX 4060) for Chronos-2 and Chronos-3",
+ "torch": "2.11.0+cu128",
+ "n": 5000,
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | keep the head (default) | 1": {
+  "accuracy": 92.06,
+  "drifts": 0,
+  "seconds": 51.53018932399573
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | reset the head | 1": {
+  "accuracy": 92.06,
+  "drifts": 0,
+  "seconds": 36.3157361880003
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | shrink to a tenth | 1": {
+  "accuracy": 92.06,
+  "drifts": 0,
+  "seconds": 35.855770371999824
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | shrink to a half | 1": {
+  "accuracy": 92.06,
+  "drifts": 0,
+  "seconds": 35.72525522399519
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | keep the head (default) | 1": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 34.020326714002294
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | reset the head | 1": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 35.06167733100301
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | shrink to a tenth | 1": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 34.663458663999336
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | shrink to a half | 1": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 35.276021675992524
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | keep the head (default) | 2": {
+  "accuracy": 92.4,
+  "drifts": 0,
+  "seconds": 30.876184385997476
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | reset the head | 2": {
+  "accuracy": 92.4,
+  "drifts": 0,
+  "seconds": 39.81902273200103
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | shrink to a tenth | 2": {
+  "accuracy": 92.4,
+  "drifts": 0,
+  "seconds": 39.888650229986524
+ },
+ "ECG5000 | stationary | amazon/chronos-t5-tiny | shrink to a half | 2": {
+  "accuracy": 92.4,
+  "drifts": 0,
+  "seconds": 39.76154615699488
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | keep the head (default) | 2": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 33.77384808599891
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | reset the head | 2": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 26.688968185000704
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | shrink to a tenth | 2": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 26.90254983199702
+ },
+ "ECG5000 | stationary | amazon/chronos-bolt-tiny | shrink to a half | 2": {
+  "accuracy": 93.8,
+  "drifts": 0,
+  "seconds": 27.923517794988584
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | keep the head (default) | 1": {
+  "accuracy": 88.7,
+  "drifts": 2,
+  "seconds": 53.58132405699871,
+  "after_drift": 62.0
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | reset the head | 1": {
+  "accuracy": 89.2,
+  "drifts": 1,
+  "seconds": 51.46188538099523,
+  "after_drift": 67.2
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | shrink to a tenth | 1": {
+  "accuracy": 89.32,
+  "drifts": 1,
+  "seconds": 49.893431686999975,
+  "after_drift": 68.60000000000001
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | shrink to a half | 1": {
+  "accuracy": 90.32,
+  "drifts": 1,
+  "seconds": 49.29379376299039,
+  "after_drift": 73.2
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | keep the head (default) | 1": {
+  "accuracy": 88.78,
+  "drifts": 3,
+  "seconds": 39.646379953002906,
+  "after_drift": 48.4
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | reset the head | 1": {
+  "accuracy": 92.47999999999999,
+  "drifts": 1,
+  "seconds": 39.52378676900116,
+  "after_drift": 84.8
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | shrink to a tenth | 1": {
+  "accuracy": 92.54,
+  "drifts": 1,
+  "seconds": 39.485017343002255,
+  "after_drift": 82.19999999999999
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | shrink to a half | 1": {
+  "accuracy": 92.08,
+  "drifts": 2,
+  "seconds": 39.512871600003564,
+  "after_drift": 77.0
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | keep the head (default) | 2": {
+  "accuracy": 88.12,
+  "drifts": 2,
+  "seconds": 49.73027996699966,
+  "after_drift": 59.8
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | reset the head | 2": {
+  "accuracy": 90.53999999999999,
+  "drifts": 1,
+  "seconds": 49.404782056008116,
+  "after_drift": 82.39999999999999
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | shrink to a tenth | 2": {
+  "accuracy": 90.72,
+  "drifts": 1,
+  "seconds": 49.22806855500676,
+  "after_drift": 82.6
+ },
+ "ECG5000 | label_swap | amazon/chronos-t5-tiny | shrink to a half | 2": {
+  "accuracy": 90.24,
+  "drifts": 2,
+  "seconds": 49.19784246198833,
+  "after_drift": 78.4
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | keep the head (default) | 2": {
+  "accuracy": 88.08,
+  "drifts": 3,
+  "seconds": 40.20030432699423,
+  "after_drift": 43.6
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | reset the head | 2": {
+  "accuracy": 92.30000000000001,
+  "drifts": 1,
+  "seconds": 40.25859290600056,
+  "after_drift": 87.0
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | shrink to a tenth | 2": {
+  "accuracy": 92.46,
+  "drifts": 1,
+  "seconds": 42.20402152099996,
+  "after_drift": 87.0
+ },
+ "ECG5000 | label_swap | amazon/chronos-bolt-tiny | shrink to a half | 2": {
+  "accuracy": 91.84,
+  "drifts": 2,
+  "seconds": 41.717345123994164,
+  "after_drift": 78.2
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | keep the head (default) | 1": {
+  "accuracy": 71.76,
+  "drifts": 0,
+  "seconds": 46.52535744399938
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | reset the head | 1": {
+  "accuracy": 71.76,
+  "drifts": 0,
+  "seconds": 46.25426376701216
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | shrink to a tenth | 1": {
+  "accuracy": 71.76,
+  "drifts": 0,
+  "seconds": 47.323072727012914
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | shrink to a half | 1": {
+  "accuracy": 71.76,
+  "drifts": 0,
+  "seconds": 46.432468441998935
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | keep the head (default) | 1": {
+  "accuracy": 70.28,
+  "drifts": 0,
+  "seconds": 40.037167376998696
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | reset the head | 1": {
+  "accuracy": 70.28,
+  "drifts": 0,
+  "seconds": 40.037167376998696,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | shrink to a tenth | 1": {
+  "accuracy": 70.28,
+  "drifts": 0,
+  "seconds": 40.037167376998696,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | shrink to a half | 1": {
+  "accuracy": 70.28,
+  "drifts": 0,
+  "seconds": 40.037167376998696,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | keep the head (default) | 2": {
+  "accuracy": 71.82,
+  "drifts": 0,
+  "seconds": 45.028574809999554
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | reset the head | 2": {
+  "accuracy": 71.82,
+  "drifts": 0,
+  "seconds": 45.028574809999554,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | shrink to a tenth | 2": {
+  "accuracy": 71.82,
+  "drifts": 0,
+  "seconds": 45.028574809999554,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-t5-tiny | shrink to a half | 2": {
+  "accuracy": 71.82,
+  "drifts": 0,
+  "seconds": 45.028574809999554,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | keep the head (default) | 2": {
+  "accuracy": 71.24000000000001,
+  "drifts": 0,
+  "seconds": 39.57811851000588
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | reset the head | 2": {
+  "accuracy": 71.24000000000001,
+  "drifts": 0,
+  "seconds": 39.57811851000588,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | shrink to a tenth | 2": {
+  "accuracy": 71.24000000000001,
+  "drifts": 0,
+  "seconds": 39.57811851000588,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-bolt-tiny | shrink to a half | 2": {
+  "accuracy": 71.24000000000001,
+  "drifts": 0,
+  "seconds": 39.57811851000588,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | keep the head (default) | 1": {
+  "accuracy": 62.4,
+  "drifts": 2,
+  "seconds": 44.692364114001975,
+  "after_drift": 31.0
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | reset the head | 1": {
+  "accuracy": 66.46,
+  "drifts": 1,
+  "seconds": 45.30862658000842,
+  "after_drift": 47.599999999999994
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | shrink to a tenth | 1": {
+  "accuracy": 65.9,
+  "drifts": 1,
+  "seconds": 45.737414257004275,
+  "after_drift": 45.6
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | shrink to a half | 1": {
+  "accuracy": 64.86,
+  "drifts": 1,
+  "seconds": 44.62313123200147,
+  "after_drift": 38.800000000000004
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | keep the head (default) | 1": {
+  "accuracy": 62.5,
+  "drifts": 2,
+  "seconds": 40.14916958700633,
+  "after_drift": 31.2
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | reset the head | 1": {
+  "accuracy": 65.18,
+  "drifts": 1,
+  "seconds": 42.11260505700193,
+  "after_drift": 47.199999999999996
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | shrink to a tenth | 1": {
+  "accuracy": 66.06,
+  "drifts": 1,
+  "seconds": 40.80563273100415,
+  "after_drift": 51.6
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | shrink to a half | 1": {
+  "accuracy": 64.96,
+  "drifts": 1,
+  "seconds": 39.23667457200645,
+  "after_drift": 44.800000000000004
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | keep the head (default) | 2": {
+  "accuracy": 62.739999999999995,
+  "drifts": 3,
+  "seconds": 45.18683601799421,
+  "after_drift": 31.2
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | reset the head | 2": {
+  "accuracy": 66.66,
+  "drifts": 2,
+  "seconds": 45.42256570899917,
+  "after_drift": 51.800000000000004
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | shrink to a tenth | 2": {
+  "accuracy": 66.44,
+  "drifts": 2,
+  "seconds": 45.13919583399547,
+  "after_drift": 51.2
+ },
+ "ElectricDevices | label_swap | amazon/chronos-t5-tiny | shrink to a half | 2": {
+  "accuracy": 67.54,
+  "drifts": 2,
+  "seconds": 44.73918656699243,
+  "after_drift": 53.6
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | keep the head (default) | 2": {
+  "accuracy": 63.6,
+  "drifts": 2,
+  "seconds": 38.874392897996586,
+  "after_drift": 32.4
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | reset the head | 2": {
+  "accuracy": 64.52,
+  "drifts": 1,
+  "seconds": 39.34578235600202,
+  "after_drift": 47.0
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | shrink to a tenth | 2": {
+  "accuracy": 65.82000000000001,
+  "drifts": 1,
+  "seconds": 38.128106942996965,
+  "after_drift": 51.0
+ },
+ "ElectricDevices | label_swap | amazon/chronos-bolt-tiny | shrink to a half | 2": {
+  "accuracy": 65.64,
+  "drifts": 1,
+  "seconds": 38.6104987669969,
+  "after_drift": 45.4
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | keep the head (default) | 1": {
+  "accuracy": 79.94310099573258,
+  "drifts": 0,
+  "seconds": 96.00466540000343
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | reset the head | 1": {
+  "accuracy": 79.94310099573258,
+  "drifts": 0,
+  "seconds": 96.00466540000343,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | shrink to a tenth | 1": {
+  "accuracy": 79.94310099573258,
+  "drifts": 0,
+  "seconds": 96.00466540000343,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | shrink to a half | 1": {
+  "accuracy": 79.94310099573258,
+  "drifts": 0,
+  "seconds": 96.00466540000343,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | keep the head (default) | 1": {
+  "accuracy": 87.84799837431416,
+  "drifts": 0,
+  "seconds": 39.34109928000544
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | reset the head | 1": {
+  "accuracy": 87.84799837431416,
+  "drifts": 0,
+  "seconds": 39.34109928000544,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | shrink to a tenth | 1": {
+  "accuracy": 87.84799837431416,
+  "drifts": 0,
+  "seconds": 39.34109928000544,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | shrink to a half | 1": {
+  "accuracy": 87.84799837431416,
+  "drifts": 0,
+  "seconds": 39.34109928000544,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | keep the head (default) | 2": {
+  "accuracy": 81.85328185328186,
+  "drifts": 0,
+  "seconds": 99.600815133992
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | reset the head | 2": {
+  "accuracy": 81.85328185328186,
+  "drifts": 0,
+  "seconds": 99.600815133992,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | shrink to a tenth | 2": {
+  "accuracy": 81.85328185328186,
+  "drifts": 0,
+  "seconds": 99.600815133992,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-t5-tiny | shrink to a half | 2": {
+  "accuracy": 81.85328185328186,
+  "drifts": 0,
+  "seconds": 99.600815133992,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | keep the head (default) | 2": {
+  "accuracy": 89.3517577728104,
+  "drifts": 0,
+  "seconds": 41.30688925199502
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | reset the head | 2": {
+  "accuracy": 89.3517577728104,
+  "drifts": 0,
+  "seconds": 41.30688925199502,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | shrink to a tenth | 2": {
+  "accuracy": 89.3517577728104,
+  "drifts": 0,
+  "seconds": 41.30688925199502,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-bolt-tiny | shrink to a half | 2": {
+  "accuracy": 89.3517577728104,
+  "drifts": 0,
+  "seconds": 41.30688925199502,
+  "same_run_as_default": true
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | keep the head (default) | 1": {
+  "accuracy": 70.69701280227596,
+  "drifts": 2,
+  "seconds": 95.60252449600375,
+  "after_drift": 43.6
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | reset the head | 1": {
+  "accuracy": 74.45641129851657,
+  "drifts": 1,
+  "seconds": 96.13021298100648,
+  "after_drift": 63.0
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | shrink to a tenth | 1": {
+  "accuracy": 74.314163787848,
+  "drifts": 1,
+  "seconds": 96.16486332200293,
+  "after_drift": 61.8
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | shrink to a half | 1": {
+  "accuracy": 74.3548059337533,
+  "drifts": 2,
+  "seconds": 95.72805604699533,
+  "after_drift": 58.599999999999994
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | keep the head (default) | 1": {
+  "accuracy": 78.41902052428368,
+  "drifts": 3,
+  "seconds": 39.14863561600214,
+  "after_drift": 26.400000000000002
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | reset the head | 1": {
+  "accuracy": 85.32818532818533,
+  "drifts": 1,
+  "seconds": 39.21840137700201,
+  "after_drift": 70.0
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | shrink to a tenth | 1": {
+  "accuracy": 85.53139605771185,
+  "drifts": 1,
+  "seconds": 39.156701037994935,
+  "after_drift": 74.0
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | shrink to a half | 1": {
+  "accuracy": 84.31213168055274,
+  "drifts": 2,
+  "seconds": 38.90258913600701,
+  "after_drift": 65.60000000000001
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | keep the head (default) | 2": {
+  "accuracy": 71.06279211542369,
+  "drifts": 3,
+  "seconds": 96.9066654319904,
+  "after_drift": 37.8
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | reset the head | 2": {
+  "accuracy": 77.54521438731965,
+  "drifts": 1,
+  "seconds": 101.10513329399691,
+  "after_drift": 66.4
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | shrink to a tenth | 2": {
+  "accuracy": 76.73237146921358,
+  "drifts": 1,
+  "seconds": 96.26129654599936,
+  "after_drift": 61.0
+ },
+ "FordA | label_swap | amazon/chronos-t5-tiny | shrink to a half | 2": {
+  "accuracy": 76.26498679130258,
+  "drifts": 2,
+  "seconds": 95.73668656700465,
+  "after_drift": 60.4
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | keep the head (default) | 2": {
+  "accuracy": 78.09388335704125,
+  "drifts": 2,
+  "seconds": 39.16012269500061,
+  "after_drift": 24.0
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | reset the head | 2": {
+  "accuracy": 85.10465352570615,
+  "drifts": 1,
+  "seconds": 39.33810830701259,
+  "after_drift": 64.0
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | shrink to a tenth | 2": {
+  "accuracy": 85.97845966267019,
+  "drifts": 1,
+  "seconds": 39.25987421700847,
+  "after_drift": 68.60000000000001
+ },
+ "FordA | label_swap | amazon/chronos-bolt-tiny | shrink to a half | 2": {
+  "accuracy": 86.10038610038609,
+  "drifts": 2,
+  "seconds": 39.13555015499878,
+  "after_drift": 66.8
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | keep the head (default) | 1": {
+  "accuracy": 93.62,
+  "drifts": 0,
+  "seconds": 69.00236811900686
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | reset the head | 1": {
+  "accuracy": 93.62,
+  "drifts": 0,
+  "seconds": 67.34240959999443
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | shrink to a tenth | 1": {
+  "accuracy": 93.62,
+  "drifts": 0,
+  "seconds": 68.81282021499646
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | shrink to a half | 1": {
+  "accuracy": 93.62,
+  "drifts": 0,
+  "seconds": 68.26865646601073
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | keep the head (default) | 1": {
+  "accuracy": 94.32000000000001,
+  "drifts": 0,
+  "seconds": 65.39317952201236
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | reset the head | 1": {
+  "accuracy": 94.32000000000001,
+  "drifts": 0,
+  "seconds": 66.11081817898958
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | shrink to a tenth | 1": {
+  "accuracy": 94.32000000000001,
+  "drifts": 0,
+  "seconds": 65.45720696399803
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | shrink to a half | 1": {
+  "accuracy": 94.32000000000001,
+  "drifts": 0,
+  "seconds": 65.84893275600916
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | keep the head (default) | 2": {
+  "accuracy": 93.74,
+  "drifts": 0,
+  "seconds": 69.07112992400653
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | reset the head | 2": {
+  "accuracy": 93.74,
+  "drifts": 0,
+  "seconds": 68.76015720498981
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | shrink to a tenth | 2": {
+  "accuracy": 93.74,
+  "drifts": 0,
+  "seconds": 69.98223834800592
+ },
+ "ECG5000 | stationary | autogluon/chronos-2-small | shrink to a half | 2": {
+  "accuracy": 93.74,
+  "drifts": 0,
+  "seconds": 69.79024637299881
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | keep the head (default) | 2": {
+  "accuracy": 93.54,
+  "drifts": 0,
+  "seconds": 66.14347031600482
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | reset the head | 2": {
+  "accuracy": 93.54,
+  "drifts": 0,
+  "seconds": 68.99277303299459
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | shrink to a tenth | 2": {
+  "accuracy": 93.54,
+  "drifts": 0,
+  "seconds": 73.99517025399837
+ },
+ "ECG5000 | stationary | amazon/chronos-3-tiny | shrink to a half | 2": {
+  "accuracy": 93.54,
+  "drifts": 0,
+  "seconds": 66.14347031600482,
+  "same_run_as_default": true
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | keep the head (default) | 1": {
+  "accuracy": 90.2,
+  "drifts": 3,
+  "seconds": 77.54044903900649,
+  "after_drift": 62.8
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | reset the head | 1": {
+  "accuracy": 92.62,
+  "drifts": 1,
+  "seconds": 74.52952159300912,
+  "after_drift": 85.8
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | shrink to a tenth | 1": {
+  "accuracy": 92.78,
+  "drifts": 1,
+  "seconds": 77.06690924799477,
+  "after_drift": 85.39999999999999
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | shrink to a half | 1": {
+  "accuracy": 92.28,
+  "drifts": 2,
+  "seconds": 74.02583793300437,
+  "after_drift": 82.39999999999999
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | keep the head (default) | 1": {
+  "accuracy": 91.12,
+  "drifts": 3,
+  "seconds": 73.52440457200282,
+  "after_drift": 70.0
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | reset the head | 1": {
+  "accuracy": 93.10000000000001,
+  "drifts": 1,
+  "seconds": 71.37628006299201,
+  "after_drift": 83.2
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | shrink to a tenth | 1": {
+  "accuracy": 93.32000000000001,
+  "drifts": 1,
+  "seconds": 73.82748284300033,
+  "after_drift": 84.8
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | shrink to a half | 1": {
+  "accuracy": 92.38,
+  "drifts": 3,
+  "seconds": 70.484327639002,
+  "after_drift": 79.60000000000001
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | keep the head (default) | 2": {
+  "accuracy": 89.68,
+  "drifts": 3,
+  "seconds": 76.772597201998,
+  "after_drift": 57.599999999999994
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | reset the head | 2": {
+  "accuracy": 92.46,
+  "drifts": 1,
+  "seconds": 72.79704851598945,
+  "after_drift": 87.2
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | shrink to a tenth | 2": {
+  "accuracy": 92.46,
+  "drifts": 1,
+  "seconds": 68.20159465599863,
+  "after_drift": 87.2
+ },
+ "ECG5000 | label_swap | autogluon/chronos-2-small | shrink to a half | 2": {
+  "accuracy": 91.47999999999999,
+  "drifts": 2,
+  "seconds": 66.35970259600435,
+  "after_drift": 79.60000000000001
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | keep the head (default) | 2": {
+  "accuracy": 90.78,
+  "drifts": 2,
+  "seconds": 64.86326327601273,
+  "after_drift": 69.0
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | reset the head | 2": {
+  "accuracy": 92.60000000000001,
+  "drifts": 1,
+  "seconds": 64.36817625099502,
+  "after_drift": 87.4
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | shrink to a tenth | 2": {
+  "accuracy": 92.54,
+  "drifts": 1,
+  "seconds": 64.6811227510043,
+  "after_drift": 87.4
+ },
+ "ECG5000 | label_swap | amazon/chronos-3-tiny | shrink to a half | 2": {
+  "accuracy": 92.02,
+  "drifts": 2,
+  "seconds": 64.88460597200901,
+  "after_drift": 82.39999999999999
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | keep the head (default) | 1": {
+  "accuracy": 74.78,
+  "drifts": 0,
+  "seconds": 65.36382961300842
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | reset the head | 1": {
+  "accuracy": 74.78,
+  "drifts": 0,
+  "seconds": 65.36382961300842,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | shrink to a tenth | 1": {
+  "accuracy": 74.78,
+  "drifts": 0,
+  "seconds": 65.36382961300842,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | shrink to a half | 1": {
+  "accuracy": 74.78,
+  "drifts": 0,
+  "seconds": 65.36382961300842,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | keep the head (default) | 1": {
+  "accuracy": 75.12,
+  "drifts": 0,
+  "seconds": 64.61674917000346
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | reset the head | 1": {
+  "accuracy": 75.12,
+  "drifts": 0,
+  "seconds": 64.61674917000346,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | shrink to a tenth | 1": {
+  "accuracy": 75.12,
+  "drifts": 0,
+  "seconds": 64.61674917000346,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | shrink to a half | 1": {
+  "accuracy": 75.12,
+  "drifts": 0,
+  "seconds": 64.61674917000346,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | keep the head (default) | 2": {
+  "accuracy": 75.3,
+  "drifts": 0,
+  "seconds": 65.48062279100122
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | reset the head | 2": {
+  "accuracy": 75.3,
+  "drifts": 0,
+  "seconds": 65.48062279100122,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | shrink to a tenth | 2": {
+  "accuracy": 75.3,
+  "drifts": 0,
+  "seconds": 65.48062279100122,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | autogluon/chronos-2-small | shrink to a half | 2": {
+  "accuracy": 75.3,
+  "drifts": 0,
+  "seconds": 65.48062279100122,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | keep the head (default) | 2": {
+  "accuracy": 75.62,
+  "drifts": 0,
+  "seconds": 64.14777405500354
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | reset the head | 2": {
+  "accuracy": 75.62,
+  "drifts": 0,
+  "seconds": 64.14777405500354,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | shrink to a tenth | 2": {
+  "accuracy": 75.62,
+  "drifts": 0,
+  "seconds": 64.14777405500354,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | stationary | amazon/chronos-3-tiny | shrink to a half | 2": {
+  "accuracy": 75.62,
+  "drifts": 0,
+  "seconds": 64.14777405500354,
+  "same_run_as_default": true
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | keep the head (default) | 1": {
+  "accuracy": 68.44,
+  "drifts": 2,
+  "seconds": 65.7052746029949,
+  "after_drift": 43.2
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | reset the head | 1": {
+  "accuracy": 67.24,
+  "drifts": 1,
+  "seconds": 66.405363872007,
+  "after_drift": 52.800000000000004
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | shrink to a tenth | 1": {
+  "accuracy": 69.06,
+  "drifts": 1,
+  "seconds": 66.28578532100073,
+  "after_drift": 56.8
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | shrink to a half | 1": {
+  "accuracy": 70.74000000000001,
+  "drifts": 2,
+  "seconds": 65.25611047798884,
+  "after_drift": 56.2
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | keep the head (default) | 1": {
+  "accuracy": 69.17999999999999,
+  "drifts": 1,
+  "seconds": 64.28896550300124,
+  "after_drift": 46.6
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | reset the head | 1": {
+  "accuracy": 69.88,
+  "drifts": 1,
+  "seconds": 64.14072085199587,
+  "after_drift": 56.599999999999994
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | shrink to a tenth | 1": {
+  "accuracy": 70.24000000000001,
+  "drifts": 1,
+  "seconds": 63.50892840900633,
+  "after_drift": 57.8
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | shrink to a half | 1": {
+  "accuracy": 69.98,
+  "drifts": 1,
+  "seconds": 64.07287992398778,
+  "after_drift": 56.00000000000001
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | keep the head (default) | 2": {
+  "accuracy": 69.38,
+  "drifts": 3,
+  "seconds": 65.93062361299235,
+  "after_drift": 36.8
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | reset the head | 2": {
+  "accuracy": 69.22,
+  "drifts": 2,
+  "seconds": 65.79628248000517,
+  "after_drift": 55.00000000000001
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | shrink to a tenth | 2": {
+  "accuracy": 69.1,
+  "drifts": 3,
+  "seconds": 66.60808683300274,
+  "after_drift": 54.0
+ },
+ "ElectricDevices | label_swap | autogluon/chronos-2-small | shrink to a half | 2": {
+  "accuracy": 71.7,
+  "drifts": 2,
+  "seconds": 66.50595114300086,
+  "after_drift": 59.4
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | keep the head (default) | 2": {
+  "accuracy": 69.78,
+  "drifts": 3,
+  "seconds": 62.876582658995176,
+  "after_drift": 41.8
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | reset the head | 2": {
+  "accuracy": 71.52,
+  "drifts": 2,
+  "seconds": 63.18321654500323,
+  "after_drift": 61.199999999999996
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | shrink to a tenth | 2": {
+  "accuracy": 71.58,
+  "drifts": 2,
+  "seconds": 62.66390895700897,
+  "after_drift": 60.8
+ },
+ "ElectricDevices | label_swap | amazon/chronos-3-tiny | shrink to a half | 2": {
+  "accuracy": 71.94,
+  "drifts": 2,
+  "seconds": 62.12269317000755,
+  "after_drift": 58.199999999999996
+ },
+ "FordA | stationary | autogluon/chronos-2-small | keep the head (default) | 1": {
+  "accuracy": 88.43730948994107,
+  "drifts": 0,
+  "seconds": 69.21268706899718
+ },
+ "FordA | stationary | autogluon/chronos-2-small | reset the head | 1": {
+  "accuracy": 88.43730948994107,
+  "drifts": 0,
+  "seconds": 69.21268706899718,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | autogluon/chronos-2-small | shrink to a tenth | 1": {
+  "accuracy": 88.43730948994107,
+  "drifts": 0,
+  "seconds": 69.21268706899718,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | autogluon/chronos-2-small | shrink to a half | 1": {
+  "accuracy": 88.43730948994107,
+  "drifts": 0,
+  "seconds": 69.21268706899718,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | keep the head (default) | 1": {
+  "accuracy": 86.66937614306035,
+  "drifts": 0,
+  "seconds": 64.4617062699981
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | reset the head | 1": {
+  "accuracy": 86.66937614306035,
+  "drifts": 0,
+  "seconds": 64.4617062699981,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | shrink to a tenth | 1": {
+  "accuracy": 86.66937614306035,
+  "drifts": 0,
+  "seconds": 64.4617062699981,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | shrink to a half | 1": {
+  "accuracy": 86.66937614306035,
+  "drifts": 0,
+  "seconds": 64.4617062699981,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | autogluon/chronos-2-small | keep the head (default) | 2": {
+  "accuracy": 89.10790489737859,
+  "drifts": 0,
+  "seconds": 69.9327326950006
+ },
+ "FordA | stationary | autogluon/chronos-2-small | reset the head | 2": {
+  "accuracy": 89.10790489737859,
+  "drifts": 0,
+  "seconds": 69.9327326950006,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | autogluon/chronos-2-small | shrink to a tenth | 2": {
+  "accuracy": 89.10790489737859,
+  "drifts": 0,
+  "seconds": 69.9327326950006,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | autogluon/chronos-2-small | shrink to a half | 2": {
+  "accuracy": 89.10790489737859,
+  "drifts": 0,
+  "seconds": 69.9327326950006,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | keep the head (default) | 2": {
+  "accuracy": 89.53464742938428,
+  "drifts": 0,
+  "seconds": 64.45307390100788
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | reset the head | 2": {
+  "accuracy": 89.53464742938428,
+  "drifts": 0,
+  "seconds": 64.45307390100788,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | shrink to a tenth | 2": {
+  "accuracy": 89.53464742938428,
+  "drifts": 0,
+  "seconds": 64.45307390100788,
+  "same_run_as_default": true
+ },
+ "FordA | stationary | amazon/chronos-3-tiny | shrink to a half | 2": {
+  "accuracy": 89.53464742938428,
+  "drifts": 0,
+  "seconds": 64.45307390100788,
+  "same_run_as_default": true
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | keep the head (default) | 1": {
+  "accuracy": 85.61268034952245,
+  "drifts": 3,
+  "seconds": 68.96495862198935,
+  "after_drift": 63.6
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | reset the head | 1": {
+  "accuracy": 87.56350335297704,
+  "drifts": 1,
+  "seconds": 69.15587933300412,
+  "after_drift": 85.39999999999999
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | shrink to a tenth | 1": {
+  "accuracy": 87.92928266612478,
+  "drifts": 1,
+  "seconds": 69.2591417220101,
+  "after_drift": 86.6
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | shrink to a half | 1": {
+  "accuracy": 87.05547652916074,
+  "drifts": 2,
+  "seconds": 68.44968979000987,
+  "after_drift": 81.6
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | keep the head (default) | 1": {
+  "accuracy": 84.69823206665312,
+  "drifts": 3,
+  "seconds": 64.40157679800177,
+  "after_drift": 66.4
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | reset the head | 1": {
+  "accuracy": 85.83621215200162,
+  "drifts": 1,
+  "seconds": 63.82227549199888,
+  "after_drift": 84.6
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | shrink to a tenth | 1": {
+  "accuracy": 86.12070717333876,
+  "drifts": 1,
+  "seconds": 64.59178112901282,
+  "after_drift": 86.6
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | shrink to a half | 1": {
+  "accuracy": 85.30786425523267,
+  "drifts": 2,
+  "seconds": 63.82039051500033,
+  "after_drift": 76.0
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | keep the head (default) | 2": {
+  "accuracy": 86.38488112172323,
+  "drifts": 2,
+  "seconds": 69.09154640800261,
+  "after_drift": 66.0
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | reset the head | 2": {
+  "accuracy": 87.52286120707173,
+  "drifts": 1,
+  "seconds": 69.13111505900451,
+  "after_drift": 80.0
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | shrink to a tenth | 2": {
+  "accuracy": 88.2950619792725,
+  "drifts": 1,
+  "seconds": 69.06446057399444,
+  "after_drift": 82.39999999999999
+ },
+ "FordA | label_swap | autogluon/chronos-2-small | shrink to a half | 2": {
+  "accuracy": 87.21804511278195,
+  "drifts": 1,
+  "seconds": 69.18165118500474,
+  "after_drift": 74.6
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | keep the head (default) | 2": {
+  "accuracy": 85.65332249542776,
+  "drifts": 2,
+  "seconds": 63.706441394999274,
+  "after_drift": 57.99999999999999
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | reset the head | 2": {
+  "accuracy": 87.7463930095509,
+  "drifts": 1,
+  "seconds": 64.55543853800918,
+  "after_drift": 85.6
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | shrink to a tenth | 2": {
+  "accuracy": 87.90896159317212,
+  "drifts": 1,
+  "seconds": 63.682059831990045,
+  "after_drift": 81.39999999999999
+ },
+ "FordA | label_swap | amazon/chronos-3-tiny | shrink to a half | 2": {
+  "accuracy": 87.50254013411907,
+  "drifts": 2,
+  "seconds": 64.14516234099574,
+  "after_drift": 76.6
+ }
+}

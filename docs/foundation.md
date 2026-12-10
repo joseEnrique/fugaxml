@@ -35,7 +35,7 @@ under [Roadmap](#roadmap) and nowhere else.
 | Multi-label classification: binary relevance, classifier chains, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
 | Loaders for TimesFM, MOMENT and a text encoder; forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
-| Shrinking the head at a drift (`"shrink_head"`) | this page | SHRINK_STATUS |
+| Shrinking the head at a drift (`"shrink_head"`) | this page | measured on four families and three real datasets with renamed labels; off by default |
 | Adaptive-rank LoRA, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental, no gain measured: scripts and results only, not in the API |
 
 ## Quick start
@@ -386,7 +386,12 @@ learner = DriftAwareFoundationLearner(
   the options measured there for all four models. "shrink_head" (the head
   is multiplied by `head_shrink`, 0.1 by default) recovers almost as fast
   and loses much less when the detector fires without a real change
-  ([research report](reports/2026-12-10-foundation-research.md)).
+  ([research report](reports/2026-12-10-foundation-research.md)). On three
+  real datasets with renamed labels and the four families, either action
+  gave 2.6 to 2.9 points more than keeping the head, and the two were
+  equal ([report](reports/2026-12-11-foundation-shrink-head.md)); neither
+  is in the default, which was not measured to be wrong when only the
+  inputs change.
 - A detection does only what `on_drift` lists. `learner.events` records each
   detection and its actions, and `telemetry` counts the steps the policy
   skipped, so a policy can be judged by what it cost and what it gained (see
