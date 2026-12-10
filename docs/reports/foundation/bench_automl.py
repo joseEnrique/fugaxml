@@ -6,7 +6,8 @@
 Streams: the abrupt and the recurring stream of bench.py (3,000 windows,
 three seeds) and two UCR datasets (ECG5000 and ElectricDevices, as in
 bench_real.py). Each candidate is run alone, test-then-train, and then the
-selector over all of them, with and without budgets.
+selector over all of them, with and without budgets, going through
+the candidates once or again and again (`cycles=None`).
 """
 import json
 import os
@@ -79,6 +80,8 @@ if __name__ == "__main__":
             "AutoML, 3 candidates": dict(grace_period=256, max_candidates=3),
             "AutoML, 20 s for challengers": dict(grace_period=256, time_budget=20),
             "AutoML, 40 MB of weights": dict(grace_period=256, memory_budget=40e6),
+            "AutoML, cycling, no budget": dict(grace_period=256, cycles=None),
+            "AutoML, cycling, 60 s for challengers": dict(grace_period=256, cycles=None, time_budget=60),
         }
         for name, build in list(runs.items()) + [(n, None) for n in selectors]:
             key = f"{stream_name} | {name}"

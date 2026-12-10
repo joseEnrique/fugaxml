@@ -49,8 +49,14 @@ class FoundationAutoML:
     multi-label minus the Hamming loss). The loser is released before the
     next one is built, so never more than two are loaded.
 
+    `cycles` is how many times the list of candidates is gone through (1 by
+    default). A choice made on one stretch of the stream says nothing about
+    what happens after a later change, so with `cycles=None` the candidates
+    that lost are tried again, in order, for as long as the budgets allow:
+    selection then never ends, and neither does its cost.
+
     Budgets, all optional:
-    - `max_candidates`: how many candidates may be built, the incumbent included;
+    - `max_candidates`: how many times a candidate may be built, the incumbent included;
     - `time_budget`: seconds that challengers may cost in total (building,
       warming up, predicting and learning). When it runs out the current
       challenger is dropped and no other is tried;
@@ -65,19 +71,21 @@ class FoundationAutoML:
     """
 
     def __init__(self, schema, candidates: dict, grace_period: int = 256, warm_start: int = 256, margin: float = 0.0,
-                 max_candidates: int | None = None, time_budget: float | None = None, memory_budget: float | None = None):
+                 max_candidates: int | None = None, time_budget: float | None = None, memory_budget: float | None = None,
+                 cycles: int | None = 1):
         if not candidates:
             raise ValueError("at least one candidate is needed")
-        if grace_period < 1 or warm_start < 0:
-            raise ValueError("grace_period must be at least 1 and warm_start at least 0")
+        if grace_period < 1 or warm_start < 0 or (cycles is not None and cycles < 1):
+            raise ValueError("grace_period and cycles must be at least 1 and warm_start at least 0")
         self.schema, self.grace_period, self.margin = schema, grace_period, margin
         self.max_candidates, self.time_budget, self.memory_budget = max_candidates, time_budget, memory_budget
-        self._queue = [(name, *(spec if isinstance(spec, tuple) else (spec, None))) for name, spec in candidates.items()]
+        self._specs = [(name, *(spec if isinstance(spec, tuple) else (spec, None))) for name, spec in candidates.items()]
+        self._queue, self._cycles_left, self._unfit = list(self._specs), None if cycles is None else cycles - 1, set()
         self._recent = deque(maxlen=warm_start)
         self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
         self.history, self._built = [], 0
         self.telemetry = {"selection_seconds": 0.0, "incumbent_seconds": 0.0, "instances": 0, "switches": 0}
-        self._challenger = self._last = None
+        self._challenger = self._last = self._incumbent = None
         self._incumbent = self._next(0, challenger=False)
         if self._incumbent is None:
             raise ValueError("no candidate fits the memory budget: " + "; ".join(f"{h['candidate']}: {h['outcome']}" for h in self.history))
@@ -91,7 +99,7 @@ class FoundationAutoML:
     # -- candidates ------------------------------------------------------------
     def _next(self, used: int, challenger: bool = True):
         """Builds the next candidate that the budgets allow, or returns None."""
-        while self._queue:
+        while self._queue or self._refill():
             if self.max_candidates is not None and self._built >= self.max_candidates:
                 return self._close("not tried: max_candidates")
             if self.time_budget is not None and self.telemetry["selection_seconds"] >= self.time_budget:
@@ -101,6 +109,8 @@ class FoundationAutoML:
             self.history.append(entry)
             if self.memory_budget is not None and estimate is not None and used + estimate > self.memory_budget:
                 entry["outcome"] = "not built: memory budget"
+                if not challenger or estimate > self.memory_budget:
+                    self._unfit.add(name)  # it can never fit; beside another incumbent it might
                 continue
             start = time.perf_counter()
             learner = build()
@@ -108,6 +118,8 @@ class FoundationAutoML:
             memory = entry["memory"] = _memory(learner) if estimate is None else estimate
             if self.memory_budget is not None and used + memory > self.memory_budget:
                 entry["outcome"] = "dropped after building: memory budget"
+                if not challenger or memory > self.memory_budget:
+                    self._unfit.add(name)
                 self._spend(entry, start, challenger)
                 self._release(learner)
                 continue
@@ -117,10 +129,20 @@ class FoundationAutoML:
             return {"name": name, "learner": learner, "memory": memory, "entry": entry, "sum": 0.0, "n": 0}
         return None
 
+    def _refill(self) -> bool:
+        """Another pass over the candidates that are not the incumbent, if `cycles` allows one."""
+        if self._incumbent is None or self._cycles_left == 0:
+            return False
+        if self._cycles_left is not None:
+            self._cycles_left -= 1
+        self._queue = [spec for spec in self._specs if spec[0] != self.incumbent and spec[0] not in self._unfit]
+        return bool(self._queue)
+
     def _close(self, outcome: str):
         for name, _, estimate in self._queue:
             self.history.append({"candidate": name, "outcome": outcome, "instances": 0, "score": None, "seconds": 0.0, "memory": estimate})
         self._queue.clear()
+        self._cycles_left = 0
         return None
 
     def _spend(self, entry: dict, start: float, selection: bool) -> None:

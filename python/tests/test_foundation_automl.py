@@ -121,3 +121,37 @@ def test_regression_score():
     automl = FoundationAutoML(s.get_schema(), {"1": lambda: Linear(1.0), "3": lambda: Linear(3.0), "2": lambda: Linear(2.0)}, grace_period=50)
     prequential_evaluation(s, automl, optimise=False)
     assert automl.incumbent == "3"
+
+
+def test_cycles_try_the_losers_again_after_the_stream_changes():
+    class Changing(Skilled):
+        """Good before instance 500 of the stream and bad after it, or the reverse."""
+        seen = 0
+
+        def __init__(self, good_first):
+            super().__init__(0.0)
+            self.good_first = good_first
+
+        def predict(self, instance):
+            good = (Changing.seen < 500) == self.good_first
+            truth = int(instance.x[0] > 0)
+            return truth if good else 1 - truth
+
+    s = stream(1500)
+    make = lambda cycles: FoundationAutoML(s.get_schema(), {"early": lambda: Changing(True), "late": lambda: Changing(False)},  # noqa: E731
+                                           grace_period=100, cycles=cycles)
+
+    def run(automl):
+        Changing.seen, hits = 0, []
+        for instance in stream(1500):
+            hits.append(automl.predict(instance) == instance.y_index)
+            automl.train(instance)
+            Changing.seen += 1
+        return np.mean(hits[700:])
+
+    once, forever, twice = make(1), make(None), make(2)
+    assert run(once) == 0.0 and once.incumbent == "early", "chosen before the change, never questioned again"
+    assert run(forever) == 1.0 and forever.incumbent == "late"
+    assert len(once.history) == 2 and len(forever.history) > 10
+    run(twice)
+    assert len(twice.history) == 3, "the list is gone through twice: the loser gets one more try"
