@@ -8,7 +8,8 @@ The streams of bench_real.py: 5,000 shuffled series of three UCR datasets
 "stationary" (every detection is a false alarm, as far as the labels go) and
 "label_swap" (class k is labelled k + 1 from the middle on). Drift-aware
 learner with ADWIN, LoRA rank 8, default rates; the head is kept, reset or
-shrunk at each detection. Seeds 1 and 2.
+shrunk at each detection. Seeds 1 and 2. When the default run has no
+detection the other variants are the same run and are not repeated.
 """
 import json
 import os
@@ -49,6 +50,10 @@ if __name__ == "__main__":
                     for name, options in VARIANTS.items():
                         key = f"{dataset} | {scenario} | {model_id} | {name} | {seed}"
                         if key in results:
+                            continue
+                        default = results.get(f"{dataset} | {scenario} | {model_id} | {next(iter(VARIANTS))} | {seed}")
+                        if default is not None and default["drifts"] == 0:  # no detection: the variants never act, the run is the same
+                            results[key] = {**default, "same_run_as_default": True}
                             continue
                         model = FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
                         learner = DriftAwareFoundationLearner(schema, model, ADWIN(), "continuous", adapter=LoRA(rank=8, alpha=16), seed=seed, **options)

@@ -180,9 +180,9 @@ Pick the query and value projections of the attention (`q_proj` and `v_proj`
 here). To restrict LoRA to a part of the model, pass that part as
 `from_torch(..., encoder=net.some_part)`.
 
-## Ready loaders: TimesFM and MOMENT
+## Ready loaders: TimesFM, MOMENT and a text encoder
 
-Two models have a loader, so you do not have to write `encode` for them:
+Three models have a loader, so you do not have to write `encode` for them:
 
 ```python
 from fugaxml.foundation import load_moment, load_timesfm
@@ -199,6 +199,11 @@ quantiles = timesfm.forecast_quantiles(series, prediction_length=24)   # (3, 24)
 |---|---|---|---|---|---|
 | `load_timesfm(model_id, revision, device)` | `google/timesfm-2.5-200m-transformers` at `5a9806b9` (Apache-2.0) | 1,280 | up to 128 steps, quantiles 0.1 to 0.9 (others in that range are interpolated) | `("q_proj", "v_proj")` | left-padded to a multiple of 32; no NaN |
 | `load_moment(model_id, revision, device)` | `AutonLab/MOMENT-1-small` at `411e2882` (MIT) | 512 | none: its forecasting head is not pretrained | default `("q", "v")` | the last 512 values, left-padded, with a mask |
+| `load_text_encoder(model_id, revision, device)` | `sentence-transformers/all-MiniLM-L6-v2` at `1110a243` (Apache-2.0) | 384 | none | `("query", "value")` | token ids from `model.tokenize(texts)`, padded |
+
+Moirai has no loader on purpose: its weights are published under
+CC BY-NC 4.0, which does not allow commercial use, and FugaxML only ships
+loaders for models that any user may run.
 
 What a loader adds to a plain `from_torch`:
 
@@ -213,16 +218,43 @@ What a loader adds to a plain `from_torch`:
 - **Explicit capabilities.** `model.capabilities` lists what works:
   `"embedding"`; `"forecasting"` (`forecast_quantiles`, a frozen
   `OnlineForecaster`); `"adaptation"` (the encoder can be trained by
-  `OnlineAdapterLearner`); and, for Chronos-Bolt, Chronos-2 and Chronos-3,
-  `"forecast_adaptation"` (`OnlineForecaster` can train the forecasts).
+  `OnlineAdapterLearner`); and, for Chronos-Bolt, Chronos-2, Chronos-3 and
+  TimesFM, `"forecast_adaptation"` (`OnlineForecaster` can train the
+  forecasts).
 - **Architecture particulars in one place.** Padding, masks and which output
   is the embedding live in `fugaxml/foundation/loaders.py`.
 
 Verified on an RTX 4060 with torch 2.11, transformers 5.27 and momentfm
 0.1.4: embeddings, TimesFM forecasts better than repeating the last value,
-LoRA steps, pickling and checkpoint resumption for both
-(`test_loaders_of_timesfm_and_moment`, run with `FUGAXML_NETWORK_TESTS=1`).
-They were not run on CPU.
+LoRA steps, pickling and checkpoint resumption for both, and online
+adaptation of TimesFM's forecasts with a checkpoint
+(`test_loaders_of_timesfm_and_moment`); for the text encoder, that texts on
+the same subject are closer, that padding does not change an embedding,
+LoRA steps, pickling and a checkpoint (`test_loader_of_a_text_encoder`).
+Both run with `FUGAXML_NETWORK_TESTS=1`. They were not run on CPU.
+
+### Text
+
+A text becomes an instance as its token ids, padded to a fixed length, so
+streams, learners, evaluation and checkpoints work as with any other
+numbers:
+
+<!-- skip -->
+```python
+from fugaxml.foundation import LoRA, OnlineAdapterLearner, load_text_encoder
+from fugaxml.stream import NumpyStream
+
+encoder = load_text_encoder(device="cuda")
+X = encoder.tokenize(texts, max_length=128)            # (len(texts), 128) token ids; longer texts are cut
+stream = NumpyStream(X, labels)
+learner = OnlineAdapterLearner(stream.get_schema(), encoder, adapter=LoRA(rank=8, alpha=16, target_modules=("query", "value")))
+```
+
+The embedding is the mean of the last states over the real tokens.
+`encoder.embed(X)` gives the embeddings for a classical learner
+(`OnlineTransferLearner`, or any classifier on the array).
+
+TEXT_RESULT
 
 ## A model that forecasts
 

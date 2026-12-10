@@ -1169,3 +1169,53 @@ shrinking the head at a drift met its criterion and became an option
 (`"shrink_head"`); adaptive-rank LoRA, Learning without Forgetting with a
 teacher and the calibration signal did not, and their code stays in the
 script. Defaults were not changed by any of them.
+
+### 11.15 Multi-label learners wrap the single-label ones
+
+`BinaryRelevance` and `ClassifierChain` (`fugaxml.multilabel`) are written
+in Python over any classifier of the library, one per label, instead of new
+Rust models: the per-label learners are where the time goes, and they are
+already in Rust. A chain passes the earlier labels as extra nominal
+features (the true ones when training, its own predictions when
+predicting). CapyMOA has no multi-label learners, so the chain was
+cross-checked against river's (`docs/reports/2026-12-11-multilabel.md`).
+
+### 11.16 One forecaster for one or several series, with a checkpoint
+
+Covariates and several variables are options of the same
+`OnlineForecaster`, not another class: its history is a matrix whose rows
+are the variables, then the past-only covariates, then those known ahead,
+and a training pair is cut from it as a whole. The loss is computed on the
+variables only, and the future of a past-only covariate is never given to
+the model. `OnlineForecaster` and `FoundationAutoML` have checkpoints with
+their own format number; the selector saves the learners it has loaded with
+each learner's own method and asks the caller only for what a file cannot
+hold (`restore`).
+
+### 11.17 Masked embeddings are an option, not the default
+
+`missing="mask"` pools over the positions that hold observed values. It was
+measured against forward filling
+(`docs/reports/2026-12-11-foundation-missing-embeddings.md`): better for
+long gaps, slightly worse for single missing values. Since neither wins
+everywhere, the default stays `"error"` and the user chooses.
+
+### 11.18 Other families: a loss of their own, token ids, and no Moirai
+
+A model outside the Chronos families adapts its forecasts by bringing its
+own training loss (`from_torch(..., forecast_loss=...)`): the forecaster
+cuts the pairs and takes the steps, the model decides what the loss is.
+`load_timesfm` does this with TimesFM's loss. A text encoder fits the
+existing contract by making an instance the token ids of a text
+(`load_text_encoder`, `model.tokenize`), so nothing else in the library had
+to learn about text. Moirai was not given a loader: its weights are under
+CC BY-NC 4.0.
+
+### 11.19 Irregular sampling: a grid chosen by the user
+
+The models read values at a fixed step. `OnlineForecaster(frequency=...)`
+puts timestamped observations on that grid (mean within a step, missing
+value for an empty step) rather than modelling time continuously, which no
+supported model does. `DelayedLabels` takes timestamps to measure and limit
+delays in time (`max_delay`); expiry happens inside the calls, there is no
+timer.
