@@ -397,7 +397,7 @@ class OnlineAdapterLearner:
             "gradients": [cpu(p.grad) for p in self._trainable], "steps_since_move": self._steps_since_move,
             "pending": list(self._pending), "replay": self.replay,
             "ewc": None if self._ewc_fisher is None else ([cpu(f) for f in self._ewc_fisher], [cpu(a) for a in self._ewc_anchor]),
-            "telemetry": dict(self.telemetry),
+            "telemetry": dict(self.telemetry), "thresholds": getattr(self, "thresholds", None),
             # LoRA dropout draws from PyTorch's global generators.
             "rng": (torch.get_rng_state(), torch.cuda.get_rng_state(self._device) if self._device.type == "cuda" else None),
         }
@@ -413,6 +413,8 @@ class OnlineAdapterLearner:
         if state["ewc"] is not None:
             self._ewc_fisher, self._ewc_anchor = ([t.to(self._device) for t in part] for part in state["ewc"])
         self.telemetry = dict(state["telemetry"])
+        if state.get("thresholds") is not None:
+            self.thresholds = state["thresholds"]
         cpu_rng, cuda_rng = state["rng"]
         torch.set_rng_state(cpu_rng)
         if cuda_rng is not None and self._device.type == "cuda":

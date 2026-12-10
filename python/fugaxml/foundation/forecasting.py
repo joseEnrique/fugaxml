@@ -45,7 +45,7 @@ class OnlineForecaster:
     """
 
     def __init__(self, model, prediction_length: int, context_length: int = 512, adapter: LoRA | None = None,
-                 learning_rate: float = 1e-4, update_every: int = 16, batch_size: int = 8, replay_buffer_size: int = 256,
+                 learning_rate: float = 1e-5, update_every: int = 16, batch_size: int = 8, replay_buffer_size: int = 256,
                  gradient_clip: float | None = 1.0, quantile_levels=(0.1, 0.5, 0.9), min_context: int = 32, seed: int = 1):
         if "forecasting" not in model.capabilities:
             raise ValueError(f"{model!r} has no forecasting")
@@ -144,7 +144,7 @@ class OnlineForecaster:
         self._optimizer.step()
         self._optimizer.zero_grad()
         self.telemetry["updates"] += 1
-        self.telemetry["last_loss"] = float(loss)
+        self.telemetry["last_loss"] = float(loss.detach())
 
     def adapter_state(self) -> dict:
         """The trained LoRA weights, as CPU tensors."""

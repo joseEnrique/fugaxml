@@ -133,6 +133,7 @@ def test_foundation_learners_on_several_labels(tmp_path):
     learner.save_checkpoint(tmp_path / "ml.pt")
     resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "ml.pt")
     assert np.array_equal(resumed.predict_proba(instance), proba)
+    assert resumed.thresholds.tolist() == [0.0, 1.1, 0.5, 0.5]
 
     with pytest.raises(ValueError, match="ClassBalancedReplay"):
         OnlineAdapterLearner(stream.get_schema(), model(), replay=ClassBalancedReplay(64))

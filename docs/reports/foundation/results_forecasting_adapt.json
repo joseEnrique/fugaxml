@@ -1,0 +1,382 @@
+{
+ "device": "cuda:0",
+ "torch": "2.11.0+cu128",
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | frozen | 1": {
+  "mase": 2.291744850485192,
+  "wql": 0.07779392852942063,
+  "mae_first_half": 1.5822984324880394,
+  "mae_second_half": 1.9389765903013207,
+  "seconds": 4.020442214998184,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | LoRA 1e-4 | 1": {
+  "mase": 2.2747180582633644,
+  "wql": 0.07674968682282589,
+  "mae_first_half": 1.59408559952395,
+  "mae_second_half": 1.9099668662053761,
+  "seconds": 16.735244749987032,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | LoRA 1e-4 | 2": {
+  "mase": 2.2619580836272744,
+  "wql": 0.07634536637537281,
+  "mae_first_half": 1.5902818431815946,
+  "mae_second_half": 1.8969615958931463,
+  "seconds": 17.322994426009245,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | LoRA 1e-4 | 3": {
+  "mase": 2.273805910103653,
+  "wql": 0.07685563282220478,
+  "mae_first_half": 1.597341795523004,
+  "mae_second_half": 1.9069471568249725,
+  "seconds": 16.152686520988937,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | LoRA 1e-5 | 1": {
+  "mase": 2.285772120143411,
+  "wql": 0.07752072586038017,
+  "mae_first_half": 1.5813331436440647,
+  "mae_second_half": 1.9320131156052798,
+  "seconds": 18.977118687995244,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | LoRA 1e-5 | 2": {
+  "mase": 2.284965077542879,
+  "wql": 0.07746121989712403,
+  "mae_first_half": 1.583090171277762,
+  "mae_second_half": 1.9300117165711455,
+  "seconds": 15.404571760998806,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | ETTh1 OT | LoRA 1e-5 | 3": {
+  "mase": 2.285364203291386,
+  "wql": 0.0774233272818989,
+  "mae_first_half": 1.584819823383806,
+  "mae_second_half": 1.9293839133855313,
+  "seconds": 18.153050908993464,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | frozen | 1": {
+  "mase": 2.0425748014024685,
+  "wql": 0.05430648001773684,
+  "mae_first_half": 0.3156958320563089,
+  "mae_second_half": 1.7370025708485957,
+  "seconds": 3.316338385004201,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | LoRA 1e-4 | 1": {
+  "mase": 1.2096540734561132,
+  "wql": 0.032940089844137314,
+  "mae_first_half": 0.3065270279698961,
+  "mae_second_half": 0.9554037818576179,
+  "seconds": 16.62939200398978,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | LoRA 1e-4 | 2": {
+  "mase": 1.2059540405907792,
+  "wql": 0.03247322892726849,
+  "mae_first_half": 0.30590440700810884,
+  "mae_second_half": 0.9522484555657819,
+  "seconds": 18.715990137003246,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | LoRA 1e-4 | 3": {
+  "mase": 1.203580993445304,
+  "wql": 0.03214028840047677,
+  "mae_first_half": 0.3073474066273991,
+  "mae_second_half": 0.9491455250196436,
+  "seconds": 16.996181519003585,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | LoRA 1e-5 | 1": {
+  "mase": 1.6132226034074724,
+  "wql": 0.04269706082129991,
+  "mae_first_half": 0.31088847366281847,
+  "mae_second_half": 1.3351371263894183,
+  "seconds": 16.743016195992823,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | LoRA 1e-5 | 2": {
+  "mase": 1.6149464404792653,
+  "wql": 0.042623875847475935,
+  "mae_first_half": 0.31071408763746583,
+  "mae_second_half": 1.3368919654661309,
+  "seconds": 17.74692050300655,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-bolt-tiny | synthetic | LoRA 1e-5 | 3": {
+  "mase": 1.6073327278468832,
+  "wql": 0.042512109248177506,
+  "mae_first_half": 0.3113482826153505,
+  "mae_second_half": 1.3292831314806743,
+  "seconds": 17.995486813000753,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | frozen | 1": {
+  "mase": 2.2507501704182187,
+  "wql": 0.0758997863310263,
+  "mae_first_half": 1.5773903682049977,
+  "mae_second_half": 1.8903488289985448,
+  "seconds": 4.785900635004509,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | LoRA 1e-4 | 1": {
+  "mase": 2.3304745276964596,
+  "wql": 0.08166797661239168,
+  "mae_first_half": 1.6518227833820631,
+  "mae_second_half": 1.9480093340139077,
+  "seconds": 20.633775131995208,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | LoRA 1e-4 | 2": {
+  "mase": 2.340641351635331,
+  "wql": 0.08119606072723101,
+  "mae_first_half": 1.729400497363753,
+  "mae_second_half": 1.916648973450465,
+  "seconds": 19.67094266800268,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | LoRA 1e-4 | 3": {
+  "mase": 2.3422142590761093,
+  "wql": 0.081816957931754,
+  "mae_first_half": 1.6613279298606167,
+  "mae_second_half": 1.9555278115114694,
+  "seconds": 19.456720449990826,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | LoRA 1e-5 | 1": {
+  "mase": 2.2466346270630297,
+  "wql": 0.07613936324706283,
+  "mae_first_half": 1.5910378278019917,
+  "mae_second_half": 1.8763909397486556,
+  "seconds": 19.30181348999031,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | LoRA 1e-5 | 2": {
+  "mase": 2.24668840545146,
+  "wql": 0.07608103755184707,
+  "mae_first_half": 1.5916260375555262,
+  "mae_second_half": 1.8771649107877766,
+  "seconds": 20.787793039999087,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | ETTh1 OT | LoRA 1e-5 | 3": {
+  "mase": 2.2518422730198657,
+  "wql": 0.07621723425028842,
+  "mae_first_half": 1.5829984964615846,
+  "mae_second_half": 1.8891337065987532,
+  "seconds": 21.40667892199417,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | frozen | 1": {
+  "mase": 0.6161988756298179,
+  "wql": 0.016791262859560206,
+  "mae_first_half": 0.30203324284724137,
+  "mae_second_half": 0.38904076367254536,
+  "seconds": 4.6128872410045005,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | LoRA 1e-4 | 1": {
+  "mase": 0.6214124670195276,
+  "wql": 0.016712372090264792,
+  "mae_first_half": 0.30474661964793376,
+  "mae_second_half": 0.3922183786410023,
+  "seconds": 19.83631824099575,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | LoRA 1e-4 | 2": {
+  "mase": 0.6257268360531925,
+  "wql": 0.01692284440557898,
+  "mae_first_half": 0.30219610073193404,
+  "mae_second_half": 0.3980489140410454,
+  "seconds": 17.84974125199369,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | LoRA 1e-4 | 3": {
+  "mase": 0.6181061120122705,
+  "wql": 0.016571073640120903,
+  "mae_first_half": 0.30162675631036784,
+  "mae_second_half": 0.3911989914525693,
+  "seconds": 14.35506753300433,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | LoRA 1e-5 | 1": {
+  "mase": 0.6066974109912974,
+  "wql": 0.016365395513139085,
+  "mae_first_half": 0.29796268841555096,
+  "mae_second_half": 0.38264333181889926,
+  "seconds": 13.407685882993974,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | LoRA 1e-5 | 2": {
+  "mase": 0.6087340413898706,
+  "wql": 0.016437820010518786,
+  "mae_first_half": 0.2976222990598972,
+  "mae_second_half": 0.38485275960273013,
+  "seconds": 13.427268731000368,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | autogluon/chronos-2-small | synthetic | LoRA 1e-5 | 3": {
+  "mase": 0.606798558309926,
+  "wql": 0.01636813237257236,
+  "mae_first_half": 0.29964312183266945,
+  "mae_second_half": 0.3816595369218863,
+  "seconds": 13.416236585006118,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | frozen | 1": {
+  "mase": 2.255379249100152,
+  "wql": 0.07687972228494376,
+  "mae_first_half": 1.5371091557315075,
+  "mae_second_half": 1.9224962950133346,
+  "seconds": 5.546498366995365,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | LoRA 1e-4 | 1": {
+  "mase": 2.3764407611588494,
+  "wql": 0.08459668525481646,
+  "mae_first_half": 1.7339478252403229,
+  "mae_second_half": 1.9636663002492762,
+  "seconds": 15.566490061988588,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | LoRA 1e-4 | 2": {
+  "mase": 2.3364472153799687,
+  "wql": 0.08132115692410703,
+  "mae_first_half": 1.5737568044279469,
+  "mae_second_half": 2.0030072471126914,
+  "seconds": 14.754821716996958,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | LoRA 1e-4 | 3": {
+  "mase": 2.2992521279190887,
+  "wql": 0.08005422321735985,
+  "mae_first_half": 1.5651835456909426,
+  "mae_second_half": 1.9623476643295543,
+  "seconds": 17.799710493985913,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | LoRA 1e-5 | 1": {
+  "mase": 2.2475502696900587,
+  "wql": 0.07646527492490947,
+  "mae_first_half": 1.5213602139767872,
+  "mae_second_half": 1.92179178341382,
+  "seconds": 28.594305890001124,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | LoRA 1e-5 | 2": {
+  "mase": 2.2422104302739747,
+  "wql": 0.07641380845159039,
+  "mae_first_half": 1.5250071684519448,
+  "mae_second_half": 1.9134341267948989,
+  "seconds": 27.913278688996797,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | ETTh1 OT | LoRA 1e-5 | 3": {
+  "mase": 2.249771743888632,
+  "wql": 0.07674621558485496,
+  "mae_first_half": 1.5416678831759227,
+  "mae_second_half": 1.9122664996432845,
+  "seconds": 27.161197840003297,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | frozen | 1": {
+  "mase": 0.6477123806997505,
+  "wql": 0.017102679214954328,
+  "mae_first_half": 0.3127630356714548,
+  "mae_second_half": 0.41230857081481376,
+  "seconds": 9.282580241997493,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | LoRA 1e-4 | 1": {
+  "mase": 0.6669484707520884,
+  "wql": 0.017622405360652016,
+  "mae_first_half": 0.32143503966054954,
+  "mae_second_half": 0.4244598663536324,
+  "seconds": 23.794387739995727,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | LoRA 1e-4 | 2": {
+  "mase": 0.7185069650122953,
+  "wql": 0.018528195466170176,
+  "mae_first_half": 0.3358623462790294,
+  "mae_second_half": 0.4644329985221714,
+  "seconds": 24.745779367993237,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | LoRA 1e-4 | 3": {
+  "mase": 0.6953051497579718,
+  "wql": 0.018359058775732396,
+  "mae_first_half": 0.31326520655644646,
+  "mae_second_half": 0.45710512354522076,
+  "seconds": 24.10724540700903,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | LoRA 1e-5 | 1": {
+  "mase": 0.6473703679017393,
+  "wql": 0.016681380244962612,
+  "mae_first_half": 0.31125044343041264,
+  "mae_second_half": 0.4129969171304889,
+  "seconds": 25.160476303004543,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | LoRA 1e-5 | 2": {
+  "mase": 0.651196448458812,
+  "wql": 0.016657549501556023,
+  "mae_first_half": 0.30982475812867927,
+  "mae_second_half": 0.417700483623238,
+  "seconds": 29.432236682987423,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | amazon/chronos-3-tiny | synthetic | LoRA 1e-5 | 3": {
+  "mase": 0.6426740772649153,
+  "wql": 0.016694607053324702,
+  "mae_first_half": 0.30903970088891236,
+  "mae_second_half": 0.4099460780146805,
+  "seconds": 25.514347524993354,
+  "updates": 370,
+  "origins": 207
+ }
+}

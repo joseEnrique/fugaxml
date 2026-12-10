@@ -1,0 +1,184 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "covariates | autogluon/chronos-2-small | the variable alone": {
+  "mase": 2.2507502002927073,
+  "wql": 0.07589978755317521,
+  "origins": 207,
+  "seconds": 3.8779785460064886
+ },
+ "covariates | autogluon/chronos-2-small | with six past covariates": {
+  "mase": 2.2381889123838645,
+  "wql": 0.07545683680692007,
+  "origins": 207,
+  "seconds": 3.1176836869999534
+ },
+ "covariates | autogluon/chronos-2-small | with the hour, known ahead": {
+  "mase": 2.233726512592512,
+  "wql": 0.07511503239865694,
+  "origins": 207,
+  "seconds": 3.4460458620014833
+ },
+ "covariates | autogluon/chronos-2-small | with both": {
+  "mase": 2.2375059143282567,
+  "wql": 0.0752213647050236,
+  "origins": 207,
+  "seconds": 3.968271752994042
+ },
+ "covariates | autogluon/chronos-2-small | seven variables jointly": {
+  "mase": 2.238188966718952,
+  "wql": 0.07545683791701882,
+  "origins": 207,
+  "seconds": 3.4435116259992355
+ },
+ "covariates | amazon/chronos-3-tiny | the variable alone": {
+  "mase": 2.2553793296253692,
+  "wql": 0.0768797208060222,
+  "origins": 207,
+  "seconds": 6.872481469006743
+ },
+ "covariates | amazon/chronos-3-tiny | with six past covariates": {
+  "mase": 2.222914099752282,
+  "wql": 0.07467848153161379,
+  "origins": 207,
+  "seconds": 10.658841215001303
+ },
+ "covariates | amazon/chronos-3-tiny | with the hour, known ahead": {
+  "mase": 2.2460100829499368,
+  "wql": 0.07567095572261906,
+  "origins": 207,
+  "seconds": 9.112774352004635
+ },
+ "covariates | amazon/chronos-3-tiny | with both": {
+  "mase": 2.222931710629664,
+  "wql": 0.07464739139440349,
+  "origins": 207,
+  "seconds": 9.141930698999204
+ },
+ "covariates | amazon/chronos-3-tiny | seven variables jointly": {
+  "mase": 2.2229141903157688,
+  "wql": 0.07467848385286231,
+  "origins": 207,
+  "seconds": 9.326405706000514
+ },
+ "missing | amazon/chronos-bolt-tiny | 10 % of the values, at random | complete data": {
+  "mase": 2.2917448447414315,
+  "wql": 0.07779392756604914,
+  "origins": 207
+ },
+ "missing | amazon/chronos-bolt-tiny | 10 % of the values, at random | mask": {
+  "mase": 2.434715501404343,
+  "wql": 0.08313929362571801,
+  "origins": 207
+ },
+ "missing | amazon/chronos-bolt-tiny | 10 % of the values, at random | ffill": {
+  "mase": 2.3037450995008153,
+  "wql": 0.07825009292342146,
+  "origins": 207
+ },
+ "missing | amazon/chronos-bolt-tiny | runs of 48 values, 10 % in total | complete data": {
+  "mase": 2.2917448447414315,
+  "wql": 0.07779392756604914,
+  "origins": 207
+ },
+ "missing | amazon/chronos-bolt-tiny | runs of 48 values, 10 % in total | mask": {
+  "mase": 2.402273518153738,
+  "wql": 0.08132381088185398,
+  "origins": 207
+ },
+ "missing | amazon/chronos-bolt-tiny | runs of 48 values, 10 % in total | ffill": {
+  "mase": 2.509978596675201,
+  "wql": 0.08859055302345507,
+  "origins": 207
+ },
+ "missing | autogluon/chronos-2-small | 10 % of the values, at random | complete data": {
+  "mase": 2.2507502002927073,
+  "wql": 0.07589978755317521,
+  "origins": 207
+ },
+ "missing | autogluon/chronos-2-small | 10 % of the values, at random | mask": {
+  "mase": 2.385462191475491,
+  "wql": 0.08107469662825179,
+  "origins": 207
+ },
+ "missing | autogluon/chronos-2-small | 10 % of the values, at random | ffill": {
+  "mase": 2.267161496231732,
+  "wql": 0.0763923129318589,
+  "origins": 207
+ },
+ "missing | autogluon/chronos-2-small | runs of 48 values, 10 % in total | complete data": {
+  "mase": 2.2507502002927073,
+  "wql": 0.07589978755317521,
+  "origins": 207
+ },
+ "missing | autogluon/chronos-2-small | runs of 48 values, 10 % in total | mask": {
+  "mase": 2.3833410333897516,
+  "wql": 0.08004352176838242,
+  "origins": 207
+ },
+ "missing | autogluon/chronos-2-small | runs of 48 values, 10 % in total | ffill": {
+  "mase": 2.5045362005046106,
+  "wql": 0.08886622217950257,
+  "origins": 207
+ },
+ "missing | amazon/chronos-3-tiny | 10 % of the values, at random | complete data": {
+  "mase": 2.2553793296253692,
+  "wql": 0.0768797208060222,
+  "origins": 207
+ },
+ "missing | amazon/chronos-3-tiny | 10 % of the values, at random | mask": {
+  "mase": 2.312942391756884,
+  "wql": 0.07905215266185749,
+  "origins": 207
+ },
+ "missing | amazon/chronos-3-tiny | 10 % of the values, at random | ffill": {
+  "mase": 2.27753396205468,
+  "wql": 0.07757073103789183,
+  "origins": 207
+ },
+ "missing | amazon/chronos-3-tiny | runs of 48 values, 10 % in total | complete data": {
+  "mase": 2.2553793296253692,
+  "wql": 0.0768797208060222,
+  "origins": 207
+ },
+ "missing | amazon/chronos-3-tiny | runs of 48 values, 10 % in total | mask": {
+  "mase": 2.3944144171867876,
+  "wql": 0.08089667401779647,
+  "origins": 207
+ },
+ "missing | amazon/chronos-3-tiny | runs of 48 values, 10 % in total | ffill": {
+  "mase": 2.5290626875957902,
+  "wql": 0.08919483203482344,
+  "origins": 207
+ },
+ "missing | amazon/chronos-t5-tiny | 10 % of the values, at random | complete data": {
+  "mase": 2.3502489257913086,
+  "wql": 0.0840378004092205,
+  "origins": 207
+ },
+ "missing | amazon/chronos-t5-tiny | 10 % of the values, at random | mask": {
+  "mase": 2.387618396757654,
+  "wql": 0.08562945053068098,
+  "origins": 207
+ },
+ "missing | amazon/chronos-t5-tiny | 10 % of the values, at random | ffill": {
+  "mase": 2.377280054799112,
+  "wql": 0.08544048626319778,
+  "origins": 207
+ },
+ "missing | amazon/chronos-t5-tiny | runs of 48 values, 10 % in total | complete data": {
+  "mase": 2.3502489257913086,
+  "wql": 0.0840378004092205,
+  "origins": 207
+ },
+ "missing | amazon/chronos-t5-tiny | runs of 48 values, 10 % in total | mask": {
+  "mase": 2.4724660279313158,
+  "wql": 0.08965474789380697,
+  "origins": 207
+ },
+ "missing | amazon/chronos-t5-tiny | runs of 48 values, 10 % in total | ffill": {
+  "mase": 2.5868430609893993,
+  "wql": 0.09738197286792252,
+  "origins": 207
+ }
+}
