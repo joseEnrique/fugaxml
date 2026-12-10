@@ -46,7 +46,15 @@ def synthetic(seed=0):
 
 
 def load(model_id):
+    if "timesfm" in model_id:
+        from fugaxml.foundation import load_timesfm
+
+        return load_timesfm(model_id, device=DEVICE)
     return FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
+
+
+def lora(model_id):
+    return LoRA(rank=4, alpha=8, target_modules=("q_proj", "v_proj")) if "timesfm" in model_id else LoRA(rank=4, alpha=8)
 
 
 def halves(result):
@@ -65,7 +73,7 @@ def adapt(results):
                     key = f"adapt | {model_id} | {name} | {variant} | {seed}"
                     if key in results:
                         continue
-                    forecaster = OnlineForecaster(load(model_id), HORIZON, CONTEXT, adapter=None if rate is None else LoRA(rank=4, alpha=8),
+                    forecaster = OnlineForecaster(load(model_id), HORIZON, CONTEXT, adapter=None if rate is None else lora(model_id),
                                                   learning_rate=rate or 0.0, seed=seed)
                     start = time.perf_counter()
                     r = rolling_origin_evaluation(forecaster, values, START)
@@ -107,7 +115,7 @@ def joint(results):
                     key = f"joint | {model_id} | {task} | {variant} | {seed}"
                     if key in results:
                         continue
-                    forecaster = OnlineForecaster(load(model_id), HORIZON, CONTEXT, adapter=None if rate is None else LoRA(rank=4, alpha=8),
+                    forecaster = OnlineForecaster(load(model_id), HORIZON, CONTEXT, adapter=None if rate is None else lora(model_id),
                                                   learning_rate=rate or 0.0, seed=seed, variates=np.ndim(values) and len(np.atleast_2d(values)),
                                                   past_covariates=past, future_covariates=known)
                     start = time.perf_counter()
