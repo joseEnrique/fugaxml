@@ -225,8 +225,9 @@ detector decide when, and can return to the weights of a concept that comes back
 [docs/foundation.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation.md)
 for what is supported, the limits and the measurements.
 
-Models from other libraries (TimesFM, MOMENT, PatchTST, a network of your own)
-plug in with `FoundationModel.from_torch`; the step-by-step guide is
+Models from other libraries (TimesFM, MOMENT, PatchTST, a text encoder, a
+network of your own) plug in with `FoundationModel.from_torch` or a ready
+loader; the step-by-step guide is
 [docs/foundation-custom-models.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-custom-models.md).
 
 Tabular foundation models (TabICL, TabPFN) learn in context: `OnlineInContextLearner`
@@ -237,11 +238,11 @@ More guides, each with a complete example that was run as written:
 
 | To | Read |
 |---|---|
-| Stop a learner and continue later exactly where it was | [Saving and resuming](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-checkpoints.md) |
-| Forecast a series as it arrives, with covariates, several variables or missing values | [Forecasting](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-forecasting.md) |
+| Stop a learner, a forecaster or a model selection and continue later exactly where it was | [Saving and resuming](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-checkpoints.md) |
+| Forecast a series as it arrives, with covariates, several variables, missing values or irregular timestamps | [Forecasting](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-forecasting.md) |
 | Let the stream choose among model configurations, within a budget | [AutoML for foundation models](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-automl.md) |
 | Evaluate in blocks, or with labels that arrive late, out of order or never | [Evaluation protocols](https://github.com/joseEnrique/fugaxml/blob/main/docs/evaluation-protocols.md) |
-| Predict several labels per instance | [Multi-label classification](https://github.com/joseEnrique/fugaxml/blob/main/docs/multi-label.md) |
+| Predict several labels per instance (binary relevance, classifier chains, foundation models) | [Multi-label classification](https://github.com/joseEnrique/fugaxml/blob/main/docs/multi-label.md) |
 
 ## Usage with NumPy arrays
 

@@ -32,8 +32,11 @@ kept here so it can be consulted later.
 | `2026-12-10-foundation-forecasting.md` | Online forecasting: a frozen forecaster against the same one adapted online with LoRA (rolling origin, ETTh1 and a synthetic series), covariates and several variables with Chronos-2 and Chronos-3, masks against forward filling for missing values. |
 | `2026-12-10-foundation-automl.md` | FoundationAutoML against each of its candidates run alone, with and without budgets, on drifting streams and two UCR datasets. |
 | `2026-12-10-foundation-research.md` | Four research questions with their experiments: adaptive-rank LoRA, what to do with the head at a drift, Learning without Forgetting with a frozen teacher, a drift signal from calibration. Positive and negative results. |
+| `2026-12-11-multilabel.md` | Multi-label learning: binary relevance and classifier chains on five public datasets, a cross-check of the chain against river, and foundation learners on PTB-XL (ECGs, five diagnostic groups). |
+| `2026-12-11-foundation-missing-embeddings.md` | Embeddings of series with gaps: the model's own mask against forward filling, on two UCR datasets and four model families. |
 | `2026-12-09-foundation-forgetting.md` | Foundation models: prioritised replay, distillation and Elastic Weight Consolidation against forgetting; one set of adapter weights per concept on a recurring stream; a label-free drift signal from the embeddings. Synthetic streams and UCR datasets. |
 | `foundation/` | Benchmark scripts and results (`results.json`, `results_adapt.json`) of these reports; `bench_models.py` and `results_models.json` measure every supported model (table in `docs/foundation.md`); `bench_external.py` and `results_external.json` run TimesFM, MOMENT and PatchTST through `from_torch` (table in `docs/foundation-custom-models.md`). |
+| `multilabel/` | Scripts and results of the multi-label report: `bench_multilabel.py` (MEKA datasets, and river with the `river` argument) and `bench_ptbxl.py` (PTB-XL from PhysioNet). |
 | `automl-metrics/` | AutoML selection metrics (kappa, F1...): what CapyMOA does, measured effect and raw data. |
 | `scripts/` | Measurement scripts used in those investigations (run from the repository root with `.venv/bin/python`, with `JAVA_HOME=.tools/jdk` for CapyMOA). |
 

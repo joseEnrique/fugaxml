@@ -26,14 +26,16 @@ under [Roadmap](#roadmap) and nowhere else.
 | Drift-aware adaptation, adapters per concept, label-free drift signals | this page | measured |
 | Tabular models in context (TabICL, TabPFN): classification | [tabular](foundation-tabular.md) | measured |
 | Tabular models in context: regression with a drift detector | [tabular](foundation-tabular.md) | measured with TabICLRegressor and TabPFNRegressor (v2 weights) |
-| Saving a learner and resuming it | [checkpoints](foundation-checkpoints.md) | tested: equal to an uninterrupted run, bit for bit on CPU |
-| Evaluation in blocks; delayed, unordered and missing labels | [evaluation protocols](evaluation-protocols.md) | tested |
+| Saving a learner, a forecaster or an AutoML selection and resuming it | [checkpoints](foundation-checkpoints.md) | tested: equal to an uninterrupted run, bit for bit on CPU |
+| Evaluation in blocks; delayed, unordered and missing labels; delays measured in time | [evaluation protocols](evaluation-protocols.md) | tested |
 | Forecasting value by value; several variables, covariates, missing values | [forecasting](foundation-forecasting.md) | measured |
-| Online adaptation of the forecaster | [forecasting](foundation-forecasting.md) | measured; a gain in one case of six |
-| Multi-label classification | [multi-label](multi-label.md) | tested; not measured on a public dataset |
+| Online adaptation of the forecaster, alone or with covariates and several variables | [forecasting](foundation-forecasting.md) | measured; it pays where the series changes or a covariate carries the answer, not on ETTh1 |
+| Irregular observations on a grid (`frequency`, timestamps) | [forecasting](foundation-forecasting.md#timestamps-and-irregular-sampling) | tested; accuracy not measured |
+| Embeddings of series with gaps (`missing="mask"` or `"ffill"`) | [forecasting](foundation-forecasting.md#series-of-different-lengths-and-gaps-in-embeddings) | measured on two datasets, four families |
+| Multi-label classification: binary relevance, classifier chains, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
-| Loaders for TimesFM and MOMENT; forecasts from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
-| Shrinking the head at a drift (`"shrink_head"`) | this page | measured on one model, synthetic streams; off by default |
+| Loaders for TimesFM, MOMENT and a text encoder; forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | LOADERS_STATUS |
+| Shrinking the head at a drift (`"shrink_head"`) | this page | SHRINK_STATUS |
 | Adaptive-rank LoRA, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental, no gain measured: scripts and results only, not in the API |
 
 ## Quick start
@@ -135,9 +137,10 @@ All are time-series models under Apache-2.0, load at a pinned revision, and
 are covered by the tests that run with `FUGAXML_NETWORK_TESTS=1`. Larger
 sizes (`base`, `large`) use the same code and load by id, but have not been
 tested, so they are not listed as supported. TimesFM 2.5 and MOMENT have
-ready loaders (`load_timesfm`, `load_moment`), verified on GPU; TabPFN and
-TabICL are used through `OnlineInContextLearner`; Moirai and text encoders
-have no loader. A PyTorch encoder of any library can be wrapped with
+ready loaders (`load_timesfm`, `load_moment`), and so has a text encoder
+(`load_text_encoder`), all verified on GPU; TabPFN and TabICL are used
+through `OnlineInContextLearner`; Moirai has no loader because its weights
+are under a non-commercial licence (CC BY-NC 4.0). A PyTorch encoder of any library can be wrapped with
 `from_torch` (see "Any PyTorch model").
 
 `model.capabilities` lists what a loaded model can do: `"embedding"`,
@@ -489,9 +492,10 @@ after it can leak into the forecast.
 
 [Forecasting a series as it arrives](foundation-forecasting.md) covers the
 rest: `OnlineForecaster` (a forecast kept up to date value by value, frozen
-or adapted online), rolling-origin evaluation, several variables and
-covariates with Chronos-2 and Chronos-3, missing values
-(`missing="mask"` or `"ffill"`) and series of different lengths.
+or adapted online, with a checkpoint), rolling-origin evaluation, several
+variables and covariates with Chronos-2 and Chronos-3, observations at
+irregular times, missing values (`missing="mask"` or `"ffill"`) and series
+of different lengths.
 
 ## Choosing a configuration automatically
 
@@ -514,9 +518,14 @@ of candidates. See [AutoML for foundation models](foundation-automl.md).
   `prediction_length` steps.
 - The classification, regression and multi-label learners read one variable
   per window. Several variables and covariates are for forecasts only.
-- Adapting the forecaster: LoRA in the encoder, one variable, not for
-  Chronos-T5 or custom models, and with no full checkpoint.
-- Multi-label learners were verified on the test model only.
+- Adapting the forecaster: LoRA in the encoder, not for Chronos-T5.
+  Several variables and covariates need Chronos-2 or Chronos-3; a custom
+  model brings its own loss and takes one variable.
+- Irregular observations are put on a grid whose step you choose; no model
+  here reads time itself.
+- Masks in embeddings need the PyTorch backend and a Chronos model.
+- The text encoder reads token ids: an instance is one text cut to a fixed
+  number of tokens. Only all-MiniLM-L6-v2 was tested.
 - The default head learning rate is set from the scale of the embeddings at
   the first step (see `OnlineAdapterLearner`). The adaptation report was
   measured with it fixed at 0.2; pass `head_learning_rate=0.2` to reproduce
@@ -543,15 +552,17 @@ of candidates. See [AutoML for foundation models](foundation-automl.md).
   `test_foundation_continual.py` (LoRA, replay, microbatches, drift policies,
   full checkpoints against an uninterrupted run, delayed labels),
   `test_foundation_forecasting.py` (forecast adaptation and its causality,
-  rolling origins, several variables, covariates, missing values, lengths,
-  custom forecasts) and the foundation part of `test_multilabel.py`.
+  alone and with covariates and several variables, rolling origins, missing
+  values and masked embeddings, lengths, custom forecasts and losses,
+  timestamps, checkpoints) and the foundation part of `test_multilabel.py`.
 - Without any optional package: `test_evaluation_protocols.py`,
   `test_foundation_automl.py`, `test_foundation_tabular.py` (needs
-  scikit-learn) and the rest of `test_multilabel.py`.
+  scikit-learn), `test_multilabel_learners.py` and the rest of
+  `test_multilabel.py`.
 - `FUGAXML_NETWORK_TESTS=1` adds the tests of the eleven pretrained models
   (about 1.6 GB of downloads), including Candle against PyTorch for the three
-  Chronos-T5 sizes, and the TimesFM and MOMENT loaders (0.9 GB more;
-  `FUGAXML_TEST_DEVICE=cuda` runs them on a GPU).
+  Chronos-T5 sizes, and the TimesFM, MOMENT and text-encoder loaders (1 GB
+  more; `FUGAXML_TEST_DEVICE=cuda` runs them on a GPU).
 - `tests/fixtures/make_reference.py` regenerates the reference values.
 
 ### What a release checks
@@ -589,14 +600,14 @@ guard and the smoke script were run locally (Linux x86_64) only.
 
 Not implemented. In the order we would do it:
 
-1. Classical multi-label learners (binary relevance and classifier chains
-   over the Rust models), a reader for multi-label files, and a measurement
-   of the foundation learners on a public multi-label dataset.
-2. Forecast adaptation with several variables and covariates, and a full
-   checkpoint for `OnlineForecaster` and `FoundationAutoML`.
-3. Masks of missing values in embeddings (pooling over observed positions
-   only), per architecture.
-4. Loaders for more families (Moirai if its licence allows, a text
-   encoder), and forecast adaptation for TimesFM.
-5. Timestamps and irregular sampling in forecasts and in delayed labels.
+1. Several variables per window in the classification, regression and
+   multi-label learners (today they are for forecasts only).
+2. Accuracy of forecasts on irregularly sampled series, measured on a
+   public dataset, and a rolling-origin evaluation that takes timestamps.
+3. Text: other encoders, texts longer than the token limit, and a
+   multi-label text measurement.
+4. Forecast adaptation with covariates for models that bring their own
+   loss (today one variable).
+5. Multi-label methods beyond one learner per label (ensembles of chains,
+   thresholds learned online).
 6. Follow-ups of the research report, where its results justify them.
