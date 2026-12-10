@@ -47,14 +47,29 @@ candidates = {
         on_drift=("clear_replay", "reset_head", "boost_learning_rate")),
 }
 
-automl = FoundationAutoML(schema, candidates, grace_period=200, cycles=None, time_budget=120)
+automl = FoundationAutoML(schema, candidates, grace_period=200, cycles=None)
 results = prequential_evaluation(stream, automl, optimise=False)
 
 print(f"accuracy {results.cumulative.accuracy():.1f}, chosen: {automl.incumbent}")
 for trial in automl.history:
-    score = "" if trial["score"] is None else f"score {trial['score']:.3f} over {trial['instances']} instances"
+    score = "" if trial["score"] is None else f"{trial['score']:.3f} in its last comparison, {trial['instances']} instances in all"
     print(f"  {trial['candidate']:28s} {trial['outcome']:22s} {score}")
-print({k: round(v, 1) if isinstance(v, float) else v for k, v in automl.telemetry.items()})
+print({k: v for k, v in automl.telemetry.items() if not k.endswith("seconds")})
+```
+
+<!-- output -->
+```text
+accuracy 79.1, chosen: bolt-tiny + Hoeffding tree
+  bolt-tiny + Hoeffding tree   replaced               0.000 in its last comparison, 1200 instances in all
+  t5-tiny, linear head         lost                   0.830 in its last comparison, 200 instances in all
+  t5-tiny, LoRA, drift-aware   lost                   1.000 in its last comparison, 200 instances in all
+  t5-tiny, linear head         lost                   1.000 in its last comparison, 200 instances in all
+  t5-tiny, LoRA, drift-aware   lost                   1.000 in its last comparison, 200 instances in all
+  t5-tiny, linear head         lost                   0.500 in its last comparison, 200 instances in all
+  t5-tiny, LoRA, drift-aware   replaced               0.970 in its last comparison, 400 instances in all
+  bolt-tiny + Hoeffding tree   incumbent              1.000 in its last comparison, 300 instances in all
+  t5-tiny, linear head         being compared
+{'instances': 1500, 'switches': 2}
 ```
 
 ## How it chooses
@@ -104,7 +119,8 @@ not fit: it was in memory for that moment.
 **Everything is counted.** `automl.telemetry["selection_seconds"]` is what
 the challengers cost and `"incumbent_seconds"` what the incumbents cost;
 `automl.history` has one entry per trial with its outcome, instances, score,
-seconds and memory. The time budget covers the whole cost of trying a
+seconds and memory (outcome `"being compared"`, without a score, for a
+challenger whose comparison has not ended). The time budget covers the whole cost of trying a
 candidate, not only its predictions.
 
 **When resources are not enough:**
@@ -118,7 +134,31 @@ candidate, not only its predictions.
 
 ## What we measured
 
-PLACEHOLDER_MEASUREMENTS
+Six candidates (three encoders; a tree, a forest, a linear head; LoRA with
+and without replay and drift handling) on streams of 3,000 windows, each
+candidate alone and then the selector. Accuracy in percent:
+
+| | Abrupt drift | Recurring drift | ECG5000 | ElectricDevices |
+|---|---|---|---|---|
+| Worst candidate alone | 63.0 | 57.9 | 83.8 | 59.9 |
+| Average of the six | 83.9 | 79.3 | 90.4 | 66.6 |
+| Best candidate alone | 98.2 | 96.9 | 92.9 | 72.0 |
+| AutoML, one pass | 80.7 | 88.1 | 92.0 | 66.0 |
+| AutoML, `cycles=None` | 89.6 | 88.1 | 92.0 | 66.0 |
+| AutoML, 40 MB of weights (only the first candidate fits) | 70.7 | 62.4 | 83.8 | 59.9 |
+
+- The selector never beat the best fixed configuration. What it gives is
+  protection from a bad choice, without knowing the answer beforehand.
+- One pass costs about as much again as running one candidate; cycling for
+  the whole stream, two to three times as much.
+- On the abrupt stream one pass finished choosing before the drift and kept
+  a candidate that the drift made poor. If your data can change, use
+  `cycles=None` with a time budget.
+- A candidate that starts slowly can lose a comparison of 256 instances and
+  still be the best in the long run (ElectricDevices).
+
+Full tables, what was chosen and the cost of each run:
+[the AutoML report](reports/2026-12-10-foundation-automl.md).
 
 ## Common mistakes
 

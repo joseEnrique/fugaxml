@@ -1,0 +1,4116 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "abrupt 1 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 81.33333333333333,
+  "last_third": 75.8,
+  "seconds": 23.759904240010655
+ },
+ "abrupt 1 | t5-tiny + random forest": {
+  "accuracy": 98.2,
+  "last_third": 99.8,
+  "seconds": 24.181909393999376
+ },
+ "abrupt 1 | t5-tiny, linear head": {
+  "accuracy": 80.33333333333333,
+  "last_third": 81.5,
+  "seconds": 22.325335153000196
+ },
+ "abrupt 1 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 92.13333333333334,
+  "last_third": 99.4,
+  "seconds": 27.06290004400944
+ },
+ "abrupt 1 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 64.33333333333333,
+  "last_third": 50.4,
+  "seconds": 26.43501297599869
+ },
+ "abrupt 1 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 97.56666666666666,
+  "last_third": 100.0,
+  "seconds": 69.79765311800293
+ },
+ "abrupt 1 | AutoML, no budget": {
+  "accuracy": 80.06666666666666,
+  "last_third": 81.5,
+  "seconds": 50.488541087994236,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 25.626282599783735,
+   "incumbent_seconds": 23.897617806942435,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 2.334821247291984,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 4.002248494813102,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 21.91425588763377,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.997959726897534,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.97265625,
+    "seconds": 2.6927468199282885,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 13.58186823016149,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 1 | AutoML, 3 candidates": {
+  "accuracy": 80.06666666666666,
+  "last_third": 81.5,
+  "seconds": 26.63446808399749,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 4.63058362994343,
+   "incumbent_seconds": 21.711506760140765,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 2.437844679079717,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 4.368610554985935,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 19.535635156018543,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "abrupt 1 | AutoML, 20 s for challengers": {
+  "accuracy": 80.06666666666666,
+  "last_third": 81.5,
+  "seconds": 42.17750890899333,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 20.005402473776485,
+   "incumbent_seconds": 21.299386753278668,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.7969973547733389,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.574530330923153,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 19.810366819612682,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.992490699965856,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.97265625,
+    "seconds": 3.0606555878330255,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "stopped: time budget",
+    "instances": 93,
+    "score": null,
+    "seconds": 8.069748433947098,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 1 | AutoML, 40 MB of weights": {
+  "accuracy": 81.33333333333333,
+  "last_third": 75.8,
+  "seconds": 23.50007084500976,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.6291902149969246,
+   "incumbent_seconds": 23.458098429691745,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 23.458098429691745,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.1014726050052559,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.09273014501377475,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.12600291999115143,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.10288713898626156,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.206097406000481,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 2 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 64.0,
+  "last_third": 41.9,
+  "seconds": 23.072982293000678
+ },
+ "abrupt 2 | t5-tiny + random forest": {
+  "accuracy": 98.16666666666667,
+  "last_third": 99.6,
+  "seconds": 25.979925113002537
+ },
+ "abrupt 2 | t5-tiny, linear head": {
+  "accuracy": 80.86666666666666,
+  "last_third": 79.3,
+  "seconds": 24.81739552099316
+ },
+ "abrupt 2 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 92.96666666666667,
+  "last_third": 99.6,
+  "seconds": 27.250656682997942
+ },
+ "abrupt 2 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 62.26666666666667,
+  "last_third": 45.7,
+  "seconds": 29.654882335991715
+ },
+ "abrupt 1 | AutoML, cycling, no budget": {
+  "accuracy": 89.86666666666666,
+  "last_third": 99.7,
+  "seconds": 96.25010368699441,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 63.787341794217355,
+   "incumbent_seconds": 35.505740258900914,
+   "instances": 3000,
+   "switches": 4
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 7.8150559328787494,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.869354711729102,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1536,
+    "score": 0.15234375,
+    "seconds": 12.142213168786839,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.824153321998892,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.97265625,
+    "seconds": 2.6767539029970067,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 14.794715044088662,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.83203125,
+    "seconds": 4.5506515968590975,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.99609375,
+    "seconds": 10.445118401941727,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.99609375,
+    "seconds": 5.273982593731489,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.9606697647977853,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 696,
+    "score": 0.99609375,
+    "seconds": 22.721446441166336,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.89453125,
+    "seconds": 4.080974926124327,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 3.137992246018257,
+    "memory": 33577984
+   }
+  ]
+ },
+ "abrupt 1 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 89.86666666666666,
+  "last_third": 99.7,
+  "seconds": 80.5993269890023,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 52.5497477112076,
+   "incumbent_seconds": 26.55360162750003,
+   "instances": 3000,
+   "switches": 4
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.955170757821179,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.575662544928491,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1536,
+    "score": 0.15234375,
+    "seconds": 11.085493379228865,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.562375234032515,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.97265625,
+    "seconds": 2.743921165878419,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 9.75253666091885,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.83203125,
+    "seconds": 3.221932087049936,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.99609375,
+    "seconds": 9.182666450651595,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.99609375,
+    "seconds": 4.966848519208725,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.281444337917492,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 696,
+    "score": 0.99609375,
+    "seconds": 19.3412363978714,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.89453125,
+    "seconds": 3.300531497079646,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 3.1335303061205195,
+    "memory": 33577984
+   }
+  ]
+ },
+ "abrupt 2 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 97.56666666666666,
+  "last_third": 99.8,
+  "seconds": 59.642733450004016
+ },
+ "abrupt 2 | AutoML, no budget": {
+  "accuracy": 80.73333333333333,
+  "last_third": 79.3,
+  "seconds": 42.87134732599952,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 20.911722364849993,
+   "incumbent_seconds": 21.310634180976194,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.879890785785392,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.3774913637607824,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 19.836619102337863,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.557717250994756,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.7401393269828986,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 9.830498715964495,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 2 | AutoML, 3 candidates": {
+  "accuracy": 80.73333333333333,
+  "last_third": 79.3,
+  "seconds": 23.261356018992956,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 4.102471318008611,
+   "incumbent_seconds": 18.9879702328617,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.9775490329484455,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.5802720362262335,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 17.53262048169563,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "abrupt 2 | AutoML, 20 s for challengers": {
+  "accuracy": 80.73333333333333,
+  "last_third": 79.3,
+  "seconds": 42.24554850200366,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 20.048494396178285,
+   "incumbent_seconds": 21.56444924675452,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.7118286210316,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.416736972911167,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 20.202912997934618,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.187617188887089,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.4850233841279987,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "stopped: time budget",
+    "instances": 192,
+    "score": null,
+    "seconds": 9.608824478040333,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 2 | AutoML, 40 MB of weights": {
+  "accuracy": 64.0,
+  "last_third": 41.9,
+  "seconds": 20.697461180010578,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.6538595240126597,
+   "incumbent_seconds": 20.69818682319601,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 20.69818682319601,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.08561425299558323,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.1248226390016498,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.13046042100177146,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.11124590200779494,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.20171630900586024,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 2 | AutoML, cycling, no budget": {
+  "accuracy": 89.26666666666667,
+  "last_third": 99.8,
+  "seconds": 76.74040679400787,
+  "chosen": "t5-tiny, LoRA 8, drift-aware",
+  "telemetry": {
+   "selection_seconds": 52.262498165728175,
+   "incumbent_seconds": 22.985135082286433,
+   "instances": 3000,
+   "switches": 4
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.6819727139518363,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.4094538429926615,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1536,
+    "score": 0.03515625,
+    "seconds": 10.961985986577929,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.603468221088406,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.2771876071929,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 9.294982635896304,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.7890625,
+    "seconds": 3.2844289580680197,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 5.789322066149907,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "incumbent",
+    "instances": 1208,
+    "score": 1.0,
+    "seconds": 14.05675836087903,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.614601689914707,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 10.483596259815386,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 3.3597562877839664,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 3.430118617703556,
+    "memory": 33577984
+   }
+  ]
+ },
+ "abrupt 2 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 89.26666666666667,
+  "last_third": 99.8,
+  "seconds": 78.53213511200738,
+  "chosen": "t5-tiny, LoRA 8, drift-aware",
+  "telemetry": {
+   "selection_seconds": 53.93233337069978,
+   "incumbent_seconds": 23.086111852666363,
+   "instances": 3000,
+   "switches": 4
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.7655471808684524,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.7504543980030576,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1536,
+    "score": 0.03515625,
+    "seconds": 11.486145515431417,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 5.1351412920921575,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.781501943958574,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 10.187094868640997,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.7890625,
+    "seconds": 3.507981409362401,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 4.897768891067244,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "incumbent",
+    "instances": 1208,
+    "score": 1.0,
+    "seconds": 12.878295663263998,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.953125,
+    "seconds": 2.6472393300791737,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 12.012583766845637,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 3.1838377489184495,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.784853214834584,
+    "memory": 33577984
+   }
+  ]
+ },
+ "abrupt 3 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 66.86666666666666,
+  "last_third": 48.8,
+  "seconds": 20.76269146701088
+ },
+ "abrupt 3 | t5-tiny + random forest": {
+  "accuracy": 98.16666666666667,
+  "last_third": 99.5,
+  "seconds": 20.03088308799488
+ },
+ "abrupt 3 | t5-tiny, linear head": {
+  "accuracy": 81.86666666666666,
+  "last_third": 82.3,
+  "seconds": 21.41022946999874
+ },
+ "abrupt 3 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 92.60000000000001,
+  "last_third": 100.0,
+  "seconds": 28.996918504999485
+ },
+ "abrupt 3 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 62.26666666666667,
+  "last_third": 47.4,
+  "seconds": 26.975211544995545
+ },
+ "abrupt 3 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 97.73333333333333,
+  "last_third": 100.0,
+  "seconds": 57.714107145991875
+ },
+ "abrupt 3 | AutoML, no budget": {
+  "accuracy": 81.26666666666667,
+  "last_third": 82.3,
+  "seconds": 43.232700621010736,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 21.253739468796994,
+   "incumbent_seconds": 21.289536791518913,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.8124402080575237,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 4.012446310764062,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 19.783156702585984,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.947176271176431,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.93359375,
+    "seconds": 2.4442359627137193,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.99609375,
+    "seconds": 9.543820805018186,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 3 | AutoML, 3 candidates": {
+  "accuracy": 81.26666666666667,
+  "last_third": 82.3,
+  "seconds": 24.839756718007266,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 4.120234512054594,
+   "incumbent_seconds": 20.537892090243986,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 2.007817172081559,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.8751988890289795,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 18.77511054118804,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "abrupt 3 | AutoML, 20 s for challengers": {
+  "accuracy": 81.26666666666667,
+  "last_third": 82.3,
+  "seconds": 41.59256719100813,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 20.037910583021585,
+   "incumbent_seconds": 20.913018028091756,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.8746854869095841,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.872254877409432,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 19.3979598259466,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.824427294966881,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.93359375,
+    "seconds": 2.384054072899744,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "stopped: time budget",
+    "instances": 160,
+    "score": null,
+    "seconds": 8.5975470529811,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 3 | AutoML, 40 MB of weights": {
+  "accuracy": 66.86666666666666,
+  "last_third": 48.8,
+  "seconds": 19.763338277989533,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.713118668019888,
+   "incumbent_seconds": 19.79821560232085,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 19.79821560232085,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.11472129700996447,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.10784879900165834,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.17955439501383808,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.11824752199754585,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.19274665499688126,
+    "memory": 98969016
+   }
+  ]
+ },
+ "abrupt 3 | AutoML, cycling, no budget": {
+  "accuracy": 89.56666666666668,
+  "last_third": 100.0,
+  "seconds": 77.81337659599376,
+  "chosen": "t5-tiny, LoRA 8, drift-aware",
+  "telemetry": {
+   "selection_seconds": 53.45613533638243,
+   "incumbent_seconds": 22.879109772926313,
+   "instances": 3000,
+   "switches": 4
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 2.0262215509283124,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.553859531020862,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1536,
+    "score": 0.13671875,
+    "seconds": 10.906595269334503,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 4.087855596866575,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.93359375,
+    "seconds": 2.713246252926183,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.99609375,
+    "seconds": 10.612659279853688,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.77734375,
+    "seconds": 3.5357248659129255,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.99609375,
+    "seconds": 5.531334992978373,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "incumbent",
+    "instances": 1208,
+    "score": 1.0,
+    "seconds": 13.419515601635794,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9375,
+    "seconds": 2.4651076369773364,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 10.626838135052822,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 3.375898127007531,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 3.48038826881384,
+    "memory": 33577984
+   }
+  ]
+ },
+ "abrupt 3 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 89.56666666666668,
+  "last_third": 100.0,
+  "seconds": 77.18494851799915,
+  "chosen": "t5-tiny, LoRA 8, drift-aware",
+  "telemetry": {
+   "selection_seconds": 52.938111915573245,
+   "incumbent_seconds": 22.590491330614896,
+   "instances": 3000,
+   "switches": 4
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 2.260485111910384,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 3.942517770905397,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1536,
+    "score": 0.13671875,
+    "seconds": 12.203556027976447,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 5.05428155316622,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.93359375,
+    "seconds": 2.9670497231563786,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.99609375,
+    "seconds": 12.029215203932836,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.77734375,
+    "seconds": 4.337353629845893,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.99609375,
+    "seconds": 6.599724458123092,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "incumbent",
+    "instances": 1208,
+    "score": 1.0,
+    "seconds": 11.54136594789452,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9375,
+    "seconds": 1.9975298082572408,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 7.596842133047176,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 2.669314549988485,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.329367327984073,
+    "memory": 33577984
+   }
+  ]
+ },
+ "recurring 1 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 63.16666666666667,
+  "last_third": 57.4,
+  "seconds": 15.109205971006304
+ },
+ "recurring 1 | t5-tiny + random forest": {
+  "accuracy": 96.7,
+  "last_third": 95.3,
+  "seconds": 14.909568867005873
+ },
+ "recurring 1 | t5-tiny, linear head": {
+  "accuracy": 81.86666666666666,
+  "last_third": 89.3,
+  "seconds": 15.535220265010139
+ },
+ "recurring 1 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 78.26666666666667,
+  "last_third": 57.9,
+  "seconds": 19.7112726859923
+ },
+ "recurring 1 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 58.46666666666667,
+  "last_third": 73.1,
+  "seconds": 19.678650838002795
+ },
+ "recurring 1 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 96.0,
+  "last_third": 97.0,
+  "seconds": 44.08816207299242
+ },
+ "recurring 1 | AutoML, no budget": {
+  "accuracy": 88.0,
+  "last_third": 96.8,
+  "seconds": 48.971182120993035,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 15.974082358006854,
+   "incumbent_seconds": 32.471566331994836,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.3926407059916528,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.6518150110932766,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0078125,
+    "seconds": 5.488032293127617,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.435448546981206,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8828125,
+    "seconds": 1.924737094916054,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.87109375,
+    "seconds": 33.55297503789188,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 1 | AutoML, 3 candidates": {
+  "accuracy": 81.6,
+  "last_third": 89.3,
+  "seconds": 18.65368260499963,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 2.8685161541216075,
+   "incumbent_seconds": 15.57689583528554,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.4045908998814411,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.667353539422038,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 14.373467550103669,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "recurring 1 | AutoML, 20 s for challengers": {
+  "accuracy": 88.0,
+  "last_third": 96.8,
+  "seconds": 48.034911237002234,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 15.61049692206143,
+   "incumbent_seconds": 31.904634980193805,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.3485351980634732,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.646334898992791,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0078125,
+    "seconds": 5.369545128007303,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.440402395062847,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8828125,
+    "seconds": 1.8489435600640718,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.87109375,
+    "seconds": 32.86137072206475,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 1 | AutoML, 40 MB of weights": {
+  "accuracy": 63.16666666666667,
+  "last_third": 57.4,
+  "seconds": 15.311149460001616,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.46812201099237427,
+   "incumbent_seconds": 15.287973982325639,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 15.287973982325639,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.07203295899671502,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.08551905400236137,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.09676132799359038,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0803857849969063,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.1334228850028012,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 1 | AutoML, cycling, no budget": {
+  "accuracy": 88.0,
+  "last_third": 96.8,
+  "seconds": 66.93909133100533,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 33.37919679652259,
+   "incumbent_seconds": 32.22597419974045,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.3820080779551063,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.63205043344351,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0078125,
+    "seconds": 5.466316983452998,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.403143787960289,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8828125,
+    "seconds": 1.8572486881166697,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 1.0,
+    "seconds": 33.27545820623345,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9296875,
+    "seconds": 2.7598115970467916,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9921875,
+    "seconds": 2.769351946102688,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.80859375,
+    "seconds": 1.5415192280197516,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.3828125,
+    "seconds": 3.535595072156866,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.97265625,
+    "seconds": 1.9437641489203088,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.89453125,
+    "seconds": 2.7133168717991794,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.3255859550554305,
+    "memory": 33577984
+   }
+  ]
+ },
+ "recurring 1 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 88.0,
+  "last_third": 96.8,
+  "seconds": 66.85709681399749,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 33.44464441941818,
+   "incumbent_seconds": 32.159509510951466,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.8203125,
+    "seconds": 1.4034527858166257,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.686592393089086,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0078125,
+    "seconds": 5.483840789049282,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.4607329000136815,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8828125,
+    "seconds": 1.8833752799109789,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 1.0,
+    "seconds": 33.195553608762566,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9296875,
+    "seconds": 2.6726657399412943,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9921875,
+    "seconds": 2.689904298284091,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.80859375,
+    "seconds": 1.483710726199206,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.3828125,
+    "seconds": 3.4983987221639836,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.97265625,
+    "seconds": 1.9750218170811422,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.89453125,
+    "seconds": 2.7362606969982153,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.434644173059496,
+    "memory": 33577984
+   }
+  ]
+ },
+ "recurring 2 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 61.46666666666667,
+  "last_third": 47.8,
+  "seconds": 15.369962715994916
+ },
+ "recurring 2 | t5-tiny + random forest": {
+  "accuracy": 96.76666666666667,
+  "last_third": 95.3,
+  "seconds": 14.520791521994397
+ },
+ "recurring 2 | t5-tiny, linear head": {
+  "accuracy": 82.56666666666666,
+  "last_third": 88.5,
+  "seconds": 15.061879461005447
+ },
+ "recurring 2 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 83.2,
+  "last_third": 73.5,
+  "seconds": 19.16001851699548
+ },
+ "recurring 2 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 58.199999999999996,
+  "last_third": 76.2,
+  "seconds": 18.59896246099379
+ },
+ "recurring 2 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 96.66666666666667,
+  "last_third": 96.39999999999999,
+  "seconds": 42.38501777801139
+ },
+ "recurring 2 | AutoML, no budget": {
+  "accuracy": 88.76666666666667,
+  "last_third": 96.89999999999999,
+  "seconds": 46.53459031600505,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 15.184228486134089,
+   "incumbent_seconds": 30.802280262854765,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.3638904200051911,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.6123985283338698,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0859375,
+    "seconds": 5.314028179171146,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.315954719102592,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.859375,
+    "seconds": 1.8157414070738014,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.75,
+    "seconds": 31.564495495302253,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 2 | AutoML, 3 candidates": {
+  "accuracy": 82.43333333333334,
+  "last_third": 88.5,
+  "seconds": 17.808338629998616,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 2.803650308997021,
+   "incumbent_seconds": 14.825982861511875,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.3212186620512512,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.6546353791636648,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 13.65377912929398,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "recurring 2 | AutoML, 20 s for challengers": {
+  "accuracy": 88.76666666666667,
+  "last_third": 96.89999999999999,
+  "seconds": 46.62741810499574,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 15.34107594305533,
+   "incumbent_seconds": 30.713137662649387,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.2943657573778182,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.5921452819602564,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0859375,
+    "seconds": 5.288260830042418,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.3343360050494084,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.859375,
+    "seconds": 1.8250997527647996,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.75,
+    "seconds": 31.720005978510017,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 2 | AutoML, 40 MB of weights": {
+  "accuracy": 61.46666666666667,
+  "last_third": 47.8,
+  "seconds": 14.805605294008274,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.35791360499570146,
+   "incumbent_seconds": 14.790100915677613,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 14.790100915677613,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.05531239599804394,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.062455039005726576,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06678345298860222,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.07148426699859556,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.10187845000473317,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 2 | AutoML, cycling, no budget": {
+  "accuracy": 88.76666666666667,
+  "last_third": 96.89999999999999,
+  "seconds": 64.0755596190138,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 31.915356868194067,
+   "incumbent_seconds": 30.80105970920704,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.3385476070834557,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.5662749202165287,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0859375,
+    "seconds": 5.295335860864725,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.273644035725738,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.859375,
+    "seconds": 1.8302696157625178,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 1.0,
+    "seconds": 31.696792014030507,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9140625,
+    "seconds": 2.5958828927832656,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9921875,
+    "seconds": 2.6581388869381044,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.81640625,
+    "seconds": 1.5016711838979973,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.375,
+    "seconds": 3.26165126383421,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.92578125,
+    "seconds": 1.8389698523969855,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 2.6200811518647242,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.2391572920023464,
+    "memory": 33577984
+   }
+  ]
+ },
+ "recurring 2 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 88.76666666666667,
+  "last_third": 96.89999999999999,
+  "seconds": 64.00441675700131,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 32.150779220086406,
+   "incumbent_seconds": 30.56486528874666,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 1.3361658038193127,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.556211079689092,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.0859375,
+    "seconds": 5.379330747120548,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.382553334973636,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.859375,
+    "seconds": 1.8777928529889323,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 1.0,
+    "seconds": 31.470029814110603,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9140625,
+    "seconds": 2.6013764891249593,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.9921875,
+    "seconds": 2.635952288765111,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.81640625,
+    "seconds": 1.4511348421510775,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.375,
+    "seconds": 3.376621863906621,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.92578125,
+    "seconds": 1.861233246192569,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 2.5409161488933023,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.2463259970973013,
+    "memory": 33577984
+   }
+  ]
+ },
+ "recurring 3 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 62.56666666666667,
+  "last_third": 57.49999999999999,
+  "seconds": 14.634418715999345
+ },
+ "recurring 3 | t5-tiny + random forest": {
+  "accuracy": 97.2,
+  "last_third": 96.6,
+  "seconds": 14.622396049002418
+ },
+ "recurring 3 | t5-tiny, linear head": {
+  "accuracy": 80.93333333333334,
+  "last_third": 87.6,
+  "seconds": 14.964453295993735
+ },
+ "recurring 3 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 80.76666666666667,
+  "last_third": 67.7,
+  "seconds": 19.308492399999523
+ },
+ "recurring 3 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 56.89999999999999,
+  "last_third": 71.1,
+  "seconds": 18.623479138987022
+ },
+ "recurring 3 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 95.6,
+  "last_third": 94.19999999999999,
+  "seconds": 42.55573513900163
+ },
+ "recurring 3 | AutoML, no budget": {
+  "accuracy": 87.53333333333333,
+  "last_third": 94.1,
+  "seconds": 46.14814959799696,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 15.132491403957829,
+   "incumbent_seconds": 30.465263205813244,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.3044010769517627,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.5670975253306096,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.08203125,
+    "seconds": 5.284121276839869,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.3048108449438587,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.84765625,
+    "seconds": 1.8012933849386172,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.89453125,
+    "seconds": 31.336030500766356,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 3 | AutoML, 3 candidates": {
+  "accuracy": 80.33333333333333,
+  "last_third": 87.6,
+  "seconds": 17.821600283990847,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 2.77276769017044,
+   "incumbent_seconds": 14.846414888466825,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.3301648580963956,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.5674357999378117,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 1.0,
+    "seconds": 13.721581920603057,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "recurring 3 | AutoML, 20 s for challengers": {
+  "accuracy": 87.53333333333333,
+  "last_third": 94.1,
+  "seconds": 46.14795900399622,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 15.16439200194145,
+   "incumbent_seconds": 30.437698657100555,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.3342078880086774,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.5802159197774017,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.08203125,
+    "seconds": 5.359705094626406,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.2970871580182575,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.84765625,
+    "seconds": 1.8253917780530173,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.89453125,
+    "seconds": 31.205482820558245,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 3 | AutoML, 40 MB of weights": {
+  "accuracy": 62.56666666666667,
+  "last_third": 57.49999999999999,
+  "seconds": 14.637660542997764,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.3832505640311865,
+   "incumbent_seconds": 14.629529469515546,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 14.629529469515546,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06917409801098984,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06041959499998484,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06389935000333935,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.07772150200617034,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.11203601901070215,
+    "memory": 98969016
+   }
+  ]
+ },
+ "recurring 3 | AutoML, cycling, no budget": {
+  "accuracy": 87.53333333333333,
+  "last_third": 94.1,
+  "seconds": 63.5393578469957,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 31.87824795936467,
+   "incumbent_seconds": 30.414141506596934,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.3585440753231524,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.5243441278435057,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.08203125,
+    "seconds": 5.217514871881576,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.298592959079542,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.84765625,
+    "seconds": 1.8265555570687866,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 1.0,
+    "seconds": 31.347954121170915,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.90625,
+    "seconds": 2.576691048918292,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.98828125,
+    "seconds": 2.630365153090679,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8125,
+    "seconds": 1.4303321701154346,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.4921875,
+    "seconds": 3.3490086649690056,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.91796875,
+    "seconds": 1.8246288767113583,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 2.5789887910650577,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.3288690487243002,
+    "memory": 33577984
+   }
+  ]
+ },
+ "recurring 3 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 87.53333333333333,
+  "last_third": 94.1,
+  "seconds": 63.745560437004315,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 31.993530391933746,
+   "incumbent_seconds": 30.508440979247098,
+   "instances": 3000,
+   "switches": 3
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 256,
+    "score": 0.79296875,
+    "seconds": 1.3654586670454592,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.9921875,
+    "seconds": 2.6300911301514134,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.08203125,
+    "seconds": 5.239339175022906,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 1.0,
+    "seconds": 3.3635936781647615,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.84765625,
+    "seconds": 1.8215441180946073,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 1.0,
+    "seconds": 31.26130532816751,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.90625,
+    "seconds": 2.668516619858565,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.98828125,
+    "seconds": 2.610834732084186,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8125,
+    "seconds": 1.4385541397205088,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.4921875,
+    "seconds": 3.3428548371157376,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.91796875,
+    "seconds": 1.8208092938293703,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.86328125,
+    "seconds": 2.670036557028652,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 2.2690330948971678,
+    "memory": 33577984
+   }
+  ]
+ },
+ "ECG5000 | bolt-tiny + Hoeffding tree": {
+  "accuracy": 83.8,
+  "last_third": 84.1,
+  "seconds": 14.207985860994086
+ },
+ "ECG5000 | t5-tiny + random forest": {
+  "accuracy": 90.56666666666666,
+  "last_third": 91.5,
+  "seconds": 14.21965357499721
+ },
+ "ECG5000 | t5-tiny, linear head": {
+  "accuracy": 90.96666666666667,
+  "last_third": 92.60000000000001,
+  "seconds": 14.960480346999248
+ },
+ "ECG5000 | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 91.10000000000001,
+  "last_third": 92.60000000000001,
+  "seconds": 20.571360052999808
+ },
+ "ECG5000 | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 92.7,
+  "last_third": 93.5,
+  "seconds": 17.575118694992852
+ },
+ "ECG5000 | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 92.86666666666666,
+  "last_third": 93.5,
+  "seconds": 38.67993256599584
+ },
+ "ECG5000 | AutoML, no budget": {
+  "accuracy": 91.96666666666667,
+  "last_third": 94.1,
+  "seconds": 38.3146788909944,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 12.453081194980768,
+   "incumbent_seconds": 25.287071980841574,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.90234375,
+    "seconds": 1.9836619181296555,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8359375,
+    "seconds": 0.9678790070174728,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.8984375,
+    "seconds": 4.090375569154276,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.87890625,
+    "seconds": 2.7366533770400565,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.921875,
+    "seconds": 1.3648768441635184,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.90625,
+    "seconds": 26.596706460317364,
+    "memory": 98969016
+   }
+  ]
+ },
+ "ECG5000 | AutoML, 3 candidates": {
+  "accuracy": 91.46666666666667,
+  "last_third": 92.60000000000001,
+  "seconds": 13.719637608010089,
+  "chosen": "t5-tiny, linear head",
+  "telemetry": {
+   "selection_seconds": 2.1442822832177626,
+   "incumbent_seconds": 11.37675682886038,
+   "instances": 3000,
+   "switches": 1
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.90234375,
+    "seconds": 1.9866253810469061,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8359375,
+    "seconds": 0.96803370800626,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "incumbent",
+    "instances": 2744,
+    "score": 0.91796875,
+    "seconds": 10.566380023024976,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "ECG5000 | AutoML, 20 s for challengers": {
+  "accuracy": 91.96666666666667,
+  "last_third": 94.1,
+  "seconds": 38.05992793099722,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 12.401302686499548,
+   "incumbent_seconds": 25.0759824069537,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.90234375,
+    "seconds": 1.9786214501218637,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8359375,
+    "seconds": 0.9735611269425135,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.8984375,
+    "seconds": 4.078910292912042,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.87890625,
+    "seconds": 2.725069450243609,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.921875,
+    "seconds": 1.3943622581136879,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.90625,
+    "seconds": 26.32676051511953,
+    "memory": 98969016
+   }
+  ]
+ },
+ "ECG5000 | AutoML, 40 MB of weights": {
+  "accuracy": 83.8,
+  "last_third": 84.1,
+  "seconds": 11.35812826298934,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.3542281389964046,
+   "incumbent_seconds": 11.354600970938918,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 11.354600970938918,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.04982081599882804,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0690592829923844,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06810772699827794,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.07081787999777589,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.09642243300913833,
+    "memory": 98969016
+   }
+  ]
+ },
+ "ECG5000 | AutoML, cycling, no budget": {
+  "accuracy": 91.96666666666667,
+  "last_third": 94.1,
+  "seconds": 52.072605320994626,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 25.406098414197913,
+   "incumbent_seconds": 25.363026044040453,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.90234375,
+    "seconds": 1.9752250360616017,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8359375,
+    "seconds": 0.9748400310927536,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.8984375,
+    "seconds": 4.079142854548991,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.87890625,
+    "seconds": 2.7404632098478032,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.921875,
+    "seconds": 1.3696101548848674,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.9453125,
+    "seconds": 26.662544053368038,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.83984375,
+    "seconds": 2.0098207256087335,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 1.9176427690836135,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8671875,
+    "seconds": 1.199295198879554,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.83984375,
+    "seconds": 2.771716433999245,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.90625,
+    "seconds": 1.3974762549332809,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 2.004724078826257,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 1.666623657103628,
+    "memory": 33577984
+   }
+  ]
+ },
+ "ECG5000 | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 91.96666666666667,
+  "last_third": 94.1,
+  "seconds": 51.858634324991726,
+  "chosen": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+  "telemetry": {
+   "selection_seconds": 25.310939506132854,
+   "incumbent_seconds": 25.233541477602557,
+   "instances": 3000,
+   "switches": 2
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 512,
+    "score": 0.90234375,
+    "seconds": 1.9914514640840935,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8359375,
+    "seconds": 0.979603134052013,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.8984375,
+    "seconds": 4.093934182237717,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.87890625,
+    "seconds": 2.742364298843313,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.921875,
+    "seconds": 1.3842811087961309,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "incumbent",
+    "instances": 1976,
+    "score": 0.9453125,
+    "seconds": 26.488146755218622,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.83984375,
+    "seconds": 2.0074423381738598,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 1.8997067159652943,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.8671875,
+    "seconds": 1.1936137229204178,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.83984375,
+    "seconds": 2.7358417707437184,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.90625,
+    "seconds": 1.398099431884475,
+    "memory": 34610688
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.88671875,
+    "seconds": 1.9844521098420955,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 1.6455439509736607,
+    "memory": 33577984
+   }
+  ]
+ },
+ "ElectricDevices | bolt-tiny + Hoeffding tree": {
+  "accuracy": 59.86666666666667,
+  "last_third": 59.8,
+  "seconds": 10.939339468008257
+ },
+ "ElectricDevices | t5-tiny + random forest": {
+  "accuracy": 63.83333333333333,
+  "last_third": 69.8,
+  "seconds": 11.329319679993205
+ },
+ "ElectricDevices | t5-tiny, linear head": {
+  "accuracy": 68.93333333333334,
+  "last_third": 77.0,
+  "seconds": 10.79805600499094
+ },
+ "ElectricDevices | t5-tiny, LoRA 8, drift-aware": {
+  "accuracy": 68.60000000000001,
+  "last_third": 76.4,
+  "seconds": 14.294825981996837
+ },
+ "ElectricDevices | bolt-tiny, LoRA 4, no replay": {
+  "accuracy": 66.10000000000001,
+  "last_third": 74.3,
+  "seconds": 13.945511024998268
+ },
+ "ElectricDevices | chronos-3-tiny, LoRA 8, drift-aware, reset head": {
+  "accuracy": 72.03333333333333,
+  "last_third": 80.9,
+  "seconds": 35.23949742600962
+ },
+ "ElectricDevices | AutoML, no budget": {
+  "accuracy": 65.96666666666667,
+  "last_third": 73.0,
+  "seconds": 25.853236024995567,
+  "chosen": "bolt-tiny, LoRA 4, no replay",
+  "telemetry": {
+   "selection_seconds": 12.139114128949586,
+   "incumbent_seconds": 13.13402989707538,
+   "instances": 3000,
+   "switches": 1
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.578125,
+    "seconds": 3.8692815706745023,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.56640625,
+    "seconds": 1.0256708452070598,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.0754199287621304,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.5546875,
+    "seconds": 2.560452216042904,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "incumbent",
+    "instances": 2232,
+    "score": 0.63671875,
+    "seconds": 10.634660357580287,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.62109375,
+    "seconds": 6.1076591077580815,
+    "memory": 98969016
+   }
+  ]
+ },
+ "ElectricDevices | AutoML, 3 candidates": {
+  "accuracy": 59.86666666666667,
+  "last_third": 59.8,
+  "seconds": 13.480587020996609,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 2.1150822549388977,
+   "incumbent_seconds": 11.16635083334404,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": 0.64453125,
+    "seconds": 11.16635083334404,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.56640625,
+    "seconds": 1.0221190869488055,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.0929631679900922,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "not tried: max_candidates",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0,
+    "memory": null
+   }
+  ]
+ },
+ "ElectricDevices | AutoML, 20 s for challengers": {
+  "accuracy": 65.96666666666667,
+  "last_third": 73.0,
+  "seconds": 25.79920136000146,
+  "chosen": "bolt-tiny, LoRA 4, no replay",
+  "telemetry": {
+   "selection_seconds": 12.112543849973008,
+   "incumbent_seconds": 13.112753478169907,
+   "instances": 3000,
+   "switches": 1
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.578125,
+    "seconds": 3.843838624248747,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.56640625,
+    "seconds": 1.01907596286037,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.0707108339993283,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.5546875,
+    "seconds": 2.5586397689185105,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "incumbent",
+    "instances": 2232,
+    "score": 0.63671875,
+    "seconds": 10.637352353005554,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.62109375,
+    "seconds": 6.095679785110406,
+    "memory": 98969016
+   }
+  ]
+ },
+ "ElectricDevices | AutoML, 40 MB of weights": {
+  "accuracy": 59.86666666666667,
+  "last_third": 59.8,
+  "seconds": 11.040911452990258,
+  "chosen": "bolt-tiny + Hoeffding tree",
+  "telemetry": {
+   "selection_seconds": 0.35036034700169694,
+   "incumbent_seconds": 11.039190984360175,
+   "instances": 3000,
+   "switches": 0
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "incumbent",
+    "instances": 3000,
+    "score": null,
+    "seconds": 11.039190984360175,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0490700460068183,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06500168600177858,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06702646600024309,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.06989644600253087,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "dropped after building: memory budget",
+    "instances": 0,
+    "score": null,
+    "seconds": 0.0993657029903261,
+    "memory": 98969016
+   }
+  ]
+ },
+ "ElectricDevices | AutoML, cycling, no budget": {
+  "accuracy": 65.96666666666667,
+  "last_third": 73.0,
+  "seconds": 43.714731382002356,
+  "chosen": "bolt-tiny, LoRA 4, no replay",
+  "telemetry": {
+   "selection_seconds": 29.31320655903255,
+   "incumbent_seconds": 13.083215132763144,
+   "instances": 3000,
+   "switches": 1
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.578125,
+    "seconds": 3.842797600213089,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.56640625,
+    "seconds": 1.016248185042059,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.069374959974084,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.5546875,
+    "seconds": 2.5690041098860092,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "incumbent",
+    "instances": 2232,
+    "score": 0.74609375,
+    "seconds": 10.58953181450488,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.62109375,
+    "seconds": 6.062007781962166,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.58984375,
+    "seconds": 1.9296122781233862,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.578125,
+    "seconds": 2.0139414939039852,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.5625,
+    "seconds": 1.070311071089236,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.59765625,
+    "seconds": 2.519269176045782,
+    "memory": 33577984
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.62109375,
+    "seconds": 6.033189612076967,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.9310221299674595,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 1.7501114790065913,
+    "memory": 33577984
+   }
+  ]
+ },
+ "ElectricDevices | AutoML, cycling, 60 s for challengers": {
+  "accuracy": 65.96666666666667,
+  "last_third": 73.0,
+  "seconds": 43.7334249909909,
+  "chosen": "bolt-tiny, LoRA 4, no replay",
+  "telemetry": {
+   "selection_seconds": 29.30036449310137,
+   "incumbent_seconds": 13.094320924079511,
+   "instances": 3000,
+   "switches": 1
+  },
+  "history": [
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "replaced",
+    "instances": 1024,
+    "score": 0.578125,
+    "seconds": 3.8402070029551396,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.56640625,
+    "seconds": 1.01476454398653,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.086803101017722,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.5546875,
+    "seconds": 2.541575200812076,
+    "memory": 33577984
+   },
+   {
+    "candidate": "bolt-tiny, LoRA 4, no replay",
+    "outcome": "incumbent",
+    "instances": 2232,
+    "score": 0.74609375,
+    "seconds": 10.61274288612185,
+    "memory": 34610688
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.62109375,
+    "seconds": 6.028993103944231,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.58984375,
+    "seconds": 1.9294093321223045,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.578125,
+    "seconds": 2.002103567851009,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, linear head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.5625,
+    "seconds": 1.068992637010524,
+    "memory": 33577984
+   },
+   {
+    "candidate": "t5-tiny, LoRA 8, drift-aware",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.59765625,
+    "seconds": 2.547093896093429,
+    "memory": 33577984
+   },
+   {
+    "candidate": "chronos-3-tiny, LoRA 8, drift-aware, reset head",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.62109375,
+    "seconds": 6.038752222943003,
+    "memory": 98969016
+   },
+   {
+    "candidate": "bolt-tiny + Hoeffding tree",
+    "outcome": "lost",
+    "instances": 256,
+    "score": 0.625,
+    "seconds": 1.9381101152248448,
+    "memory": 34610688
+   },
+   {
+    "candidate": "t5-tiny + random forest",
+    "outcome": null,
+    "instances": 184,
+    "score": null,
+    "seconds": 1.7451378070982173,
+    "memory": 33577984
+   }
+  ]
+ }
+}

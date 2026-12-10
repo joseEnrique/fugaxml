@@ -496,6 +496,8 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
 
     `on_drift` lists what a detection does, in this order: "consolidate"
     (calls `consolidate()`, for `ewc`); "switch_adapter" (below); "reset_head";
+    "shrink_head" (multiplies the head by `head_shrink`: it stops being
+    confidently wrong and still keeps its answers after a false alarm);
     "clear_replay" (the buffer holds the old concept, whose labels may now be
     wrong); "boost_learning_rate" (multiplies the head's learning rate by
     `boost` during the adaptation window; the adapters keep theirs); "extra_steps" (`extra_steps` immediate
@@ -512,7 +514,7 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
     """
 
     POLICIES = ("continuous", "periodic", "drift_triggered", "hybrid")
-    ACTIONS = ("consolidate", "switch_adapter", "reset_head", "clear_replay", "boost_learning_rate", "extra_steps")
+    ACTIONS = ("consolidate", "switch_adapter", "reset_head", "shrink_head", "clear_replay", "boost_learning_rate", "extra_steps")
 
     def __init__(
         self,
@@ -529,6 +531,7 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         boost: float = 5.0,
         max_adapters: int = 4,
         recent: int = 64,
+        head_shrink: float = 0.1,
         **kwargs,
     ):
         if adaptation_policy not in self.POLICIES:
@@ -539,16 +542,18 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
             raise ValueError("signal must be 'error', 'confidence' or 'embedding'")
         if max_adapters < 1 or recent < 1:
             raise ValueError("max_adapters and recent must be at least 1")
+        if not 0.0 <= head_shrink <= 1.0:
+            raise ValueError("head_shrink must be between 0 and 1")
         super().__init__(schema, model, **kwargs)
         self._init.update(
             detector=detector, adaptation_policy=adaptation_policy, on_drift=tuple(on_drift), signal=signal, period=period,
             warmup=warmup, adaptation_window=adaptation_window, extra_steps=extra_steps, boost=boost,
-            max_adapters=max_adapters, recent=recent)
+            max_adapters=max_adapters, recent=recent, head_shrink=head_shrink)
         if signal == "confidence" and self._regression:
             raise ValueError("signal='confidence' is for classification")
         self.detector, self.adaptation_policy, self.on_drift, self.signal = detector, adaptation_policy, tuple(on_drift), signal
         self.period, self.warmup, self.adaptation_window = period, warmup, adaptation_window
-        self.extra_steps, self.boost, self.max_adapters = extra_steps, boost, max_adapters
+        self.extra_steps, self.boost, self.max_adapters, self.head_shrink = extra_steps, boost, max_adapters, head_shrink
         self._recent, self._pool = deque(maxlen=recent), []
         self._embedding_mean, self._embedding_n, self._last_pooled = None, 0, None
         self._seen, self._adapt_until, self._last_periodic = 0, 0, 0
@@ -647,6 +652,10 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         switched = self._switch_adapter() if "switch_adapter" in self.on_drift else None
         if "reset_head" in self.on_drift:
             self._reset_head()
+        if "shrink_head" in self.on_drift:
+            with self._torch.no_grad():
+                self._head.weight.mul_(self.head_shrink)
+                self._head.bias.mul_(self.head_shrink)
         if "clear_replay" in self.on_drift and self.replay is not None:
             self.replay.clear()
         if "boost_learning_rate" in self.on_drift:

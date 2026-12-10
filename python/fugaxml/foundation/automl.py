@@ -126,6 +126,7 @@ class FoundationAutoML:
             for instance in self._recent if challenger else ():  # a challenger starts from the recent past, not from nothing
                 learner.train(instance)
             self._spend(entry, start, challenger)
+            entry["outcome"] = "being compared"  # until the comparison ends, if the stream lasts that long
             return {"name": name, "learner": learner, "memory": memory, "entry": entry, "sum": 0.0, "n": 0}
         return None
 

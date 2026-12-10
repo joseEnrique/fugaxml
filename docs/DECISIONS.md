@@ -1159,3 +1159,13 @@ module, so the architecture-specific code (padding, masks, which output is
 the embedding) is not spread over the learners. `from_torch` gained an
 optional `forecast` function with a fixed contract; capabilities are listed
 explicitly in `model.capabilities` instead of being inferred from the class.
+
+### 11.14 Research results decide what enters the API
+
+Four techniques were measured as patches in a script before any code went
+into the library (`docs/reports/2026-12-10-foundation-research.md`), each
+with a baseline and an acceptance criterion written before the run. Only
+shrinking the head at a drift met its criterion and became an option
+(`"shrink_head"`); adaptive-rank LoRA, Learning without Forgetting with a
+teacher and the calibration signal did not, and their code stays in the
+script. Defaults were not changed by any of them.

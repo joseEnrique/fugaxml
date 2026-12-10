@@ -265,6 +265,32 @@ def drifting(n=900):
     return X, y
 
 
+def test_shrink_head_scales_the_head_at_a_drift():
+    class Once:  # a detector that fires at the 40th value
+        seen = 0
+
+        def add_element(self, value):
+            self.seen += 1
+
+        def detected_change(self):
+            return self.seen == 40
+
+    X, y = windows(40)
+    stream = NumpyStream(X, y)
+    learner = DriftAwareFoundationLearner(stream.get_schema(), model(), Once(), "continuous", on_drift=("shrink_head",), head_shrink=0.25, update_every=8)
+    seen = {}
+    for k, instance in enumerate(stream):
+        if k == 39:
+            learner.flush()
+            seen["before"] = learner._head.weight.detach().clone()
+            learner.update_every = 10 ** 9  # no step after the drift, so only the action changes the head
+        learner.train(instance)
+    assert learner.telemetry["drifts"] == 1 and seen["before"].abs().sum() > 0
+    assert torch.allclose(learner._head.weight, 0.25 * seen["before"])
+    with pytest.raises(ValueError, match="head_shrink"):
+        DriftAwareFoundationLearner(stream.get_schema(), model(), Once(), head_shrink=2.0)
+
+
 def test_drift_triggered_policy_adapts_only_when_needed():
     X, y = drifting()
     stream = NumpyStream(X, y)

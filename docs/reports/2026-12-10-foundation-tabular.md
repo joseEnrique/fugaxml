@@ -2,7 +2,8 @@
 
 Date: 2026-12-10. Scope: `OnlineInContextLearner` with TabICL and TabPFN on
 three tabular streams, against a Hoeffding Tree and an Adaptive Random
-Forest.
+Forest, and, [for regression](#regression), on two more against FIMT-DD and
+an Adaptive Random Forest regressor.
 
 Result: with a context of the newest 1,000 labelled instances, TabICL and
 TabPFN v2 are more accurate than an Adaptive Random Forest on two streams of
@@ -88,12 +89,51 @@ Predicting one instance per call instead of blocks of 32 took about 0.3 s
 per instance with TabICL (measured separately on 200 rows), which would be
 about 50 minutes for a stream of this size.
 
+## Regression
+
+`TabICLRegressor` and `TabPFNRegressor` (version 2 weights) through the same
+learner, against FIMT-DD and an Adaptive Random Forest regressor of 10
+trees. Two streams of 8,000 instances: the first 8,000 rows of California
+housing (8 attributes, no known drift) and Friedman's function 1 with noise
+of deviation 1, whose inputs swap roles at row 4,000 (10 attributes, an
+abrupt drift, seed 0). Every learner, the baselines included, goes through
+`prequential_evaluation(..., batch_size=32)`: a block of 32 is predicted
+before any of its targets is learned. The detector is ADWIN on the absolute
+error divided by the deviation of the targets seen before. One run each.
+`python docs/reports/foundation/bench_tabular_regression.py`, raw output in
+`foundation/results_tabular_regression.json`.
+
+Mean absolute error (R2 in brackets); lower MAE is better.
+
+| | California housing | Friedman with a drift | 500 instances after the drift |
+|---|---|---|---|
+| FIMT-DD | 0.558 (-0.85) | 2.967 (0.28) | 2.97 |
+| Adaptive Random Forest, 10 trees | 0.392 (0.74) | 2.124 (0.68) | 3.10 |
+| TabICL, newest 1,000 | 0.300 (0.81) | 1.096 (0.87) | 3.03 |
+| TabICL, newest 1,000 + ADWIN | 0.317 (0.79) | 0.971 (0.90) | 1.48 |
+| TabICL, reservoir of 1,000 | 0.310 (0.80) | 1.882 (0.66) | 3.69 |
+| TabICL, reservoir of 1,000 + ADWIN | 0.317 (0.79) | 0.972 (0.90) | 1.49 |
+| TabPFN v2, newest 1,000 | 0.317 (0.76) | 1.076 (0.87) | 3.06 |
+| TabPFN v2, reservoir of 1,000 + ADWIN | 0.337 (0.71) | 0.942 (0.90) | 1.39 |
+
+- With the newest 1,000 instances as context, both models are ahead of the
+  two online regressors on both streams: MAE 19 to 23 % lower than the
+  forest on California housing and 48 to 49 % lower on Friedman, for 120 to
+  390 seconds on the GPU against under a second.
+- On the stream with a drift the detector fires at 4,034 and 4,066, the
+  first blocks after the change, and halves the error of the 500 instances
+  that follow (3.03 to 1.48 for TabICL). It also repairs the reservoir,
+  which without it keeps old rows for ever (1.882 to 0.972).
+- On California housing, where no drift is known, ADWIN fires 18 times
+  with TabICL and the error rises by 2 to 6 %: each detection empties a
+  context that was still useful. The detector is worth its cost only when the
+  relation between inputs and target really changes.
+
 ## Limits
 
-- One run per configuration, three streams, 10,000 instances each.
+- One run per configuration, three streams, 10,000 instances each (two
+  streams of 8,000 for regression).
 - Default settings of both models; no tuning of the context size beyond the
   two values shown.
 - TabPFN's current weights (2.5 and later) were not measured.
-- Regression was tested for correctness with a nearest-neighbour regressor
-  only, not measured with these models.
 - CPU-only cost was not measured.

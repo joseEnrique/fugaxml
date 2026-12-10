@@ -1,0 +1,279 @@
+{
+ "california": {
+  "instances": 8000,
+  "features": 8,
+  "runs": {
+   "FIMT-DD": {
+    "protocol": "blocks of 32",
+    "mae": 0.5579363500641391,
+    "rmse": 1.5001651723622518,
+    "r2": -0.8535198814891083,
+    "mae_after_middle_500": 0.7797769668286492,
+    "mae_last_quarter": 0.39288864749339475,
+    "seconds": 0.134775152997463,
+    "detections_at": []
+   },
+   "Adaptive Random Forest, 10 trees": {
+    "protocol": "blocks of 32",
+    "mae": 0.39179577864634096,
+    "rmse": 0.5659044353316356,
+    "r2": 0.7362422150709734,
+    "mae_after_middle_500": 0.5291603434979762,
+    "mae_last_quarter": 0.30526514362012536,
+    "seconds": 0.4518732690048637,
+    "detections_at": []
+   },
+   "TabICL, newest 1,000": {
+    "protocol": "blocks of 32",
+    "mae": 0.3000989641823763,
+    "rmse": 0.4771993583232448,
+    "r2": 0.8124492551070966,
+    "mae_after_middle_500": 0.3846043487683868,
+    "mae_last_quarter": 0.2484491601144409,
+    "seconds": 386.1502952419978,
+    "detections_at": [],
+    "fits": 249,
+    "fit_seconds": 292.0560434450017,
+    "predict_seconds": 93.91573281501769
+   },
+   "TabICL, newest 1,000 + ADWIN": {
+    "protocol": "blocks of 32",
+    "mae": 0.31678612669705764,
+    "rmse": 0.5055449844415962,
+    "r2": 0.7895064931965734,
+    "mae_after_middle_500": 0.40195212516418455,
+    "mae_last_quarter": 0.26068575891269685,
+    "seconds": 314.5499370149919,
+    "detections_at": [
+     1026,
+     1058,
+     1602,
+     1634,
+     1666,
+     1698,
+     2018,
+     2530,
+     3394,
+     4290,
+     4642,
+     4674,
+     5314,
+     5346,
+     5410,
+     5954,
+     6466,
+     7746
+    ],
+    "fits": 249,
+    "fit_seconds": 264.47668050166976,
+    "predict_seconds": 49.884510079893516
+   },
+   "TabICL, reservoir of 1,000": {
+    "protocol": "blocks of 32",
+    "mae": 0.3104352551005412,
+    "rmse": 0.4945063682232736,
+    "r2": 0.7985984220238229,
+    "mae_after_middle_500": 0.38172743964782707,
+    "mae_last_quarter": 0.25542252136627197,
+    "seconds": 373.13222042399866,
+    "detections_at": [],
+    "fits": 249,
+    "fit_seconds": 285.01452113299456,
+    "predict_seconds": 87.98609312798362
+   },
+   "TabICL, reservoir of 1,000 + ADWIN": {
+    "protocol": "blocks of 32",
+    "mae": 0.3169638801532629,
+    "rmse": 0.5059304126887562,
+    "r2": 0.7891854097213755,
+    "mae_after_middle_500": 0.40195212516418455,
+    "mae_last_quarter": 0.26149681828440663,
+    "seconds": 350.24562599300407,
+    "detections_at": [
+     1026,
+     1058,
+     1602,
+     1634,
+     1666,
+     1698,
+     2018,
+     2530,
+     3394,
+     4290,
+     4642,
+     4674,
+     5314,
+     5346,
+     5410,
+     5954,
+     6466,
+     7714
+    ],
+    "fits": 249,
+    "fit_seconds": 307.25160353911633,
+    "predict_seconds": 42.851367690062034
+   },
+   "TabPFN v2, newest 1,000": {
+    "protocol": "blocks of 32",
+    "mae": 0.3170834031882409,
+    "rmse": 0.5423705109524053,
+    "r2": 0.757723534869521,
+    "mae_after_middle_500": 0.37699136963840124,
+    "mae_last_quarter": 0.25742784940654767,
+    "seconds": 261.7135283270036,
+    "detections_at": [],
+    "fits": 249,
+    "fit_seconds": 156.2765960499528,
+    "predict_seconds": 105.3203734170238
+   },
+   "TabPFN v2, reservoir of 1,000 + ADWIN": {
+    "protocol": "blocks of 32",
+    "mae": 0.3373643145581152,
+    "rmse": 0.5927567397165678,
+    "r2": 0.7106176143200096,
+    "mae_after_middle_500": 0.3844809187506057,
+    "mae_last_quarter": 0.30227149200672626,
+    "seconds": 99.43192061599984,
+    "detections_at": [
+     1026,
+     1058,
+     1602,
+     1634,
+     1666,
+     1698,
+     2018,
+     2530,
+     3394,
+     4130,
+     4642,
+     4674,
+     4770,
+     5378,
+     5410,
+     5474,
+     5954,
+     6466,
+     6562,
+     7298,
+     7714
+    ],
+    "fits": 249,
+    "fit_seconds": 48.65343709291483,
+    "predict_seconds": 50.6809215300018
+   }
+  }
+ },
+ "friedman with a drift": {
+  "instances": 8000,
+  "features": 10,
+  "runs": {
+   "FIMT-DD": {
+    "protocol": "blocks of 32",
+    "mae": 2.9673209606445514,
+    "rmse": 4.176546331984972,
+    "r2": 0.2842294055968807,
+    "mae_after_middle_500": 2.9744300880759376,
+    "mae_last_quarter": 2.074851959966275,
+    "seconds": 0.06659164700249676,
+    "detections_at": []
+   },
+   "Adaptive Random Forest, 10 trees": {
+    "protocol": "blocks of 32",
+    "mae": 2.1241881682929042,
+    "rmse": 2.81044867939901,
+    "r2": 0.6758913933237565,
+    "mae_after_middle_500": 3.097672285393771,
+    "mae_last_quarter": 1.900826146595427,
+    "seconds": 0.17485302199202124,
+    "detections_at": []
+   },
+   "TabICL, newest 1,000": {
+    "protocol": "blocks of 32",
+    "mae": 1.0961422725659076,
+    "rmse": 1.8023370554523386,
+    "r2": 0.8667057949507962,
+    "mae_after_middle_500": 3.0280832433616838,
+    "mae_last_quarter": 0.8563090872836329,
+    "seconds": 228.31903267800226,
+    "detections_at": [],
+    "fits": 249,
+    "fit_seconds": 140.88669511204353,
+    "predict_seconds": 87.3425153058779
+   },
+   "TabICL, newest 1,000 + ADWIN": {
+    "protocol": "blocks of 32",
+    "mae": 0.9710247295977182,
+    "rmse": 1.570122672834487,
+    "r2": 0.8988405602844262,
+    "mae_after_middle_500": 1.4825702398985576,
+    "mae_last_quarter": 0.8563091465902544,
+    "seconds": 209.79551922700193,
+    "detections_at": [
+     4034,
+     4066
+    ],
+    "fits": 249,
+    "fit_seconds": 132.96571626992954,
+    "predict_seconds": 76.7316486978525
+   },
+   "TabICL, reservoir of 1,000": {
+    "protocol": "blocks of 32",
+    "mae": 1.8815477334087727,
+    "rmse": 2.8783166926304538,
+    "r2": 0.6600489412010712,
+    "mae_after_middle_500": 3.6916405482762213,
+    "mae_last_quarter": 2.2869984673456036,
+    "seconds": 202.50435408600606,
+    "detections_at": [],
+    "fits": 249,
+    "fit_seconds": 126.02671680692583,
+    "predict_seconds": 76.39512442317209
+   },
+   "TabICL, reservoir of 1,000 + ADWIN": {
+    "protocol": "blocks of 32",
+    "mae": 0.9716435676194284,
+    "rmse": 1.5729949307978803,
+    "r2": 0.8984701156416084,
+    "mae_after_middle_500": 1.4864169726087406,
+    "mae_last_quarter": 0.8591581006024812,
+    "seconds": 197.62103801799822,
+    "detections_at": [
+     4034,
+     4066
+    ],
+    "fits": 249,
+    "fit_seconds": 125.85025941101776,
+    "predict_seconds": 71.67554201702296
+   },
+   "TabPFN v2, newest 1,000": {
+    "protocol": "blocks of 32",
+    "mae": 1.076176998606475,
+    "rmse": 1.7865955951551387,
+    "r2": 0.8690239878556142,
+    "mae_after_middle_500": 3.0593037482459486,
+    "mae_last_quarter": 0.8384916682973131,
+    "seconds": 122.93843738699798,
+    "detections_at": [],
+    "fits": 249,
+    "fit_seconds": 58.27062769392796,
+    "predict_seconds": 64.58271967983455
+   },
+   "TabPFN v2, reservoir of 1,000 + ADWIN": {
+    "protocol": "blocks of 32",
+    "mae": 0.9419270174005373,
+    "rmse": 1.5399405243057636,
+    "r2": 0.902692314898368,
+    "mae_after_middle_500": 1.3880003272830954,
+    "mae_last_quarter": 0.8405774421413391,
+    "seconds": 118.05868082400411,
+    "detections_at": [
+     4034,
+     4066
+    ],
+    "fits": 249,
+    "fit_seconds": 55.416916374189896,
+    "predict_seconds": 62.5452113589854
+   }
+  }
+ }
+}

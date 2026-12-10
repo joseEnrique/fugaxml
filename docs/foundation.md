@@ -33,7 +33,8 @@ under [Roadmap](#roadmap) and nowhere else.
 | Multi-label classification | [multi-label](multi-label.md) | tested; not measured on a public dataset |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
 | Loaders for TimesFM and MOMENT; forecasts from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
-| Adaptive-rank LoRA, plasticity handling, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental: scripts and results only, not in the API |
+| Shrinking the head at a drift (`"shrink_head"`) | this page | measured on one model, synthetic streams; off by default |
+| Adaptive-rank LoRA, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental, no gain measured: scripts and results only, not in the API |
 
 ## Quick start
 
@@ -361,7 +362,7 @@ model = FoundationModel.from_pretrained("amazon/chronos-t5-tiny", backend="torch
 learner = DriftAwareFoundationLearner(
     stream.get_schema(), model, ADWIN(),
     adaptation_policy="hybrid",                       # continuous, periodic, drift_triggered, hybrid
-    on_drift=("clear_replay", "boost_learning_rate"), # also: reset_head, extra_steps, switch_adapter, consolidate
+    on_drift=("clear_replay", "boost_learning_rate"), # also: reset_head, shrink_head, extra_steps, switch_adapter, consolidate
     adapter=LoRA(rank=8),
 )
 ```
@@ -379,7 +380,10 @@ learner = DriftAwareFoundationLearner(
   keep theirs. Boosting both made Chronos-3 unstable after a drift
   ([report](reports/2026-12-10-foundation-chronos3.md)). On a stream whose
   labels are renamed, adding "reset_head" to the actions was the best of
-  the options measured there for all four models.
+  the options measured there for all four models. "shrink_head" (the head
+  is multiplied by `head_shrink`, 0.1 by default) recovers almost as fast
+  and loses much less when the detector fires without a real change
+  ([research report](reports/2026-12-10-foundation-research.md)).
 - A detection does only what `on_drift` lists. `learner.events` records each
   detection and its actions, and `telemetry` counts the steps the policy
   skipped, so a policy can be judged by what it cost and what it gained (see

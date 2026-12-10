@@ -112,6 +112,14 @@ instance, so the scale is causal: it never uses the instance's own target
 or later ones. Until two different targets have been seen there is no scale
 and the detector is given nothing.
 
+Measured with both regressors on 8,000 instances
+([report](reports/2026-12-10-foundation-tabular.md#regression)): on a
+stream whose target function changes abruptly, the detector halved the
+error of the 500 instances after the change (TabICL: mean absolute error
+3.03 without it, 1.48 with it). On California housing, where nothing is
+known to change, it fired 18 times and made the error 2 to 6 % worse. Use
+it when you expect the relation between inputs and target to change.
+
 ### 6. Evaluate in blocks, save and resume
 
 The public evaluator runs the block protocol of step 3 for you, and names
