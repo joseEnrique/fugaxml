@@ -14,8 +14,9 @@ What exists today:
 | Schema, instance and array stream with a vector target | implemented and tested |
 | Metrics: Macro-F1, Micro-F1, Hamming loss, exact match | implemented and tested |
 | `prequential_evaluation` and `DelayedLabels` | implemented and tested |
-| Learners: `OnlineAdapterLearner` and `DriftAwareFoundationLearner` (foundation models, PyTorch) | implemented and tested on the tiny test model; not yet measured on a public multi-label dataset |
-| The classical learners (Hoeffding trees, ensembles, ...) | not available for multi-label |
+| Learners: `OnlineAdapterLearner` and `DriftAwareFoundationLearner` (foundation models, PyTorch) | implemented, tested and measured on PTB-XL (ECGs with several diagnoses) |
+| Learners from the classifiers of the library: `BinaryRelevance`, `ClassifierChain` | implemented, tested and measured on five public datasets |
+| Reading multi-label files (ARFF dense or sparse, CSV) | implemented and tested |
 
 ## The data
 
@@ -113,6 +114,104 @@ zeros.
 instances; `batch_size=N` evaluates in blocks and `DelayedLabels` accepts
 0/1 vectors as labels (see [evaluation protocols](evaluation-protocols.md)).
 
+## Ready learners: binary relevance and classifier chains
+
+Any classifier of the library becomes a multi-label learner in one line:
+
+```python
+from fugaxml.classifier import AdaptiveRandomForestClassifier, HoeffdingTree
+from fugaxml.multilabel import BinaryRelevance, ClassifierChain
+
+learners = {
+    "binary relevance, Hoeffding tree": BinaryRelevance(schema, HoeffdingTree),
+    "classifier chain, Hoeffding tree": ClassifierChain(schema, HoeffdingTree),
+    "classifier chain, forest of 5": ClassifierChain(schema, lambda s: AdaptiveRandomForestClassifier(s, ensemble_size=5, random_seed=1)),
+}
+for name, learner in learners.items():
+    stream.restart()
+    m = prequential_evaluation(stream, learner).cumulative
+    print(f"{name:34s} macro-F1 {m.macro_f1():5.1f}  Hamming loss {m.hamming_loss():4.1f}  exact match {m.exact_match():5.1f}")
+print(learners["classifier chain, Hoeffding tree"].predict_proba(instance).round(2))
+```
+
+<!-- output -->
+```text
+binary relevance, Hoeffding tree   macro-F1  92.9  Hamming loss  3.4  exact match  90.2
+classifier chain, Hoeffding tree   macro-F1  91.9  Hamming loss  4.2  exact match  88.2
+classifier chain, forest of 5      macro-F1  96.1  Hamming loss  2.2  exact match  93.9
+[1. 0. 0.]
+```
+
+- **`BinaryRelevance(schema, base)`** keeps one binary classifier per label,
+  each trained on "has this label or not". Labels are treated as unrelated.
+- **`ClassifierChain(schema, base, order=None, seed=None)`** does the same,
+  but the classifier of each label also reads the labels before it in the
+  chain as extra features: the true ones while training, its own
+  predictions while predicting. So it can learn that "storm" goes with
+  "humid". `order` is a permutation of the label positions (default: the
+  order of the schema); `seed` draws a random one. `chain.order` tells it.
+- `base` is a classifier class or a function from a schema to a classifier,
+  so any option of the classifier can be set.
+- `predict` returns the 0/1 vector (a label is 1 when its probability
+  reaches 0.5; all zeros before anything is learned) and `predict_proba`
+  one probability per label. `learner.learners` are the classifiers, in
+  chain order.
+- Memory and time are those of one classifier per label. Nothing is kept
+  beyond the classifiers.
+
+## Reading a file
+
+```python
+import os
+import tempfile
+
+from fugaxml.multilabel import multilabel_stream_from_file
+
+path = os.path.join(tempfile.mkdtemp(), "weather.csv")
+with open(path, "w") as f:
+    f.write("temperature,pressure,rain,wind\n12.5,1010,1,0\n20.0,1021,0,0\n9.1,998,1,1\n")
+
+from_file = multilabel_stream_from_file(path, labels=2)      # the last two columns are the labels
+print(from_file.get_schema().feature_names, from_file.get_schema().label_names, len(from_file))
+print(from_file.next_instance().y_labels)
+```
+
+<!-- output -->
+```text
+['temperature', 'pressure'] ['rain', 'wind'] 3
+[1 0]
+```
+
+- `labels` says which columns are the labels: `n` for the last `n`, `-n` for
+  the first `n`, or a list of column names.
+- `.csv`: a header row and numbers. `.arff`: dense or sparse rows, numeric
+  and nominal attributes, as the MULAN and MEKA collections distribute
+  them (in MEKA files the labels come first: `labels=-14` for Yeast). A
+  nominal feature is read as the position of its value; `?` is NaN.
+- Label columns must hold 0 and 1 only; anything else raises `ValueError`
+  naming the column. So does a file with no feature column left.
+- The whole file is read into memory.
+
+## What we measured
+
+Test-then-train in file order on five public datasets (macro-F1, percent;
+the first 10,000 instances of the two large ones):
+
+| | Yeast | Scene | Music | TMC2007-500 | 20NG |
+|---|---|---|---|---|---|
+| Binary relevance, Naive Bayes | 44.4 | 60.5 | 63.0 | 35.3 | 40.9 |
+| Binary relevance, Hoeffding tree | 30.1 | 59.1 | 48.1 | 34.8 | 45.3 |
+| Classifier chain, Hoeffding tree | 32.1 | 62.0 | 48.4 | 35.0 | 45.6 |
+| Binary relevance, random forest of 10 | 29.5 | 88.5 | 53.6 | 40.3 | 47.0 |
+| Classifier chain, random forest of 10 | 30.6 | 89.1 | 58.0 | 40.7 | 48.0 |
+
+Over the three base classifiers and five datasets, a chain was above binary
+relevance with the same classifier in 13 comparisons of 15 (by 0.1 to 4.4
+points), equal in one and 0.1 below in one, for about the same time. Which base classifier is best depends on
+the dataset. The foundation learners were measured on PTB-XL. Every table,
+with the other metrics and the times, is in the
+[multi-label report](reports/2026-12-11-multilabel.md).
+
 ## With a foundation model
 
 `OnlineAdapterLearner` and `DriftAwareFoundationLearner` accept a multi-label
@@ -160,11 +259,20 @@ against values computed by hand (including a label that never occurs),
 evaluation and delayed labels, and the foundation learners (probabilities,
 thresholds, replay, checkpoint, drift signal). Run them with
 `pytest python/tests/test_multilabel.py`.
+`python/tests/test_multilabel_learners.py`: binary relevance learns each
+label, a chain gives each classifier the true labels before it when
+training and its own predictions when predicting, orders and their errors,
+and the reader on dense and sparse ARFF and CSV with its refusals. The
+measurements: `python docs/reports/multilabel/bench_multilabel.py DATA_DIR`
+and `bench_ptbxl.py`.
 
 ## Limits
 
-- No classical multi-label learner yet (binary relevance or classifier
-  chains over the Rust models).
-- No ARFF or CSV reader for multi-label files: build the arrays and use
-  `MultiLabelNumpyStream`.
-- The foundation learners were verified on the 16-dimension test model only.
+- Binary relevance and chains run one classifier per label from Python:
+  with many labels and a forest as base they are slow (20 labels, 10,000
+  instances and a forest of 10 trees took about 2 minutes).
+- A chain uses one fixed order. Ensembles of chains with different orders
+  are not implemented; build several with different `seed` yourself.
+- The reader loads the whole file; label columns must already be 0 and 1.
+- The foundation learners read one variable per instance (a window of one
+  series).

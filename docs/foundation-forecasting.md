@@ -199,9 +199,64 @@ and 2.234. Gains of about 1 %: on this dataset the other variables add
 little. Forecasting the seven variables jointly gives the target the same
 forecast as using the other six as past covariates.
 
-`OnlineForecaster` handles one variable; for several variables or
-covariates call `forecast_quantiles` with your own buffers. Online
-adaptation with covariates is not implemented.
+### In `OnlineForecaster`, frozen or adapting
+
+`OnlineForecaster` keeps the buffers for you, and adapts with them:
+
+```python
+from fugaxml.foundation import rolling_origin_evaluation
+
+rng = np.random.default_rng(1)
+plan = np.repeat(rng.uniform(-1, 1, 50), 12)                  # a set point that changes every 12 steps, known in advance
+room = np.cumsum(rng.normal(0, 0.05, 600))                    # something measured, not known in advance
+output = 10 + 2 * plan + 0.5 * room + rng.normal(0, 0.1, 600)
+
+def chronos2():   # a fresh model for each forecaster: adapters are inserted into the model object
+    return FoundationModel.from_pretrained("autogluon/chronos-2-small", backend="torch")
+
+
+forecaster = OnlineForecaster(chronos2(), prediction_length=12, context_length=256, adapter=LoRA(rank=4),
+                              past_covariates=["room"], future_covariates=["plan"])
+for t in range(300):
+    forecaster.update(output[t], {"room": room[t], "plan": plan[t]})      # one value of each per step
+quantiles = forecaster.forecast({"plan": plan[300:312]})                  # the next 12 values of what is known ahead
+print(quantiles.shape, forecaster.telemetry["updates"])
+
+frozen = OnlineForecaster(chronos2(), 12, 256, past_covariates=["room"], future_covariates=["plan"])
+scores = rolling_origin_evaluation(frozen, output, start=300, covariates={"room": room, "plan": plan})
+alone = rolling_origin_evaluation(OnlineForecaster(chronos2(), 12, 256), output, start=300)
+print(f"MASE with covariates {scores['mase']:.2f}, alone {alone['mase']:.2f}")
+```
+
+- `past_covariates` and `future_covariates` are lists of names. A name is in
+  one of them: past-only (measured, never known ahead) or known ahead.
+- `update(value, covariates)` takes one value of every covariate for that
+  step; a missing name raises. `forecast(future_covariates)` needs the next
+  `prediction_length` values of each covariate declared as known ahead, and
+  only of those.
+- `variates=n` makes the series a vector: `update` takes `n` values,
+  `forecast` returns `(n, levels, prediction_length)`.
+- **When adapting**, a training pair is cut from steps already given, with
+  the covariates of those same steps. The loss is computed on the variables
+  only. The future values of a past-only covariate are never given to the
+  model, in training as in forecasting; those of a known-ahead covariate
+  are, because at forecast time they will be known too. The tests check
+  both (changing the future of a past-only covariate changes no loss).
+- `rolling_origin_evaluation(forecaster, series, start, covariates=...)`
+  does the bookkeeping: at each origin it gives `forecast` only the
+  known-ahead values of the steps being forecast.
+- Chronos-2 and Chronos-3 only; Chronos-Bolt raises.
+
+Measured (MASE, 207 origins, LoRA rank 4, three seeds; frozen / rate 1e-5 /
+rate 1e-4):
+
+JOINT_TABLE
+
+On the series that follows a plan the covariate is what matters (0.79
+against 3.69 without it), and adapting on top gains another 9 to 11 %. On
+ETTh1 nothing changes by more than 1 to 2 % at 1e-5, and 1e-4 is worse, as
+without covariates. Details in the
+[report](reports/2026-12-10-foundation-forecasting.md#adapting-with-covariates-and-several-variables).
 
 ## Missing values
 
@@ -277,9 +332,34 @@ print(model.embed(with_gap, missing="ffill").shape)
 (256,)
 ```
 
-For embeddings `missing` is `"error"` (default) or `"ffill"`. Masking inside
-the model is not offered: the pooled positions would include the masked
-ones. A row with no observed value raises.
+For embeddings `missing` is `"error"` (default), `"ffill"` or `"mask"`:
+
+```python
+masked = model.embed(with_gap, missing="mask")
+print(masked.shape, np.allclose(model.embed(np.r_[np.full(16, np.nan), series[16:64]], missing="mask"), model.embed(series[16:64]), atol=1e-4))
+```
+
+`"mask"` (the Chronos families on the PyTorch backend) lets the model treat
+NaN as not observed, and the embedding is the mean over the positions that
+hold observed values only: a value for Chronos-T5, a patch with at least
+one observed value for the others. So a series whose first 16 values are
+missing gets the embedding of the rest of it alone, as the example prints.
+The learners take the same option: `OnlineAdapterLearner(..., missing="mask")`,
+`DriftAwareFoundationLearner(..., missing="mask")` and
+`OnlineTransferLearner(..., missing="mask")` (which also takes `"ffill"`).
+The built-in Rust backend and `from_torch` models have no mask and raise.
+A row with no observed value raises.
+
+Which to use, measured with a random forest on frozen embeddings (accuracy
+on 3,000 series, complete / mask / ffill):
+
+MASK_TABLE
+
+With single missing values the two are within about 1 point of each other.
+With one long gap per series the mask is clearly better for Chronos-T5 and
+Chronos-2 (87.3 against 74.3 % on ECG5000 with half of each series
+missing) and about equal for Chronos-Bolt and Chronos-3. Full tables in the
+[report](reports/2026-12-11-foundation-missing-embeddings.md).
 
 ## Custom models
 
@@ -310,10 +390,11 @@ lengths, custom forecast functions. Run with
 
 ## Limits
 
-- One variable in `OnlineForecaster`; no online adaptation with covariates
-  or several variables.
+- Several variables and covariates in `OnlineForecaster` need Chronos-2 or
+  Chronos-3. Covariates are numeric.
 - Adaptation trains LoRA in the encoder only; no full fine-tuning, and not
   for Chronos-T5 or custom models.
-- No full checkpoint of `OnlineForecaster` (`adapter_state()` saves the LoRA
-  weights).
+- `save_checkpoint` / `from_checkpoint` stop and resume a forecaster
+  ([checkpoints](foundation-checkpoints.md#the-forecaster)); on GPU a
+  resumed run is not guaranteed to be bitwise equal.
 - No timestamps or irregular sampling: values are equally spaced.

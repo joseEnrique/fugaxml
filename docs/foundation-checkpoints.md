@@ -15,8 +15,10 @@ There are two operations, for two needs:
 Both are for `OnlineAdapterLearner` and `DriftAwareFoundationLearner`
 (PyTorch backend, `pip install 'fugaxml[foundation]'`).
 `OnlineInContextLearner` has its own, simpler checkpoint,
-[described below](#the-in-context-learner). `OnlineTransferLearner` keeps its
-`save`/`load`.
+[described below](#the-in-context-learner), and so have
+[`OnlineForecaster`](#the-forecaster) and
+[`FoundationAutoML`](#the-automl-selector). `OnlineTransferLearner` keeps
+its `save`/`load`.
 
 ## Save, load, continue
 
@@ -167,6 +169,93 @@ Predictions continue as they were as far as the model's `fit` is
 deterministic (exactly so with the scikit-learn model used in the tests).
 An estimator of another class raises.
 
+## The forecaster
+
+`OnlineForecaster` saves the steps it keeps, its counters and, when it
+adapts, the LoRA weights, the optimiser, the stored pairs and the random
+generators:
+
+```python
+import os
+import tempfile
+
+import torch
+
+from fugaxml.foundation import OnlineForecaster
+
+folder = tempfile.mkdtemp()
+series = 10 + 3 * np.sin(np.arange(400) / 5) + np.random.default_rng(0).normal(0, 0.1, 400)
+
+
+def forecaster():
+    bolt = FoundationModel.from_pretrained("amazon/chronos-bolt-tiny", backend="torch")
+    return OnlineForecaster(bolt, prediction_length=12, context_length=128, adapter=LoRA(rank=2), update_every=8)
+
+
+torch.manual_seed(0)
+whole = forecaster()
+for value in series[:300]:
+    whole.update(value)
+
+torch.manual_seed(0)
+first = forecaster()
+for value in series[:203]:                        # stops between two training steps
+    first.update(value)
+first.save_checkpoint(os.path.join(folder, "forecaster.ckpt"))
+del first
+
+resumed = OnlineForecaster.from_checkpoint(os.path.join(folder, "forecaster.ckpt"))
+for value in series[203:300]:
+    resumed.update(value)
+print(resumed.telemetry["updates"], np.array_equal(resumed.forecast(), whole.forecast()))
+```
+
+<!-- output -->
+```text
+33 True
+```
+
+`from_checkpoint(path, model=None, device=None)` loads the base model again
+from its id and revision, as the learners do; a `from_torch` model is
+passed as `model`. A frozen forecaster (no adapter) can be saved too; its
+file needs no PyTorch and works with the built-in backend.
+
+## The AutoML selector
+
+`FoundationAutoML` saves into a folder: the state of the selection
+(history, budgets spent, the recent instances used to warm up challengers)
+and one file for each candidate it has loaded, the incumbent and at most
+one challenger. Each of those is saved with the candidate's own
+`save_checkpoint(path)` if it has one, else its `save(path)`, else pickle.
+The candidates that are not loaded are functions and need nothing: you give
+the same dict again.
+
+<!-- skip -->
+```python
+automl.save_checkpoint("selection/")
+automl = FoundationAutoML.from_checkpoint("selection/", candidates)       # the same names, in the same order
+```
+
+A candidate that needs more than its file to be restored, such as an
+`OnlineInContextLearner`, which needs its estimator, is restored by you:
+
+<!-- skip -->
+```python
+def restore(name, path):
+    if name == "TabICL":
+        return OnlineInContextLearner.from_checkpoint(path, TabICLClassifier(device="cuda"))
+    return None                                    # the others: the default way
+
+automl = FoundationAutoML.from_checkpoint("selection/", candidates, restore=restore)
+```
+
+The time and candidate budgets continue from what had been spent. A resumed
+selection makes the same choices as an uninterrupted one when its
+candidates resume exactly (tested with stand-in learners at four stopping
+points, and with a transfer learner and an adapter learner on the test
+model). Other candidates, or another order, raise `ValueError`; so does
+saving a candidate that offers none of the three ways.
+
 ## Common mistakes
 
 - Using `save_adapter` to pause training. It restores the weights but not
@@ -183,12 +272,16 @@ an uninterrupted run at two stopping points, the stored outputs and pending
 instances, every error above, and the `from_torch` contract.
 `python/tests/test_foundation_tabular.py` (`-k checkpoint`): the in-context
 learner. `python/tests/test_foundation_forecasting.py` (`-k loaders`, with
-`FUGAXML_NETWORK_TESTS=1`): rebuilding TimesFM and MOMENT from a checkpoint.
+`FUGAXML_NETWORK_TESTS=1`): rebuilding TimesFM and MOMENT from a checkpoint;
+the same file, `-k forecaster_checkpoint`: the forecaster, frozen, adapted
+and with several variables and covariates, against an uninterrupted run.
+`python/tests/test_foundation_automl.py` (`-k checkpoint`) and
+`test_foundation_continual.py` (`-k automl_checkpoint`): the selector.
 
 ## Limits
 
-- `OnlineForecaster` has no full checkpoint yet: `adapter_state()` and
-  `load_adapter_state()` save and restore its LoRA weights only.
-- `FoundationAutoML` has no checkpoint.
+- The selector's checkpoint is as exact as its candidates' own. With time
+  budgets, a resumed run can differ from an uninterrupted one because the
+  time spent is measured, not replayed.
 - A checkpoint is tied to the base model's revision: it cannot be loaded on
   another revision or another model.
