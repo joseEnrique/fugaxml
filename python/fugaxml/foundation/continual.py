@@ -492,8 +492,8 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
     `on_drift` lists what a detection does, in this order: "consolidate"
     (calls `consolidate()`, for `ewc`); "switch_adapter" (below); "reset_head";
     "clear_replay" (the buffer holds the old concept, whose labels may now be
-    wrong); "boost_learning_rate" (multiplies the learning rates by `boost`
-    during the adaptation window); "extra_steps" (`extra_steps` immediate
+    wrong); "boost_learning_rate" (multiplies the head's learning rate by
+    `boost` during the adaptation window; the adapters keep theirs); "extra_steps" (`extra_steps` immediate
     steps on replay samples, so it does nothing after "clear_replay").
 
     "switch_adapter" keeps the trained weights (head and adapters) of up to
@@ -627,8 +627,12 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         super().train(instance)
 
     def _set_boost(self, factor: float) -> None:
-        for group, lr in zip(self._optimizer.param_groups, self._base_lrs):
-            group["lr"] = lr * factor
+        # The head only. Right after a drift the head is confidently wrong, and
+        # the gradient it sends into the adapters is large and points at
+        # undoing the representation; a boosted adapter rate follows it
+        # (Chronos-3 lost 9 to 20 points of accuracy that way, see
+        # docs/reports/2026-12-10-foundation-chronos3.md). The adapters keep their rate.
+        self._optimizer.param_groups[0]["lr"] = self._base_lrs[0] * factor
 
     def _on_drift(self) -> None:
         self.telemetry["drifts"] += 1

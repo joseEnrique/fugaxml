@@ -594,3 +594,22 @@ def test_observe_feeds_label_free_signals_once():
     assert len(fed) == 800, "an observed instance is not counted again when its label arrives"
     learner.train(instances[-1])
     assert len(fed) == 801
+
+
+def test_drift_boost_raises_the_head_rate_only():
+    # Boosting the adapters' rate too made Chronos-3 unstable after a drift
+    # (docs/reports/2026-12-10-foundation-chronos3.md, reproduced by bench_chronos3.py).
+    X, y = recurring(600)
+    stream = NumpyStream(X, y)
+    learner = DriftAwareFoundationLearner(stream.get_schema(), model(), ADWIN(), "continuous", adapter=LoRA(rank=2),
+                                          learning_rate=1e-3, head_learning_rate=1e-2, update_every=16, boost=5.0, adaptation_window=64)
+    rates = []
+    for i in stream:
+        learner.predict(i)
+        learner.train(i)
+        rates.append(tuple(g["lr"] for g in learner._optimizer.param_groups))
+    first = learner.events[0]["instance"]
+    assert rates[first - 2] == (1e-2, 1e-3)
+    assert rates[first - 1] == (5e-2, 1e-3), "the head is boosted, the adapters are not"
+    assert {r[1] for r in rates} == {1e-3}
+    assert (1e-2, 1e-3) in rates[first + 64:], "and the head's rate comes back after the window"
