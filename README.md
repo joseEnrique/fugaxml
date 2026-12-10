@@ -101,6 +101,12 @@ for i, x in enumerate(data):
         print(f"change detected at {i}")      # shortly after 1000
 ```
 
+Longer examples with their output, one per task (classification, regression,
+drift, anomalies, clustering, reading data, evaluation, saving, model
+selection, whole arrays), are in
+[docs/examples](https://github.com/joseEnrique/fugaxml/tree/main/docs/examples)
+and on the [website](https://fugaxml.github.io/).
+
 Every algorithm follows the same pattern: classifiers in `fugaxml.classifier`,
 regressors in `fugaxml.regressor`, anomaly detectors in `fugaxml.anomaly`,
 and so on (full list below).
