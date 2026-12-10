@@ -1,0 +1,250 @@
+{
+ "Yeast": {
+  "instances": 2417,
+  "features": 103,
+  "labels": 14,
+  "labels_per_instance": 4.237070748862226,
+  "runs": {
+   "no labels": {
+    "instances": 2417.0,
+    "macro_f1": 0.0,
+    "micro_f1": 0.0,
+    "hamming_loss": 30.264791063302145,
+    "exact_match": 0.0,
+    "seconds": 0.24470857111737132
+   },
+   "binary relevance, Naive Bayes": {
+    "instances": 2417.0,
+    "macro_f1": 44.36089567939083,
+    "micro_f1": 55.30850725230755,
+    "hamming_loss": 29.047225013298668,
+    "exact_match": 9.47455523376086,
+    "seconds": 0.4993066459428519
+   },
+   "binary relevance, Hoeffding tree": {
+    "instances": 2417.0,
+    "macro_f1": 30.065123921657626,
+    "micro_f1": 60.3239082794377,
+    "hamming_loss": 21.936875701873646,
+    "exact_match": 10.012412081092263,
+    "seconds": 0.7096716379746795
+   },
+   "classifier chain, Naive Bayes": {
+    "instances": 2417.0,
+    "macro_f1": 44.29803844344085,
+    "micro_f1": 54.72077506626451,
+    "hamming_loss": 29.280690348129404,
+    "exact_match": 10.757136946628052,
+    "seconds": 0.6223802589811385
+   },
+   "classifier chain, Hoeffding tree": {
+    "instances": 2417.0,
+    "macro_f1": 32.10135284555713,
+    "micro_f1": 58.783712321523005,
+    "hamming_loss": 23.033276198357033,
+    "exact_match": 11.170872983036823,
+    "seconds": 0.680080781923607
+   },
+   "binary relevance, random forest of 10": {
+    "instances": 2417.0,
+    "macro_f1": 29.5404772701653,
+    "micro_f1": 59.288129764429414,
+    "hamming_loss": 20.991193332939357,
+    "exact_match": 9.64004964832437,
+    "seconds": 3.7478605820797384
+   },
+   "classifier chain, random forest of 10": {
+    "instances": 2417.0,
+    "macro_f1": 30.62517058835054,
+    "micro_f1": 58.632808071647204,
+    "hamming_loss": 21.567468526508858,
+    "exact_match": 13.446421183285064,
+    "seconds": 3.534893420059234
+   }
+  }
+ },
+ "Scene": {
+  "instances": 2407,
+  "features": 294,
+  "labels": 6,
+  "labels_per_instance": 1.0739509763190693,
+  "runs": {
+   "no labels": {
+    "instances": 2407.0,
+    "macro_f1": 0.0,
+    "micro_f1": 0.0,
+    "hamming_loss": 17.89918293865159,
+    "exact_match": 0.0,
+    "seconds": 0.242410936858505
+   },
+   "binary relevance, Naive Bayes": {
+    "instances": 2407.0,
+    "macro_f1": 60.451395950570536,
+    "micro_f1": 57.92522380200106,
+    "hamming_loss": 22.129898905968872,
+    "exact_match": 27.96011632737848,
+    "seconds": 0.4035408329218626
+   },
+   "binary relevance, Hoeffding tree": {
+    "instances": 2407.0,
+    "macro_f1": 59.13509695174691,
+    "micro_f1": 60.97560975609756,
+    "hamming_loss": 13.294557540506824,
+    "exact_match": 45.57540506855006,
+    "seconds": 0.44338048505596817
+   },
+   "classifier chain, Naive Bayes": {
+    "instances": 2407.0,
+    "macro_f1": 60.615519411926975,
+    "micro_f1": 58.054268696227666,
+    "hamming_loss": 21.94294419055548,
+    "exact_match": 28.043207312006647,
+    "seconds": 0.46942330594174564
+   },
+   "classifier chain, Hoeffding tree": {
+    "instances": 2407.0,
+    "macro_f1": 61.989865092931616,
+    "micro_f1": 62.05876136123441,
+    "hamming_loss": 12.429026450629982,
+    "exact_match": 47.56958869962609,
+    "seconds": 0.5080628271680325
+   },
+   "binary relevance, random forest of 10": {
+    "instances": 2407.0,
+    "macro_f1": 88.47978743546878,
+    "micro_f1": 88.2047181127549,
+    "hamming_loss": 4.085306744218267,
+    "exact_match": 81.55380141254673,
+    "seconds": 2.4405628629028797
+   },
+   "classifier chain, random forest of 10": {
+    "instances": 2407.0,
+    "macro_f1": 89.06481905408718,
+    "micro_f1": 88.76092136616363,
+    "hamming_loss": 3.919124774961926,
+    "exact_match": 82.63398421271292,
+    "seconds": 2.26549232006073
+   }
+  }
+ },
+ "Music": {
+  "instances": 592,
+  "features": 71,
+  "labels": 6,
+  "labels_per_instance": 1.8699324324324325,
+  "runs": {
+   "no labels": {
+    "instances": 592.0,
+    "macro_f1": 0.0,
+    "micro_f1": 0.0,
+    "hamming_loss": 31.165540540540583,
+    "exact_match": 0.0,
+    "seconds": 0.07629359397105873
+   },
+   "binary relevance, Naive Bayes": {
+    "instances": 592.0,
+    "macro_f1": 62.972750049233944,
+    "micro_f1": 63.555036950602876,
+    "hamming_loss": 26.379504504504542,
+    "exact_match": 17.736486486486488,
+    "seconds": 0.08583088591694832
+   },
+   "binary relevance, Hoeffding tree": {
+    "instances": 592.0,
+    "macro_f1": 48.0602159694977,
+    "micro_f1": 58.20256776034237,
+    "hamming_loss": 24.746621621621603,
+    "exact_match": 19.425675675675677,
+    "seconds": 0.08620814513415098
+   },
+   "classifier chain, Naive Bayes": {
+    "instances": 592.0,
+    "macro_f1": 63.58019103944269,
+    "micro_f1": 64.1287284144427,
+    "hamming_loss": 25.731981981982024,
+    "exact_match": 19.08783783783784,
+    "seconds": 0.09816437610425055
+   },
+   "classifier chain, Hoeffding tree": {
+    "instances": 592.0,
+    "macro_f1": 48.41733408791953,
+    "micro_f1": 58.504049547403525,
+    "hamming_loss": 24.521396396396376,
+    "exact_match": 20.27027027027027,
+    "seconds": 0.10100284591317177
+   },
+   "binary relevance, random forest of 10": {
+    "instances": 592.0,
+    "macro_f1": 53.61792122481148,
+    "micro_f1": 57.50394944707741,
+    "hamming_loss": 22.719594594594646,
+    "exact_match": 19.594594594594593,
+    "seconds": 0.28606866695918143
+   },
+   "classifier chain, random forest of 10": {
+    "instances": 592.0,
+    "macro_f1": 58.04583148158286,
+    "micro_f1": 61.51530356246864,
+    "hamming_loss": 21.593468468468508,
+    "exact_match": 25.33783783783784,
+    "seconds": 0.3026095270179212
+   }
+  }
+ },
+ "TMC2007-500": {
+  "instances": 10000,
+  "features": 500,
+  "labels": 22,
+  "labels_per_instance": 2.217,
+  "runs": {
+   "no labels": {
+    "instances": 10000.0,
+    "macro_f1": 0.0,
+    "micro_f1": 0.0,
+    "hamming_loss": 10.07727272727224,
+    "exact_match": 0.0,
+    "seconds": 1.0440446191933006
+   },
+   "binary relevance, Naive Bayes": {
+    "instances": 10000.0,
+    "macro_f1": 35.285301572405125,
+    "micro_f1": 58.57648209940039,
+    "hamming_loss": 7.5049999999995665,
+    "exact_match": 17.83,
+    "seconds": 4.510182871948928
+   },
+   "binary relevance, Hoeffding tree": {
+    "instances": 10000.0,
+    "macro_f1": 34.84210175373726,
+    "micro_f1": 52.66415859548014,
+    "hamming_loss": 8.06409090909039,
+    "exact_match": 15.16,
+    "seconds": 5.720461813965812
+   },
+   "classifier chain, Naive Bayes": {
+    "instances": 10000.0,
+    "macro_f1": 35.28522699703133,
+    "micro_f1": 58.56533734637572,
+    "hamming_loss": 7.509090909090475,
+    "exact_match": 17.86,
+    "seconds": 5.372465013992041
+   },
+   "classifier chain, Hoeffding tree": {
+    "instances": 10000.0,
+    "macro_f1": 34.971119146457674,
+    "micro_f1": 52.620052347631,
+    "hamming_loss": 8.06363636363585,
+    "exact_match": 15.14,
+    "seconds": 7.062352734152228
+   },
+   "binary relevance, random forest of 10": {
+    "instances": 10000.0,
+    "macro_f1": 40.31166619138717,
+    "micro_f1": 59.54436559236993,
+    "hamming_loss": 8.136363636363102,
+    "exact_match": 17.07,
+    "seconds": 61.82605162495747
+   }
+  }
+ }
+}
