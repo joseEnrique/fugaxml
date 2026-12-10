@@ -24,7 +24,7 @@ import numpy as np
 
 from . import FoundationModel
 from .adapters import LoRA, inject
-from .replay import ReservoirReplay
+from .replay import ClassBalancedReplay, ReservoirReplay
 
 __all__ = ["OnlineAdapterLearner", "DriftAwareFoundationLearner"]
 
@@ -128,6 +128,12 @@ class OnlineAdapterLearner:
         self._ewc_fisher, self._ewc_anchor = None, None
         self.replay = replay if replay is not None else (ReservoirReplay(replay_buffer_size, seed) if replay_buffer_size else None)
         self._regression = schema.is_regression()
+        # Several labels per instance: one output and one threshold per label (stream.MultiLabelSchema).
+        self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
+        if self._multilabel:
+            if isinstance(self.replay, ClassBalancedReplay):
+                raise ValueError("ClassBalancedReplay keeps instances per class; a multi-label target has no single class")
+            self.thresholds = np.full(schema.get_num_labels(), 0.5)  # per label; assign to change them
         self._native = model.native
         self._encoder, self._device = self._native.encoder, self._native.device
 
@@ -136,7 +142,7 @@ class OnlineAdapterLearner:
             p.requires_grad_(False)
         generator = torch.Generator().manual_seed(seed)
         self._lora = inject(self._encoder, adapter, generator) if adapter else []
-        outputs = 1 if self._regression else schema.get_num_classes()
+        outputs = 1 if self._regression else schema.get_num_labels() if self._multilabel else schema.get_num_classes()
         self._head = torch.nn.Linear(model.embedding_dim, outputs, device=self._device)
         self._reset_head()
         lora = [p for m in self._lora for p in (m.lora_a, m.lora_b)]
@@ -183,20 +189,32 @@ class OnlineAdapterLearner:
         if self._regression:
             y = torch.tensor([(y - self._y_mean) / self._y_std() for _, y in batch], dtype=torch.float32, device=self._device)
             return out, (out[:, 0] - y) ** 2
+        if self._multilabel:  # one binary problem per label; the loss of an instance is their mean
+            y = torch.tensor(np.stack([y for _, y in batch]), dtype=torch.float32, device=self._device)
+            return out, torch.nn.functional.binary_cross_entropy_with_logits(out, y, reduction="none").mean(dim=1)
         y = torch.tensor([y for _, y in batch], dtype=torch.long, device=self._device)
         return out, torch.nn.functional.cross_entropy(out, y, reduction="none")
 
     def _y_std(self) -> float:
         return (self._y_m2 / self._y_n) ** 0.5 if self._y_n > 1 and self._y_m2 > 0 else 1.0
 
+    def _probabilities(self, out):
+        return self._torch.sigmoid(out) if self._multilabel else self._torch.softmax(out, dim=-1)
+
     def predict_proba(self, instance):
-        """Class probabilities (classification only)."""
+        """Class probabilities; for a multi-label schema, the probability of
+        each label on its own (they do not add up to 1)."""
         if self._regression:
             raise ValueError("predict_proba is for classification")
         with self._torch.no_grad():
-            return self._torch.softmax(self._outputs(instance.x[None, :])[0], dim=0).double().cpu().numpy()
+            return self._probabilities(self._outputs(instance.x[None, :])[0]).double().cpu().numpy()
 
     def predict(self, instance):
+        """The class index; the value, for regression; for a multi-label
+        schema, a 0/1 vector: label i is 1 when its probability reaches
+        `thresholds[i]` (0.5 unless changed)."""
+        if self._multilabel:
+            return (self.predict_proba(instance) >= self.thresholds).astype(np.int64)
         if not self._regression:
             return int(np.argmax(self.predict_proba(instance)))
         with self._torch.no_grad():
@@ -208,11 +226,14 @@ class OnlineAdapterLearner:
             raise ValueError("predict_proba is for classification")
         X = np.asarray(X, dtype=np.float64)
         with self._torch.no_grad():
-            parts = [self._torch.softmax(self._outputs(X[i:i + 64]), dim=1) for i in range(0, len(X), 64)]
+            parts = [self._probabilities(self._outputs(X[i:i + 64])) for i in range(0, len(X), 64)]
         return self._torch.cat(parts).double().cpu().numpy()
 
     def predict_batch(self, X) -> np.ndarray:
-        """Class indices, or values for a regression schema, for the rows of `X`."""
+        """Class indices, values for a regression schema or 0/1 rows for a
+        multi-label one, for the rows of `X`."""
+        if self._multilabel:
+            return (self.predict_proba_batch(X) >= self.thresholds).astype(np.int64)
         if not self._regression:
             return self.predict_proba_batch(X).argmax(axis=1)
         X = np.asarray(X, dtype=np.float64)
@@ -223,7 +244,7 @@ class OnlineAdapterLearner:
     # -- learning --------------------------------------------------------------
     def train(self, instance) -> None:
         """Stores the instance; every `update_every` instances runs one step."""
-        y = instance.y_value if self._regression else instance.y_index
+        y = self._target(instance)
         if self._regression:
             self._y_n += 1
             delta = y - self._y_mean
@@ -232,6 +253,11 @@ class OnlineAdapterLearner:
         self._pending.append((np.array(instance.x, dtype=np.float64), y))
         if len(self._pending) >= self.update_every:
             self._step_on_pending()
+
+    def _target(self, instance):
+        if self._multilabel:
+            return np.asarray(instance.y_labels, dtype=np.float32)
+        return instance.y_value if self._regression else instance.y_index
 
     def flush(self) -> None:
         """Learns now from the instances that are waiting and applies any
@@ -531,6 +557,8 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         return proba
 
     def predict(self, instance):
+        if self._multilabel:
+            return (self.predict_proba(instance) >= self.thresholds).astype(np.int64)
         if not self._regression:
             return int(np.argmax(self.predict_proba(instance)))
         value = super().predict(instance)
@@ -556,6 +584,8 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         if prediction is not None and self.signal == "error":  # the prediction made when the instance was first seen
             if self._regression:
                 return abs(prediction - instance.y_value) / self._y_std()
+            if self._multilabel:  # the fraction of labels that were wrong (Hamming loss)
+                return float(np.mean(np.asarray(prediction) != np.asarray(instance.y_labels)))
             return float(prediction != instance.y_index)
         # Test-then-train has just predicted this instance: reuse that output.
         if self._last_x is None or not np.array_equal(self._last_x, instance.x):
@@ -573,6 +603,10 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
             return value
         if self._regression:
             return abs(out - instance.y_value) / self._y_std()
+        if self._multilabel:
+            if self.signal == "confidence":  # how far the labels are from a sure 0 or 1
+                return float(1.0 - 2.0 * np.abs(out - 0.5).mean())
+            return float(np.mean((out >= self.thresholds) != np.asarray(instance.y_labels)))
         if self.signal == "confidence":
             return 1.0 - float(out.max())
         return float(int(np.argmax(out)) != instance.y_index)
@@ -584,7 +618,7 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         says that `observe` already gave this instance to the detector."""
         value = None if observed and self.signal != "error" else self._signal(instance, prediction)
         self._seen += 1
-        y = instance.y_value if self._regression else instance.y_index
+        y = self._target(instance)
         self._recent.append((np.array(instance.x, dtype=np.float64), y))
         if value is not None:
             self._feed(value)

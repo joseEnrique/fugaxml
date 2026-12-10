@@ -53,6 +53,24 @@ class LabeledInstance(Instance):
         )
 
 
+class MultiLabelInstance(Instance):
+    """An instance with several labels at once: `y_labels` is a 0/1 vector
+    with one position per label of the schema (`stream.MultiLabelSchema`)."""
+
+    __slots__ = ("y_labels",)
+
+    def __init__(self, schema: "Schema", x: np.ndarray, y_labels: np.ndarray):
+        super().__init__(schema, x)
+        self.y_labels = y_labels
+
+    @classmethod
+    def from_array(cls, schema: "Schema", x, y_labels) -> "MultiLabelInstance":
+        return cls(schema, _as_row(schema, x), schema.check_labels(y_labels))
+
+    def __repr__(self) -> str:
+        return f"MultiLabelInstance(\n    Schema({self.schema.dataset_name}),\n    x={self.x!r},\n    y_labels={self.y_labels!r}\n)"
+
+
 class RegressionInstance(Instance):
     """An instance with a numeric target."""
 

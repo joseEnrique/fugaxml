@@ -12,7 +12,7 @@ from typing import Iterator, Sequence
 import numpy as np
 
 from . import _core
-from .core import LabeledInstance, RegressionInstance
+from .core import LabeledInstance, MultiLabelInstance, RegressionInstance
 
 # `fugaxml.stream` is a module, but like `capymoa.stream` it has the
 # submodules `generator` and `drift`; they live in `_streams/`.
@@ -107,6 +107,9 @@ class Schema:
     def is_classification(self) -> bool:
         return not self._regression
 
+    def is_multilabel(self) -> bool:
+        return False
+
     def is_y_index_in_range(self, y_index: int) -> bool:
         return 0 <= y_index < len(self._labels)
 
@@ -158,6 +161,58 @@ class Schema:
         lines.append(f"@attribute {self._target} {{{','.join(self._labels)}}}")
         lines += ["", "@data"]
         return "\n".join(lines)
+
+
+class MultiLabelSchema(Schema):
+    """A schema whose target is a set of labels: each instance has a 0/1
+    vector with one position per name in `label_names`, in that order.
+
+    It is neither a classification schema (one class per instance) nor a
+    regression one: `is_classification()` and `is_regression()` are both
+    False, `is_multilabel()` is True, and `get_num_classes()` raises, so a
+    learner written for one class per instance refuses it instead of
+    reading it wrongly. `get_num_labels()` is the length of the vector."""
+
+    def __init__(self, feature_names: Sequence[str], label_names: Sequence[str],
+                 nominal_attributes: dict[str, Sequence[str]] | None = None, dataset_name: str = "unnamed"):
+        names = [str(n) for n in label_names]
+        if len(names) < 1 or len(set(names)) != len(names):
+            raise ValueError("a multi-label schema needs at least one label, with unique names")
+        super().__init__(feature_names, None, nominal_attributes, "labels", dataset_name)
+        self._regression = False
+        self._label_names = names
+
+    @property
+    def label_names(self) -> list[str]:
+        return list(self._label_names)
+
+    def get_num_labels(self) -> int:
+        return len(self._label_names)
+
+    def get_num_classes(self) -> int:
+        raise ValueError("a multi-label schema has labels, not classes: use get_num_labels()")
+
+    def is_classification(self) -> bool:
+        return False
+
+    def is_multilabel(self) -> bool:
+        return True
+
+    def is_compatible_with(self, other: "Schema") -> bool:
+        return isinstance(other, MultiLabelSchema) and self._label_names == other._label_names and super().is_compatible_with(other)
+
+    def check_labels(self, y_labels) -> np.ndarray:
+        """`y_labels` as an int64 vector, after checking its length and that it holds only 0 and 1."""
+        y = np.asarray(y_labels)
+        if y.shape != (len(self._label_names),) or not np.isin(y, (0, 1)).all():
+            raise ValueError(f"a multi-label target is a vector of {len(self._label_names)} values, each 0 or 1")
+        return y.astype(np.int64)
+
+    def __hash__(self) -> int:
+        return hash((tuple(self._features), tuple(self._label_names)))
+
+    def __str__(self) -> str:
+        return super().__str__().replace("@attribute labels {}", "@attribute labels {" + ",".join(self._label_names) + "} multi-label")
 
 
 class Stream(Iterator[LabeledInstance]):
@@ -284,6 +339,32 @@ class NumpyStream(_ArrayStream):
         super().__init__(X, y_index.astype(np.uint32), schema)
 
 
+class MultiLabelNumpyStream(_ArrayStream):
+    """A stream of multi-label instances over arrays: `X` is
+    `(instances, features)` and `Y` is `(instances, labels)` of 0 and 1."""
+
+    def __init__(self, X: np.ndarray, Y: np.ndarray, dataset_name: str = "No_Name",
+                 feature_names: Sequence[str] | None = None, label_names: Sequence[str] | None = None):
+        X = np.array(X, dtype=np.float64, order="C")
+        Y = np.array(Y)
+        if X.ndim != 2 or Y.ndim != 2 or len(X) != len(Y):
+            raise ValueError(f"X must be (instances, features) and Y (instances, labels); got {X.shape} and {Y.shape}")
+        if not np.isin(Y, (0, 1)).all():
+            raise ValueError("Y must hold only 0 and 1")
+        schema = MultiLabelSchema(feature_names or [f"attrib_{i}" for i in range(X.shape[1])],
+                                  label_names or [f"label_{i}" for i in range(Y.shape[1])], None, dataset_name)
+        if len(schema.feature_names) != X.shape[1] or schema.get_num_labels() != Y.shape[1]:
+            raise ValueError("feature_names and label_names must match the columns of X and Y")
+        super().__init__(X, Y.astype(np.int64), schema)
+
+    def next_instance(self) -> MultiLabelInstance:
+        i = self._pos
+        if i >= len(self._y):
+            raise StopIteration("the stream has no more instances")
+        self._pos = i + 1
+        return MultiLabelInstance(self._schema, self._X[i], self._y[i])
+
+
 class ARFFStream(_ArrayStream):
     """A stream read from a dense ARFF file whose last attribute is the class."""
 
@@ -337,4 +418,4 @@ def stream_from_file(
     raise ValueError(f"unsupported file type '{path.suffix}': expected .arff or .csv")
 
 
-__all__ = ["Schema", "Stream", "NumpyStream", "ARFFStream", "CSVStream", "stream_from_file"]
+__all__ = ["Schema", "MultiLabelSchema", "Stream", "NumpyStream", "MultiLabelNumpyStream", "ARFFStream", "CSVStream", "stream_from_file"]

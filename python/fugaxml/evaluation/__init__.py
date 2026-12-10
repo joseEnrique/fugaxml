@@ -16,6 +16,7 @@ import numpy as np
 from .. import _core
 from ..classifier import Classifier
 from ..regressor import Regressor
+from ..core import MultiLabelInstance
 from ..stream import LabeledInstance, RegressionInstance, Schema, Stream
 
 
@@ -620,6 +621,164 @@ class RegressionWindowedEvaluator(RegressionEvaluator):
         return self._column("adjusted_r2")
 
 
+class MultiLabelEvaluator:
+    """Cumulative metrics for multi-label classification, as percentages:
+
+    - `macro_f1`: the F1 of each label, averaged over the labels;
+    - `micro_f1`: one F1 over every (instance, label) decision;
+    - `hamming_loss`: the share of (instance, label) decisions that are wrong;
+    - `exact_match`: the share of instances with every label right.
+
+    A label that has had no positive, true or predicted, has no F1 (0/0): it
+    is left out of `macro_f1` instead of counting as 0 or as 100. When no
+    label has one, and for `micro_f1` when there has been no positive at
+    all, the metric is NaN. `per_label_f1()` gives each label's value (NaN
+    where undefined).
+
+    `update(y_true, y_pred)` takes two 0/1 vectors; a missing prediction
+    (None) counts as all zeros."""
+
+    HEADER = ["instances", "macro_f1", "micro_f1", "hamming_loss", "exact_match"]
+
+    def __init__(self, schema: Schema = None, window_size=None):
+        self.schema, self.window_size = schema, window_size
+        self.instances_seen = 0
+        self.result_windows: list[list[float]] = []
+        self._tp = self._fp = self._fn = None
+        self._wrong, self._exact, self._n = 0.0, 0.0, 0
+
+    def _vectors(self, y, y_pred):
+        y = np.asarray(y)
+        p = np.zeros_like(y) if y_pred is None else np.asarray(y_pred)
+        if y.ndim != 1 or p.shape != y.shape or not np.isin(y, (0, 1)).all() or not np.isin(p, (0, 1)).all():
+            raise ValueError("y_true and y_pred must be 0/1 vectors of the same length")
+        return y.astype(bool), p.astype(bool)
+
+    def _add(self, y, p, sign: int = 1) -> None:
+        if self._tp is None:
+            self._tp, self._fp, self._fn = (np.zeros(len(y), dtype=np.int64) for _ in range(3))
+        self._tp += sign * (y & p)
+        self._fp += sign * (~y & p)
+        self._fn += sign * (y & ~p)
+        self._wrong += sign * float((y != p).mean())
+        self._exact += sign * float((y == p).all())
+        self._n += sign
+
+    def update(self, y, y_pred) -> None:
+        self._add(*self._vectors(y, y_pred))
+        self.instances_seen += 1
+        if self.window_size is not None and self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def get_instances_seen(self) -> int:
+        return self.instances_seen
+
+    def per_label_f1(self) -> np.ndarray:
+        if self._tp is None:
+            return np.array([])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return 100.0 * 2 * self._tp / (2 * self._tp + self._fp + self._fn)
+
+    def metrics_header(self) -> list[str]:
+        return list(self.HEADER)
+
+    def metrics(self) -> list[float]:
+        nan = float("nan")
+        if not self._n:
+            return [float(self.instances_seen), nan, nan, nan, nan]
+        f1 = self.per_label_f1()
+        defined = ~np.isnan(f1)
+        total = 2 * self._tp.sum() + self._fp.sum() + self._fn.sum()
+        return [float(self.instances_seen), float(f1[defined].mean()) if defined.any() else nan,
+                float(100.0 * 2 * self._tp.sum() / total) if total else nan, 100.0 * self._wrong / self._n, 100.0 * self._exact / self._n]
+
+    def metrics_dict(self) -> dict:
+        return dict(zip(self.metrics_header(), self.metrics()))
+
+    def metrics_per_window(self):
+        return _data_frame(self.result_windows, self.metrics_header())
+
+    def __getitem__(self, key):
+        return self.metrics_dict()[key]
+
+    def macro_f1(self):
+        return self.metrics()[1]
+
+    def micro_f1(self):
+        return self.metrics()[2]
+
+    def hamming_loss(self):
+        return self.metrics()[3]
+
+    def exact_match(self):
+        return self.metrics()[4]
+
+    def __str__(self) -> str:
+        return str(self.metrics_dict())
+
+
+class MultiLabelWindowedEvaluator(MultiLabelEvaluator):
+    """The same metrics over the last `window_size` instances; one row is
+    recorded every `window_size` instances and the methods return the column."""
+
+    def __init__(self, schema: Schema = None, window_size=1000):
+        super().__init__(schema, window_size)
+        self._buffer: list = []
+
+    def update(self, y, y_pred) -> None:
+        pair = self._vectors(y, y_pred)
+        if len(self._buffer) == self.window_size:
+            self._add(*self._buffer.pop(0), sign=-1)
+        self._buffer.append(pair)
+        self._add(*pair)
+        self.instances_seen += 1
+        if self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def _column(self, i):
+        return [row[i] for row in self.result_windows]
+
+    def macro_f1(self):
+        return self._column(1)
+
+    def micro_f1(self):
+        return self._column(2)
+
+    def hamming_loss(self):
+        return self._column(3)
+
+    def exact_match(self):
+        return self._column(4)
+
+
+def _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size):
+    schema = stream.get_schema()
+    cumulative = MultiLabelEvaluator(schema=schema, window_size=window_size)
+    windowed = MultiLabelWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+    preds, truth = [], []
+    start_wall, start_cpu = time.perf_counter(), time.process_time()
+    train = _train(learner)
+    for block in _blocks(stream, max_instances, batch_size):
+        for instance, y_pred in zip(block, _predict_block(learner, block)):
+            train(instance, y_pred)
+            cumulative.update(instance.y_labels, y_pred)
+            if windowed is not None:
+                windowed.update(instance.y_labels, y_pred)
+            if store_predictions:
+                preds.append(np.zeros_like(instance.y_labels) if y_pred is None else np.asarray(y_pred))
+            if store_y:
+                truth.append(instance.y_labels)
+    wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
+    if windowed is not None and windowed.get_instances_seen() % window_size != 0:
+        windowed.result_windows.append(windowed.metrics())
+    return PrequentialResults(
+        learner=str(learner), stream=stream, wallclock=wall, cpu_time=cpu, max_instances=max_instances,
+        cumulative_evaluator=cumulative, windowed_evaluator=windowed,
+        ground_truth_y=np.stack(truth) if truth else None, predictions=np.stack(preds) if preds else None,
+        protocol=_protocol(batch_size),
+    )
+
+
 def _blocks(stream, max_instances, batch_size):
     """The instances of the stream in lists of `batch_size` (the last may be shorter)."""
     block = []
@@ -733,6 +892,8 @@ def prequential_evaluation(
     if restart_stream:
         stream.restart()
     schema = stream.get_schema()
+    if schema.is_multilabel():
+        return _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size)
     if schema.is_regression():
         return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size)
     fast = optimise and batch_size == 1 and isinstance(learner, Classifier) and hasattr(stream, "_take")
@@ -843,7 +1004,8 @@ class DelayedLabels:
         from collections import OrderedDict
 
         self.learner, self.schema, self.max_pending, self.max_age = learner, schema, max_pending, max_age
-        self.evaluator = (RegressionEvaluator if schema.is_regression() else ClassificationEvaluator)(schema=schema, window_size=window_size)
+        kind = MultiLabelEvaluator if schema.is_multilabel() else RegressionEvaluator if schema.is_regression() else ClassificationEvaluator
+        self.evaluator = kind(schema=schema, window_size=window_size)
         self._waiting = OrderedDict()  # key -> (x, prediction, clock); oldest first
         self._clock = 0
         parameters = inspect.signature(learner.train).parameters
@@ -874,8 +1036,8 @@ class DelayedLabels:
         return prediction
 
     def label(self, key, y) -> bool:
-        """The label of the observation `key`: a class index, or a number for
-        regression. False if that observation is not waiting (expired, never
+        """The label of the observation `key`: a class index, a number for
+        regression or a 0/1 vector for a multi-label schema. False if that observation is not waiting (expired, never
         predicted, or already labelled)."""
         self._expire()
         entry = self._waiting.pop(key, None)
@@ -883,7 +1045,10 @@ class DelayedLabels:
             self.unknown += 1
             return False
         x, prediction, _ = entry
-        if self.schema.is_regression():
+        if self.schema.is_multilabel():
+            instance = MultiLabelInstance(self.schema, x, self.schema.check_labels(y))
+            self.evaluator.update(instance.y_labels, prediction)
+        elif self.schema.is_regression():
             instance = RegressionInstance(self.schema, x, float(y))
             self.evaluator.update(float(y), 0.0 if prediction is None else float(prediction))
         else:
@@ -957,6 +1122,9 @@ __all__ = [
     "ClusteringEvaluator",
     "AnomalyDetectionWindowedEvaluator",
     "prequential_evaluation_anomaly",
+    "MultiLabelEvaluator",
+    "MultiLabelWindowedEvaluator",
+    "DelayedLabels",
     "PrequentialResults",
     "prequential_evaluation",
     "prequential_evaluation_multiple_learners",
