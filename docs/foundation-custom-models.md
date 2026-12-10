@@ -254,7 +254,12 @@ The embedding is the mean of the last states over the real tokens.
 `encoder.embed(X)` gives the embeddings for a classical learner
 (`OnlineTransferLearner`, or any classifier on the array).
 
-TEXT_RESULT
+Measured on 5,000 posts of 20 Newsgroups as a stream (20 classes, three
+seeds, RTX 4060): Naive Bayes on the frozen embeddings 57.5 %, a linear
+head 63.7 %, LoRA rank 8 64.3 %, against 14.8 % for Naive Bayes on hashed
+word counts. With the labels renamed at the middle the drift-aware learner
+was the best, 55.9 %. Details in the
+[report](reports/2026-12-11-foundation-text.md).
 
 ## A model that forecasts
 

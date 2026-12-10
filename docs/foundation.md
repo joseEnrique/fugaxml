@@ -34,7 +34,7 @@ under [Roadmap](#roadmap) and nowhere else.
 | Embeddings of series with gaps (`missing="mask"` or `"ffill"`) | [forecasting](foundation-forecasting.md#series-of-different-lengths-and-gaps-in-embeddings) | measured on two datasets, four families |
 | Multi-label classification: binary relevance, classifier chains, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
-| Loaders for TimesFM, MOMENT and a text encoder; forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | LOADERS_STATUS |
+| Loaders for TimesFM, MOMENT and a text encoder; forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
 | Shrinking the head at a drift (`"shrink_head"`) | this page | SHRINK_STATUS |
 | Adaptive-rank LoRA, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental, no gain measured: scripts and results only, not in the API |
 

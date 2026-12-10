@@ -1,0 +1,241 @@
+{
+ "device": "cuda:0",
+ "torch": "2.11.0+cu128",
+ "n": 5000,
+ "tokens": 128,
+ "real_tokens_mean": 97.203,
+ "stationary | majority class so far | 1": {
+  "accuracy": 5.1,
+  "seconds": 0.00023700100427959114
+ },
+ "stationary | hashed word counts + Naive Bayes | 1": {
+  "accuracy": 15.379999999999999,
+  "seconds": 0.36410253299982287
+ },
+ "stationary | hashed word counts + ARF of 10 | 1": {
+  "accuracy": 12.58,
+  "seconds": 19.742575370008126
+ },
+ "stationary | frozen encoder + Naive Bayes | 1": {
+  "accuracy": 57.02,
+  "seconds": 0.1451456600043457
+ },
+ "stationary | frozen encoder + ARF of 10 | 1": {
+  "accuracy": 52.88,
+  "seconds": 10.440325755989761
+ },
+ "stationary | linear head | 1": {
+  "accuracy": 63.5,
+  "seconds": 26.90867836198595,
+  "drifts": null
+ },
+ "stationary | LoRA rank 8 | 1": {
+  "accuracy": 64.64,
+  "seconds": 42.59398403299565,
+  "drifts": null
+ },
+ "stationary | drift-aware LoRA, continuous | 1": {
+  "accuracy": 64.64,
+  "seconds": 42.88495101200533,
+  "drifts": 0
+ },
+ "label_swap | majority class so far | 1": {
+  "accuracy": 5.46,
+  "seconds": 0.00022282400459516793,
+  "after_drift": 6.6000000000000005
+ },
+ "label_swap | hashed word counts + Naive Bayes | 1": {
+  "accuracy": 10.879999999999999,
+  "seconds": 0.35898787098994944,
+  "after_drift": 5.6000000000000005
+ },
+ "label_swap | hashed word counts + ARF of 10 | 1": {
+  "accuracy": 11.799999999999999,
+  "seconds": 19.685226275003515,
+  "after_drift": 5.800000000000001
+ },
+ "label_swap | frozen encoder + Naive Bayes | 1": {
+  "accuracy": 35.58,
+  "seconds": 0.14375105999351945,
+  "after_drift": 7.199999999999999
+ },
+ "label_swap | frozen encoder + ARF of 10 | 1": {
+  "accuracy": 50.54,
+  "seconds": 10.297407908001333,
+  "after_drift": 33.6
+ },
+ "label_swap | linear head | 1": {
+  "accuracy": 48.0,
+  "seconds": 26.936214895991725,
+  "drifts": null,
+  "after_drift": 4.2
+ },
+ "label_swap | LoRA rank 8 | 1": {
+  "accuracy": 47.18,
+  "seconds": 43.388491133999196,
+  "drifts": null,
+  "after_drift": 4.2
+ },
+ "label_swap | drift-aware LoRA, continuous | 1": {
+  "accuracy": 55.26,
+  "seconds": 43.245417870988604,
+  "drifts": 2,
+  "after_drift": 13.8
+ },
+ "stationary | majority class so far | 2": {
+  "accuracy": 4.72,
+  "seconds": 0.00023055399651639163
+ },
+ "stationary | hashed word counts + Naive Bayes | 2": {
+  "accuracy": 14.219999999999999,
+  "seconds": 0.3640326559980167
+ },
+ "stationary | hashed word counts + ARF of 10 | 2": {
+  "accuracy": 11.16,
+  "seconds": 18.851427378991502
+ },
+ "stationary | frozen encoder + Naive Bayes | 2": {
+  "accuracy": 58.08,
+  "seconds": 0.1435060870135203
+ },
+ "stationary | frozen encoder + ARF of 10 | 2": {
+  "accuracy": 53.94,
+  "seconds": 10.578099195001414
+ },
+ "stationary | linear head | 2": {
+  "accuracy": 64.03999999999999,
+  "seconds": 27.069756999000674,
+  "drifts": null
+ },
+ "stationary | LoRA rank 8 | 2": {
+  "accuracy": 64.42,
+  "seconds": 43.26861649399507,
+  "drifts": null
+ },
+ "stationary | drift-aware LoRA, continuous | 2": {
+  "accuracy": 64.42,
+  "seconds": 43.60297795399674,
+  "drifts": 0
+ },
+ "label_swap | majority class so far | 2": {
+  "accuracy": 4.3999999999999995,
+  "seconds": 0.00022470900148618966,
+  "after_drift": 5.800000000000001
+ },
+ "label_swap | hashed word counts + Naive Bayes | 2": {
+  "accuracy": 10.02,
+  "seconds": 0.36030344900791533,
+  "after_drift": 7.3999999999999995
+ },
+ "label_swap | hashed word counts + ARF of 10 | 2": {
+  "accuracy": 11.1,
+  "seconds": 19.282438558002468,
+  "after_drift": 8.799999999999999
+ },
+ "label_swap | frozen encoder + Naive Bayes | 2": {
+  "accuracy": 36.32,
+  "seconds": 0.1439735520107206,
+  "after_drift": 6.0
+ },
+ "label_swap | frozen encoder + ARF of 10 | 2": {
+  "accuracy": 52.480000000000004,
+  "seconds": 10.482744531997014,
+  "after_drift": 37.2
+ },
+ "label_swap | linear head | 2": {
+  "accuracy": 48.339999999999996,
+  "seconds": 26.84185342800629,
+  "drifts": null,
+  "after_drift": 8.200000000000001
+ },
+ "label_swap | LoRA rank 8 | 2": {
+  "accuracy": 47.18,
+  "seconds": 43.03389984299429,
+  "drifts": null,
+  "after_drift": 7.3999999999999995
+ },
+ "label_swap | drift-aware LoRA, continuous | 2": {
+  "accuracy": 56.46,
+  "seconds": 43.05814256500162,
+  "drifts": 3,
+  "after_drift": 22.0
+ },
+ "stationary | majority class so far | 3": {
+  "accuracy": 4.9399999999999995,
+  "seconds": 0.00022658699890598655
+ },
+ "stationary | hashed word counts + Naive Bayes | 3": {
+  "accuracy": 14.879999999999999,
+  "seconds": 0.38288472800923046
+ },
+ "stationary | hashed word counts + ARF of 10 | 3": {
+  "accuracy": 13.16,
+  "seconds": 19.37848517499515
+ },
+ "stationary | frozen encoder + Naive Bayes | 3": {
+  "accuracy": 57.48,
+  "seconds": 0.1442179949954152
+ },
+ "stationary | frozen encoder + ARF of 10 | 3": {
+  "accuracy": 53.02,
+  "seconds": 10.300804842991056
+ },
+ "stationary | linear head | 3": {
+  "accuracy": 63.63999999999999,
+  "seconds": 26.87233368201123,
+  "drifts": null
+ },
+ "stationary | LoRA rank 8 | 3": {
+  "accuracy": 63.94,
+  "seconds": 42.86623906099703,
+  "drifts": null
+ },
+ "stationary | drift-aware LoRA, continuous | 3": {
+  "accuracy": 63.94,
+  "seconds": 43.12081540300278,
+  "drifts": 0
+ },
+ "label_swap | majority class so far | 3": {
+  "accuracy": 5.04,
+  "seconds": 0.00022850600362289697,
+  "after_drift": 4.8
+ },
+ "label_swap | hashed word counts + Naive Bayes | 3": {
+  "accuracy": 10.56,
+  "seconds": 0.35894364200066775,
+  "after_drift": 7.000000000000001
+ },
+ "label_swap | hashed word counts + ARF of 10 | 3": {
+  "accuracy": 11.4,
+  "seconds": 18.76220031599223,
+  "after_drift": 6.6000000000000005
+ },
+ "label_swap | frozen encoder + Naive Bayes | 3": {
+  "accuracy": 35.839999999999996,
+  "seconds": 0.1467123689944856,
+  "after_drift": 7.6
+ },
+ "label_swap | frozen encoder + ARF of 10 | 3": {
+  "accuracy": 50.46000000000001,
+  "seconds": 10.59468729099899,
+  "after_drift": 33.0
+ },
+ "label_swap | linear head | 3": {
+  "accuracy": 47.68,
+  "seconds": 27.012989816998015,
+  "drifts": null,
+  "after_drift": 9.0
+ },
+ "label_swap | LoRA rank 8 | 3": {
+  "accuracy": 46.239999999999995,
+  "seconds": 43.55965829899651,
+  "drifts": null,
+  "after_drift": 7.199999999999999
+ },
+ "label_swap | drift-aware LoRA, continuous | 3": {
+  "accuracy": 55.84,
+  "seconds": 43.60641949399724,
+  "drifts": 2,
+  "after_drift": 19.0
+ }
+}
