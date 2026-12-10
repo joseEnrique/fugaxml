@@ -132,7 +132,7 @@ jobs:
           - { runner: windows-latest, artifact: wheels-windows-x64 }
     defaults:
       run:
-        shell: sh
+        shell: ${{ matrix.container && 'sh' || 'bash' }}   # the Alpine image has no bash; Windows has no sh
     steps:
       - uses: actions/checkout@v4
       - if: ${{ !matrix.container }}
