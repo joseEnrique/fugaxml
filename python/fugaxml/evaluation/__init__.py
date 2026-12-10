@@ -992,12 +992,20 @@ class DelayedLabels:
     `unknown`, as it does for a key never seen or already labelled. Nothing
     is scored or learned twice.
 
+    With timestamps (`predict(key, instance, timestamp=t)` and
+    `label(key, y, timestamp=t)`; numbers or datetimes) delays are measured
+    in time: `max_delay` drops an observation whose label has not arrived
+    that long after its prediction, and a label that arrives later than
+    that is ignored like any other expired one. `mean_delay` is the average
+    time the labelled observations waited.
+
     `evaluator` holds the metrics (a `ClassificationEvaluator` or a
     `RegressionEvaluator`, by the schema); `pending` is how many
     observations are waiting.
     """
 
-    def __init__(self, learner, schema: Schema, max_pending: int = 10_000, max_age: int | None = None, window_size: int | None = None):
+    def __init__(self, learner, schema: Schema, max_pending: int = 10_000, max_age: int | None = None, window_size: int | None = None,
+                 max_delay=None):
         if max_pending < 1 or (max_age is not None and max_age < 1):
             raise ValueError("max_pending and max_age must be at least 1")
         import inspect
@@ -1006,8 +1014,8 @@ class DelayedLabels:
         self.learner, self.schema, self.max_pending, self.max_age = learner, schema, max_pending, max_age
         kind = MultiLabelEvaluator if schema.is_multilabel() else RegressionEvaluator if schema.is_regression() else ClassificationEvaluator
         self.evaluator = kind(schema=schema, window_size=window_size)
-        self._waiting = OrderedDict()  # key -> (x, prediction, clock); oldest first
-        self._clock = 0
+        self._waiting = OrderedDict()  # key -> (x, prediction, clock, timestamp); oldest first
+        self._clock, self.max_delay, self._now, self._delay, self._timed = 0, max_delay, None, None, 0
         parameters = inspect.signature(learner.train).parameters
         self._passes_prediction, self._passes_observed = "prediction" in parameters, "observed" in parameters
         self.expired, self.unknown, self.labelled = 0, 0, 0
@@ -1018,33 +1026,55 @@ class DelayedLabels:
 
     def _expire(self) -> None:
         while self._waiting:
-            _, (_, _, born) = next(iter(self._waiting.items()))
-            if len(self._waiting) <= self.max_pending and (self.max_age is None or self._clock - born <= self.max_age):
+            _, (_, _, born, at) = next(iter(self._waiting.items()))
+            if len(self._waiting) <= self.max_pending and (self.max_age is None or self._clock - born <= self.max_age) and not self._late(at):
                 return
             self._waiting.popitem(last=False)
             self.expired += 1
 
-    def predict(self, key, instance):
+    def _late(self, at) -> bool:
+        return self.max_delay is not None and self._now - at > self.max_delay
+
+    def _tick(self, timestamp) -> None:
+        if timestamp is None and self.max_delay is not None:
+            raise ValueError("max_delay needs a timestamp in every predict and label")
+        if timestamp is not None and (self._now is None or timestamp > self._now):
+            self._now = timestamp
+
+    @property
+    def mean_delay(self):
+        """Average time between prediction and label, over the labelled
+        observations that had both timestamps; None if there are none."""
+        return self._delay / self._timed if self._timed else None
+
+    def predict(self, key, instance, timestamp=None):
         """The learner's prediction for `instance`, remembered under `key`."""
         if key in self._waiting:
             raise ValueError(f"an observation with key {key!r} is already waiting for its label")
+        self._tick(timestamp)
         self._clock += 1
         # `observe` also updates the drift signals that need no label.
         prediction = self.learner.observe(instance) if hasattr(self.learner, "observe") else self.learner.predict(instance)
-        self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock)
+        self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock, timestamp)
         self._expire()
         return prediction
 
-    def label(self, key, y) -> bool:
+    def label(self, key, y, timestamp=None) -> bool:
         """The label of the observation `key`: a class index, a number for
         regression or a 0/1 vector for a multi-label schema. False if that observation is not waiting (expired, never
         predicted, or already labelled)."""
+        self._tick(timestamp)
         self._expire()
         entry = self._waiting.pop(key, None)
+        if entry is not None and self.max_delay is not None and timestamp - entry[3] > self.max_delay:
+            self.expired += 1  # labelled out of time order: later ones were seen first
+            entry = None
         if entry is None:
             self.unknown += 1
             return False
-        x, prediction, _ = entry
+        x, prediction, _, at = entry
+        if timestamp is not None and at is not None:
+            self._delay, self._timed = timestamp - at if self._delay is None else self._delay + (timestamp - at), self._timed + 1
         if self.schema.is_multilabel():
             instance = MultiLabelInstance(self.schema, x, self.schema.check_labels(y))
             self.evaluator.update(instance.y_labels, prediction)

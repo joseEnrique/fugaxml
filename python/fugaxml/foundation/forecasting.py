@@ -58,6 +58,15 @@ class OnlineForecaster:
     steps, and the future values of a past covariate are never given to the
     model.
 
+    Irregular sampling: the models read values at a fixed step, so with
+    `frequency` (the length of one step: a number, a `timedelta` or a
+    `numpy.timedelta64`) `update(value, timestamp=t)` puts each observation
+    on that grid, starting at the first timestamp. Observations that fall
+    in the same step are averaged, a step with none is a missing value, and
+    a timestamp before the step in progress raises. `forecast()` then
+    covers the steps after the one in progress; `forecast_timestamps()`
+    gives where each begins.
+
     `context_length` bounds what is kept and read (steps; older ones are
     dropped). A NaN value is a missing observation: the models mask it, in
     the context and in the target. `telemetry` counts steps and their loss.
@@ -67,7 +76,7 @@ class OnlineForecaster:
     def __init__(self, model, prediction_length: int, context_length: int = 512, adapter: LoRA | None = None,
                  learning_rate: float = 1e-5, update_every: int = 16, batch_size: int = 8, replay_buffer_size: int = 256,
                  gradient_clip: float | None = 1.0, quantile_levels=(0.1, 0.5, 0.9), min_context: int = 32, seed: int = 1,
-                 variates: int = 1, past_covariates=(), future_covariates=()):
+                 variates: int = 1, past_covariates=(), future_covariates=(), frequency=None):
         if "forecasting" not in model.capabilities:
             raise ValueError(f"{model!r} has no forecasting")
         limit = model.info["prediction_length"]
@@ -85,7 +94,11 @@ class OnlineForecaster:
             prediction_length=prediction_length, context_length=context_length, adapter=adapter, learning_rate=learning_rate,
             update_every=update_every, batch_size=batch_size, replay_buffer_size=replay_buffer_size, gradient_clip=gradient_clip,
             quantile_levels=tuple(quantile_levels), min_context=min_context, seed=seed, variates=variates,
-            past_covariates=self._past_only, future_covariates=self._known)
+            past_covariates=self._past_only, future_covariates=self._known, frequency=frequency)
+        if frequency is not None and not frequency > frequency * 0:
+            raise ValueError("frequency must be positive")
+        self.frequency = frequency
+        self._grid = None  # with a frequency: [first timestamp, step in progress, sum of its rows, how many observed in each]
         self.model, self.prediction_length, self.context_length, self.variates = model, prediction_length, context_length, variates
         self.quantile_levels, self.adapter = tuple(float(q) for q in quantile_levels), adapter
         self.update_every, self.batch_size, self.gradient_clip, self.min_context = update_every, batch_size, gradient_clip, min_context
@@ -112,9 +125,12 @@ class OnlineForecaster:
         self.replay = ReservoirReplay(replay_buffer_size, seed) if replay_buffer_size else None
 
     # -- the series ------------------------------------------------------------
-    def update(self, value, covariates: dict | None = None) -> None:
+    def update(self, value, covariates: dict | None = None, timestamp=None) -> None:
         """The next step of the series: a number (or `variates` numbers), NaN
-        where it was not observed, and one value of every covariate."""
+        where it was not observed, and one value of every covariate. With
+        `frequency`, an observation made at `timestamp`."""
+        if (timestamp is None) != (self.frequency is None):
+            raise ValueError("timestamp goes with frequency: give both or neither")
         row = np.empty(self._rows)
         row[:self.variates] = np.asarray(value, dtype=np.float64).reshape(-1) if self.variates > 1 or np.ndim(value) else float(value)
         names = self._past_only + self._known
@@ -124,6 +140,35 @@ class OnlineForecaster:
             row[self.variates + k] = float(covariates[name])
         if np.isinf(row).any():
             raise ValueError("infinite value")
+        if timestamp is None:
+            return self._push(row)
+        if self._grid is None:
+            self._grid = [timestamp, 0, np.zeros(self._rows), np.zeros(self._rows)]
+        first, cell, total, count = self._grid
+        index = int(np.floor((timestamp - first) / self.frequency))
+        if index < cell:
+            raise ValueError(f"timestamp {timestamp!r} is before the step in progress; observations must arrive in time order, up to one step")
+        if index > cell:
+            self._push(self._open())
+            for _ in range(min(index - cell - 1, self._history.maxlen)):  # steps with no observation
+                self._push(np.full(self._rows, np.nan))
+            self._grid[1:] = [index, np.zeros(self._rows), np.zeros(self._rows)]
+        seen = ~np.isnan(row)
+        self._grid[2][seen] += row[seen]
+        self._grid[3][seen] += 1
+
+    def _open(self) -> np.ndarray:
+        """The step in progress: the mean of what was observed in it."""
+        _, _, total, count = self._grid
+        return np.where(count > 0, total / np.maximum(count, 1), np.nan)
+
+    def forecast_timestamps(self):
+        """Where each forecast step begins (with `frequency`)."""
+        if self._grid is None:
+            raise ValueError("no observation with a timestamp yet")
+        return [self._grid[0] + (self._grid[1] + 1 + k) * self.frequency for k in range(self.prediction_length)]
+
+    def _push(self, row) -> None:
         self._history.append(row)
         self._seen += 1
         if not self._lora:
@@ -144,9 +189,10 @@ class OnlineForecaster:
         `variates > 1`, `(variates, levels, prediction_length)`.
         `future_covariates`: name -> the next `prediction_length` values of
         each covariate declared as known ahead."""
-        if not self._history:
+        steps = list(self._history) + ([self._open()] if self._grid is not None else [])
+        if not steps:
             raise ValueError("no observed value yet")
-        values = np.stack(self._history, axis=1)[:, -self.context_length:]
+        values = np.stack(steps, axis=1)[:, -self.context_length:]
         context = values[0] if self.variates == 1 else values[:self.variates]
         if not np.isfinite(context).any():
             raise ValueError("no observed value yet")
@@ -155,7 +201,12 @@ class OnlineForecaster:
         names = self._past_only + self._known
         past = {name: values[self.variates + k] for k, name in enumerate(names)} or None
         return self.model.forecast_quantiles(context, self.prediction_length, self.quantile_levels, past_covariates=past,
-                                             future_covariates=future_covariates or None, missing="mask" if np.isnan(context).any() else "error")
+                                             future_covariates=future_covariates or None, missing=self._missing(context))
+
+    def _missing(self, context) -> str:
+        if not np.isnan(context).any():
+            return "error"
+        return "mask" if self.model.info["architecture"] in ADAPTABLE or self.model.info["architecture"] == "chronos-t5" else "ffill"  # custom models never see NaN
 
     # -- learning --------------------------------------------------------------
     def _loss(self, batch):
@@ -239,7 +290,7 @@ class OnlineForecaster:
             "format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "backend": info["backend"],
             "model": {k: info[k] for k in ("id", "revision", "architecture")},
             "model_load_args": self.model._load_args, "model_rebuild": self.model._rebuild, "init": self._init,
-            "history": list(self._history), "seen": self._seen, "since_step": self._since_step, "telemetry": dict(self.telemetry),
+            "history": list(self._history), "grid": self._grid, "seen": self._seen, "since_step": self._since_step, "telemetry": dict(self.telemetry),
         }
         if self._lora:
             torch, device = self._torch, self._native.device
@@ -273,6 +324,7 @@ class OnlineForecaster:
 
         forecaster = cls(_checkpoint_model(state, model, device), **state["init"])
         forecaster._history.extend(state["history"])
+        forecaster._grid = state.get("grid")
         forecaster._seen, forecaster._since_step, forecaster.telemetry = state["seen"], state["since_step"], dict(state["telemetry"])
         if forecaster._lora:
             torch = forecaster._torch

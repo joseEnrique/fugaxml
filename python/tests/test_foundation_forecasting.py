@@ -521,3 +521,47 @@ def test_learners_with_masked_missing_values():
         strict.predict(next(iter(stream)) if not np.isnan(X[0]).any() else stream.next_instance())
     with pytest.raises(ValueError, match="missing must be"):
         OnlineAdapterLearner(stream.get_schema(), FoundationModel.from_pretrained(TINY, backend="torch"), missing="ffill")
+
+
+# -- timestamps and irregular sampling -------------------------------------------------------
+def test_forecaster_puts_irregular_observations_on_a_grid(tmp_path):
+    values = series(120)
+    regular = OnlineForecaster(load("chronos-bolt"), 8, context_length=64)
+    for v in values[:100]:
+        regular.update(v)
+    timed = OnlineForecaster(load("chronos-bolt"), 8, context_length=64, frequency=10.0)
+    for i, v in enumerate(values[:100]):
+        timed.update(v, timestamp=1000.0 + 10 * i + (i % 3))         # jitter inside the step
+    assert np.array_equal(timed.forecast(), regular.forecast()), "one observation per step: the same series"
+    assert timed.forecast_timestamps()[:2] == [2000.0, 2010.0]
+
+    # several in one step are averaged, a step with none is missing, and going back raises
+    grid = OnlineForecaster(load("chronos-bolt"), 8, context_length=64, frequency=np.timedelta64(1, "h"))
+    t0 = np.datetime64("2026-01-01T00:00")
+    for minutes, v in [(0, 1.0), (20, 3.0), (70, 5.0), (200, 7.0)]:   # hours 0, 0, 1, 3: hour 2 has nothing
+        grid.update(v, timestamp=t0 + np.timedelta64(minutes, "m"))
+    assert np.allclose(np.concatenate(list(grid._history)), [2.0, 5.0, np.nan], equal_nan=True) and grid._open()[0] == 7.0
+    assert grid.forecast().shape == (3, 8) and grid.forecast_timestamps()[0] == np.datetime64("2026-01-01T04:00")
+    with pytest.raises(ValueError, match="before the step in progress"):
+        grid.update(1.0, timestamp=t0 + np.timedelta64(150, "m"))
+    with pytest.raises(ValueError, match="give both or neither"):
+        grid.update(1.0)
+    with pytest.raises(ValueError, match="give both or neither"):
+        regular.update(1.0, timestamp=5.0)
+    with pytest.raises(ValueError, match="positive"):
+        OnlineForecaster(load("chronos-bolt"), 8, frequency=0.0)
+
+    grid.save_checkpoint(tmp_path / "grid.ckpt")                      # the step in progress is saved too
+    resumed = OnlineForecaster.from_checkpoint(tmp_path / "grid.ckpt")
+    for forecaster in (grid, resumed):
+        forecaster.update(9.0, timestamp=t0 + np.timedelta64(250, "m"))
+    assert np.array_equal(resumed.forecast(), grid.forecast())
+
+    # a model that takes no NaN gets the gaps forward-filled
+    net = Naive()
+    custom = OnlineForecaster(FoundationModel.from_torch(net, net, embedding_dim=6, forecast=net.forecast), 3, frequency=1.0)
+    for t, v in [(0.0, 4.0), (1.0, 6.0), (5.2, 6.5)]:
+        custom.update(v, timestamp=t)
+    assert np.allclose(custom.forecast()[1], 6.5)
+    custom.update(np.nan, timestamp=9.0)                              # the step in progress has no observed value: the last one before it
+    assert np.allclose(custom.forecast()[1], 6.5)

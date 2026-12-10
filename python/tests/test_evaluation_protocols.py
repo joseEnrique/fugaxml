@@ -104,6 +104,34 @@ def test_delayed_labels_memory_is_bounded_and_expired_labels_are_ignored():
         DelayedLabels(Spy(), s.get_schema(), max_pending=0)
 
 
+def test_delayed_labels_with_timestamps():
+    from datetime import datetime, timedelta
+
+    s = stream(50)
+    instances = list(s)
+    session = DelayedLabels(Spy(), s.get_schema(), max_delay=10.0)
+    for i in range(5):
+        session.predict(i, instances[i], timestamp=float(i))       # predicted at 0, 1, 2, 3, 4
+    assert session.label(0, 1, timestamp=6.0) and session.label(3, 1, timestamp=7.0) and session.mean_delay == 5.0
+    assert session.label(1, 1, timestamp=11.0), "exactly max_delay late still counts"
+    session.predict(5, instances[5], timestamp=13.5)                # 13.5 - 2 > 10: observation 2 is dropped
+    assert session.expired == 1 and session.pending == 2 and not session.label(2, 1, timestamp=13.6)
+    assert not session.label(4, 1, timestamp=14.5) and session.expired == 2, "its own label came too late"
+    assert session.labelled == 3 and session.evaluator.instances_seen == 3 and session.pending == 1
+    with pytest.raises(ValueError, match="needs a timestamp"):
+        session.predict(6, instances[6])
+
+    dated = DelayedLabels(Spy(), s.get_schema(), max_delay=timedelta(hours=1))
+    start = datetime(2026, 1, 1)
+    dated.predict("a", instances[0], timestamp=start)
+    dated.predict("b", instances[1], timestamp=start + timedelta(minutes=50))
+    assert dated.label("b", 0, timestamp=start + timedelta(minutes=70)) and not dated.label("a", 0, timestamp=start + timedelta(minutes=70))
+    assert dated.mean_delay == timedelta(minutes=20)
+    free = DelayedLabels(Spy(), s.get_schema())                     # timestamps without a limit: only measured
+    free.predict(0, instances[0], timestamp=2.0)
+    assert free.label(0, 1, timestamp=9.0) and free.mean_delay == 7.0 and free.expired == 0
+
+
 def test_delayed_labels_regression():
     X = np.arange(8.0).reshape(4, 2)
     s = NumpyStream(X, np.array([1.0, 2.0, 3.0, 4.0]), target_type="numeric")
