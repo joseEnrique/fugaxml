@@ -3,11 +3,12 @@ families (docs/reports/2026-12-11-foundation-shrink-head.md):
 
     python docs/reports/foundation/bench_shrink_real.py DEVICE OUT.json [model ...]
 
-The streams of bench_real.py: 5,000 shuffled series of five UCR datasets,
+The streams of bench_real.py: 5,000 shuffled series of three UCR datasets
+(ECG5000, ElectricDevices, FordA),
 "stationary" (every detection is a false alarm, as far as the labels go) and
 "label_swap" (class k is labelled k + 1 from the middle on). Drift-aware
 learner with ADWIN, LoRA rank 8, default rates; the head is kept, reset or
-shrunk at each detection. Seeds 1 to 3.
+shrunk at each detection. Seeds 1 and 2.
 """
 import json
 import os
@@ -20,7 +21,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bench_adapt  # noqa: E402
-from bench_real import DATASETS, N, RECOVERY, load, stream  # noqa: E402
+from bench_real import N, RECOVERY, load, stream  # noqa: E402
 
 from fugaxml.drift.detectors import ADWIN  # noqa: E402
 from fugaxml.foundation import DriftAwareFoundationLearner, FoundationModel, LoRA  # noqa: E402
@@ -28,6 +29,7 @@ from fugaxml.stream import NumpyStream  # noqa: E402
 
 DEVICE, OUT = sys.argv[1], sys.argv[2]
 MODELS = sys.argv[3:] or ["amazon/chronos-t5-tiny", "amazon/chronos-bolt-tiny", "autogluon/chronos-2-small", "amazon/chronos-3-tiny"]
+DATASETS = ["ECG5000", "ElectricDevices", "FordA"]
 VARIANTS = {
     "keep the head (default)": dict(on_drift=("clear_replay", "boost_learning_rate")),
     "reset the head": dict(on_drift=("clear_replay", "reset_head", "boost_learning_rate")),
@@ -40,7 +42,7 @@ if __name__ == "__main__":
     for dataset in DATASETS:
         X_all, y_all = load(dataset)
         for scenario in ("stationary", "label_swap"):
-            for seed in (1, 2, 3):
+            for seed in (1, 2):
                 X, y = stream(X_all, y_all, seed, scenario)
                 schema = NumpyStream(X, y).get_schema()
                 for model_id in MODELS:
