@@ -82,6 +82,8 @@ def test_budgets():
     prequential_evaluation(s, limited, optimise=False)
     assert limited.incumbent == "b" and limited.history[-1]["outcome"] == "not tried: max_candidates"
 
+    del limited
+    Skilled.alive = Skilled.most_alive = 0
     slow = FoundationAutoML(schema, {"a": lambda: Skilled(0.6), "b": lambda: Skilled(0.9, seconds=0.01), "c": lambda: Skilled(0.95)},
                             grace_period=300, time_budget=0.2)
     prequential_evaluation(s, slow, optimise=False)
