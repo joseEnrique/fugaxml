@@ -78,7 +78,9 @@ def uea(name):
 
 def learner(schema, model_id, variates, joint, adapter, seed):
     model = FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
-    return OnlineAdapterLearner(schema, model, adapter=adapter, seed=seed, variates=variates, joint=joint)
+    # Chronos-2 small with 12 leads of 1,000 values and steps of 32 new and 32 replayed instances does not fit in 8 GB.
+    small = {"update_every": 8} if variates >= 12 and "chronos-2" in model_id else {}
+    return OnlineAdapterLearner(schema, model, adapter=adapter, seed=seed, variates=variates, joint=joint, **small)
 
 
 if __name__ == "__main__":
