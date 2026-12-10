@@ -1,0 +1,121 @@
+"""FoundationAutoML: causal selection and budgets, with stand-in learners (no model needed)."""
+import time
+
+import numpy as np
+import pytest
+
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.foundation.automl import FoundationAutoML
+from fugaxml.stream import NumpyStream
+
+
+def stream(n=1000, seed=0):
+    rng = np.random.default_rng(seed)
+    X = rng.normal(size=(n, 2))
+    return NumpyStream(X, (X[:, 0] > 0).astype(np.int64))
+
+
+class Skilled:
+    """Right with probability `skill` (decided from the features, before the label)."""
+    alive = 0
+    most_alive = 0
+
+    def __init__(self, skill, seconds=0.0):
+        self.skill, self.seconds, self.trained, self.rng = skill, seconds, 0, np.random.default_rng(1)
+        Skilled.alive += 1
+        Skilled.most_alive = max(Skilled.most_alive, Skilled.alive)
+
+    def __del__(self):
+        Skilled.alive -= 1
+
+    def predict(self, instance):
+        truth = int(instance.x[0] > 0)
+        return truth if self.rng.random() < self.skill else 1 - truth
+
+    def train(self, instance):
+        self.trained += 1
+        time.sleep(self.seconds)
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    Skilled.alive = Skilled.most_alive = 0
+
+
+def test_selects_the_best_with_two_loaded_at_most():
+    s = stream()
+    automl = FoundationAutoML(s.get_schema(), {"60": lambda: Skilled(0.6), "90": lambda: Skilled(0.9), "75": lambda: Skilled(0.75), "50": lambda: Skilled(0.5)},
+                              grace_period=150, warm_start=40)
+    assert automl.incumbent == "60" and Skilled.alive == 2, "nothing beyond the incumbent and one challenger is built"
+    results = prequential_evaluation(s, automl, optimise=False)
+    assert automl.incumbent == "90" and Skilled.most_alive == 2
+    outcomes = {h["candidate"]: h["outcome"] for h in automl.history}
+    assert outcomes == {"60": "replaced", "90": "incumbent", "75": "lost", "50": "lost"}
+    by_name = {h["candidate"]: h for h in automl.history}
+    assert by_name["75"]["instances"] == 150 and 0.6 < by_name["75"]["score"] < 0.9
+    assert automl.telemetry["switches"] == 1 and automl.telemetry["instances"] == 1000
+    assert results.cumulative.accuracy() > 80, "after the first 150 instances the predictions are the best candidate's"
+    assert automl.telemetry["selection_seconds"] > 0 and automl.telemetry["incumbent_seconds"] > 0
+
+
+def test_a_challenger_is_warmed_up_on_the_recent_past_only():
+    s = stream(300)
+    built = {}
+
+    def challenger():
+        built["c"] = Skilled(0.7)
+        return built["c"]
+
+    automl = FoundationAutoML(s.get_schema(), {"a": lambda: Skilled(0.9), "b": lambda: Skilled(0.5), "c": challenger}, grace_period=100, warm_start=30)
+    for i, instance in enumerate(s):
+        automl.predict(instance)
+        automl.train(instance)
+        if i == 99:
+            assert built["c"].trained == 30, "the 30 newest labelled instances, all seen before it was built"
+    assert built["c"].trained == 130
+
+
+def test_budgets():
+    s = stream(400)
+    schema = s.get_schema()
+    limited = FoundationAutoML(schema, {"a": lambda: Skilled(0.6), "b": lambda: Skilled(0.9), "c": lambda: Skilled(0.95)}, grace_period=50, max_candidates=2)
+    prequential_evaluation(s, limited, optimise=False)
+    assert limited.incumbent == "b" and limited.history[-1]["outcome"] == "not tried: max_candidates"
+
+    slow = FoundationAutoML(schema, {"a": lambda: Skilled(0.6), "b": lambda: Skilled(0.9, seconds=0.01), "c": lambda: Skilled(0.95)},
+                            grace_period=300, time_budget=0.2)
+    prequential_evaluation(s, slow, optimise=False)
+    assert slow.incumbent == "a" and [h["outcome"] for h in slow.history] == ["incumbent", "stopped: time budget", "not tried: time budget"]
+    assert 0.2 <= slow.telemetry["selection_seconds"] < 0.5 and Skilled.alive <= 1, "the challenger was freed"
+
+    Skilled.alive = Skilled.most_alive = 0
+    memory = FoundationAutoML(schema, {"big": (lambda: Skilled(0.99), 900), "a": (lambda: Skilled(0.6), 300), "b": (lambda: Skilled(0.9), 500),
+                                       "c": (lambda: Skilled(0.95), 200)}, grace_period=50, memory_budget=600)
+    assert memory.history[0]["outcome"] == "not built: memory budget" and memory.incumbent == "a"
+    prequential_evaluation(s, memory, optimise=False)
+    assert {h["candidate"]: h["outcome"] for h in memory.history} == {
+        "big": "not built: memory budget", "a": "replaced", "b": "not built: memory budget", "c": "incumbent"}
+    with pytest.raises(ValueError, match="no candidate fits"):
+        FoundationAutoML(schema, {"big": (lambda: Skilled(0.9), 900)}, memory_budget=600)
+    with pytest.raises(ValueError):
+        FoundationAutoML(schema, {})
+
+
+def test_regression_score():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 2))
+    s = NumpyStream(X, X[:, 0] * 3, target_type="numeric")
+
+    class Linear:
+        def __init__(self, slope):
+            self.slope = slope
+
+        def predict(self, instance):
+            return self.slope * instance.x[0]
+
+        def train(self, instance):
+            pass
+
+    automl = FoundationAutoML(s.get_schema(), {"1": lambda: Linear(1.0), "3": lambda: Linear(3.0), "2": lambda: Linear(2.0)}, grace_period=50)
+    prequential_evaluation(s, automl, optimise=False)
+    assert automl.incumbent == "3"

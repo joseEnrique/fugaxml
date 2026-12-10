@@ -1,0 +1,208 @@
+"""Choosing among foundation-model configurations while the stream runs
+(docs/foundation-automl.md).
+
+`FoundationAutoML` is a learner. It holds at most two candidates in memory:
+the incumbent, whose predictions it returns, and one challenger. Both
+predict each instance before learning it; after `grace_period` instances
+the one that predicted them better stays and the other is freed, and the
+next candidate is built. Selection therefore uses only predictions made
+before their labels were seen, and its whole cost is measured.
+"""
+from __future__ import annotations
+
+import time
+from collections import deque
+
+import numpy as np
+
+__all__ = ["FoundationAutoML"]
+
+
+def _memory(learner) -> int:
+    """Bytes of the pretrained weights behind a learner (float32), 0 if it has none."""
+    for name in ("model", "encoder"):
+        info = getattr(getattr(learner, name, None), "info", None)
+        if isinstance(info, dict) and info.get("n_parameters"):
+            return 4 * int(info["n_parameters"])
+    return 0
+
+
+class FoundationAutoML:
+    """Picks the best of several learners on the stream itself.
+
+        automl = FoundationAutoML(schema, {
+            "bolt + tree": lambda: OnlineTransferLearner(schema, load("amazon/chronos-bolt-tiny"), HoeffdingTree),
+            "t5 + LoRA": (lambda: OnlineAdapterLearner(schema, load("amazon/chronos-t5-tiny"), adapter=LoRA()), 35e6),
+        }, grace_period=256, time_budget=600, memory_budget=2e9)
+
+    `candidates` maps a name to a function that builds a learner (anything
+    with `predict` and `train`: an encoder with a head, LoRA settings, a
+    replay or context strategy, a drift policy, an in-context tabular
+    model), or to `(function, bytes)` with an estimate of the memory it
+    needs. Nothing is built until its turn, in the order given.
+
+    The first candidate that fits is the incumbent. Each later one is built,
+    warmed up on the last `warm_start` labelled instances, and then runs
+    beside the incumbent for `grace_period` instances; it replaces the
+    incumbent if its score over them is higher by more than `margin`
+    (accuracy, in [0, 1]; for regression minus the mean absolute error; for
+    multi-label minus the Hamming loss). The loser is released before the
+    next one is built, so never more than two are loaded.
+
+    Budgets, all optional:
+    - `max_candidates`: how many candidates may be built, the incumbent included;
+    - `time_budget`: seconds that challengers may cost in total (building,
+      warming up, predicting and learning). When it runs out the current
+      challenger is dropped and no other is tried;
+    - `memory_budget`: bytes. A candidate whose estimate, added to the
+      incumbent's, exceeds it is not built. Without an estimate it is
+      built, measured (4 bytes per pretrained parameter) and dropped at
+      once if it does not fit.
+    If no candidate fits the memory budget, the constructor raises.
+
+    `history` has one entry per candidate (outcome, instances, score,
+    seconds); `telemetry` the totals; `incumbent` the current name.
+    """
+
+    def __init__(self, schema, candidates: dict, grace_period: int = 256, warm_start: int = 256, margin: float = 0.0,
+                 max_candidates: int | None = None, time_budget: float | None = None, memory_budget: float | None = None):
+        if not candidates:
+            raise ValueError("at least one candidate is needed")
+        if grace_period < 1 or warm_start < 0:
+            raise ValueError("grace_period must be at least 1 and warm_start at least 0")
+        self.schema, self.grace_period, self.margin = schema, grace_period, margin
+        self.max_candidates, self.time_budget, self.memory_budget = max_candidates, time_budget, memory_budget
+        self._queue = [(name, *(spec if isinstance(spec, tuple) else (spec, None))) for name, spec in candidates.items()]
+        self._recent = deque(maxlen=warm_start)
+        self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
+        self.history, self._built = [], 0
+        self.telemetry = {"selection_seconds": 0.0, "incumbent_seconds": 0.0, "instances": 0, "switches": 0}
+        self._challenger = self._last = None
+        self._incumbent = self._next(0, challenger=False)
+        if self._incumbent is None:
+            raise ValueError("no candidate fits the memory budget: " + "; ".join(f"{h['candidate']}: {h['outcome']}" for h in self.history))
+        self._incumbent["entry"]["outcome"] = "incumbent"
+        self._challenger = self._next(self._incumbent["memory"])
+
+    @property
+    def incumbent(self) -> str:
+        return self._incumbent["name"]
+
+    # -- candidates ------------------------------------------------------------
+    def _next(self, used: int, challenger: bool = True):
+        """Builds the next candidate that the budgets allow, or returns None."""
+        while self._queue:
+            if self.max_candidates is not None and self._built >= self.max_candidates:
+                return self._close("not tried: max_candidates")
+            if self.time_budget is not None and self.telemetry["selection_seconds"] >= self.time_budget:
+                return self._close("not tried: time budget")
+            name, build, estimate = self._queue.pop(0)
+            entry = {"candidate": name, "outcome": None, "instances": 0, "score": None, "seconds": 0.0, "memory": estimate}
+            self.history.append(entry)
+            if self.memory_budget is not None and estimate is not None and used + estimate > self.memory_budget:
+                entry["outcome"] = "not built: memory budget"
+                continue
+            start = time.perf_counter()
+            learner = build()
+            self._built += 1
+            memory = entry["memory"] = _memory(learner) if estimate is None else estimate
+            if self.memory_budget is not None and used + memory > self.memory_budget:
+                entry["outcome"] = "dropped after building: memory budget"
+                self._spend(entry, start, challenger)
+                self._release(learner)
+                continue
+            for instance in self._recent if challenger else ():  # a challenger starts from the recent past, not from nothing
+                learner.train(instance)
+            self._spend(entry, start, challenger)
+            return {"name": name, "learner": learner, "memory": memory, "entry": entry, "sum": 0.0, "n": 0}
+        return None
+
+    def _close(self, outcome: str):
+        for name, _, estimate in self._queue:
+            self.history.append({"candidate": name, "outcome": outcome, "instances": 0, "score": None, "seconds": 0.0, "memory": estimate})
+        self._queue.clear()
+        return None
+
+    def _spend(self, entry: dict, start: float, selection: bool) -> None:
+        seconds = time.perf_counter() - start
+        entry["seconds"] += seconds
+        self.telemetry["selection_seconds" if selection else "incumbent_seconds"] += seconds
+
+    @staticmethod
+    def _release(learner) -> None:
+        del learner
+        import gc
+        import sys
+
+        gc.collect()
+        torch = sys.modules.get("torch")
+        if torch is not None and torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    # -- the learner -----------------------------------------------------------
+    def _score(self, prediction, instance) -> float:
+        if self._multilabel:
+            return -1.0 if prediction is None else -float(np.mean(np.asarray(prediction) != instance.y_labels))
+        if self.schema.is_regression():
+            return -abs((0.0 if prediction is None else float(prediction)) - instance.y_value)
+        return float(prediction == instance.y_index)
+
+    def _predictions(self, instance):
+        """What each loaded candidate predicts for `instance` (once per instance)."""
+        if self._last is None or self._last[0] is not instance:
+            both = []
+            for candidate in (self._incumbent, self._challenger):
+                if candidate is None:
+                    both.append(None)
+                    continue
+                start = time.perf_counter()
+                both.append(candidate["learner"].predict(instance))
+                self._spend(candidate["entry"], start, candidate is self._challenger)
+            self._last = (instance, *both)
+        return self._last[1:]
+
+    def predict(self, instance):
+        return self._predictions(instance)[0]
+
+    def predict_proba(self, instance):
+        return self._incumbent["learner"].predict_proba(instance)
+
+    def train(self, instance) -> None:
+        predictions = self._predictions(instance)
+        self._last = None
+        self.telemetry["instances"] += 1
+        for candidate, prediction in zip((self._incumbent, self._challenger), predictions):
+            if candidate is None:
+                continue
+            candidate["sum"] += self._score(prediction, instance)
+            candidate["n"] += 1
+            start = time.perf_counter()
+            candidate["learner"].train(instance)
+            self._spend(candidate["entry"], start, candidate is self._challenger)
+            candidate["entry"]["instances"] += 1
+        self._recent.append(instance)
+        if self._challenger is None:
+            return
+        if self.time_budget is not None and self.telemetry["selection_seconds"] >= self.time_budget:
+            self._challenger["entry"]["outcome"] = "stopped: time budget"
+            self._release(self._challenger.pop("learner"))
+            self._challenger = self._close("not tried: time budget")
+        elif self._challenger["n"] >= self.grace_period:
+            self._decide()
+
+    def _decide(self) -> None:
+        old, new = self._incumbent, self._challenger
+        for candidate in (old, new):
+            candidate["entry"]["score"] = candidate["sum"] / candidate["n"]
+        if new["entry"]["score"] > old["entry"]["score"] + self.margin:
+            old["entry"]["outcome"], new["entry"]["outcome"] = "replaced", "incumbent"
+            self._incumbent, loser = new, old
+            self.telemetry["switches"] += 1
+        else:
+            new["entry"]["outcome"], loser = "lost", new
+        self._release(loser.pop("learner"))
+        self._incumbent["sum"], self._incumbent["n"] = 0.0, 0  # the next comparison is over the same instances for both
+        self._challenger = self._next(self._incumbent["memory"])
+
+    def __str__(self) -> str:
+        return f"FoundationAutoML({self.incumbent})"

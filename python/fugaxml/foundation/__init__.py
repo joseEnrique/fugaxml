@@ -33,7 +33,7 @@ from ..stream import Schema
 if not hasattr(_core, "FoundationModel"):
     raise ImportError("this build of fugaxml has no foundation models (built without the 'foundation' feature)")
 
-__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner", "OnlineForecaster", "rolling_origin_evaluation", "load_timesfm", "load_moment"]
+__all__ = ["FoundationModel", "OnlineTransferLearner", "OnlineAdapterLearner", "DriftAwareFoundationLearner", "LoRA", "OnlineInContextLearner", "OnlineForecaster", "rolling_origin_evaluation", "load_timesfm", "load_moment", "FoundationAutoML"]
 
 
 def _download(url: str, path: str) -> None:
@@ -561,6 +561,10 @@ def __getattr__(name):
         from . import forecasting
 
         return getattr(forecasting, name)
+    if name == "FoundationAutoML":
+        from .automl import FoundationAutoML
+
+        return FoundationAutoML
     if name in ("load_timesfm", "load_moment"):
         from . import loaders
 
