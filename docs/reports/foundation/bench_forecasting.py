@@ -74,7 +74,8 @@ def adapt(results):
                     if key in results:
                         continue
                     forecaster = OnlineForecaster(load(model_id), HORIZON, CONTEXT, adapter=None if rate is None else lora(model_id),
-                                                  learning_rate=rate or 0.0, seed=seed)
+                                                  learning_rate=rate or 0.0, seed=seed,
+                                                  batch_size=2 if "timesfm" in model_id else 8)  # TimesFM with 8 does not fit in 8 GB
                     start = time.perf_counter()
                     r = rolling_origin_evaluation(forecaster, values, START)
                     first, second = halves(r)

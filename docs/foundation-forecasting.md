@@ -250,13 +250,55 @@ print(f"MASE with covariates {scores['mase']:.2f}, alone {alone['mase']:.2f}")
 Measured (MASE, 207 origins, LoRA rank 4, three seeds; frozen / rate 1e-5 /
 rate 1e-4):
 
-JOINT_TABLE
+| | Chronos-2 small | Chronos-3 tiny |
+|---|---|---|
+| ETTh1, `OT` alone | 2.251 / 2.248 / 2.361 | 2.255 / 2.247 / 2.338 |
+| ETTh1, `OT` with six loads (past) and the hour (known ahead) | 2.238 / 2.263 / 2.378 | 2.223 / 2.216 / 2.345 |
+| ETTh1, seven variables jointly (mean of the seven) | 1.566 / 1.548 / 1.630 | 1.501 / 1.502 / 1.660 |
+| A series that follows a plan, alone | 3.690 / 3.588 / 4.134 | 3.434 / 3.429 / 3.731 |
+| The same, its plan known ahead | 0.794 / 0.722 / 0.709 | 0.735 / 0.660 / 0.601 |
 
 On the series that follows a plan the covariate is what matters (0.79
-against 3.69 without it), and adapting on top gains another 9 to 11 %. On
-ETTh1 nothing changes by more than 1 to 2 % at 1e-5, and 1e-4 is worse, as
-without covariates. Details in the
+against 3.69 without it), and adapting on top gains another 9 to 18 %. On
+ETTh1 nothing changes by more than about 1 % at 1e-5, and 1e-4 is 4 to 11 %
+worse, as without covariates. Details in the
 [report](reports/2026-12-10-foundation-forecasting.md#adapting-with-covariates-and-several-variables).
+
+## Timestamps and irregular sampling
+
+The models read values at a fixed step. When observations arrive at
+irregular times, give the forecaster the length of one step and it puts
+them on that grid:
+
+```python
+irregular = OnlineForecaster(FoundationModel.from_pretrained("amazon/chronos-bolt-tiny", backend="torch"),
+                             prediction_length=6, frequency=np.timedelta64(1, "h"))
+start = np.datetime64("2026-03-01T00:00")
+for minutes, value in [(0, 20.1), (25, 20.5), (65, 21.0), (130, 21.8), (310, 23.0)]:
+    irregular.update(value, timestamp=start + np.timedelta64(minutes, "m"))
+print(np.round(np.concatenate(list(irregular._history)), 2))     # the steps that are complete
+print(irregular.forecast().shape, irregular.forecast_timestamps()[0])
+```
+
+- The grid starts at the first timestamp. Observations in the same step are
+  averaged (20.1 and 20.5 above), and a step without any is a missing value
+  (hours 3 and 4), which the Chronos models mask and other models get
+  forward-filled.
+- `forecast()` covers the steps after the one in progress, and
+  `forecast_timestamps()` says where each begins.
+- `frequency` and the timestamps are numbers, `datetime` with `timedelta`,
+  or `numpy.datetime64` with `numpy.timedelta64`. A timestamp before the
+  step in progress raises: observations must come in time order, up to one
+  step.
+- Adaptation, covariates and checkpoints work as without timestamps; a
+  covariate is averaged and left missing in the same way.
+- Choose the step yourself: there is no automatic choice. A step much
+  shorter than the usual gap between observations gives a series that is
+  mostly missing values.
+
+No accuracy was measured for irregular series; the tests check the
+bookkeeping (a series with one observation per step, at jittered times,
+gives exactly the forecasts of the plain series).
 
 ## Missing values
 
@@ -367,8 +409,19 @@ the [report](reports/2026-12-11-foundation-missing-embeddings.md).
 ## Custom models
 
 A model wrapped with `FoundationModel.from_torch(..., forecast=fn)` works
-with `forecast_quantiles` and with a frozen `OnlineForecaster`; TimesFM has a
-ready loader. See [custom models](foundation-custom-models.md).
+with `forecast_quantiles` and with a frozen `OnlineForecaster`. With
+`forecast_loss=fn` as well, the model's own training loss, the forecaster
+can adapt it with LoRA. TimesFM has a ready loader that brings both:
+
+<!-- skip -->
+```python
+from fugaxml.foundation import load_timesfm
+
+forecaster = OnlineForecaster(load_timesfm(device="cuda"), prediction_length=24,
+                              adapter=LoRA(rank=4, target_modules=("q_proj", "v_proj")))
+```
+
+TIMESFM_RESULT See [custom models](foundation-custom-models.md).
 
 ## Common mistakes
 
@@ -387,7 +440,8 @@ loss and never uses the future (a forecast is unchanged when later values
 are changed), the frozen forecaster and every refusal, rolling origins give
 each forecast only the past, several variables and covariates, missing
 values (partly, fully, infinite) for the four architectures, different
-lengths, custom forecast functions. Run with
+lengths, custom forecast functions and losses, timestamps on a grid,
+checkpoints. Run with
 `pytest python/tests/test_foundation_forecasting.py`. The measurements:
 `python docs/reports/foundation/bench_forecasting.py cuda out.json`.
 
@@ -396,7 +450,10 @@ lengths, custom forecast functions. Run with
 - Several variables and covariates in `OnlineForecaster` need Chronos-2 or
   Chronos-3. Covariates are numeric.
 - Adaptation trains LoRA in the encoder only; no full fine-tuning, and not
-  for Chronos-T5 or custom models.
+  for Chronos-T5. A custom model needs to bring its loss, takes one
+  variable, and is not trained on pairs that have a missing value.
+- Irregular observations are put on a grid you choose; there is no
+  continuous-time model.
 - `save_checkpoint` / `from_checkpoint` stop and resume a forecaster
   ([checkpoints](foundation-checkpoints.md#the-forecaster)); on GPU a
   resumed run is not guaranteed to be bitwise equal.

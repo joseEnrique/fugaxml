@@ -128,6 +128,58 @@ guess on an hourly series and forward filling loses 0.5 to 1.1 % against
 complete data, while masking loses 1.6 to 6.2 %. With gaps of two days the
 order reverses: masking loses 4.8 to 6.2 %, forward filling 9.5 to 12.1 %.
 
+## Adapting with covariates and several variables
+
+Added on 2026-12-11. `OnlineForecaster` with `variates`, `past_covariates`
+and `future_covariates`, frozen and adapting with LoRA rank 4 (seeds 1 to 3
+for the adapted runs; mean, lowest and highest in brackets). ETTh1 as
+above. The "driven" series is synthetic: 6,000 values of
+10 + gain x plan + noise, where the plan is a set point that changes every
+12 steps and is known ahead, and the gain goes from 2 to -2 at the middle
+(seed 0; `driven()` in the script). RTX 2070. For seven variables the MASE
+is the mean over the seven.
+
+MASE, Chronos-2 small:
+
+| | Frozen | LoRA, rate 1e-5 | LoRA, rate 1e-4 |
+|---|---|---|---|
+| ETTh1 `OT` alone | 2.251 | 2.248 [2.247, 2.252] | 2.361 [2.336, 2.407] |
+| ETTh1 `OT`, six loads (past) and the hour (known ahead) | 2.238 | 2.263 [2.253, 2.273] | 2.378 [2.331, 2.410] |
+| ETTh1, seven variables jointly | 1.566 | 1.548 [1.547, 1.548] | 1.630 [1.610, 1.655] |
+| Driven series alone | 3.690 | 3.588 [3.564, 3.632] | 4.134 [4.033, 4.213] |
+| Driven series, its plan known ahead | 0.794 | 0.722 [0.716, 0.733] | 0.709 [0.695, 0.727] |
+
+MASE, Chronos-3 tiny:
+
+| | Frozen | LoRA, rate 1e-5 | LoRA, rate 1e-4 |
+|---|---|---|---|
+| ETTh1 `OT` alone | 2.255 | 2.247 [2.242, 2.250] | 2.338 [2.298, 2.376] |
+| ETTh1 `OT`, six loads (past) and the hour (known ahead) | 2.223 | 2.216 [2.200, 2.234] | 2.345 [2.305, 2.380] |
+| ETTh1, seven variables jointly | 1.501 | 1.502 [1.499, 1.506] | 1.660 [1.646, 1.678] |
+| Driven series alone | 3.434 | 3.429 [3.401, 3.460] | 3.731 [3.629, 3.835] |
+| Driven series, its plan known ahead | 0.735 | 0.660 [0.650, 0.667] | 0.601 [0.591, 0.616] |
+
+- Where the covariate carries the answer (the driven series) it cuts the
+  error by a factor of 4.6 to 4.7 before any adaptation, and adaptation
+  with it lowers the error further: 9 and 10 % at 1e-5, 11 and 18 % at
+  1e-4. This is the one case here where the higher rate is the better one:
+  the relation between plan and series changes sign, and the adapters learn
+  the new one.
+- On ETTh1 adapting at 1e-5 changes the error by about 1 % in either
+  direction, and 1e-4 makes it 4 to 11 % worse, with or without covariates
+  and for one or seven variables. The conclusion of the section above
+  holds: on this dataset, adaptation does not pay.
+- Chronos-2 alone at 1e-4 gave 2.361 here and 2.338 in the run of the
+  section above, which used another GPU: the seeds are the same, the
+  hardware is not, and the difference is within the spread between seeds
+  (2.336 to 2.407).
+- An adapted run takes 12 to 36 s against 2 to 9 s frozen, for 207 origins.
+
+`python docs/reports/foundation/bench_forecasting.py DEVICE OUT.json joint`;
+raw output in `foundation/results_forecasting_joint.json`.
+
+TIMESFM_SECTION
+
 ## Limits of these measurements
 
 - One real dataset and one synthetic series; the smallest model of each

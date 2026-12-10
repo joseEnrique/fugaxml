@@ -1,0 +1,634 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | frozen | 1": {
+  "mase": 2.2507502002927073,
+  "wql": 0.07589978755317524,
+  "mae_first_half": 1.577390337086107,
+  "mae_second_half": 1.890348889163986,
+  "seconds": 2.8639300699869636,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | LoRA 1e-5 | 1": {
+  "mase": 2.246642921040287,
+  "wql": 0.07614074950246119,
+  "mae_first_half": 1.5910723209381104,
+  "mae_second_half": 1.8763784381550965,
+  "seconds": 12.427865664009005,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | LoRA 1e-5 | 2": {
+  "mase": 2.2466524277918087,
+  "wql": 0.07608035225660742,
+  "mae_first_half": 1.5915738181416765,
+  "mae_second_half": 1.8771519047979226,
+  "seconds": 12.275111914001172,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | LoRA 1e-5 | 3": {
+  "mase": 2.251812016697439,
+  "wql": 0.07621751189525597,
+  "mae_first_half": 1.58308771384289,
+  "mae_second_half": 1.8890331399436762,
+  "seconds": 12.344847391999792,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | LoRA 1e-4 | 1": {
+  "mase": 2.335507654411576,
+  "wql": 0.08171497803163859,
+  "mae_first_half": 1.6429356973334008,
+  "mae_second_half": 1.9598172157902716,
+  "seconds": 12.368628173993784,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | LoRA 1e-4 | 2": {
+  "mase": 2.3418837611462786,
+  "wql": 0.0810374413643876,
+  "mae_first_half": 1.7305746112003861,
+  "mae_second_half": 1.9173503404242858,
+  "seconds": 12.340711009994266,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, alone | LoRA 1e-4 | 3": {
+  "mase": 2.4070184522357514,
+  "wql": 0.08434822395149942,
+  "mae_first_half": 1.6850095637830862,
+  "mae_second_half": 2.022438585988536,
+  "seconds": 12.370574328000657,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | frozen | 1": {
+  "mase": 2.2375059143282567,
+  "wql": 0.07522136470502361,
+  "mae_first_half": 1.5084121485790574,
+  "mae_second_half": 1.91625085191661,
+  "seconds": 2.5342527280008653,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-5 | 1": {
+  "mase": 2.272668486045798,
+  "wql": 0.07664418956937029,
+  "mae_first_half": 1.5722309269579537,
+  "mae_second_half": 1.9210002330902927,
+  "seconds": 24.32210169400787,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-5 | 2": {
+  "mase": 2.2529954369171508,
+  "wql": 0.07636222356425477,
+  "mae_first_half": 1.5477853467665523,
+  "mae_second_half": 1.9124721828547697,
+  "seconds": 24.454616948001785,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-5 | 3": {
+  "mase": 2.2638869442399043,
+  "wql": 0.07651439498355898,
+  "mae_first_half": 1.560358622466704,
+  "mae_second_half": 1.917635195908607,
+  "seconds": 24.549675570000545,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-4 | 1": {
+  "mase": 2.393767476368966,
+  "wql": 0.08357270380510816,
+  "mae_first_half": 1.6771283312494973,
+  "mae_second_half": 2.0173599191150196,
+  "seconds": 24.614082300991868,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-4 | 2": {
+  "mase": 2.4099335579535683,
+  "wql": 0.08358850202081537,
+  "mae_first_half": 1.695324950907604,
+  "mae_second_half": 2.023666623208712,
+  "seconds": 24.65854304599634,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-4 | 3": {
+  "mase": 2.3313100310561152,
+  "wql": 0.08197665504506402,
+  "mae_first_half": 1.633327247627289,
+  "mae_second_half": 1.9627022646988432,
+  "seconds": 24.693408860010095,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | frozen | 1": {
+  "mase": 1.5661205290442484,
+  "wql": 0.11356198274518858,
+  "mae_first_half": 0.8821966699185624,
+  "mae_second_half": 1.0293677308172497,
+  "seconds": 2.5475709739985177,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | LoRA 1e-5 | 1": {
+  "mase": 1.5480608385734334,
+  "wql": 0.11141216432175656,
+  "mae_first_half": 0.8745840391209879,
+  "mae_second_half": 1.0170661585667269,
+  "seconds": 22.818132095999317,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | LoRA 1e-5 | 2": {
+  "mase": 1.5468846592036445,
+  "wql": 0.111285166164037,
+  "mae_first_half": 0.8753018668025617,
+  "mae_second_half": 1.0132807777414778,
+  "seconds": 22.813164721999783,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | LoRA 1e-5 | 3": {
+  "mase": 1.5483846422054404,
+  "wql": 0.11126111227157681,
+  "mae_first_half": 0.8763538267331469,
+  "mae_second_half": 1.0143996223805725,
+  "seconds": 22.849720957994577,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | LoRA 1e-4 | 1": {
+  "mase": 1.6551996310170847,
+  "wql": 0.12056703258381764,
+  "mae_first_half": 0.9185710351978821,
+  "mae_second_half": 1.1042710081112646,
+  "seconds": 22.853034875006415,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | LoRA 1e-4 | 2": {
+  "mase": 1.6097104362497807,
+  "wql": 0.11666769754681805,
+  "mae_first_half": 0.9127876976624075,
+  "mae_second_half": 1.048002426726951,
+  "seconds": 22.868570319988066,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | ETTh1, seven variables jointly | LoRA 1e-4 | 3": {
+  "mase": 1.626284974183742,
+  "wql": 0.11833801008206565,
+  "mae_first_half": 0.9073026630414592,
+  "mae_second_half": 1.0734659106196682,
+  "seconds": 22.86439311200229,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | frozen | 1": {
+  "mase": 3.690176098648413,
+  "wql": 0.05059036263485068,
+  "mae_first_half": 0.8979865749455276,
+  "mae_second_half": 0.792479176609253,
+  "seconds": 2.4317126300011296,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | LoRA 1e-5 | 1": {
+  "mase": 3.632437998752958,
+  "wql": 0.049190713675929615,
+  "mae_first_half": 0.8670524454710525,
+  "mae_second_half": 0.7915095431381436,
+  "seconds": 12.427280683012214,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | LoRA 1e-5 | 2": {
+  "mase": 3.564437960524539,
+  "wql": 0.04863902800324638,
+  "mae_first_half": 0.8650107628647751,
+  "mae_second_half": 0.7672775732133509,
+  "seconds": 12.405604767001932,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | LoRA 1e-5 | 3": {
+  "mase": 3.5683463125252364,
+  "wql": 0.048837408809622763,
+  "mae_first_half": 0.8548619646329055,
+  "mae_second_half": 0.7754532246375462,
+  "seconds": 12.423745274994872,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | LoRA 1e-4 | 1": {
+  "mase": 4.032979013802633,
+  "wql": 0.05760356889022453,
+  "mae_first_half": 0.9762372268133505,
+  "mae_second_half": 0.8692778752518208,
+  "seconds": 12.491960397004732,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | LoRA 1e-4 | 2": {
+  "mase": 4.2131704680643285,
+  "wql": 0.05974390199080243,
+  "mae_first_half": 0.986949103327803,
+  "mae_second_half": 0.9306771672148484,
+  "seconds": 12.483556851002504,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, alone | LoRA 1e-4 | 3": {
+  "mase": 4.154506528369516,
+  "wql": 0.05770853939404942,
+  "mae_first_half": 1.0007318693422562,
+  "mae_second_half": 0.8991111379291156,
+  "seconds": 12.401959066002746,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | frozen | 1": {
+  "mase": 0.7938974792599501,
+  "wql": 0.0122822875204855,
+  "mae_first_half": 0.12861066386056583,
+  "mae_second_half": 0.215279616638766,
+  "seconds": 2.4715383870061487,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | LoRA 1e-5 | 1": {
+  "mase": 0.7331815019796427,
+  "wql": 0.011337786807077794,
+  "mae_first_half": 0.11052739247872713,
+  "mae_second_half": 0.20450348226830795,
+  "seconds": 12.63345553399995,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | LoRA 1e-5 | 2": {
+  "mase": 0.7158591816691662,
+  "wql": 0.011052054607757534,
+  "mae_first_half": 0.10768979368555705,
+  "mae_second_half": 0.19983691788355543,
+  "seconds": 12.600337662996026,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | LoRA 1e-5 | 3": {
+  "mase": 0.7159026836107216,
+  "wql": 0.011068785565719086,
+  "mae_first_half": 0.10754868505123125,
+  "mae_second_half": 0.19995832523905763,
+  "seconds": 12.593786704004742,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | LoRA 1e-4 | 1": {
+  "mase": 0.7272487211852845,
+  "wql": 0.011267985267736149,
+  "mae_first_half": 0.11291734998990974,
+  "mae_second_half": 0.2005672127161762,
+  "seconds": 12.835694987996249,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | LoRA 1e-4 | 2": {
+  "mase": 0.695337673266603,
+  "wql": 0.010819497313385456,
+  "mae_first_half": 0.11011071102327302,
+  "mae_second_half": 0.1902708684205427,
+  "seconds": 13.07680549500219,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | autogluon/chronos-2-small | driven series, its plan known ahead | LoRA 1e-4 | 3": {
+  "mase": 0.7038320902502762,
+  "wql": 0.01096782794621699,
+  "mae_first_half": 0.10737381924343455,
+  "mae_second_half": 0.1953661212632495,
+  "seconds": 13.049280526000075,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | frozen | 1": {
+  "mase": 2.2553793296253692,
+  "wql": 0.0768797208060222,
+  "mae_first_half": 1.5371092103092545,
+  "mae_second_half": 1.922496363470551,
+  "seconds": 5.94297305199143,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | LoRA 1e-5 | 1": {
+  "mase": 2.247550752708311,
+  "wql": 0.07646525951692552,
+  "mae_first_half": 1.5213563786931785,
+  "mae_second_half": 1.9217947537119509,
+  "seconds": 16.306878739997046,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | LoRA 1e-5 | 2": {
+  "mase": 2.242211166323263,
+  "wql": 0.07641391850074654,
+  "mae_first_half": 1.5250080345146149,
+  "mae_second_half": 1.9134345688226244,
+  "seconds": 16.26041879299737,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | LoRA 1e-5 | 3": {
+  "mase": 2.2497737034514858,
+  "wql": 0.07674629291058936,
+  "mae_first_half": 1.5416689551020244,
+  "mae_second_half": 1.912268212115172,
+  "seconds": 14.829386558994884,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | LoRA 1e-4 | 1": {
+  "mase": 2.376151365367184,
+  "wql": 0.08464512168196571,
+  "mae_first_half": 1.7343921666164475,
+  "mae_second_half": 1.9630613885719772,
+  "seconds": 14.405406656995183,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | LoRA 1e-4 | 2": {
+  "mase": 2.3387263971777434,
+  "wql": 0.08140642130518849,
+  "mae_first_half": 1.573789403620494,
+  "mae_second_half": 2.005869151794061,
+  "seconds": 15.041002191996085,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, alone | LoRA 1e-4 | 3": {
+  "mase": 2.2984798856621573,
+  "wql": 0.08003304809055381,
+  "mae_first_half": 1.5651681308286736,
+  "mae_second_half": 1.9613921374222765,
+  "seconds": 14.960212319987477,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | frozen | 1": {
+  "mase": 2.222931710629664,
+  "wql": 0.07464739139440346,
+  "mae_first_half": 1.4916976987118702,
+  "mae_second_half": 1.9083931307378474,
+  "seconds": 8.767071060996386,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-5 | 1": {
+  "mase": 2.20011054660543,
+  "wql": 0.07502405699114228,
+  "mae_first_half": 1.5099482186826836,
+  "mae_second_half": 1.866940256959248,
+  "seconds": 29.42672629999288,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-5 | 2": {
+  "mase": 2.2135752140719243,
+  "wql": 0.07501045507265888,
+  "mae_first_half": 1.5170027199519207,
+  "mae_second_half": 1.8800000072787368,
+  "seconds": 29.117316374002257,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-5 | 3": {
+  "mase": 2.2336149976001454,
+  "wql": 0.07584803006835282,
+  "mae_first_half": 1.5219404156428264,
+  "mae_second_half": 1.9024451222691325,
+  "seconds": 30.267169113998534,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-4 | 1": {
+  "mase": 2.3798276873248243,
+  "wql": 0.08572810073218652,
+  "mae_first_half": 1.639872544261825,
+  "mae_second_half": 2.018751239974893,
+  "seconds": 30.62232248800865,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-4 | 2": {
+  "mase": 2.350453413480574,
+  "wql": 0.07922129609281928,
+  "mae_first_half": 1.5310108187686964,
+  "mae_second_half": 2.045049902962982,
+  "seconds": 27.003145672002574,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1 OT, six loads (past) and the hour (known ahead) | LoRA 1e-4 | 3": {
+  "mase": 2.305001093288554,
+  "wql": 0.07976138016090636,
+  "mae_first_half": 1.5409655767272274,
+  "mae_second_half": 1.9831813414310735,
+  "seconds": 27.2266241049947,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | frozen | 1": {
+  "mase": 1.501199915449142,
+  "wql": 0.10820093358911627,
+  "mae_first_half": 0.8593022998166446,
+  "mae_second_half": 0.9823534002002922,
+  "seconds": 8.032711819003453,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | LoRA 1e-5 | 1": {
+  "mase": 1.5055854418751142,
+  "wql": 0.10789639045215238,
+  "mae_first_half": 0.8553260816044773,
+  "mae_second_half": 0.9868082477557888,
+  "seconds": 26.397779441002058,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | LoRA 1e-5 | 2": {
+  "mase": 1.5020054661574962,
+  "wql": 0.10828624956854802,
+  "mae_first_half": 0.853380861988946,
+  "mae_second_half": 0.9896028667678356,
+  "seconds": 32.66847360700194,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | LoRA 1e-5 | 3": {
+  "mase": 1.4993927805239973,
+  "wql": 0.10784588121437562,
+  "mae_first_half": 0.8541629250637965,
+  "mae_second_half": 0.9858925431095364,
+  "seconds": 36.56369681000069,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | LoRA 1e-4 | 1": {
+  "mase": 1.6561639310659988,
+  "wql": 0.12069400337677547,
+  "mae_first_half": 0.9131295275810317,
+  "mae_second_half": 1.0893959786200906,
+  "seconds": 39.87324218600406,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | LoRA 1e-4 | 2": {
+  "mase": 1.6777443029433317,
+  "wql": 0.12277044496709684,
+  "mae_first_half": 0.9083077574426088,
+  "mae_second_half": 1.1343896824363766,
+  "seconds": 35.308808108005906,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | ETTh1, seven variables jointly | LoRA 1e-4 | 3": {
+  "mase": 1.6460780431600772,
+  "wql": 0.1172621517943729,
+  "mae_first_half": 0.9263106776672303,
+  "mae_second_half": 1.0820209257184499,
+  "seconds": 33.53020994200779,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | frozen | 1": {
+  "mase": 3.433781590825786,
+  "wql": 0.04595702352356825,
+  "mae_first_half": 0.8481466549933162,
+  "mae_second_half": 0.7289963871037709,
+  "seconds": 6.240563172992552,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | LoRA 1e-5 | 1": {
+  "mase": 3.4008757402132272,
+  "wql": 0.04662090447322473,
+  "mae_first_half": 0.8270918121447087,
+  "mae_second_half": 0.7304748556938757,
+  "seconds": 17.12497152200376,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | LoRA 1e-5 | 2": {
+  "mase": 3.459732826761824,
+  "wql": 0.04717395419933807,
+  "mae_first_half": 0.8421325950177846,
+  "mae_second_half": 0.7427448399867708,
+  "seconds": 17.326486129997647,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | LoRA 1e-5 | 3": {
+  "mase": 3.4250175690230886,
+  "wql": 0.04626853193249383,
+  "mae_first_half": 0.8306664079112158,
+  "mae_second_half": 0.7370318273026997,
+  "seconds": 16.47569627899793,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | LoRA 1e-4 | 1": {
+  "mase": 3.7294520932734283,
+  "wql": 0.05684832401999644,
+  "mae_first_half": 0.9016740241281228,
+  "mae_second_half": 0.8048210349040366,
+  "seconds": 16.52920108100807,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | LoRA 1e-4 | 2": {
+  "mase": 3.834644446519949,
+  "wql": 0.061600729480715856,
+  "mae_first_half": 0.934578771928834,
+  "mae_second_half": 0.8223913141033331,
+  "seconds": 16.768319123992114,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, alone | LoRA 1e-4 | 3": {
+  "mase": 3.6293725246543427,
+  "wql": 0.05356388078108266,
+  "mae_first_half": 0.8655189613540201,
+  "mae_second_half": 0.7908500735347884,
+  "seconds": 16.221740938999574,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | frozen | 1": {
+  "mase": 0.7354480221366336,
+  "wql": 0.011405154762585199,
+  "mae_first_half": 0.11842931730100967,
+  "mae_second_half": 0.1999943179475584,
+  "seconds": 8.792965881002601,
+  "updates": 0,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | LoRA 1e-5 | 1": {
+  "mase": 0.6669939051477097,
+  "wql": 0.010084734798006392,
+  "mae_first_half": 0.09867576309053476,
+  "mae_second_half": 0.18732256358858695,
+  "seconds": 23.228500027995324,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | LoRA 1e-5 | 2": {
+  "mase": 0.661878580306244,
+  "wql": 0.01015226828776469,
+  "mae_first_half": 0.09879897609378298,
+  "mae_second_half": 0.18523367955736683,
+  "seconds": 23.075207460991805,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | LoRA 1e-5 | 3": {
+  "mase": 0.6497667634960766,
+  "wql": 0.009965796216374096,
+  "mae_first_half": 0.09812497359381749,
+  "mae_second_half": 0.18109137223745841,
+  "seconds": 24.3383436419972,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | LoRA 1e-4 | 1": {
+  "mase": 0.5911828005321444,
+  "wql": 0.009168440453666373,
+  "mae_first_half": 0.09787006437361316,
+  "mae_second_half": 0.15881122642143108,
+  "seconds": 24.895424974994967,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | LoRA 1e-4 | 2": {
+  "mase": 0.5954893714349987,
+  "wql": 0.009375507334275808,
+  "mae_first_half": 0.09873622045335478,
+  "mae_second_half": 0.15989033838041322,
+  "seconds": 24.75722941699496,
+  "updates": 370,
+  "origins": 207
+ },
+ "joint | amazon/chronos-3-tiny | driven series, its plan known ahead | LoRA 1e-4 | 3": {
+  "mase": 0.616079871076094,
+  "wql": 0.009498434482371029,
+  "mae_first_half": 0.09843752406543595,
+  "mae_second_half": 0.167715397888121,
+  "seconds": 23.44319980700675,
+  "updates": 370,
+  "origins": 207
+ }
+}

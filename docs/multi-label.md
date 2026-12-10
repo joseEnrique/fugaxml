@@ -208,9 +208,20 @@ the first 10,000 instances of the two large ones):
 Over the three base classifiers and five datasets, a chain was above binary
 relevance with the same classifier in 13 comparisons of 15 (by 0.1 to 4.4
 points), equal in one and 0.1 below in one, for about the same time. Which base classifier is best depends on
-the dataset. The foundation learners were measured on PTB-XL. Every table,
-with the other metrics and the times, is in the
-[multi-label report](reports/2026-12-11-multilabel.md).
+the dataset.
+
+The foundation learners were measured on 3,000 ECG records of PTB-XL (one
+lead, five diagnostic groups, 1.26 labels per record; macro-F1):
+
+| Input and learner | Chronos-T5 tiny | Chronos-Bolt tiny | Chronos-3 tiny |
+|---|---|---|---|
+| Frozen embeddings, binary relevance with a forest of 10 | 22.3 | 25.5 | 27.8 |
+| `OnlineAdapterLearner`, linear head | 32.3 | 35.3 | 35.3 |
+| `OnlineAdapterLearner`, LoRA rank 8 | 32.8 | 36.3 | 43.0 |
+
+The raw signal with the same forest gives 12.4. Every table, with the
+other metrics, the times and a cross-check of the chain against river, is
+in the [multi-label report](reports/2026-12-11-multilabel.md).
 
 ## With a foundation model
 
