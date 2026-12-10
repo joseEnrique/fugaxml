@@ -36,7 +36,9 @@ class OnlineForecaster:
     `adapter=None` (default) leaves the model frozen: `update` only stores
     the value. With a `LoRA` the encoder gets adapters and they are trained
     online (PyTorch backend; the architectures in `ADAPTABLE`: Chronos-Bolt,
-    Chronos-2 and Chronos-3; Chronos-T5 and `from_torch` models are refused).
+    Chronos-2 and Chronos-3, and models that bring their own loss: TimesFM
+    through `load_timesfm`, or `from_torch(..., forecast_loss=...)`;
+    Chronos-T5 is refused).
 
     Training never sees the future: a pair is the `prediction_length` newest
     observed values as target and the values before them as context. Every
@@ -95,8 +97,9 @@ class OnlineForecaster:
         if adapter is None:
             return
         kind = model.info["architecture"]
-        if model.info["backend"] != "torch" or kind not in ADAPTABLE:
-            raise ValueError(f"adapting the forecaster needs the PyTorch backend and one of {sorted(ADAPTABLE)}; this model is {kind} on {model.info['backend']}")
+        if "forecast_adaptation" not in model.capabilities:
+            raise ValueError(f"adapting the forecaster needs the PyTorch backend and one of {sorted(ADAPTABLE)}, or a model with a forecast_loss; "
+                             f"this model is {kind} on {model.info['backend']}")
         import torch
 
         self._torch, self._native = torch, model.native
@@ -158,6 +161,12 @@ class OnlineForecaster:
     def _loss(self, batch):
         torch, native, module, rows = self._torch, self._native, self._native.module, self._rows
         batch = [(np.atleast_2d(c), np.atleast_2d(t)) for c, t in batch]  # a pair of one variable may be 1-D
+        if native.kind == "custom":  # a from_torch model with its own loss: one variable, no padding, no missing values
+            batch = [(c, t) for c, t in batch if np.isfinite(c).all() and np.isfinite(t).all()]
+            if not batch:
+                return torch.tensor(float("nan"))
+            as_tensor = lambda a: torch.tensor(a, dtype=torch.float32, device=native.device)  # noqa: E731
+            return native.forecast_loss([as_tensor(c[0]) for c, _ in batch], as_tensor(np.stack([t[0] for _, t in batch])))
         length = max(c.shape[1] for c, _ in batch)
         contexts = np.full((len(batch) * rows, length), np.nan)  # left-padded with missing values, as the models do
         for k, (c, _) in enumerate(batch):

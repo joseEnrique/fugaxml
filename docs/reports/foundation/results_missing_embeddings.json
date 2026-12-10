@@ -1,0 +1,324 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "ECG5000 | amazon/chronos-t5-tiny | complete | 0.0": {
+  "complete": 90.63333333333333,
+  "seconds": 2.2685180959961144
+ },
+ "ECG5000 | amazon/chronos-t5-tiny | at random | 0.1": {
+  "mask": 89.60000000000001,
+  "ffill": 90.23333333333333,
+  "ffill, first value carried back": 90.06666666666666,
+  "seconds": 6.346546767003019
+ },
+ "ECG5000 | amazon/chronos-t5-tiny | at random | 0.3": {
+  "mask": 89.0,
+  "ffill": 88.53333333333333,
+  "ffill, first value carried back": 88.9,
+  "seconds": 6.352465536008822
+ },
+ "ECG5000 | amazon/chronos-t5-tiny | at random | 0.5": {
+  "mask": 88.53333333333333,
+  "ffill": 89.03333333333333,
+  "ffill, first value carried back": 88.73333333333333,
+  "seconds": 6.435039796997444
+ },
+ "ECG5000 | amazon/chronos-t5-tiny | one run | 0.1": {
+  "mask": 88.83333333333333,
+  "ffill": 88.16666666666667,
+  "ffill, first value carried back": 88.03333333333333,
+  "seconds": 6.348029200002202
+ },
+ "ECG5000 | amazon/chronos-t5-tiny | one run | 0.3": {
+  "mask": 87.36666666666667,
+  "ffill": 81.03333333333333,
+  "ffill, first value carried back": 81.10000000000001,
+  "seconds": 6.496746763994452
+ },
+ "ECG5000 | amazon/chronos-t5-tiny | one run | 0.5": {
+  "mask": 87.26666666666667,
+  "ffill": 74.3,
+  "ffill, first value carried back": 72.5,
+  "seconds": 6.518924470001366
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | complete | 0.0": {
+  "complete": 90.76666666666667,
+  "seconds": 1.3309100729966303
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | at random | 0.1": {
+  "mask": 90.83333333333333,
+  "ffill": 91.5,
+  "ffill, first value carried back": 91.36666666666666,
+  "seconds": 4.059617838007398
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | at random | 0.3": {
+  "mask": 89.46666666666667,
+  "ffill": 90.66666666666666,
+  "ffill, first value carried back": 90.53333333333333,
+  "seconds": 4.026903464007773
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | at random | 0.5": {
+  "mask": 88.76666666666667,
+  "ffill": 90.63333333333333,
+  "ffill, first value carried back": 90.13333333333333,
+  "seconds": 4.063915631995769
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | one run | 0.1": {
+  "mask": 90.66666666666666,
+  "ffill": 90.7,
+  "ffill, first value carried back": 91.13333333333333,
+  "seconds": 4.034777327004122
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | one run | 0.3": {
+  "mask": 87.66666666666667,
+  "ffill": 89.1,
+  "ffill, first value carried back": 89.13333333333333,
+  "seconds": 4.151291583999409
+ },
+ "ECG5000 | amazon/chronos-bolt-tiny | one run | 0.5": {
+  "mask": 89.3,
+  "ffill": 86.83333333333333,
+  "ffill, first value carried back": 86.06666666666666,
+  "seconds": 4.1174726680037566
+ },
+ "ECG5000 | autogluon/chronos-2-small | complete | 0.0": {
+  "complete": 88.9,
+  "seconds": 2.82448313900386
+ },
+ "ECG5000 | autogluon/chronos-2-small | at random | 0.1": {
+  "mask": 89.26666666666667,
+  "ffill": 88.73333333333333,
+  "ffill, first value carried back": 88.73333333333333,
+  "seconds": 8.547190512006637
+ },
+ "ECG5000 | autogluon/chronos-2-small | at random | 0.3": {
+  "mask": 88.96666666666667,
+  "ffill": 88.73333333333333,
+  "ffill, first value carried back": 88.5,
+  "seconds": 8.48956428100064
+ },
+ "ECG5000 | autogluon/chronos-2-small | at random | 0.5": {
+  "mask": 87.13333333333333,
+  "ffill": 87.53333333333333,
+  "ffill, first value carried back": 87.16666666666667,
+  "seconds": 8.782950427994365
+ },
+ "ECG5000 | autogluon/chronos-2-small | one run | 0.1": {
+  "mask": 88.13333333333333,
+  "ffill": 88.5,
+  "ffill, first value carried back": 88.46666666666667,
+  "seconds": 9.175079079999705
+ },
+ "ECG5000 | autogluon/chronos-2-small | one run | 0.3": {
+  "mask": 85.39999999999999,
+  "ffill": 82.86666666666666,
+  "ffill, first value carried back": 83.66666666666667,
+  "seconds": 9.53573381100432
+ },
+ "ECG5000 | autogluon/chronos-2-small | one run | 0.5": {
+  "mask": 85.8,
+  "ffill": 80.06666666666666,
+  "ffill, first value carried back": 80.96666666666667,
+  "seconds": 9.527395584998885
+ },
+ "ECG5000 | amazon/chronos-3-tiny | complete | 0.0": {
+  "complete": 91.76666666666667,
+  "seconds": 2.561569668992888
+ },
+ "ECG5000 | amazon/chronos-3-tiny | at random | 0.1": {
+  "mask": 90.4,
+  "ffill": 91.3,
+  "ffill, first value carried back": 91.4,
+  "seconds": 7.744874775002245
+ },
+ "ECG5000 | amazon/chronos-3-tiny | at random | 0.3": {
+  "mask": 91.13333333333333,
+  "ffill": 91.83333333333333,
+  "ffill, first value carried back": 91.76666666666667,
+  "seconds": 7.517052694995073
+ },
+ "ECG5000 | amazon/chronos-3-tiny | at random | 0.5": {
+  "mask": 90.60000000000001,
+  "ffill": 91.5,
+  "ffill, first value carried back": 91.46666666666667,
+  "seconds": 7.958876777993282
+ },
+ "ECG5000 | amazon/chronos-3-tiny | one run | 0.1": {
+  "mask": 90.2,
+  "ffill": 91.43333333333334,
+  "ffill, first value carried back": 91.46666666666667,
+  "seconds": 7.685552318012924
+ },
+ "ECG5000 | amazon/chronos-3-tiny | one run | 0.3": {
+  "mask": 87.93333333333334,
+  "ffill": 87.8,
+  "ffill, first value carried back": 88.33333333333333,
+  "seconds": 7.451895175006939
+ },
+ "ECG5000 | amazon/chronos-3-tiny | one run | 0.5": {
+  "mask": 88.06666666666668,
+  "ffill": 87.7,
+  "ffill, first value carried back": 87.33333333333333,
+  "seconds": 7.464997581002535
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | complete | 0.0": {
+  "complete": 63.83333333333333,
+  "seconds": 2.694591102001141
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | at random | 0.1": {
+  "mask": 59.9,
+  "ffill": 61.16666666666667,
+  "ffill, first value carried back": 61.23333333333333,
+  "seconds": 8.46756531301071
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | at random | 0.3": {
+  "mask": 58.46666666666667,
+  "ffill": 57.3,
+  "ffill, first value carried back": 58.3,
+  "seconds": 8.743136582997977
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | at random | 0.5": {
+  "mask": 54.03333333333333,
+  "ffill": 53.800000000000004,
+  "ffill, first value carried back": 54.1,
+  "seconds": 8.661590925999917
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | one run | 0.1": {
+  "mask": 61.133333333333326,
+  "ffill": 62.06666666666667,
+  "ffill, first value carried back": 61.66666666666667,
+  "seconds": 8.20177471099305
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | one run | 0.3": {
+  "mask": 59.36666666666667,
+  "ffill": 55.7,
+  "ffill, first value carried back": 56.599999999999994,
+  "seconds": 8.759505543013802
+ },
+ "ElectricDevices | amazon/chronos-t5-tiny | one run | 0.5": {
+  "mask": 58.733333333333334,
+  "ffill": 51.93333333333333,
+  "ffill, first value carried back": 52.300000000000004,
+  "seconds": 8.997799889999442
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | complete | 0.0": {
+  "complete": 64.23333333333333,
+  "seconds": 2.0653290229965933
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | at random | 0.1": {
+  "mask": 60.46666666666667,
+  "ffill": 62.76666666666667,
+  "ffill, first value carried back": 62.5,
+  "seconds": 6.424286991008557
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | at random | 0.3": {
+  "mask": 56.766666666666666,
+  "ffill": 58.699999999999996,
+  "ffill, first value carried back": 59.599999999999994,
+  "seconds": 6.609428208001191
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | at random | 0.5": {
+  "mask": 51.03333333333333,
+  "ffill": 53.733333333333334,
+  "ffill, first value carried back": 54.1,
+  "seconds": 6.723573479990591
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | one run | 0.1": {
+  "mask": 59.93333333333334,
+  "ffill": 59.8,
+  "ffill, first value carried back": 60.9,
+  "seconds": 6.097116571996594
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | one run | 0.3": {
+  "mask": 54.93333333333334,
+  "ffill": 53.733333333333334,
+  "ffill, first value carried back": 53.900000000000006,
+  "seconds": 6.145351753002615
+ },
+ "ElectricDevices | amazon/chronos-bolt-tiny | one run | 0.5": {
+  "mask": 49.666666666666664,
+  "ffill": 49.233333333333334,
+  "ffill, first value carried back": 46.93333333333333,
+  "seconds": 6.213066557000275
+ },
+ "ElectricDevices | autogluon/chronos-2-small | complete | 0.0": {
+  "complete": 59.3,
+  "seconds": 4.007426971991663
+ },
+ "ElectricDevices | autogluon/chronos-2-small | at random | 0.1": {
+  "mask": 56.86666666666667,
+  "ffill": 58.8,
+  "ffill, first value carried back": 59.63333333333334,
+  "seconds": 12.471505989000434
+ },
+ "ElectricDevices | autogluon/chronos-2-small | at random | 0.3": {
+  "mask": 53.06666666666666,
+  "ffill": 55.7,
+  "ffill, first value carried back": 53.96666666666666,
+  "seconds": 13.157666872997652
+ },
+ "ElectricDevices | autogluon/chronos-2-small | at random | 0.5": {
+  "mask": 47.16666666666667,
+  "ffill": 48.766666666666666,
+  "ffill, first value carried back": 48.699999999999996,
+  "seconds": 13.707003909003106
+ },
+ "ElectricDevices | autogluon/chronos-2-small | one run | 0.1": {
+  "mask": 57.8,
+  "ffill": 57.43333333333334,
+  "ffill, first value carried back": 57.96666666666667,
+  "seconds": 13.092490106995683
+ },
+ "ElectricDevices | autogluon/chronos-2-small | one run | 0.3": {
+  "mask": 53.96666666666666,
+  "ffill": 51.1,
+  "ffill, first value carried back": 50.8,
+  "seconds": 13.657172263003304
+ },
+ "ElectricDevices | autogluon/chronos-2-small | one run | 0.5": {
+  "mask": 51.0,
+  "ffill": 48.199999999999996,
+  "ffill, first value carried back": 49.5,
+  "seconds": 13.723041301011108
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | complete | 0.0": {
+  "complete": 67.13333333333334,
+  "seconds": 3.5546982009982457
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | at random | 0.1": {
+  "mask": 63.4,
+  "ffill": 66.7,
+  "ffill, first value carried back": 66.60000000000001,
+  "seconds": 11.444216830990626
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | at random | 0.3": {
+  "mask": 59.46666666666667,
+  "ffill": 61.133333333333326,
+  "ffill, first value carried back": 60.66666666666667,
+  "seconds": 13.29727706000267
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | at random | 0.5": {
+  "mask": 52.36666666666666,
+  "ffill": 54.86666666666666,
+  "ffill, first value carried back": 55.900000000000006,
+  "seconds": 12.623550241987687
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | one run | 0.1": {
+  "mask": 64.23333333333333,
+  "ffill": 62.56666666666667,
+  "ffill, first value carried back": 63.26666666666667,
+  "seconds": 11.829222246000427
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | one run | 0.3": {
+  "mask": 59.3,
+  "ffill": 55.06666666666666,
+  "ffill, first value carried back": 55.13333333333333,
+  "seconds": 11.442666047005332
+ },
+ "ElectricDevices | amazon/chronos-3-tiny | one run | 0.5": {
+  "mask": 53.0,
+  "ffill": 53.766666666666666,
+  "ffill, first value carried back": 53.56666666666666,
+  "seconds": 11.70995547399798
+ }
+}

@@ -350,16 +350,19 @@ The learners take the same option: `OnlineAdapterLearner(..., missing="mask")`,
 The built-in Rust backend and `from_torch` models have no mask and raise.
 A row with no observed value raises.
 
-Which to use, measured with a random forest on frozen embeddings (accuracy
-on 3,000 series, complete / mask / ffill):
+Which to use, measured with a random forest on frozen embeddings of two
+UCR datasets with 10 to 50 % of each series removed (accuracy with the
+mask minus accuracy with forward filling, in points, mean of six cases):
 
-MASK_TABLE
+| Missing values | Chronos-T5 tiny | Chronos-Bolt tiny | Chronos-2 small | Chronos-3 tiny |
+|---|---|---|---|---|
+| Single values at random | -0.1 | -1.8 | -1.0 | -1.7 |
+| One long gap per series | +4.9 | +0.5 | +2.3 | +0.7 |
 
-With single missing values the two are within about 1 point of each other.
-With one long gap per series the mask is clearly better for Chronos-T5 and
-Chronos-2 (87.3 against 74.3 % on ECG5000 with half of each series
-missing) and about equal for Chronos-Bolt and Chronos-3. Full tables in the
-[report](reports/2026-12-11-foundation-missing-embeddings.md).
+Forward filling is a little better when single readings are lost; the mask
+is better when a stretch is missing, most of all for Chronos-T5 (87.3
+against 74.3 % on ECG5000 with half of each series missing). Full tables in
+the [report](reports/2026-12-11-foundation-missing-embeddings.md).
 
 ## Custom models
 

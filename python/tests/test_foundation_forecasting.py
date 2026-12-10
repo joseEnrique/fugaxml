@@ -234,6 +234,41 @@ def test_forecast_contract_of_a_custom_model():
     assert len(result["origins"]) == 20 and result["mase"] > 0
     with pytest.raises(ValueError, match="chronos"):
         OnlineForecaster(model, 3, adapter=LoRA(rank=2))
+    with pytest.raises(ValueError, match="forecast_loss needs forecast"):
+        FoundationModel.from_torch(net, net, embedding_dim=6, forecast_loss=lambda c, t: 0)
+
+    # with its own loss, a custom model is adapted too
+    class Trend(torch.nn.Module):
+        """Forecasts the last value plus a learned step per horizon."""
+
+        def __init__(self):
+            super().__init__()
+            self.proj, self.step = torch.nn.Linear(1, 6), torch.nn.Linear(1, 3, bias=False)
+
+        def paths(self, context):
+            return context[-1] + self.step(torch.ones(1, device=context.device))
+
+        def forecast(self, context, prediction_length, quantile_levels):
+            return self.paths(context)[:prediction_length].unsqueeze(0).repeat(len(quantile_levels), 1)
+
+        def loss(self, contexts, targets):
+            assert all(c.ndim == 1 for c in contexts) and targets.shape == (len(contexts), 3) and torch.is_grad_enabled()
+            return ((torch.stack([self.paths(c) for c in contexts]) - targets) ** 2).mean()
+
+    trend = Trend()
+    with torch.no_grad():
+        trend.step.weight.zero_()
+    ramp = FoundationModel.from_torch(trend, lambda x: trend.proj(x.unsqueeze(-1)), embedding_dim=6, forecast=trend.forecast, forecast_loss=trend.loss)
+    assert ramp.capabilities == ["embedding", "forecasting", "adaptation", "forecast_adaptation"]
+    forecaster = OnlineForecaster(ramp, 3, context_length=16, adapter=LoRA(rank=1, target_modules=("step",)), learning_rate=0.05, update_every=1, min_context=4)
+    line = 2.0 * np.arange(400)  # each step adds 2: the forecast should become last + 2, + 4, + 6
+    before = np.abs(forecaster.model.forecast_quantiles(line[:20], 3)[1] - line[20:23]).mean()
+    for v in line[:300]:
+        forecaster.update(v)
+    after = np.abs(forecaster.forecast()[1] - line[300:303]).mean()
+    assert forecaster.telemetry["updates"] > 200 and after < before / 4, (before, after)
+    forecaster.update(np.nan)  # a pair with a missing value is not given to a custom loss: the step uses the stored pairs
+    assert np.isfinite(forecaster.telemetry["last_loss"]) and forecaster.telemetry["skipped_updates"] == 0
     wrong = FoundationModel.from_torch(net, net, embedding_dim=6, forecast=lambda c, h, q: torch.zeros(h))
     with pytest.raises(ValueError, match="expected"):
         wrong.forecast_quantiles(np.arange(10.0), 3)
@@ -255,7 +290,7 @@ def test_loaders_of_timesfm_and_moment(tmp_path):
     X, y = windows(96)
     values = series(300)
     timesfm = load_timesfm(device=device)
-    assert timesfm.capabilities == ["embedding", "forecasting", "adaptation"]
+    assert timesfm.capabilities == ["embedding", "forecasting", "adaptation", "forecast_adaptation"]
     assert timesfm.info["revision"] == PINNED[timesfm.info["id"]][0] and timesfm.info["architecture"] == "timesfm-2.5" and timesfm.info["license"] == "Apache-2.0"
     assert timesfm.embed(X[:4]).shape == (4, 1280)
     quantiles = timesfm.forecast_quantiles(values[:256], 24, (0.1, 0.25, 0.5, 0.9))
@@ -264,6 +299,18 @@ def test_loaders_of_timesfm_and_moment(tmp_path):
     with pytest.raises(ValueError, match="at most 128"):
         timesfm.forecast_quantiles(values, 200)
     assert rolling_origin_evaluation(OnlineForecaster(timesfm, 24, context_length=256), values, start=200)["mase"] > 0
+
+    # its forecasts can be trained online, on its own loss, and resumed from a checkpoint
+    adapting = OnlineForecaster(load_timesfm(device=device), 24, context_length=256, adapter=LoRA(rank=2, target_modules=("q_proj", "v_proj")),
+                                learning_rate=1e-4, update_every=8)
+    for v in values[:200]:
+        adapting.update(v)
+    assert adapting.telemetry["updates"] > 10 and np.isfinite(adapting.telemetry["last_loss"])
+    assert any(float(t.abs().sum()) > 0 for name, t in adapting.adapter_state().items() if name.endswith(".b")), "the adapters moved"
+    adapting.save_checkpoint(tmp_path / "timesfm.ckpt")
+    resumed = OnlineForecaster.from_checkpoint(tmp_path / "timesfm.ckpt")
+    assert np.allclose(resumed.forecast(), adapting.forecast(), atol=1e-4)
+    del adapting, resumed
 
     moment = load_moment(device=device)
     assert moment.capabilities == ["embedding", "adaptation"] and moment.info["architecture"] == "moment" and moment.info["license"] == "MIT"

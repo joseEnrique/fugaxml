@@ -9,7 +9,7 @@ here and nowhere else.
 
 | loader | embedding | forecasting | adaptation (LoRA) | needs |
 |---|---|---|---|---|
-| `load_timesfm` | yes | yes | yes | `transformers` |
+| `load_timesfm` | yes | yes, and its adaptation | yes | `transformers` |
 | `load_moment` | yes | no (its forecasting head is not pretrained) | yes | `momentfm` |
 """
 from __future__ import annotations
@@ -55,7 +55,9 @@ def load_timesfm(model_id: str = "google/timesfm-2.5-200m-transformers", revisio
     (1,280 numbers); a series is left-padded to a multiple of 32, so at most
     its first patch holds padding. Forecasting: up to 128 steps, quantiles
     0.1 to 0.9 (other levels inside that range are interpolated). LoRA:
-    `LoRA(target_modules=("q_proj", "v_proj"))`. It does not accept NaN."""
+    `LoRA(target_modules=("q_proj", "v_proj"))`, for a learner and for an
+    `OnlineForecaster`, which trains it on the model's own loss. It does
+    not accept NaN."""
     import torch
     from transformers import TimesFm2_5ModelForPrediction
 
@@ -75,7 +77,11 @@ def load_timesfm(model_id: str = "google/timesfm-2.5-200m-transformers", revisio
         full = net(past_values=[context]).full_predictions[0, :prediction_length, 1:].double().cpu().numpy()
         return np.stack([[np.interp(q, trained, step) for step in full] for q in quantile_levels])
 
-    model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.hidden_size, name=model_id, encoder=net.model, forecast=forecast)
+    def forecast_loss(contexts, targets):  # the model's own loss: squared error of the mean plus the quantile loss, on scaled values
+        return net(past_values=contexts, future_values=targets).loss
+
+    model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.hidden_size, name=model_id, encoder=net.model, forecast=forecast,
+                                       forecast_loss=forecast_loss)
     return _finish(model, load_timesfm, model_id, revision, device, "timesfm-2.5",
                    context_length=net.config.context_length, prediction_length=net.config.horizon_length)
 

@@ -247,10 +247,10 @@ class _TorchChronos:
 class _TorchModule:
     """Any PyTorch encoder, behind the methods of the native model (`from_torch`)."""
 
-    def __init__(self, module, encode, embedding_dim, name, encoder, forecast=None):
+    def __init__(self, module, encode, embedding_dim, name, encoder, forecast=None, forecast_loss=None):
         import torch
 
-        self._torch, self._encode, self._forecast = torch, encode, forecast
+        self._torch, self._encode, self._forecast, self.forecast_loss, self.kind = torch, encode, forecast, forecast_loss, "custom"
         self.module, self.encoder = module.eval(), encoder if encoder is not None else module
         first = next(module.parameters(), None)
         self.device = first.device if first is not None else torch.device("cpu")
@@ -258,7 +258,8 @@ class _TorchModule:
             "id": name, "revision": None, "architecture": "custom", "license": None, "sha256": None,
             "n_parameters": sum(p.numel() for p in module.parameters()), "embedding_dim": int(embedding_dim),
             "context_length": None, "prediction_length": None, "backend": "torch", "device": str(self.device),
-            "capabilities": ["embedding"] + (["forecasting"] if forecast is not None else []) + ["adaptation"],
+            "capabilities": ["embedding"] + (["forecasting"] if forecast is not None else []) + ["adaptation"]
+                            + (["forecast_adaptation"] if forecast_loss is not None else []),
         }
 
     def info(self) -> dict:
@@ -355,7 +356,8 @@ class FoundationModel:
         return cls(_core.FoundationModel.from_pretrained(*args, offline=True), args + (backend, device))
 
     @classmethod
-    def from_torch(cls, module, encode, embedding_dim: int, name: str = "custom", encoder=None, forecast=None) -> "FoundationModel":
+    def from_torch(cls, module, encode, embedding_dim: int, name: str = "custom", encoder=None, forecast=None,
+                   forecast_loss=None) -> "FoundationModel":
         """Wraps any PyTorch encoder, so that every learner of this package
         works with it.
 
@@ -376,11 +378,22 @@ class FoundationModel:
         `forecast_quantiles` and a frozen `OnlineForecaster` work with it.
         NaN never reach it: `missing="ffill"` imputes before the call.
 
+        `forecast_loss` (optional, with `forecast`) lets `OnlineForecaster`
+        adapt the model. It is called with gradients as
+        `forecast_loss(contexts, targets)`: `contexts` is a list of float32
+        tensors `(length,)`, of different lengths, and `targets` a tensor
+        `(len(contexts), prediction_length)` with what followed each; it
+        returns the model's own training loss as a scalar tensor. The model
+        then lists "forecast_adaptation" too. A pair with a missing value is
+        not given to it.
+
         The result can be trained, and cannot be pickled (there is no id to
         load it again from); the loaders of `fugaxml.foundation.loaders`
         return models that can.
         """
-        return cls(_TorchModule(module, encode, embedding_dim, name, encoder, forecast), None)
+        if forecast_loss is not None and forecast is None:
+            raise ValueError("forecast_loss needs forecast")
+        return cls(_TorchModule(module, encode, embedding_dim, name, encoder, forecast, forecast_loss), None)
 
     @property
     def capabilities(self) -> list[str]:
