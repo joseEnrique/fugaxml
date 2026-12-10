@@ -1,7 +1,8 @@
 # Multi-label learning: classical learners and foundation models
 
 Date: 2026-12-11. Scope: `fugaxml.multilabel.BinaryRelevance` and
-`ClassifierChain` over the library's classifiers on five public datasets, a
+`ClassifierChain` (and, added later, `EnsembleOfChains`) over the library's
+classifiers on five public datasets, a
 cross-check against river, and the foundation learners with a multi-label
 schema on PTB-XL. Guide: [multi-label.md](../multi-label.md).
 
@@ -96,6 +97,55 @@ grows with the number of labels):
 | Binary relevance, random forest of 10 | 3.7 | 2.4 | 0.3 | 61.8 | 106.0 |
 | Classifier chain, random forest of 10 | 3.5 | 2.3 | 0.3 | 65.8 | 114.8 |
 
+## Ensembles of chains
+
+Added after the first version of this report. `EnsembleOfChains`: 10
+chains, each with a random order of the labels and trained with online
+bagging; a label is predicted when at least half of the chains predict it.
+Same streams, one run (seed 1). The tables above do not include it.
+
+Macro-F1:
+
+| | Yeast | Scene | Music | TMC2007-500 | 20NG |
+|---|---|---|---|---|---|
+| Classifier chain, Naive Bayes | 44.3 | 60.6 | 63.6 | 35.3 | 41.0 |
+| Ensemble of 10 chains, Naive Bayes | 44.4 | 60.6 | 62.2 | 30.9 | 30.6 |
+| Classifier chain, Hoeffding tree | 32.1 | 62.0 | 48.4 | 35.0 | 45.6 |
+| Ensemble of 10 chains, Hoeffding tree | 36.3 | 64.0 | 52.4 | 30.5 | 44.3 |
+
+Hamming loss:
+
+| | Yeast | Scene | Music | TMC2007-500 | 20NG |
+|---|---|---|---|---|---|
+| Classifier chain, Naive Bayes | 29.3 | 21.9 | 25.7 | 7.5 | 4.9 |
+| Ensemble of 10 chains, Naive Bayes | 28.0 | 21.5 | 25.8 | 7.3 | 4.5 |
+| Classifier chain, Hoeffding tree | 23.0 | 12.4 | 24.5 | 8.1 | 4.5 |
+| Ensemble of 10 chains, Hoeffding tree | 21.5 | 12.8 | 25.2 | 7.6 | 4.3 |
+
+Exact match:
+
+| | Yeast | Scene | Music | TMC2007-500 | 20NG |
+|---|---|---|---|---|---|
+| Classifier chain, Naive Bayes | 10.8 | 28.0 | 19.1 | 17.9 | 23.3 |
+| Ensemble of 10 chains, Naive Bayes | 10.7 | 28.8 | 20.8 | 18.3 | 17.7 |
+| Classifier chain, Hoeffding tree | 11.2 | 47.6 | 20.3 | 15.1 | 28.3 |
+| Ensemble of 10 chains, Hoeffding tree | 16.0 | 50.5 | 21.6 | 17.6 | 28.2 |
+
+- With Hoeffding trees the ensemble is better than one chain on the three
+  small datasets in macro-F1 (by 2.0 to 4.2 points) and in exact match on
+  four of five. With Naive Bayes it changes little there: the chains
+  differ only in their order and their sample, and Naive Bayes is stable
+  under both.
+- On the two datasets with many rare labels (TMC2007-500 and 20NG) the
+  ensemble has a lower macro-F1 than one chain, by 1.3 to 10.4 points,
+  and a lower Hamming loss: a vote of half the chains predicts a rare label
+  less often. Whether that is better depends on which metric matters.
+- It costs 5 to 10 times the time of one chain.
+- CapyMOA and river have no ensemble of chains to compare with.
+
+So the ensemble is offered, and is not a default recommendation: it pays
+with unstable base learners and labels that are not rare.
+
 ## Cross-check against river
 
 CapyMOA has no multi-label learners, so the chain was compared with
@@ -176,4 +226,6 @@ redistributed here.
   follow each other.
 - Thresholds are fixed at 0.5; macro-F1 on rare labels would change with
   them.
-- No multi-label ensemble or label-powerset method was implemented.
+- The ensemble's vote uses a fixed threshold of half the chains; a lower
+  one would predict rare labels more often and was not measured.
+- No label-powerset method was implemented.

@@ -122,3 +122,29 @@ def test_reader_errors(tmp_path):
     (tmp_path / "bad.arff").write_text("@relation r\n@attribute f numeric\n@attribute l {yes,no}\n@data\n1,yes\n")
     with pytest.raises(ValueError, match="labels must be 0 and 1"):
         multilabel_stream_from_file(tmp_path / "bad.arff", labels=1)
+
+
+def test_ensemble_of_chains():
+    from fugaxml.classifier import NaiveBayes
+    from fugaxml.evaluation import prequential_evaluation
+    from fugaxml.multilabel import EnsembleOfChains
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(600, 4))
+    Y = np.stack([X[:, 0] > 0, X[:, 1] > 0, (X[:, 0] > 0) & (X[:, 2] > 0)], axis=1).astype(int)
+    stream = MultiLabelNumpyStream(X, Y)
+    ensemble = EnsembleOfChains(stream.get_schema(), NaiveBayes, n_chains=5, seed=3)
+    assert len({tuple(chain.order) for chain in ensemble.chains}) > 1, "the chains differ in their order"
+    result = prequential_evaluation(stream, ensemble)
+    assert result.cumulative.metrics_dict()["macro_f1"] > 80
+    stream.restart()
+    instance = stream.next_instance()
+    proba = ensemble.predict_proba(instance)
+    assert proba.shape == (3,) and set(np.round(proba * 5)) <= {0, 1, 2, 3, 4, 5} and np.array_equal(ensemble.predict(instance), (proba >= 0.5).astype(int))
+    again = EnsembleOfChains(stream.get_schema(), NaiveBayes, n_chains=5, seed=3)
+    stream.restart()
+    for i in stream:
+        again.train(i)
+    assert np.array_equal(again.predict_proba(instance), proba), "the same seed gives the same ensemble"
+    with pytest.raises(ValueError, match="at least 1"):
+        EnsembleOfChains(stream.get_schema(), NaiveBayes, n_chains=0)

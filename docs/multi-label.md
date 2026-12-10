@@ -114,31 +114,33 @@ zeros.
 instances; `batch_size=N` evaluates in blocks and `DelayedLabels` accepts
 0/1 vectors as labels (see [evaluation protocols](evaluation-protocols.md)).
 
-## Ready learners: binary relevance and classifier chains
+## Ready learners: binary relevance, classifier chains and ensembles
 
 Any classifier of the library becomes a multi-label learner in one line:
 
 ```python
 from fugaxml.classifier import AdaptiveRandomForestClassifier, HoeffdingTree
-from fugaxml.multilabel import BinaryRelevance, ClassifierChain
+from fugaxml.multilabel import BinaryRelevance, ClassifierChain, EnsembleOfChains
 
 learners = {
     "binary relevance, Hoeffding tree": BinaryRelevance(schema, HoeffdingTree),
     "classifier chain, Hoeffding tree": ClassifierChain(schema, HoeffdingTree),
     "classifier chain, forest of 5": ClassifierChain(schema, lambda s: AdaptiveRandomForestClassifier(s, ensemble_size=5, random_seed=1)),
+    "ensemble of 5 chains, Hoeffding tree": EnsembleOfChains(schema, HoeffdingTree, n_chains=5, seed=1),
 }
 for name, learner in learners.items():
     stream.restart()
     m = prequential_evaluation(stream, learner).cumulative
-    print(f"{name:34s} macro-F1 {m.macro_f1():5.1f}  Hamming loss {m.hamming_loss():4.1f}  exact match {m.exact_match():5.1f}")
+    print(f"{name:38s} macro-F1 {m.macro_f1():5.1f}  Hamming loss {m.hamming_loss():4.1f}  exact match {m.exact_match():5.1f}")
 print(learners["classifier chain, Hoeffding tree"].predict_proba(instance).round(2))
 ```
 
 <!-- output -->
 ```text
-binary relevance, Hoeffding tree   macro-F1  92.9  Hamming loss  3.4  exact match  90.2
-classifier chain, Hoeffding tree   macro-F1  91.9  Hamming loss  4.2  exact match  88.2
-classifier chain, forest of 5      macro-F1  96.1  Hamming loss  2.2  exact match  93.9
+binary relevance, Hoeffding tree       macro-F1  92.9  Hamming loss  3.4  exact match  90.2
+classifier chain, Hoeffding tree       macro-F1  91.9  Hamming loss  4.2  exact match  88.2
+classifier chain, forest of 5          macro-F1  96.1  Hamming loss  2.2  exact match  93.9
+ensemble of 5 chains, Hoeffding tree   macro-F1  93.4  Hamming loss  3.4  exact match  90.2
 [1. 0. 0.]
 ```
 
@@ -150,6 +152,11 @@ classifier chain, forest of 5      macro-F1  96.1  Hamming loss  2.2  exact matc
   predictions while predicting. So it can learn that "storm" goes with
   "humid". `order` is a permutation of the label positions (default: the
   order of the schema); `seed` draws a random one. `chain.order` tells it.
+- **`EnsembleOfChains(schema, base, n_chains=10, seed=1)`** keeps several
+  chains, each with a random order of the labels and its own sample of the
+  stream (online bagging), and predicts a label when at least half of them
+  do. `predict_proba` is the share of chains that predict each label. It
+  costs `n_chains` times a chain.
 - `base` is a classifier class or a function from a schema to a classifier,
   so any option of the classifier can be set.
 - `predict` returns the 0/1 vector (a label is 1 when its probability
@@ -208,7 +215,11 @@ the first 10,000 instances of the two large ones):
 Over the three base classifiers and five datasets, a chain was above binary
 relevance with the same classifier in 13 comparisons of 15 (by 0.1 to 4.4
 points), equal in one and 0.1 below in one, for about the same time. Which base classifier is best depends on
-the dataset.
+the dataset. An ensemble of 10 chains of Hoeffding trees was 2.0 to 4.2
+points above one chain on the three small datasets and 1.3 to 4.5 below
+on the two with many rare labels, where its vote predicts a rare label
+less often (lower Hamming loss, lower macro-F1); with Naive Bayes it
+did not help.
 
 The foundation learners were measured on 3,000 ECG records of PTB-XL (one
 lead, five diagnostic groups, 1.26 labels per record; macro-F1):

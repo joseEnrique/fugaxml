@@ -21,7 +21,7 @@ import numpy as np
 
 from fugaxml.classifier import AdaptiveRandomForestClassifier, HoeffdingTree, NaiveBayes
 from fugaxml.evaluation import MultiLabelEvaluator, prequential_evaluation
-from fugaxml.multilabel import BinaryRelevance, ClassifierChain, multilabel_stream_from_file
+from fugaxml.multilabel import BinaryRelevance, ClassifierChain, EnsembleOfChains, multilabel_stream_from_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = sys.argv[1]
@@ -53,6 +53,8 @@ LEARNERS = {
     "classifier chain, Hoeffding tree": lambda s: ClassifierChain(s, HoeffdingTree),
     "binary relevance, random forest of 10": lambda s: BinaryRelevance(s, forest),
     "classifier chain, random forest of 10": lambda s: ClassifierChain(s, forest),
+    "ensemble of 10 chains, Naive Bayes": lambda s: EnsembleOfChains(s, NaiveBayes, n_chains=10, seed=1),
+    "ensemble of 10 chains, Hoeffding tree": lambda s: EnsembleOfChains(s, HoeffdingTree, n_chains=10, seed=1),
 }
 
 

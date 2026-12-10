@@ -60,6 +60,22 @@
     "hamming_loss": 21.567468526508858,
     "exact_match": 13.446421183285064,
     "seconds": 3.534893420059234
+   },
+   "ensemble of 10 chains, Naive Bayes": {
+    "instances": 2417.0,
+    "macro_f1": 44.44031447195649,
+    "micro_f1": 56.62556721822432,
+    "hamming_loss": 27.965600803830032,
+    "exact_match": 10.674389739346298,
+    "seconds": 4.42037809593603
+   },
+   "ensemble of 10 chains, Hoeffding tree": {
+    "instances": 2417.0,
+    "macro_f1": 36.25844942345729,
+    "micro_f1": 63.299425924060834,
+    "hamming_loss": 21.537915952479576,
+    "exact_match": 15.970211005378568,
+    "seconds": 4.84369973000139
    }
   }
  },
@@ -124,6 +140,22 @@
     "hamming_loss": 3.919124774961926,
     "exact_match": 82.63398421271292,
     "seconds": 2.26549232006073
+   },
+   "ensemble of 10 chains, Naive Bayes": {
+    "instances": 2407.0,
+    "macro_f1": 60.56792239917078,
+    "micro_f1": 58.16905211990278,
+    "hamming_loss": 21.451322531505433,
+    "exact_match": 28.791026173660157,
+    "seconds": 2.4749413419049233
+   },
+   "ensemble of 10 chains, Hoeffding tree": {
+    "instances": 2407.0,
+    "macro_f1": 64.0358949388897,
+    "micro_f1": 63.449367088607595,
+    "hamming_loss": 12.796011632737796,
+    "exact_match": 50.51931865392605,
+    "seconds": 3.255441378802061
    }
   }
  },
@@ -188,6 +220,22 @@
     "hamming_loss": 21.593468468468508,
     "exact_match": 25.33783783783784,
     "seconds": 0.3026095270179212
+   },
+   "ensemble of 10 chains, Naive Bayes": {
+    "instances": 592.0,
+    "macro_f1": 62.22051344893139,
+    "micro_f1": 63.13253012048193,
+    "hamming_loss": 25.84459459459464,
+    "exact_match": 20.777027027027028,
+    "seconds": 0.44503744994290173
+   },
+   "ensemble of 10 chains, Hoeffding tree": {
+    "instances": 592.0,
+    "macro_f1": 52.405741645619344,
+    "micro_f1": 58.96377808344796,
+    "hamming_loss": 25.19707207207206,
+    "exact_match": 21.62162162162162,
+    "seconds": 0.460924404906109
    }
   }
  },
@@ -252,6 +300,22 @@
     "hamming_loss": 8.188636363635831,
     "exact_match": 17.07,
     "seconds": 65.76763188187033
+   },
+   "ensemble of 10 chains, Naive Bayes": {
+    "instances": 10000.0,
+    "macro_f1": 30.912271774457295,
+    "micro_f1": 56.680947376929915,
+    "hamming_loss": 7.30772727272684,
+    "exact_match": 18.33,
+    "seconds": 47.100035961018875
+   },
+   "ensemble of 10 chains, Hoeffding tree": {
+    "instances": 10000.0,
+    "macro_f1": 30.532085950514567,
+    "micro_f1": 54.65885465885466,
+    "hamming_loss": 7.633181818181337,
+    "exact_match": 17.61,
+    "seconds": 65.61720829387195
    }
   }
  },
@@ -316,6 +380,22 @@
     "hamming_loss": 5.489000000000369,
     "exact_match": 30.25,
     "seconds": 114.78863820503466
+   },
+   "ensemble of 10 chains, Naive Bayes": {
+    "instances": 10000.0,
+    "macro_f1": 30.59508704397023,
+    "micro_f1": 33.490149955895326,
+    "hamming_loss": 4.524000000000606,
+    "exact_match": 17.74,
+    "seconds": 64.15696775307879
+   },
+   "ensemble of 10 chains, Hoeffding tree": {
+    "instances": 10000.0,
+    "macro_f1": 44.252708091564685,
+    "micro_f1": 46.55451713395639,
+    "hamming_loss": 4.289000000000466,
+    "exact_match": 28.23,
+    "seconds": 88.61293432815
    }
   }
  }

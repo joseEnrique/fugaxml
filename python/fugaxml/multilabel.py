@@ -103,6 +103,38 @@ class ClassifierChain(BinaryRelevance):
         return list(self._order)
 
 
+class EnsembleOfChains:
+    """Several classifier chains, each with its own random order of the
+    labels and its own sample of the stream, voting (Read et al., 2011;
+    made online with the bagging of Oza and Russell: a chain learns an
+    instance k times, k drawn from a Poisson distribution of mean 1).
+
+    `predict_proba` is the mean of the chains' 0/1 answers for each label;
+    a label is predicted when at least half of the chains predict it.
+    """
+
+    def __init__(self, schema, base: Callable, n_chains: int = 10, seed: int = 1):
+        if n_chains < 1:
+            raise ValueError("n_chains must be at least 1")
+        self.schema = schema
+        self.chains = [ClassifierChain(schema, base, seed=seed + i) for i in range(n_chains)]
+        self._rng = np.random.default_rng(seed)
+
+    def predict_proba(self, instance) -> np.ndarray:
+        return np.mean([chain.predict(instance) for chain in self.chains], axis=0)
+
+    def predict(self, instance) -> np.ndarray:
+        return (self.predict_proba(instance) >= 0.5).astype(np.int64)
+
+    def train(self, instance) -> None:
+        for chain, times in zip(self.chains, self._rng.poisson(1.0, len(self.chains))):
+            for _ in range(times):
+                chain.train(instance)
+
+    def __str__(self) -> str:
+        return f"EnsembleOfChains({len(self.chains)} x {self.chains[0].learners[0]})"
+
+
 # -- files -------------------------------------------------------------------------------
 def _split(line: str) -> list[str]:
     """The fields of an ARFF line: separated by commas, optionally quoted."""
@@ -212,4 +244,4 @@ def multilabel_stream_from_file(path: str | Path, labels: int | Sequence[str], d
     return stream
 
 
-__all__ = ["BinaryRelevance", "ClassifierChain", "multilabel_stream_from_file"]
+__all__ = ["BinaryRelevance", "ClassifierChain", "EnsembleOfChains", "multilabel_stream_from_file"]
