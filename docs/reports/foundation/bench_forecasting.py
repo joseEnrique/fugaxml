@@ -214,7 +214,7 @@ def irregular(results):
     the forecaster never sees: per grid step (grid of 1 hour) and per block of 4 hours."""
     series, fine = etth1()["OT"], 20
     dense = np.interp(np.arange((N - 1) * fine) / fine + 0.5 / fine, np.arange(N), series)  # 20 points per hour
-    truth = {g: dense.reshape(-1, g * fine).mean(axis=1) for g in (1, 4)} | {2: dense[:(N - 2) * fine].reshape(-1, 2 * fine).mean(axis=1)}
+    truth = {g: dense[:len(dense) // (g * fine) * g * fine].reshape(-1, g * fine).mean(axis=1) for g in (1, 2, 4)}
     configs = [("every hour", 1)] + [(rate, 1) for rate in (4, 1, 0.5, 0.25)] + [(rate, grid) for rate in (0.5, 0.25) for grid in (2, 4)]
     for model_id in MODELS:
         for rate, grid in configs:
