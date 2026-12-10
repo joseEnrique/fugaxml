@@ -245,6 +245,8 @@ class _TorchModule:
     embed = _TorchChronos.embed
 
     def forecast(self, *args):
+        if self._forecast is None:
+            raise ValueError("this model has no forecasting (it was built with from_torch)")
         raise ValueError("this model gives quantiles, not sample paths: use forecast_quantiles")
 
     def forecast_quantiles(self, context: np.ndarray, horizon: int, levels: list) -> np.ndarray:

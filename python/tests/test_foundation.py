@@ -46,7 +46,7 @@ def windows(n=600, width=24, seed=0):
 def test_info_and_reference_embedding(encoder):
     info = encoder.info
     assert info["architecture"] == "chronos-t5" and info["device"] == "cpu" and info["n_parameters"] == 11520
-    assert encoder.capabilities == ["embedding", "forecasting"] + (["adaptation"] if backend == "torch" else []) and encoder.embedding_dim == 16
+    assert encoder.capabilities == ["embedding", "forecasting"] + (["adaptation"] if info["backend"] == "torch" else []) and encoder.embedding_dim == 16
     ref = json.load(open(os.path.join(FIXTURES, "tiny-chronos.json")))
     np.testing.assert_allclose(encoder.embed(ref["series"]), ref["pooled_embedding"], atol=1e-4)
 
