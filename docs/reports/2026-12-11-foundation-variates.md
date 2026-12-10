@@ -10,7 +10,7 @@ variables attend to each other inside the encoder. Guide:
 
 Result: more variables helped on all three datasets and for every model.
 On PTB-XL with LoRA, macro-F1 went from 37 to 42 with one ECG lead to 41 to
-53 with the twelve. On two UEA datasets accuracy rose by 18 to 23 points
+53 with the twelve. On two UEA datasets accuracy rose by 14 to 23 points
 from the first variable to all of them. Encoding the variables jointly
 added 0.1 to 1.8 points over encoding each on its own in 13 comparisons of
 15, and lost 0.1 and 1.2 in the other two; it is not the main effect.

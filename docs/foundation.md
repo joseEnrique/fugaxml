@@ -524,15 +524,15 @@ LoRA, encoded jointly            91.5
   no sensor shows alone, so only the joint encoding finds it.
 - `model.embed(x, variates=n, joint=...)`, `OnlineTransferLearner`,
   `OnlineAdapterLearner` and `DriftAwareFoundationLearner` take the two
-  options; classification, regression and multi-label alike. Checkpoints
-  keep them.
+  options, for classification and multi-label (measured) and for
+  regression (same code, not measured). Checkpoints keep them.
 - Memory and time grow with `n`: every variable is a series through the
   encoder. If a step does not fit, lower `update_every`.
 
 Measured on PTB-XL (macro-F1 with LoRA, one lead / three / twelve):
 Chronos-Bolt tiny 36.7 / 37.6 / 40.7, Chronos-2 small 37.3 / 41.2 / 51.2,
 Chronos-3 tiny 42.2 / 45.6 / 48.6; and on two UEA datasets accuracy rose by
-18 to 23 points from the first variable to all. Joint encoding added 0.1
+14 to 23 points from the first variable to all. Joint encoding added 0.1
 to 1.8 points in 13 comparisons of 15. See the
 [report](reports/2026-12-11-foundation-variates.md).
 
