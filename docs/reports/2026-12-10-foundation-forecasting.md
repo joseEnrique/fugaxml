@@ -178,7 +178,39 @@ MASE, Chronos-3 tiny:
 `python docs/reports/foundation/bench_forecasting.py DEVICE OUT.json joint`;
 raw output in `foundation/results_forecasting_joint.json`.
 
-TIMESFM_SECTION
+## Adapting TimesFM
+
+Added on 2026-12-11. TimesFM 2.5 (199 M parameters) through `load_timesfm`,
+adapted by `OnlineForecaster` on the model's own loss (squared error of the
+mean plus the quantile loss, on scaled values), LoRA rank 4 on its query
+and value projections. Same data, origins and metrics as the first section
+of this report, with one difference: steps of 2 pairs instead of 8, because
+8 did not fit in the 8 GB of the card next to another job. 370 steps per
+run. Seeds 1 to 3 for the adapted runs (mean, lowest and highest in
+brackets). RTX 2070, shared with another job, so the times are upper
+bounds.
+
+| | Frozen | LoRA, rate 1e-5 | LoRA, rate 1e-4 |
+|---|---|---|---|
+| ETTh1, MASE | 2.272 | 2.255 [2.251, 2.259] | 2.238 [2.227, 2.253] |
+| ETTh1, WQL | 0.0780 | 0.0773 [0.0773, 0.0775] | 0.0798 [0.0784, 0.0822] |
+| Synthetic, MASE | 0.784 | 0.766 [0.766, 0.768] | 0.745 [0.742, 0.749] |
+| Synthetic, WQL | 0.0207 | 0.0202 [0.0201, 0.0202] | 0.0198 [0.0196, 0.0198] |
+| Synthetic, absolute error after the change | 0.553 | 0.537 | 0.517 |
+| Seconds | 131 to 138 | 554 to 645 | 559 to 645 |
+
+- The mechanism works for a model outside the Chronos families: every
+  adapted run is below the frozen one in MASE, on both series and for both
+  rates.
+- The gains are small: 0.7 and 1.5 % on ETTh1, 2.3 and 5.0 % on the
+  synthetic series, most of it after its change (6.5 % less absolute error
+  at 1e-4).
+- On ETTh1 at 1e-4 the median improves and the quantiles do not: WQL goes
+  from 0.0780 to 0.0798. At 1e-5 both improve a little.
+- An adapted run takes 4 to 5 times as long as a frozen one.
+
+`MODELS=google/timesfm-2.5-200m-transformers python docs/reports/foundation/bench_forecasting.py DEVICE OUT.json adapt`;
+raw output in `foundation/results_forecasting_timesfm.json`.
 
 ## Limits of these measurements
 

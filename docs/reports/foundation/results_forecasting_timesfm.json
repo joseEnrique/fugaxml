@@ -1,0 +1,130 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | frozen | 1": {
+  "mase": 2.2719506962115315,
+  "wql": 0.07799035186522811,
+  "mae_first_half": 1.5221580779217332,
+  "mae_second_half": 1.9509563665055942,
+  "seconds": 137.90001776900317,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | LoRA 1e-4 | 1": {
+  "mase": 2.234322905996951,
+  "wql": 0.07842999401289116,
+  "mae_first_half": 1.5234396893336593,
+  "mae_second_half": 1.9021966052592123,
+  "seconds": 643.9293881329941,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | LoRA 1e-4 | 2": {
+  "mase": 2.253232280638737,
+  "wql": 0.08223009082716753,
+  "mae_first_half": 1.5113427193768054,
+  "mae_second_half": 1.932920965421144,
+  "seconds": 638.109247564993,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | LoRA 1e-4 | 3": {
+  "mase": 2.226868818328074,
+  "wql": 0.07882550931543593,
+  "mae_first_half": 1.5113034200476836,
+  "mae_second_half": 1.900486023325513,
+  "seconds": 653.8342038440023,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | LoRA 1e-5 | 1": {
+  "mase": 2.2593513421258034,
+  "wql": 0.07745614972696567,
+  "mae_first_half": 1.5144661880401242,
+  "mae_second_half": 1.9396320901891237,
+  "seconds": 708.2487066559988,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | LoRA 1e-5 | 2": {
+  "mase": 2.251007353458414,
+  "wql": 0.07727724762858992,
+  "mae_first_half": 1.510291752087543,
+  "mae_second_half": 1.9316550016663567,
+  "seconds": 659.6568324160035,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | ETTh1 OT | LoRA 1e-5 | 3": {
+  "mase": 2.255502122412645,
+  "wql": 0.07729561989396756,
+  "mae_first_half": 1.5136872170919395,
+  "mae_second_half": 1.9352838328779145,
+  "seconds": 566.3900384899898,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | frozen | 1": {
+  "mase": 0.7844292324800174,
+  "wql": 0.02072316976091043,
+  "mae_first_half": 0.29855242418938843,
+  "mae_second_half": 0.5527949482474005,
+  "seconds": 131.43033700500382,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | LoRA 1e-4 | 1": {
+  "mase": 0.7424420354600377,
+  "wql": 0.01964257571011118,
+  "mae_first_half": 0.2962365100432859,
+  "mae_second_half": 0.5145002799357993,
+  "seconds": 565.5836820349941,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | LoRA 1e-4 | 2": {
+  "mase": 0.7436607640310835,
+  "wql": 0.01978760455080947,
+  "mae_first_half": 0.2974787508388682,
+  "mae_second_half": 0.5148541331236708,
+  "seconds": 556.7447956170072,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | LoRA 1e-4 | 3": {
+  "mase": 0.7486781956757823,
+  "wql": 0.019829676629869394,
+  "mae_first_half": 0.2953747700251065,
+  "mae_second_half": 0.5211242792821398,
+  "seconds": 555.9929741439992,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | LoRA 1e-5 | 1": {
+  "mase": 0.7662702311829772,
+  "wql": 0.02016439702669381,
+  "mae_first_half": 0.2966791522412822,
+  "mae_second_half": 0.5368513503071226,
+  "seconds": 553.5609420920082,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | LoRA 1e-5 | 2": {
+  "mase": 0.7655300896176696,
+  "wql": 0.020129574777051833,
+  "mae_first_half": 0.2966974123255865,
+  "mae_second_half": 0.536149419956057,
+  "seconds": 553.5604355120013,
+  "updates": 370,
+  "origins": 207
+ },
+ "adapt | google/timesfm-2.5-200m-transformers | synthetic | LoRA 1e-5 | 3": {
+  "mase": 0.7675171350307182,
+  "wql": 0.020222826405706024,
+  "mae_first_half": 0.29627536310443453,
+  "mae_second_half": 0.5383156419069058,
+  "seconds": 554.416965174998,
+  "updates": 370,
+  "origins": 207
+ }
+}

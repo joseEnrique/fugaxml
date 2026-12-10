@@ -438,7 +438,13 @@ forecaster = OnlineForecaster(load_timesfm(device="cuda"), prediction_length=24,
                               adapter=LoRA(rank=4, target_modules=("q_proj", "v_proj")))
 ```
 
-TIMESFM_RESULT See [custom models](foundation-custom-models.md).
+Measured with TimesFM 2.5 (MASE, frozen / rate 1e-5 / rate 1e-4, three
+seeds): ETTh1 2.272 / 2.255 / 2.238, and the synthetic series whose
+pattern changes 0.784 / 0.766 / 0.745. Small gains, 1 to 5 %, for about
+four times the time; on ETTh1 at 1e-4 the quantile loss got 2 % worse
+while the median got better. See the
+[report](reports/2026-12-10-foundation-forecasting.md#adapting-timesfm)
+and [custom models](foundation-custom-models.md).
 
 ## Common mistakes
 
