@@ -16,7 +16,7 @@ import numpy as np
 from .. import _core
 from ..classifier import Classifier
 from ..regressor import Regressor
-from ..stream import Schema, Stream
+from ..stream import LabeledInstance, RegressionInstance, Schema, Stream
 
 
 def _values(m: _core.Metrics, instances: int, roc_auc: float) -> list[float]:
@@ -236,7 +236,11 @@ class PrequentialResults:
         ground_truth_y: np.ndarray | None = None,
         predictions: np.ndarray | None = None,
         other_metrics: dict | None = None,
+        protocol: str = "instance",
     ):
+        # "instance": each instance was predicted, then learned. "blocks of N":
+        # N instances were predicted before any of their labels was learned.
+        self.protocol = protocol
         self.learner = learner
         self.stream = stream
         self._wallclock = wallclock
@@ -616,12 +620,35 @@ class RegressionWindowedEvaluator(RegressionEvaluator):
         return self._column("adjusted_r2")
 
 
-def _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise):
+def _blocks(stream, max_instances, batch_size):
+    """The instances of the stream in lists of `batch_size` (the last may be shorter)."""
+    block = []
+    for instance in islice(stream, max_instances):
+        block.append(instance)
+        if len(block) == batch_size:
+            yield block
+            block = []
+    if block:
+        yield block
+
+
+def _predict_block(learner, block):
+    """Predictions for every instance of the block, before any is learned."""
+    if len(block) > 1 and hasattr(learner, "predict_batch"):
+        return list(learner.predict_batch(np.stack([instance.x for instance in block])))
+    return [learner.predict(instance) for instance in block]
+
+
+def _protocol(batch_size: int) -> str:
+    return "instance" if batch_size == 1 else f"blocks of {batch_size}"
+
+
+def _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size=1):
     schema = stream.get_schema()
     cumulative = RegressionEvaluator(schema=schema, window_size=window_size)
     windowed = RegressionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
     start_wall, start_cpu = time.perf_counter(), time.process_time()
-    if optimise and isinstance(learner, Regressor) and hasattr(stream, "_take"):
+    if optimise and batch_size == 1 and isinstance(learner, Regressor) and hasattr(stream, "_take"):
         if not schema.is_compatible_with(learner.schema):
             raise ValueError("the learner's schema is not compatible with the stream's schema")
         X, y = stream._take(max_instances)
@@ -630,11 +657,11 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
         truth = y
     else:
         pl, tl = [], []
-        for instance in islice(stream, max_instances):
-            y_pred = learner.predict(instance)
-            learner.train(instance)
-            pl.append(0.0 if y_pred is None else float(y_pred))
-            tl.append(instance.y_value)
+        for block in _blocks(stream, max_instances, batch_size):
+            for instance, y_pred in zip(block, _predict_block(learner, block)):
+                learner.train(instance)
+                pl.append(0.0 if y_pred is None else float(y_pred))
+                tl.append(instance.y_value)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         preds, truth = np.array(pl, dtype=np.float64), np.array(tl, dtype=np.float64)
     for yi, pi in zip(truth.tolist(), preds.tolist()):
@@ -648,6 +675,7 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
         cumulative_evaluator=cumulative, windowed_evaluator=windowed,
         ground_truth_y=np.array(truth) if store_y and len(truth) else None,
         predictions=np.array(preds) if store_predictions and len(preds) else None,
+        protocol=_protocol(batch_size),
     )
 
 
@@ -671,17 +699,30 @@ def prequential_evaluation(
     Python (any object with `predict(instance)` and `train(instance)` works).
     Both paths give the same metrics. In the fast path a model that casts no
     vote is recorded as predicting class 0 (the slow path stores `None`);
-    both are scored identically. `progress_bar` and `batch_size` are accepted
-    for compatibility and ignored.
+    both are scored identically. `progress_bar` is accepted for compatibility
+    and ignored.
+
+    `batch_size` chooses the protocol, recorded in `results.protocol`:
+
+    - 1 (default), "instance": each instance is predicted and then learned,
+      so a prediction uses every label before it.
+    - N > 1, "blocks of N": N instances are predicted before any of their
+      labels is learned (with `learner.predict_batch(X)` in one call when the
+      learner has it), then the N are learned in order. A prediction uses
+      the labels up to the start of its block, so results are not comparable
+      with the instance protocol: it is the right measure when labels arrive
+      in batches or the model is too slow to be called per instance.
     """
     if window_size is not None and window_size <= 0:
         raise ValueError("window_size must be positive or None")
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least 1")
     if restart_stream:
         stream.restart()
     schema = stream.get_schema()
     if schema.is_regression():
-        return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise)
-    fast = optimise and isinstance(learner, Classifier) and hasattr(stream, "_take")
+        return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size)
+    fast = optimise and batch_size == 1 and isinstance(learner, Classifier) and hasattr(stream, "_take")
     if fast and not schema.is_compatible_with(learner.schema):
         raise ValueError("the learner's schema is not compatible with the stream's schema")
 
@@ -701,16 +742,16 @@ def prequential_evaluation(
         cumulative = ClassificationEvaluator(schema=schema, window_size=window_size)
         windowed = ClassificationWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
         preds, truth = ([] if store_predictions else None), ([] if store_y else None)
-        for instance in islice(stream, max_instances):
-            y_pred = learner.predict(instance)
-            learner.train(instance)
-            cumulative.update(instance.y_index, y_pred)
-            if windowed is not None:
-                windowed.update(instance.y_index, y_pred)
-            if preds is not None:
-                preds.append(y_pred)
-            if truth is not None:
-                truth.append(instance.y_index)
+        for block in _blocks(stream, max_instances, batch_size):
+            for instance, y_pred in zip(block, _predict_block(learner, block)):
+                learner.train(instance)
+                cumulative.update(instance.y_index, y_pred)
+                if windowed is not None:
+                    windowed.update(instance.y_index, y_pred)
+                if preds is not None:
+                    preds.append(y_pred)
+                if truth is not None:
+                    truth.append(instance.y_index)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         if windowed is not None and windowed.get_instances_seen() % window_size != 0:
             windowed.result_windows.append(windowed.metrics())
@@ -727,6 +768,7 @@ def prequential_evaluation(
         windowed_evaluator=windowed,
         ground_truth_y=ground_truth,
         predictions=predictions,
+        protocol=_protocol(batch_size),
     )
 
 
@@ -737,15 +779,107 @@ def prequential_evaluation_multiple_learners(
     window_size: int | None = 1000,
     store_predictions: bool = False,
     store_y: bool = False,
+    batch_size: int = 1,
 ) -> dict[str, PrequentialResults]:
-    """Evaluate several learners on the same stream; returns `{name: results}`."""
+    """Evaluate several learners on the same stream, all with the same
+    protocol (see `prequential_evaluation`); returns `{name: results}`."""
     return {
         name: prequential_evaluation(
             stream, learner, max_instances=max_instances, window_size=window_size,
-            store_predictions=store_predictions, store_y=store_y, restart_stream=True,
+            store_predictions=store_predictions, store_y=store_y, restart_stream=True, batch_size=batch_size,
         )
         for name, learner in learners.items()
     }
+
+
+class DelayedLabels:
+    """Evaluation and learning when labels arrive after the predictions,
+    possibly out of order, or never.
+
+        session = DelayedLabels(learner, schema, max_pending=10_000)
+        prediction = session.predict("order-17", instance)     # now
+        ...
+        session.label("order-17", y)                           # whenever it is known
+
+    `predict(key, instance)` asks the learner and remembers the instance and
+    the prediction under `key` (any hashable value that identifies the
+    observation; two observations with the same attribute values are
+    different observations with different keys). `label(key, y)` scores that
+    original prediction, not a new one, and then lets the learner learn
+    from the instance. Learners that track drift receive the original
+    prediction too (`train(instance, prediction=...)`), so their error signal
+    is the error that was really made.
+
+    Memory is bounded: at most `max_pending` observations wait for a label,
+    and with `max_age` an observation is dropped after that many later
+    predictions. A dropped observation is counted in `expired`. Its label,
+    if it arrives, is ignored: `label` returns False and counts it in
+    `unknown`, as it does for a key never seen or already labelled. Nothing
+    is scored or learned twice.
+
+    `evaluator` holds the metrics (a `ClassificationEvaluator` or a
+    `RegressionEvaluator`, by the schema); `pending` is how many
+    observations are waiting.
+    """
+
+    def __init__(self, learner, schema: Schema, max_pending: int = 10_000, max_age: int | None = None, window_size: int | None = None):
+        if max_pending < 1 or (max_age is not None and max_age < 1):
+            raise ValueError("max_pending and max_age must be at least 1")
+        import inspect
+        from collections import OrderedDict
+
+        self.learner, self.schema, self.max_pending, self.max_age = learner, schema, max_pending, max_age
+        self.evaluator = (RegressionEvaluator if schema.is_regression() else ClassificationEvaluator)(schema=schema, window_size=window_size)
+        self._waiting = OrderedDict()  # key -> (x, prediction, clock); oldest first
+        self._clock = 0
+        self._passes_prediction = "prediction" in inspect.signature(learner.train).parameters
+        self.expired, self.unknown, self.labelled = 0, 0, 0
+
+    @property
+    def pending(self) -> int:
+        return len(self._waiting)
+
+    def _expire(self) -> None:
+        while self._waiting:
+            _, (_, _, born) = next(iter(self._waiting.items()))
+            if len(self._waiting) <= self.max_pending and (self.max_age is None or self._clock - born <= self.max_age):
+                return
+            self._waiting.popitem(last=False)
+            self.expired += 1
+
+    def predict(self, key, instance):
+        """The learner's prediction for `instance`, remembered under `key`."""
+        if key in self._waiting:
+            raise ValueError(f"an observation with key {key!r} is already waiting for its label")
+        self._clock += 1
+        # `observe` also updates the drift signals that need no label.
+        prediction = self.learner.observe(instance) if hasattr(self.learner, "observe") else self.learner.predict(instance)
+        self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock)
+        self._expire()
+        return prediction
+
+    def label(self, key, y) -> bool:
+        """The label of the observation `key`: a class index, or a number for
+        regression. False if that observation is not waiting (expired, never
+        predicted, or already labelled)."""
+        self._expire()
+        entry = self._waiting.pop(key, None)
+        if entry is None:
+            self.unknown += 1
+            return False
+        x, prediction, _ = entry
+        if self.schema.is_regression():
+            instance = RegressionInstance(self.schema, x, float(y))
+            self.evaluator.update(float(y), 0.0 if prediction is None else float(prediction))
+        else:
+            instance = LabeledInstance(self.schema, x, int(y))
+            self.evaluator.update(int(y), prediction)
+        if self._passes_prediction:
+            self.learner.train(instance, prediction=prediction, observed=True)
+        else:
+            self.learner.train(instance)
+        self.labelled += 1
+        return True
 
 
 class ClusteringEvaluator:

@@ -6,6 +6,7 @@ online is therefore deciding which labelled rows are in the context."""
 
 from __future__ import annotations
 
+import pickle
 import time
 from collections import deque
 
@@ -14,6 +15,8 @@ import numpy as np
 from .replay import FIFOReplay
 
 __all__ = ["OnlineInContextLearner"]
+
+CHECKPOINT_FORMAT = 1
 
 
 class OnlineInContextLearner:
@@ -45,12 +48,18 @@ class OnlineInContextLearner:
 
     `telemetry` counts fits, predictions, detections and their seconds;
     `events` lists the detections.
+
+    `save_checkpoint(path)` saves the context and everything else the
+    learner holds except the model; `from_checkpoint(path, estimator)` takes
+    a new estimator of the same kind and gives it the same rows again.
     """
 
     def __init__(self, schema, estimator, context_size: int = 1000, context=None, refit_every: int = 32,
                  detector=None, keep_on_drift: int = 64, seed: int = 1):
         if refit_every < 1 or keep_on_drift < 1:
             raise ValueError("refit_every and keep_on_drift must be at least 1")
+        self._init = dict(context_size=context_size, refit_every=refit_every, keep_on_drift=keep_on_drift, seed=seed)
+        self._fit_data = None                 # the rows of the last fit, to rebuild the model from a checkpoint
         self._regression = schema.is_regression()
         if not hasattr(estimator, "fit") or not hasattr(estimator, "predict" if self._regression else "predict_proba"):
             raise ValueError("estimator needs fit(X, y) and " + ("predict(X)" if self._regression else "predict_proba(X)"))
@@ -82,7 +91,7 @@ class OnlineInContextLearner:
             self._constant = int(y[0])
         else:
             self.estimator.fit(X, y)
-            self._fitted = True
+            self._fitted, self._fit_data = True, (X, y)
             self.telemetry["fits"] += 1
         self._new, self._known = 0, set(y.tolist())
         self.telemetry["fit_seconds"] += time.perf_counter() - start
@@ -156,6 +165,40 @@ class OnlineInContextLearner:
         if self._regression:
             return float(self.predict_batch(np.asarray(instance.x)[None, :])[0])
         return int(np.argmax(self.predict_proba(instance)))
+
+    # -- checkpoints -----------------------------------------------------------
+    _STATE = ("context", "detector", "_recent", "_new", "_seen", "_constant", "_fitted", "_known", "_predicted", "_fit_data", "events", "telemetry")
+
+    def save_checkpoint(self, path) -> None:
+        """Saves the context, the detector, the counters and the rows the
+        model was last given; not the model itself (pretrained weights).
+        The file is a pickle: load only checkpoints you trust."""
+        state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "estimator": type(self.estimator).__name__,
+                 "schema": self.schema, "init": self._init, "state": {name: getattr(self, name) for name in self._STATE}}
+        with open(path, "wb") as f:
+            pickle.dump(state, f)
+
+    @classmethod
+    def from_checkpoint(cls, path, estimator):
+        """The learner saved by `save_checkpoint`. `estimator` is a new model
+        created as the saved one was (same class and options); it is fitted
+        on the rows the saved model had, so predictions continue as they
+        were, to the extent that the model's `fit` is deterministic."""
+        with open(path, "rb") as f:
+            saved = pickle.load(f)
+        if not isinstance(saved, dict) or saved.get("learner") != cls.__name__:
+            raise ValueError("not an OnlineInContextLearner checkpoint")
+        if saved["format"] > CHECKPOINT_FORMAT:
+            raise ValueError(f"checkpoint format {saved['format']} is newer than this version of fugaxml reads ({CHECKPOINT_FORMAT})")
+        if type(estimator).__name__ != saved["estimator"]:
+            raise ValueError(f"the checkpoint was made with a {saved['estimator']}, not a {type(estimator).__name__}")
+        state = saved["state"]
+        learner = cls(saved["schema"], estimator, context=state["context"], detector=state["detector"], **saved["init"])
+        for name, value in state.items():
+            setattr(learner, name, value)
+        if learner._fitted:
+            estimator.fit(*learner._fit_data)
+        return learner
 
     def __str__(self) -> str:
         return f"OnlineInContextLearner({type(self.estimator).__name__}, context={self.context.capacity if hasattr(self.context, 'capacity') else len(self.context)})"

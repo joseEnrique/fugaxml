@@ -106,6 +106,26 @@ def test_regression_and_errors():
         OnlineInContextLearner(schema, KNeighborsRegressor(3), refit_every=0)
 
 
+def test_checkpoint_resumes_as_if_never_stopped(tmp_path):
+    X, y = blobs(900, classes=3)
+    y[450:] = (y[450:] + 1) % 3
+    stream = NumpyStream(X, y)
+    instances = list(stream)
+    build = lambda: OnlineInContextLearner(stream.get_schema(), KNeighborsClassifier(1), context=ClassBalancedReplay(90, seed=4), refit_every=16, detector=ADWIN(), keep_on_drift=16)  # noqa: E731
+    whole = build()
+    expected = [(whole.predict_proba(i), whole.train(i))[0] for i in instances]
+    first = build()
+    got = [(first.predict_proba(i), first.train(i))[0] for i in instances[:517]]  # in the middle of a refit interval
+    first.save_checkpoint(tmp_path / "context.pkl")
+    resumed = OnlineInContextLearner.from_checkpoint(tmp_path / "context.pkl", KNeighborsClassifier(1))
+    got += [(resumed.predict_proba(i), resumed.train(i))[0] for i in instances[517:]]
+    assert whole.telemetry["drifts"] >= 1
+    assert np.array_equal(np.stack(expected), np.stack(got))
+    assert resumed.events == whole.events and resumed.telemetry["fits"] == whole.telemetry["fits"]
+    with pytest.raises(ValueError, match="KNeighborsClassifier"):
+        OnlineInContextLearner.from_checkpoint(tmp_path / "context.pkl", KNeighborsRegressor(3))
+
+
 def test_tabicl():
     tabicl = pytest.importorskip("tabicl")
     X, y = blobs(300, classes=3)

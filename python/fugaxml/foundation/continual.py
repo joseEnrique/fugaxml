@@ -28,11 +28,21 @@ from .replay import ReservoirReplay
 
 __all__ = ["OnlineAdapterLearner", "DriftAwareFoundationLearner"]
 
+CHECKPOINT_FORMAT = 1  # of save_checkpoint; raised when an older reader could not resume from the file
+
 
 class _Stored(np.ndarray):
     """A replayed series that carries the outputs the model gave when it was stored."""
 
     outputs = None
+
+    def __reduce__(self):  # ndarray's pickling drops attributes
+        function, arguments, state = super().__reduce__()
+        return function, arguments, state + (self.outputs,)
+
+    def __setstate__(self, state):
+        self.outputs = state[-1]
+        super().__setstate__(state[:-1])
 
 
 class OnlineAdapterLearner:
@@ -72,6 +82,11 @@ class OnlineAdapterLearner:
 
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
+
+    `save_checkpoint(path)` writes everything needed to go on learning as if
+    the process had never stopped, and `from_checkpoint(path)` builds the
+    learner back; `save_adapter` and `load_adapter` handle the trained
+    weights only.
     """
 
     def __init__(
@@ -101,6 +116,10 @@ class OnlineAdapterLearner:
             raise ValueError("distill needs a replay buffer")
         import torch
 
+        self._init = dict(
+            adapter=adapter, learning_rate=learning_rate, head_learning_rate=head_learning_rate, update_every=update_every,
+            replay=replay, replay_buffer_size=replay_buffer_size, replay_ratio=replay_ratio, gradient_clip=gradient_clip,
+            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed)
         self._torch = torch
         self.schema, self.model, self.adapter = schema, model, adapter
         self.update_every, self.replay_ratio = update_every, replay_ratio
@@ -319,6 +338,85 @@ class OnlineAdapterLearner:
     def load_adapter(self, path) -> None:
         self.load_adapter_state(self._torch.load(path, weights_only=True))
 
+    def _checkpoint(self) -> dict:
+        torch = self._torch
+        cpu = lambda t: None if t is None else t.detach().cpu().clone()  # noqa: E731
+        info = self.model.info
+        return {
+            "format": CHECKPOINT_FORMAT, "learner": type(self).__name__,
+            "model": {k: info[k] for k in ("id", "revision", "architecture", "embedding_dim")},
+            # How to load the base model again; None for a from_torch model, which only its owner can rebuild.
+            "model_load_args": None if info["architecture"] == "custom" else self.model._load_args,
+            "schema": self.schema, "init": self._init,
+            "adapter": self.adapter_state(), "optimizer": self._optimizer.state_dict(),
+            "base_lrs": list(self._base_lrs), "auto_head_rate": self._auto_head_rate,
+            "gradients": [cpu(p.grad) for p in self._trainable], "steps_since_move": self._steps_since_move,
+            "pending": list(self._pending), "replay": self.replay,
+            "ewc": None if self._ewc_fisher is None else ([cpu(f) for f in self._ewc_fisher], [cpu(a) for a in self._ewc_anchor]),
+            "telemetry": dict(self.telemetry),
+            # LoRA dropout draws from PyTorch's global generators.
+            "rng": (torch.get_rng_state(), torch.cuda.get_rng_state(self._device) if self._device.type == "cuda" else None),
+        }
+
+    def _restore(self, state: dict) -> None:
+        torch = self._torch
+        self.load_adapter_state(state["adapter"])
+        self._optimizer.load_state_dict(state["optimizer"])
+        self._base_lrs, self._auto_head_rate = list(state["base_lrs"]), state["auto_head_rate"]
+        for p, g in zip(self._trainable, state["gradients"]):
+            p.grad = None if g is None else g.to(self._device)
+        self._steps_since_move, self._pending, self.replay = state["steps_since_move"], list(state["pending"]), state["replay"]
+        if state["ewc"] is not None:
+            self._ewc_fisher, self._ewc_anchor = ([t.to(self._device) for t in part] for part in state["ewc"])
+        self.telemetry = dict(state["telemetry"])
+        cpu_rng, cuda_rng = state["rng"]
+        torch.set_rng_state(cpu_rng)
+        if cuda_rng is not None and self._device.type == "cuda":
+            torch.cuda.set_rng_state(cuda_rng, self._device)
+
+    def save_checkpoint(self, path) -> None:
+        """Saves the whole learner, to resume with `from_checkpoint`: trained
+        weights, optimiser, learning rates, replay buffer, instances waiting
+        for a step, accumulated gradients, random generators, the scale of
+        the target, the EWC anchor, the settings it was created with and (for
+        a drift-aware learner) the detector, the policy's counters and the
+        stored adapters. The pretrained model is saved as its id and
+        revision, not its weights.
+
+        The file holds pickled objects: load only checkpoints you trust."""
+        self._torch.save(self._checkpoint(), path)
+
+    @classmethod
+    def from_checkpoint(cls, path, model: FoundationModel | None = None, device: str | None = None):
+        """The learner saved by `save_checkpoint`, ready to continue.
+
+        The base model is loaded again from its id and revision, on `device`
+        (default: where it was). For a model made with
+        `FoundationModel.from_torch`, build it again exactly as before and
+        pass it as `model`. In both cases the model must be freshly loaded:
+        one that already carries adapters is refused."""
+        import torch
+
+        state = torch.load(path, weights_only=False, map_location="cpu")
+        if not isinstance(state, dict) or "format" not in state:
+            raise ValueError("not a learner checkpoint (for trained weights only, use load_adapter)")
+        if state["format"] > CHECKPOINT_FORMAT:
+            raise ValueError(f"checkpoint format {state['format']} is newer than this version of fugaxml reads ({CHECKPOINT_FORMAT})")
+        if state["learner"] != cls.__name__:
+            raise ValueError(f"the checkpoint is of a {state['learner']}; load it with {state['learner']}.from_checkpoint")
+        saved = state["model"]
+        if model is None:
+            if state["model_load_args"] is None:
+                raise ValueError(f"the base model {saved['id']!r} was made with from_torch: build it again and pass it as model=")
+            model_id, revision, _, cache_dir, _, old_device = state["model_load_args"]
+            model = FoundationModel.from_pretrained(model_id, saved["revision"] or revision, cache_dir=cache_dir, backend="torch", device=device or old_device)
+        mismatch = [k for k in saved if model.info[k] != saved[k]]
+        if mismatch:
+            raise ValueError("the checkpoint was made with another base model: " + ", ".join(f"{k} {saved[k]!r} != {model.info[k]!r}" for k in mismatch))
+        learner = cls(state["schema"], model, **state["init"])
+        learner._restore(state)
+        return learner
+
     def __str__(self) -> str:
         return f"{type(self).__name__}({self.model.info['id']}, adapter={self.adapter})"
 
@@ -393,6 +491,10 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         if max_adapters < 1 or recent < 1:
             raise ValueError("max_adapters and recent must be at least 1")
         super().__init__(schema, model, **kwargs)
+        self._init.update(
+            detector=detector, adaptation_policy=adaptation_policy, on_drift=tuple(on_drift), signal=signal, period=period,
+            warmup=warmup, adaptation_window=adaptation_window, extra_steps=extra_steps, boost=boost,
+            max_adapters=max_adapters, recent=recent)
         if signal == "confidence" and self._regression:
             raise ValueError("signal='confidence' is for classification")
         self.detector, self.adaptation_policy, self.on_drift, self.signal = detector, adaptation_policy, tuple(on_drift), signal
@@ -497,6 +599,18 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
             self._optimizer.state.clear()  # Adam's moments belonged to the other weights
             self.telemetry["switches"] += 1
         return best is not current
+
+    _DRIFT_STATE = ("detector", "_recent", "_pool", "_embedding_mean", "_embedding_n", "_seen", "_adapt_until", "_last_periodic", "events")
+
+    def _checkpoint(self) -> dict:
+        state = super()._checkpoint()
+        state["drift"] = {name: getattr(self, name) for name in self._DRIFT_STATE}
+        return state
+
+    def _restore(self, state: dict) -> None:
+        super()._restore(state)
+        for name, value in state["drift"].items():
+            setattr(self, name, value)
 
     def _wants_step(self) -> bool:
         policy = self.adaptation_policy

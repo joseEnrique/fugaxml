@@ -447,3 +447,98 @@ def test_consolidate_action_runs_on_drift():
         adapter=LoRA(rank=2), learning_rate=1e-2, update_every=16, replay_buffer_size=64, ewc=10.0)
     run(learner, stream)
     assert learner.telemetry["drifts"] >= 1 and learner.telemetry["consolidations"] == learner.telemetry["drifts"]
+
+
+# -- full checkpoints ------------------------------------------------------------------
+def _rich_learner(stream, fresh):
+    return DriftAwareFoundationLearner(
+        stream.get_schema(), fresh, ADWIN(), "hybrid", on_drift=("consolidate", "switch_adapter", "clear_replay", "boost_learning_rate"),
+        adapter=LoRA(rank=2, dropout=0.1), learning_rate=1e-2, update_every=16, accumulate=2, period=48,
+        replay=PrioritizedReplay(64, seed=5), distill=0.5, ewc=1.0, seed=7)
+
+
+@pytest.mark.parametrize("stop_at", [200, 437])  # on a step boundary, and with instances and gradients waiting
+def test_checkpoint_resumes_as_if_never_stopped(tmp_path, stop_at):
+    X, y = recurring(600)
+    stream = NumpyStream(X, y)
+    instances = list(stream)
+
+    torch.manual_seed(0)
+    whole = _rich_learner(stream, model())
+    expected = []
+    for i in instances:
+        expected.append(whole.predict_proba(i))
+        whole.train(i)
+
+    torch.manual_seed(0)
+    first = _rich_learner(stream, model())
+    got = []
+    for i in instances[:stop_at]:
+        got.append(first.predict_proba(i))
+        first.train(i)
+    first.save_checkpoint(tmp_path / "learner.pt")
+    torch.manual_seed(123)  # whatever happened to the generators in between must not matter
+    resumed = DriftAwareFoundationLearner.from_checkpoint(tmp_path / "learner.pt")
+    for i in instances[stop_at:]:
+        got.append(resumed.predict_proba(i))
+        resumed.train(i)
+
+    assert whole.telemetry["drifts"] >= 1 and whole.telemetry["consolidations"] >= 1 and whole._pool, "the run exercises drift, EWC and the adapter pool"
+    assert whole.events[0]["instance"] < 437, "one of the two stops is after the first detection"
+    assert np.array_equal(np.stack(expected), np.stack(got)), "every prediction equals the uninterrupted run, bit for bit (CPU)"
+    a, b = whole.adapter_state(), resumed.adapter_state()
+    assert all(torch.equal(a[k], b[k]) for k in a)
+    assert whole.events == resumed.events and len(whole.replay) == len(resumed.replay)
+    for key in ("updates", "weight_moves", "drifts", "switches", "skipped_updates", "consolidations", "last_loss"):
+        assert whole.telemetry[key] == resumed.telemetry[key], key
+
+
+def test_checkpoint_contract_and_errors(tmp_path):
+    X, y = windows(100)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=2), update_every=8, distill=0.2)
+    for i in list(stream)[:50]:
+        learner.train(i)
+    learner.save_checkpoint(tmp_path / "a.pt")
+    learner.save_adapter(tmp_path / "weights.pt")
+
+    resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "a.pt")
+    assert resumed.update_every == 8 and resumed.distill == 0.2 and len(resumed._pending) == len(learner._pending) == 2
+    assert all(getattr(x, "outputs", None) is not None for x, _ in resumed.replay._data), "stored outputs survive"
+    with pytest.raises(ValueError, match="DriftAwareFoundationLearner|OnlineAdapterLearner"):
+        DriftAwareFoundationLearner.from_checkpoint(tmp_path / "a.pt")
+    with pytest.raises(ValueError, match="load_adapter"):
+        OnlineAdapterLearner.from_checkpoint(tmp_path / "weights.pt")
+    other = FoundationModel.from_pretrained(os.path.join(FIXTURES, "tiny-chronos-bolt"), backend="torch")
+    with pytest.raises(ValueError, match="another base model"):
+        OnlineAdapterLearner.from_checkpoint(tmp_path / "a.pt", model=other)
+    with pytest.raises(ValueError, match="already has an adapter"):
+        OnlineAdapterLearner.from_checkpoint(tmp_path / "a.pt", model=learner.model)
+    state = torch.load(tmp_path / "a.pt", weights_only=False)
+    state["format"] = 99
+    torch.save(state, tmp_path / "future.pt")
+    with pytest.raises(ValueError, match="newer"):
+        OnlineAdapterLearner.from_checkpoint(tmp_path / "future.pt")
+
+
+def test_checkpoint_of_a_from_torch_model_needs_the_model(tmp_path):
+    X, y = windows(80)
+    stream = NumpyStream(X, y)
+
+    def custom():
+        torch.manual_seed(3)
+        net = TinyEncoder()
+        return FoundationModel.from_torch(net, net, embedding_dim=12, name="tiny-encoder")
+
+    learner = OnlineAdapterLearner(stream.get_schema(), custom(), update_every=8)
+    instances = list(stream)
+    for i in instances[:40]:
+        learner.train(i)
+    learner.save_checkpoint(tmp_path / "custom.pt")
+    with pytest.raises(ValueError, match="from_torch"):
+        OnlineAdapterLearner.from_checkpoint(tmp_path / "custom.pt")
+    resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "custom.pt", model=custom())
+    for i in instances[40:]:
+        learner.train(i)
+        resumed.train(i)
+    assert np.array_equal(learner.predict_proba(instances[0]), resumed.predict_proba(instances[0]))

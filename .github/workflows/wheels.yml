@@ -5,6 +5,15 @@
 # Publishing uses PyPI "trusted publishing" (OIDC): configure the project
 # `fugaxml` on pypi.org with this repository and workflow as a trusted
 # publisher; no API token is stored in the repository.
+#
+# Nothing is published unless: the whole test suite passes with the PyTorch
+# backend installed (the foundation tests may not be skipped), and the built
+# wheels install and work on every platform this workflow can execute (job
+# `smoke`). Verified by execution: Linux x86_64 (glibc and musl), Linux
+# aarch64 (glibc), macOS arm64, Windows x64. Built but not executed here:
+# Linux aarch64 musl and macOS x86_64. To try the whole pipeline without
+# publishing, run it by hand (workflow_dispatch): the publishing jobs only
+# run for a version tag.
 name: wheels
 
 on:
@@ -31,8 +40,12 @@ jobs:
           python -m venv .venv
           . .venv/bin/activate
           pip install maturin numpy pytest pandas matplotlib scikit-learn
+          # PyTorch backend of fugaxml.foundation (CPU build, to keep the download small)
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install chronos-forecasting
           maturin develop --release
-          pytest python/tests
+          # Fails, instead of skipping the foundation tests, if any of those packages is missing.
+          FUGAXML_REQUIRE_FOUNDATION=1 pytest python/tests
 
   linux:
     needs: test
@@ -103,9 +116,43 @@ jobs:
           name: wheels-sdist
           path: dist
 
+  smoke:
+    # Installs each built wheel on a machine of its platform and uses it.
+    needs: [linux, macos, windows]
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, artifact: wheels-linux-x86_64-2_17 }
+          - { runner: ubuntu-latest, artifact: wheels-linux-x86_64-musllinux_1_2, container: "python:3.12-alpine" }
+          - { runner: ubuntu-24.04-arm, artifact: wheels-linux-aarch64-2_17 }
+          - { runner: macos-latest, artifact: wheels-macos-aarch64 }
+          - { runner: windows-latest, artifact: wheels-windows-x64 }
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ !matrix.container }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist
+      - run: |
+          python -m pip install numpy
+          python -m pip install --no-index --no-deps --find-links dist fugaxml
+          root="$PWD"
+          cd dist   # away from the source tree, so the installed wheel is what gets imported
+          python "$root/python/tests/smoke_wheel.py" "$root"
+
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, macos, windows, sdist]
+    needs: [linux, macos, windows, sdist, smoke]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -122,7 +169,7 @@ jobs:
     # crates.io trusted publishing (configured on the crate's settings page)
     if: startsWith(github.ref, 'refs/tags/v')
     # Wait for every wheel, so a release is never on crates.io and missing on PyPI.
-    needs: [test, linux, macos, windows, sdist]
+    needs: [test, linux, macos, windows, sdist, smoke]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
