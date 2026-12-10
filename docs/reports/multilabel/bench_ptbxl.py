@@ -28,7 +28,7 @@ from fugaxml.stream import MultiLabelNumpyStream
 
 DEVICE, CACHE, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 BASE = "https://physionet.org/files/ptb-xl/1.0.3/"
-N, LEAD, CLASSES = 5000, 1, ["NORM", "MI", "STTC", "CD", "HYP"]
+N, LEAD, CLASSES = 3000, 1, ["NORM", "MI", "STTC", "CD", "HYP"]
 
 
 def fetch(name):
