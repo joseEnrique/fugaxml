@@ -602,3 +602,38 @@ def test_forecaster_puts_irregular_observations_on_a_grid(tmp_path):
     assert np.allclose(custom.forecast()[1], 6.5)
     custom.update(np.nan, timestamp=9.0)                              # the step in progress has no observed value: the last one before it
     assert np.allclose(custom.forecast()[1], 6.5)
+
+
+def test_rolling_origin_with_timestamps():
+    values = series(200)
+    plain = rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, context_length=64), values, start=100)
+    times = 50.0 + 2.0 * np.arange(200) + 0.3 * (np.arange(200) % 4)                 # one observation per step of 2, at jittered times
+    timed = rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, context_length=64, frequency=2.0), values, start=100, timestamps=times)
+    assert timed["origins"] == plain["origins"] and np.allclose(timed["mae"], plain["mae"]) and "grid of 2.0" in timed["protocol"]
+
+    # causal with gaps: changing observations at or after an origin step does not change the forecast made there
+    rng = np.random.default_rng(3)
+    times = np.sort(rng.uniform(0, 400, 150))                                         # irregular: some steps of 2 are empty, some hold several
+    times[0] = 0.0
+
+    class Recording(OnlineForecaster):
+        def forecast(self, *args):
+            out = super().forecast(*args)
+            self.made = getattr(self, "made", []) + [out]
+            return out
+
+    def run(obs):
+        forecaster = Recording(load("chronos-bolt"), 8, context_length=64, frequency=2.0)
+        return rolling_origin_evaluation(forecaster, obs, start=100, step=20, timestamps=times), forecaster.made
+
+    obs = 10 + np.sin(times / 9)
+    result, made = run(obs)
+    changed = obs.copy()
+    changed[times >= 2.0 * result["origins"][1]] += 5.0
+    result2, made2 = run(changed)
+    assert len(made) >= 3 and np.array_equal(made[0], made2[0]) and np.array_equal(made[1], made2[1]) and not np.array_equal(made[2], made2[2])
+    assert result["mase"] > 0 and result["mae"][0] == result2["mae"][0]
+    with pytest.raises(ValueError, match="frequency"):
+        rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8), obs, start=100, timestamps=times)
+    with pytest.raises(ValueError, match="time order"):
+        rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, frequency=2.0), obs, start=100, timestamps=times[::-1])

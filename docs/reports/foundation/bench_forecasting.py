@@ -197,7 +197,63 @@ def missing(results):
                 json.dump(results, open(OUT, "w"), indent=1)
 
 
+class Recording(OnlineForecaster):
+    """Keeps every forecast it makes, to score them against values the evaluation does not have."""
+
+    def forecast(self, *args):
+        out = super().forecast(*args)
+        self.made = getattr(self, "made", []) + [out]
+        return out
+
+
+def irregular(results):
+    """ETTh1's OT observed at random times instead of every hour. The series is taken as
+    continuous (straight lines between the hourly values); observation times are a Poisson
+    process of `rate` per hour, the forecaster puts them on a grid of `grid` hours, and its
+    forecasts of the next 24 hours are scored against the true means of the signal, which
+    the forecaster never sees: per grid step (grid of 1 hour) and per block of 4 hours."""
+    series, fine = etth1()["OT"], 20
+    dense = np.interp(np.arange((N - 1) * fine) / fine + 0.5 / fine, np.arange(N), series)  # 20 points per hour
+    truth = {g: dense.reshape(-1, g * fine).mean(axis=1) for g in (1, 4)} | {2: dense[:(N - 2) * fine].reshape(-1, 2 * fine).mean(axis=1)}
+    configs = [("every hour", 1)] + [(rate, 1) for rate in (4, 1, 0.5, 0.25)] + [(rate, grid) for rate in (0.5, 0.25) for grid in (2, 4)]
+    for model_id in MODELS:
+        for rate, grid in configs:
+            for seed in ((1,) if rate == "every hour" else (1, 2, 3)):
+                key = f"irregular | {model_id} | {rate} | grid {grid} | {seed}"
+                if key in results:
+                    continue
+                if rate == "every hour":  # one observation in the middle of every hour: the true hourly means, nothing missing
+                    times = np.arange(N - 1) + 0.5
+                    times[0] = 0.0
+                else:
+                    rng = np.random.default_rng(seed)
+                    times = np.r_[0.0, np.sort(rng.uniform(0, N - 1, rng.poisson(rate * (N - 1))))]
+                values = np.interp(times, np.arange(N), series)
+                horizon = HORIZON // grid
+                forecaster = Recording(load(model_id), horizon, CONTEXT // grid, frequency=float(grid))
+                rolling_origin_evaluation(forecaster, values, START // grid, HORIZON // grid, timestamps=times)
+                steps = int(np.floor(times[-1] / grid)) + 1
+                origins = list(range(START // grid, steps - horizon + 1, HORIZON // grid))
+                assert len(origins) == len(forecaster.made)
+                cells = np.floor(times / grid).astype(int)
+                out = {"origins": len(origins), "observations": len(times), "empty_steps": float(1 - len(np.unique(cells)) / steps)}
+                blocks, hourly, scaled = [], [], []
+                for origin, quantiles in zip(origins, forecaster.made):
+                    median = quantiles[1]
+                    blocks.append(np.abs(median.reshape(-1, 4 // grid).mean(axis=1) - truth[4][origin * grid // 4:origin * grid // 4 + 6]).mean())
+                    if grid == 1:
+                        error = np.abs(median - truth[1][origin:origin + horizon]).mean()
+                        hourly.append(error)
+                        scaled.append(error / np.abs(np.diff(truth[1][:origin])).mean())
+                out["mae_4h_means"] = float(np.mean(blocks))
+                if grid == 1:
+                    out.update(mae_hourly=float(np.mean(hourly)), mase=float(np.mean(scaled)))
+                results[key] = out
+                print(key, out, flush=True)
+                json.dump(results, open(OUT, "w"), indent=1)
+
+
 if __name__ == "__main__":
     results = json.load(open(OUT)) if os.path.exists(OUT) else {"device": DEVICE, "torch": torch.__version__}
     for part in PARTS:
-        {"adapt": adapt, "covariates": covariates, "missing": missing, "joint": joint}[part](results)
+        {"adapt": adapt, "covariates": covariates, "missing": missing, "joint": joint, "irregular": irregular}[part](results)

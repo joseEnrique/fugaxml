@@ -148,14 +148,19 @@ class OnlineForecaster:
         index = int(np.floor((timestamp - first) / self.frequency))
         if index < cell:
             raise ValueError(f"timestamp {timestamp!r} is before the step in progress; observations must arrive in time order, up to one step")
+        self._move(index)
+        seen = ~np.isnan(row)
+        self._grid[2][seen] += row[seen]
+        self._grid[3][seen] += 1
+
+    def _move(self, index: int) -> None:
+        """Makes grid step `index` the one in progress, closing those before it."""
+        cell = self._grid[1]
         if index > cell:
             self._push(self._open())
             for _ in range(min(index - cell - 1, self._history.maxlen)):  # steps with no observation
                 self._push(np.full(self._rows, np.nan))
             self._grid[1:] = [index, np.zeros(self._rows), np.zeros(self._rows)]
-        seen = ~np.isnan(row)
-        self._grid[2][seen] += row[seen]
-        self._grid[3][seen] += 1
 
     def _open(self) -> np.ndarray:
         """The step in progress: the mean of what was observed in it."""
@@ -341,7 +346,8 @@ class OnlineForecaster:
         return f"OnlineForecaster({self.model.info['id']}, adapter={self.adapter})"
 
 
-def rolling_origin_evaluation(forecaster, series, start: int, step: int | None = None, covariates: dict | None = None) -> dict:
+def rolling_origin_evaluation(forecaster, series, start: int, step: int | None = None, covariates: dict | None = None,
+                              timestamps=None) -> dict:
     """Forecasts `series` from successive origins and scores each forecast
     against the values that followed.
 
@@ -363,8 +369,29 @@ def rolling_origin_evaluation(forecaster, series, start: int, step: int | None =
     divided by the sum of absolute actual values) and `protocol`. Missing
     actual values (NaN) are not scored. With several variables each is
     scored on its own and the scores are averaged.
+
+    `timestamps` (one per value, in time order; a forecaster with
+    `frequency`, one variable, no covariates): `series` holds observations
+    made at those times. Origins, `start` and `step` then count steps of
+    the forecaster's grid, which begins at the first timestamp; at an origin
+    the forecaster has been given the observations made before that step
+    begins, and its forecast is scored against the mean of the observations
+    of each later step. Steps without observations are not scored.
     """
     series = np.asarray(series, dtype=np.float64)
+    timed = timestamps is not None
+    if timed:
+        if getattr(forecaster, "frequency", None) is None or series.ndim != 1 or covariates or len(timestamps) != len(series):
+            raise ValueError("timestamps need a forecaster with a frequency, one variable, no covariates, and one timestamp per value")
+        if forecaster._grid is not None:
+            raise ValueError("the forecaster has already been given observations")
+        observed, first = series, timestamps[0]
+        cells = np.array([int(np.floor((t - first) / forecaster.frequency)) for t in timestamps])
+        if (np.diff(cells) < 0).any():
+            raise ValueError("timestamps must be in time order")
+        seen = ~np.isnan(observed)
+        count = np.bincount(cells[seen], minlength=cells[-1] + 1)
+        series = np.where(count > 0, np.bincount(cells[seen], observed[seen], minlength=cells[-1] + 1) / np.maximum(count, 1), np.nan)
     many = series.ndim == 2
     series = np.atleast_2d(series)
     covariates = {name: np.asarray(values, dtype=np.float64) for name, values in (covariates or {}).items()}
@@ -379,10 +406,15 @@ def rolling_origin_evaluation(forecaster, series, start: int, step: int | None =
     median = int(np.argmin(np.abs(levels - 0.5)))
     fed, origins, maes, scaled, pinball, total = 0, [], [], [], 0.0, 0.0
     for origin in range(start, steps - horizon + 1, step):
-        for t in range(fed, origin):
+        while timed and fed < len(cells) and cells[fed] < origin:
+            forecaster.update(observed[fed], timestamp=timestamps[fed])
+            fed += 1
+        if timed:
+            forecaster._move(origin - 1)  # time has reached the origin even if the last steps brought nothing
+        for t in range(fed, 0 if timed else origin):
             value = series[:, t] if many else series[0, t]
             forecaster.update(value, {name: values[t] for name, values in covariates.items()}) if covariates else forecaster.update(value)
-        fed = origin
+        fed = fed if timed else origin
         ahead = {name: covariates[name][origin:origin + horizon] for name in known}
         quantiles = np.asarray(forecaster.forecast(ahead) if ahead else forecaster.forecast()).reshape(len(series), len(levels), horizon)
         errors, ratios = [], []
@@ -405,4 +437,4 @@ def rolling_origin_evaluation(forecaster, series, start: int, step: int | None =
         maes.append(float(np.mean(errors)))
         scaled.append(float(np.nanmean(ratios)) if np.isfinite(ratios).any() else np.nan)
     return {"origins": origins, "mae": maes, "mase": float(np.nanmean(scaled)) if scaled else float("nan"),
-            "wql": 2 * pinball / total if total else float("nan"), "protocol": f"rolling origin, step {step}, horizon {horizon}"}
+            "wql": 2 * pinball / total if total else float("nan"), "protocol": f"rolling origin, step {step}, horizon {horizon}" + (f", on a grid of {forecaster.frequency}" if timed else "")}
