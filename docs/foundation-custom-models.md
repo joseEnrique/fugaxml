@@ -180,9 +180,105 @@ Pick the query and value projections of the attention (`q_proj` and `v_proj`
 here). To restrict LoRA to a part of the model, pass that part as
 `from_torch(..., encoder=net.some_part)`.
 
+## Ready loaders: TimesFM and MOMENT
+
+Two models have a loader, so you do not have to write `encode` for them:
+
+```python
+from fugaxml.foundation import load_moment, load_timesfm
+
+timesfm = load_timesfm(device="cuda")     # google/timesfm-2.5-200m-transformers, needs transformers
+moment = load_moment(device="cuda")       # AutonLab/MOMENT-1-small, needs: pip install --no-deps momentfm
+
+print(timesfm.capabilities)               # ['embedding', 'forecasting', 'adaptation']
+print(moment.capabilities)                # ['embedding', 'adaptation']
+quantiles = timesfm.forecast_quantiles(series, prediction_length=24)   # (3, 24)
+```
+
+| Loader | Model and pinned revision | Embedding | Forecasting | LoRA layer names | Input |
+|---|---|---|---|---|---|
+| `load_timesfm(model_id, revision, device)` | `google/timesfm-2.5-200m-transformers` at `5a9806b9` (Apache-2.0) | 1,280 | up to 128 steps, quantiles 0.1 to 0.9 (others in that range are interpolated) | `("q_proj", "v_proj")` | left-padded to a multiple of 32; no NaN |
+| `load_moment(model_id, revision, device)` | `AutonLab/MOMENT-1-small` at `411e2882` (MIT) | 512 | none: its forecasting head is not pretrained | default `("q", "v")` | the last 512 values, left-padded, with a mask |
+
+What a loader adds to a plain `from_torch`:
+
+- **Identification and revision.** `model.info` has the model id, the commit
+  that was loaded and its licence. Without `revision=` the pinned commit is
+  used; another commit loads but has no licence recorded, as a sign that it
+  was not the tested one.
+- **Reconstruction.** The model remembers how it was loaded, so it can be
+  pickled (as its id and revision, not its weights) and
+  `OnlineAdapterLearner.from_checkpoint(path)` rebuilds it without a
+  `model=` argument.
+- **Explicit capabilities.** `model.capabilities` lists what works:
+  `"embedding"`; `"forecasting"` (`forecast_quantiles`, a frozen
+  `OnlineForecaster`); `"adaptation"` (the encoder can be trained by
+  `OnlineAdapterLearner`); and, for Chronos-Bolt, Chronos-2 and Chronos-3,
+  `"forecast_adaptation"` (`OnlineForecaster` can train the forecasts).
+- **Architecture particulars in one place.** Padding, masks and which output
+  is the embedding live in `fugaxml/foundation/loaders.py`.
+
+Verified on an RTX 4060 with torch 2.11, transformers 5.27 and momentfm
+0.1.4: embeddings, TimesFM forecasts better than repeating the last value,
+LoRA steps, pickling and checkpoint resumption for both
+(`test_loaders_of_timesfm_and_moment`, run with `FUGAXML_NETWORK_TESTS=1`).
+They were not run on CPU.
+
+## A model that forecasts
+
+A custom model can also forecast. Give `from_torch` a `forecast` function:
+
+```
+forecast(context, prediction_length, quantile_levels)
+    context: float32 tensor (length,), on the model's device; never has NaN
+    quantile_levels: list of numbers between 0 and 1
+    returns (len(quantile_levels), prediction_length), a tensor or an array
+```
+
+It is called without gradients, with one series. A minimal example, a model
+whose forecast repeats the last value:
+
+```python
+import numpy as np
+import torch
+
+from fugaxml.foundation import FoundationModel, OnlineForecaster, rolling_origin_evaluation
+
+
+class LastValue(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.proj = torch.nn.Linear(1, 8)
+
+    def forward(self, x):                                  # (rows, length) -> (rows, length, 8)
+        return self.proj(x.unsqueeze(-1))
+
+    def forecast(self, context, prediction_length, quantile_levels):
+        spread = context.diff().abs().mean()
+        return torch.stack([context[-1] + (q - 0.5) * spread for q in quantile_levels]).unsqueeze(1).repeat(1, prediction_length)
+
+
+net = LastValue()
+model = FoundationModel.from_torch(net, net, embedding_dim=8, name="last-value", forecast=net.forecast)
+print(model.capabilities)
+
+series = 10 + np.sin(np.arange(300) / 5)
+print(model.forecast_quantiles(series[:100], 4).round(2))
+result = rolling_origin_evaluation(OnlineForecaster(model, prediction_length=4), series, start=100)
+print(f"MASE {result['mase']:.2f} over {len(result['origins'])} origins")
+```
+
+With `forecast`, the model lists `"forecasting"`, and `forecast_quantiles`,
+`rolling_origin_evaluation` and a frozen `OnlineForecaster` work with it. A
+result of the wrong shape raises `ValueError`. Missing values never reach
+your function: `missing="ffill"` imputes before the call and `"mask"` is
+refused for custom models. Adapting a custom model's forecasts online is not
+available (only its embeddings, through `OnlineAdapterLearner`).
+
 ## Recipes
 
-Each returns a wrapped model. They use `left_pad` from step 2.
+The same two models written by hand, as examples of what a loader does, and
+a network of your own. They use `left_pad` from step 2.
 
 ### TimesFM 2.5 (Google, 199 M parameters, Apache-2.0)
 
@@ -309,8 +405,10 @@ What this shows and what it does not:
 ## Limits
 
 - Time series of one variable. `encode` receives `(rows, length)`.
-- A wrapped model has no forecast (`forecast` and `forecast_quantiles`
-  raise) and cannot be pickled.
+- A wrapped model forecasts only if you give it a `forecast` function, and
+  cannot be pickled; the models of the ready loaders can.
+- Several variables, covariates and masks of missing values are for the
+  Chronos families only.
 - PyTorch only; the Rust backend runs Chronos-T5 and nothing else.
 - Tested on GPU with the three models above, and on CPU with a small network
   of our own in the test suite. Moirai was not tried: its weights are
