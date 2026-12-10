@@ -152,19 +152,23 @@ class _TorchChronos:
     def info(self) -> dict:
         return dict(self._info)
 
-    def embed(self, x: np.ndarray, masked: bool = False) -> np.ndarray:
+    def embed(self, x: np.ndarray, masked: bool = False, joint: int = 0) -> np.ndarray:
+        """`joint=n`: every `n` consecutive rows are the variables of one
+        instance and are encoded as a group (Chronos-2 and Chronos-3)."""
         if not masked:
             _check_finite(x)
         out = np.empty((len(x), self._info["embedding_dim"]))
+        size = max(64 // joint, 1) * joint if joint else 64  # a group is never split between two passes
         # Rows have the same length, so a batch needs no padding and equals row by row.
         with self._torch.no_grad():
-            for start in range(0, len(x), 64):
-                batch = self._torch.tensor(x[start:start + 64], dtype=self._torch.float32)
-                pooled = self.pooled(batch) if masked else self.states(batch).mean(dim=1)
-                out[start:start + 64] = pooled.double().cpu().numpy()
+            for start in range(0, len(x), size):
+                batch = self._torch.tensor(x[start:start + size], dtype=self._torch.float32)
+                groups = self._torch.arange(len(batch) // joint).repeat_interleave(joint) if joint else None
+                pooled = self.pooled(batch, groups) if masked else self.states(batch, groups).mean(dim=1)
+                out[start:start + size] = pooled.double().cpu().numpy()
         return out
 
-    def pooled(self, x):
+    def pooled(self, x, groups=None):
         """Mean of the encoder output over the positions that hold observed
         values, for series that may have NaN (missing values): `(rows,
         embedding_dim)`. A position is left out when the model itself masks
@@ -172,7 +176,9 @@ class _TorchChronos:
         for the others. Without NaN this is the plain mean of `states`."""
         torch = self._torch
         if not torch.isnan(x).any():
-            return self.states(x).mean(dim=1)
+            return self.states(x, groups).mean(dim=1)
+        if groups is not None:
+            groups = groups.to(self.device)
         if self.kind == "chronos-t5":
             ids, mask, _ = self._pipe.tokenizer.context_input_transform(x)
             states = self.encoder(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).last_hidden_state
@@ -181,10 +187,10 @@ class _TorchChronos:
             if self.kind == "chronos-bolt":
                 states, _, _, mask = self.module.encode(context=x)
             elif self.kind == "chronos-2":
-                states = self.module.encode(context=x)[0][0]
+                states = self.module.encode(context=x, group_ids=groups)[0][0]
                 mask = self.module._prepare_patched_context(context=x)[1]
             else:
-                hidden, embedding = self.module.encode(context=x)
+                hidden, embedding = self.module.encode(context=x, group_ids=groups)
                 states = hidden[:, -embedding.inputs_embeds.shape[1]:]
                 mask = embedding.attention_mask
         mask = mask.to(self.device) > 0
@@ -193,9 +199,11 @@ class _TorchChronos:
         weights = mask[:, -states.shape[1]:].to(states.dtype).unsqueeze(-1)
         return (states * weights).sum(dim=1) / weights.sum(dim=1)
 
-    def states(self, x):
+    def states(self, x, groups=None):
         """Encoder output `(rows, positions, embedding_dim)` for a float32
-        tensor of series; gradients follow the caller's mode. These are the
+        tensor of series; gradients follow the caller's mode. `groups`
+        (Chronos-2 and Chronos-3): one id per row; rows with the same id
+        attend to each other, as the variables of one series. These are the
         positions the official `embed` returns: for Chronos-T5 one per value
         plus the end token; for Chronos-Bolt one per patch plus its [REG]
         token; for Chronos-2 and Chronos-3 those plus one forecast patch."""
@@ -205,10 +213,12 @@ class _TorchChronos:
         x = x[..., -self._info["context_length"]:].to(self.device)
         if self.kind == "chronos-bolt":
             return self.module.encode(context=x)[0]
-        # No group ids: each series is encoded on its own.
+        # Without group ids each series is encoded on its own.
+        if groups is not None:
+            groups = groups.to(self.device)
         if self.kind == "chronos-2":
-            return self.module.encode(context=x)[0][0]
-        hidden, embedding = self.module.encode(context=x)
+            return self.module.encode(context=x, group_ids=groups)[0][0]
+        hidden, embedding = self.module.encode(context=x, group_ids=groups)
         return hidden[:, -embedding.inputs_embeds.shape[1]:]  # the positions before these are not the series
 
     def forecast_quantiles(self, context: np.ndarray, horizon: int, levels: list, past_covariates=None, future_covariates=None) -> np.ndarray:
@@ -265,7 +275,7 @@ class _TorchModule:
     def info(self) -> dict:
         return dict(self._info)
 
-    def states(self, x):
+    def states(self, x, groups=None):
         out = self._encode(x.to(self.device))
         if out.ndim not in (2, 3) or out.shape[0] != x.shape[0] or out.shape[-1] != self._info["embedding_dim"]:
             raise ValueError(
@@ -276,7 +286,7 @@ class _TorchModule:
 
     embed = _TorchChronos.embed
 
-    def pooled(self, x):
+    def pooled(self, x, groups=None):
         if self._torch.isnan(x).any():
             raise ValueError("a from_torch model has no mask for missing values here: impute them, or make `encode` handle them and return one embedding per row")
         return self.states(x).mean(dim=1)
@@ -403,7 +413,13 @@ class FoundationModel:
     def embedding_dim(self) -> int:
         return self.info["embedding_dim"]
 
-    def embed(self, x, missing: str = "error") -> np.ndarray:
+    def _check_variates(self, variates: int, joint: bool) -> None:
+        if variates < 1 or (joint and variates == 1):
+            raise ValueError("variates must be at least 1, and joint needs several")
+        if joint and not (self.info["backend"] == "torch" and self.info["architecture"] in ("chronos-2", "chronos-3")):
+            raise ValueError(f"joint encoding of several variables needs Chronos-2 or Chronos-3 on the PyTorch backend; this model is {self.info['architecture']}")
+
+    def embed(self, x, missing: str = "error", variates: int = 1, joint: bool = False) -> np.ndarray:
         """Embedding of one input (1-D, returns `(embedding_dim,)`) or of each
         row (2-D, or a list of series of different lengths; returns
         `(rows, embedding_dim)`). Deterministic, and each row is embedded on
@@ -419,9 +435,34 @@ class FoundationModel:
         treat them as not observed, and averages only the positions that
         hold observed values (a value for Chronos-T5, a patch with at least
         one observed value for the others), so the masked positions do not
-        enter the embedding. A row with no observed value always raises."""
+        enter the embedding. A row with no observed value always raises.
+
+        `variates=n`: each input holds `n` variables one after another
+        (`n * length` values); each is embedded and the result is their
+        embeddings side by side, `n * embedding_dim` numbers. By default
+        every variable goes through the model on its own; `joint=True`
+        (Chronos-2 and Chronos-3) lets them attend to each other, as when
+        those models forecast several variables. Inputs must then have the
+        same length, and `missing` is "error" or "mask"."""
         if missing not in ("error", "ffill", "mask"):
             raise ValueError('missing must be "error", "ffill" or "mask"')
+        if variates != 1 or joint:
+            self._check_variates(variates, joint)
+            x = np.asarray(x, dtype=np.float64)
+            rows = x.reshape(-1, x.shape[-1])
+            if rows.shape[1] % variates:
+                raise ValueError(f"{rows.shape[1]} values cannot be split into {variates} variables of the same length")
+            rows = rows.reshape(len(rows) * variates, -1)
+            if not joint:
+                out = self.embed(rows, missing)
+            elif missing == "ffill":
+                raise ValueError('joint encoding takes missing="error" or "mask": forward filling would give the variables different lengths')
+            else:
+                if missing == "mask":
+                    rows = np.stack([_impute(row, "mask", self._masks()) for row in rows])
+                out = self.native.embed(rows, missing == "mask", joint=variates)
+            out = out.reshape(-1, variates * self.embedding_dim)
+            return out[0] if x.ndim == 1 else out
         if missing == "mask":
             rows = [x] if np.ndim(x[0]) == 0 else list(x)
             rows = [_impute(np.asarray(row, dtype=np.float64), "mask", self._masks()) for row in rows]
@@ -552,10 +593,13 @@ class OnlineTransferLearner:
 
     `normalize=True` scales each embedding to unit length. `missing` says
     what to do with NaN in an instance, as in `FoundationModel.embed`:
-    "error" (default), "ffill" or "mask".
+    "error" (default), "ffill" or "mask". `variates=n`: an instance holds
+    `n` variables one after another; the estimator gets their embeddings
+    side by side (`joint=True`: encoded together, Chronos-2 and Chronos-3).
     """
 
-    def __init__(self, schema: Schema, encoder: FoundationModel, estimator, normalize: bool = False, missing: str = "error"):
+    def __init__(self, schema: Schema, encoder: FoundationModel, estimator, normalize: bool = False, missing: str = "error",
+                 variates: int = 1, joint: bool = False):
         if "embedding" not in encoder.capabilities:
             raise ValueError(f"{encoder!r} does not produce embeddings")
         if missing not in ("error", "ffill", "mask") or (missing == "mask" and not encoder._masks()):
@@ -564,7 +608,9 @@ class OnlineTransferLearner:
         self.schema = schema
         self.encoder = encoder
         self.normalize = normalize
-        names = [f"e{i}" for i in range(encoder.embedding_dim)]
+        encoder._check_variates(variates, joint)
+        self.variates, self.joint = variates, joint
+        names = [f"e{i}" for i in range(encoder.embedding_dim * variates)]
         labels = None if schema.is_regression() else schema.get_label_values()
         self.embedding_schema = Schema(names, labels)
         self.estimator = estimator(self.embedding_schema)
@@ -574,7 +620,8 @@ class OnlineTransferLearner:
         x, cached = self._last
         if x is None or not np.array_equal(x, instance.x, equal_nan=True):
             missing = getattr(self, "missing", "error")
-            e = self.encoder.embed(instance.x) if missing == "error" else self.encoder.embed(instance.x, missing=missing)
+            several = {"variates": self.variates, "joint": self.joint} if getattr(self, "variates", 1) > 1 else {}
+            e = self.encoder.embed(instance.x, **several) if missing == "error" else self.encoder.embed(instance.x, missing=missing, **several)
             if self.normalize:
                 e /= np.linalg.norm(e) or 1.0
             cached = e

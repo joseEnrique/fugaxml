@@ -98,6 +98,11 @@ class OnlineAdapterLearner:
     - `replay=PrioritizedReplay(...)` replays the worst-predicted instances
       more often.
 
+    `variates=n`: an instance holds `n` variables one after another
+    (`n * length` values). Each goes through the encoder and the head reads
+    their embeddings side by side. `joint=True` (Chronos-2 and Chronos-3)
+    lets the variables attend to each other inside the encoder.
+
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
 
@@ -124,7 +129,13 @@ class OnlineAdapterLearner:
         distill: float = 0.0,
         seed: int = 1,
         missing: str = "error",
+        variates: int = 1,
+        joint: bool = False,
     ):
+        model._check_variates(variates, joint)
+        if schema.get_num_attributes() % variates:
+            raise ValueError(f"{schema.get_num_attributes()} attributes cannot be split into {variates} variables of the same length")
+        self.variates, self.joint = variates, joint
         if model.info["backend"] != "torch":
             raise ValueError("training needs the PyTorch backend: FoundationModel.from_pretrained(..., backend='torch')")
         if missing not in ("error", "mask") or (missing == "mask" and not model._masks()):
@@ -141,7 +152,7 @@ class OnlineAdapterLearner:
         self._init = dict(
             adapter=adapter, learning_rate=learning_rate, head_learning_rate=head_learning_rate, update_every=update_every,
             replay=replay, replay_buffer_size=replay_buffer_size, replay_ratio=replay_ratio, gradient_clip=gradient_clip,
-            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed, missing=missing)
+            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed, missing=missing, variates=variates, joint=joint)
         self._torch = torch
         self.schema, self.model, self.adapter = schema, model, adapter
         self.update_every, self.replay_ratio = update_every, replay_ratio
@@ -165,7 +176,7 @@ class OnlineAdapterLearner:
         generator = torch.Generator().manual_seed(seed)
         self._lora = inject(self._encoder, adapter, generator) if adapter else []
         outputs = 1 if self._regression else schema.get_num_labels() if self._multilabel else schema.get_num_classes()
-        self._head = torch.nn.Linear(model.embedding_dim, outputs, device=self._device)
+        self._head = torch.nn.Linear(model.embedding_dim * variates, outputs, device=self._device)
         self._reset_head()
         lora = [p for m in self._lora for p in (m.lora_a, m.lora_b)]
         self._auto_head_rate = head_learning_rate is None
@@ -192,15 +203,18 @@ class OnlineAdapterLearner:
 
     def _outputs(self, X: np.ndarray):
         """Head outputs for the rows of `X`; gradients follow the caller's mode."""
-        torch = self._torch
+        torch, n = self._torch, self.variates
+        X = X.reshape(len(X) * n, -1)  # one row per variable
+        groups = torch.arange(len(X) // n).repeat_interleave(n) if self.joint else None
         if self.missing == "mask":
             if X.shape[1] == 0 or np.isinf(X).any() or np.isnan(X).all(axis=1).any():
                 raise ValueError("series is empty, has infinite values or has no observed value")
-            pooled = self._native.pooled(torch.tensor(X, dtype=torch.float32))
+            pooled = self._native.pooled(torch.tensor(X, dtype=torch.float32), groups)
         else:
             if X.shape[1] == 0 or not np.isfinite(X).all():
                 raise ValueError('series is empty or has NaN or infinite values; impute them first, or pass missing="mask"')
-            pooled = self._native.states(torch.tensor(X, dtype=torch.float32)).mean(dim=1)
+            pooled = self._native.states(torch.tensor(X, dtype=torch.float32), groups).mean(dim=1)
+        pooled = pooled.reshape(len(X) // n, -1)  # the variables' embeddings side by side
         if self._auto_head_rate and torch.is_grad_enabled():  # the first step
             self._auto_head_rate = False
             rate = 1.5 / (1.0 + float(pooled.detach().abs().sum(dim=1).mean()))
