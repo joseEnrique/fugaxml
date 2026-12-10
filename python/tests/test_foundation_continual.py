@@ -542,3 +542,55 @@ def test_checkpoint_of_a_from_torch_model_needs_the_model(tmp_path):
         learner.train(i)
         resumed.train(i)
     assert np.array_equal(learner.predict_proba(instances[0]), resumed.predict_proba(instances[0]))
+
+
+# -- blocks, delayed labels and observations without a label -----------------------
+def test_batch_predictions_equal_single_ones():
+    X, y = windows(60)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model(), adapter=LoRA(rank=2), update_every=8)
+    for i in list(stream)[:40]:
+        learner.train(i)
+    single = np.stack([learner.predict_proba(i) for i in NumpyStream(X, y)])
+    assert np.allclose(learner.predict_proba_batch(X), single, atol=1e-6)
+    assert learner.predict_batch(X).tolist() == single.argmax(axis=1).tolist()
+
+
+def test_error_signal_uses_the_original_prediction():
+    X, y = windows(40)
+    stream = NumpyStream(X, y)
+    instances = list(stream)
+
+    class Recorder(ADWIN):
+        def __init__(self):
+            super().__init__()
+            self.fed = []
+
+        def add_element(self, value):
+            self.fed.append(value)
+            super().add_element(value)
+
+    learner = DriftAwareFoundationLearner(stream.get_schema(), model(), Recorder(), update_every=8)
+    for i in instances:
+        wrong = 1 - i.y_index
+        learner.train(i, prediction=wrong)  # as DelayedLabels does, long after predicting
+    assert learner.detector.fed == [1.0] * 40, "the detector saw the errors that were made, not those of a new prediction"
+
+
+def test_observe_feeds_label_free_signals_once():
+    X, y = windows(800)
+    X = np.concatenate([X[y == 0], X[y == 1]])  # the inputs change from one kind to the other; no label is ever given
+    stream = NumpyStream(X, y)
+    learner = DriftAwareFoundationLearner(stream.get_schema(), model(), ADWIN(), "continuous", signal="embedding", update_every=16)
+    fed = []
+    add = learner.detector.add_element
+    learner.detector.add_element = lambda value: (fed.append(value), add(value))[1]
+    instances = list(stream)
+    for i in instances:
+        learner.observe(i)
+    assert len(fed) == 800 and learner.telemetry["updates"] == 0, "the signal moved without train"
+    assert learner.telemetry["drifts"] >= 1 and learner.events[0]["event"]
+    learner.train(instances[-1], observed=True)
+    assert len(fed) == 800, "an observed instance is not counted again when its label arrives"
+    learner.train(instances[-1])
+    assert len(fed) == 801

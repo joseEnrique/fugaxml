@@ -63,8 +63,6 @@ class OnlineInContextLearner:
         self._regression = schema.is_regression()
         if not hasattr(estimator, "fit") or not hasattr(estimator, "predict" if self._regression else "predict_proba"):
             raise ValueError("estimator needs fit(X, y) and " + ("predict(X)" if self._regression else "predict_proba(X)"))
-        if detector is not None and self._regression:
-            raise ValueError("a drift detector is supported for classification only")
         self.schema, self.estimator, self.refit_every, self.detector = schema, estimator, refit_every, detector
         self.context = context if context is not None else FIFOReplay(context_size, seed)
         self._classes = 0 if self._regression else schema.get_num_classes()
@@ -72,7 +70,8 @@ class OnlineInContextLearner:
         self._new, self._seen = 0, 0          # instances added since the last fit; instances trained
         self._constant, self._fitted = None, False  # a context with one class (or one row) needs no model
         self._known = set()                   # classes in the context at the last fit
-        self._predicted = {}                  # row bytes -> predicted class, for the detector
+        self._predicted = {}                  # row bytes -> prediction, for the detector
+        self._y_n, self._y_mean, self._y_m2 = 0, 0.0, 0.0  # running scale of the regression target
         self.events = []
         self.telemetry = {"fits": 0, "fit_seconds": 0.0, "predictions": 0, "predict_seconds": 0.0, "drifts": 0, "context": 0}
 
@@ -97,15 +96,35 @@ class OnlineInContextLearner:
         self.telemetry["fit_seconds"] += time.perf_counter() - start
         self.telemetry["context"] = size
 
-    def train(self, instance) -> None:
+    def train(self, instance, prediction=None, observed: bool = False) -> None:
+        """Stores a labelled instance in the context. `prediction` is what
+        the learner predicted for it earlier; the detector then uses it
+        (otherwise the prediction remembered for these values, or one made
+        now). `observed` is accepted for `DelayedLabels` and has no effect:
+        the detector here only reads errors.
+
+        For regression the detector reads the absolute error divided by the
+        standard deviation of the targets seen before this one, so the scale
+        never uses the present or the future; until two different targets
+        have been seen there is no scale and the detector is given nothing."""
         y = instance.y_value if self._regression else instance.y_index
         x = np.array(instance.x, dtype=np.float64)
         if self.detector is not None:
             # Test-then-train has just predicted this instance: reuse that output.
-            predicted = self._predicted.pop(x.tobytes(), None)
+            predicted = self._predicted.pop(x.tobytes(), None) if prediction is None else prediction
             if predicted is None:
-                predicted = int(self.predict_proba_batch(x[None, :])[0].argmax())
-            self.detector.add_element(float(predicted != y))
+                predicted = self.predict_batch(x[None, :])[0]
+            if self._regression:
+                std = (self._y_m2 / (self._y_n - 1)) ** 0.5 if self._y_n > 1 else 0.0
+                if std:  # an unscaled error would dominate the detector's statistics for good
+                    self.detector.add_element(abs(float(predicted) - y) / std)
+            else:
+                self.detector.add_element(float(int(predicted) != y))
+        if self._regression:  # Welford, after the error was scaled
+            self._y_n += 1
+            delta = y - self._y_mean
+            self._y_mean += delta / self._y_n
+            self._y_m2 += delta * (y - self._y_mean)
         self.context.add(x, y)
         self._recent.append((x, y))
         self._new = self._new + 1 if self._regression or y in self._known else max(self._new + 1, self.refit_every)
@@ -137,10 +156,7 @@ class OnlineInContextLearner:
             out[:] = 1.0 / self._classes
         self.telemetry["predictions"] += len(X)
         self.telemetry["predict_seconds"] += time.perf_counter() - start
-        if self.detector is not None:
-            if len(self._predicted) > 4096:  # predictions that were never followed by their label
-                self._predicted.clear()
-            self._predicted.update(zip((x.tobytes() for x in X), out.argmax(axis=1).tolist()))
+        self._remember(X, out.argmax(axis=1))
         return out
 
     def predict_batch(self, X) -> np.ndarray:
@@ -156,7 +172,14 @@ class OnlineInContextLearner:
             out = np.full(len(X), self._constant or 0.0)
         self.telemetry["predictions"] += len(X)
         self.telemetry["predict_seconds"] += time.perf_counter() - start
+        self._remember(X, out)
         return out
+
+    def _remember(self, X, predictions) -> None:
+        if self.detector is not None:
+            if len(self._predicted) > 4096:  # predictions that were never followed by their label
+                self._predicted.clear()
+            self._predicted.update(zip((x.tobytes() for x in X), predictions.tolist()))
 
     def predict_proba(self, instance):
         return self.predict_proba_batch(np.asarray(instance.x)[None, :])[0]
@@ -167,7 +190,7 @@ class OnlineInContextLearner:
         return int(np.argmax(self.predict_proba(instance)))
 
     # -- checkpoints -----------------------------------------------------------
-    _STATE = ("context", "detector", "_recent", "_new", "_seen", "_constant", "_fitted", "_known", "_predicted", "_fit_data", "events", "telemetry")
+    _STATE = ("context", "detector", "_recent", "_new", "_seen", "_constant", "_fitted", "_known", "_predicted", "_fit_data", "_y_n", "_y_mean", "_y_m2", "events", "telemetry")
 
     def save_checkpoint(self, path) -> None:
         """Saves the context, the detector, the counters and the rows the

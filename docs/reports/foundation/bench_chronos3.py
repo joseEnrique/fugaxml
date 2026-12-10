@@ -37,7 +37,34 @@ VARIANTS = {
     "head only (no LoRA)": {"adapter": None},
     "no drift actions": {"on_drift": ()},
     "no gradient clipping": {"gradient_clip": None},
+    # Candidate fixes, tried here by patching the learner before any was put in the library ("patch").
+    "boost the head only": {"patch": "head_boost"},
+    "head first (LoRA frozen in the window)": {"patch": "head_first"},
+    "clip head and LoRA separately": {"patch": "group_clip"},
+    "reset the head": {"on_drift": ("clear_replay", "reset_head", "boost_learning_rate")},
+    "LoRA rate 1e-5": {"learning_rate": 1e-5},
 }
+
+
+def patch(learner, name):
+    groups, base = learner._optimizer.param_groups, learner._base_lrs
+    if name == "head_boost":
+        learner._set_boost = lambda factor: groups[0].__setitem__("lr", base[0] * factor)
+    elif name == "head_first":
+        def set_boost(factor):
+            groups[0]["lr"] = base[0] * factor
+            groups[1]["lr"] = base[1] if factor == 1.0 else 0.0
+        learner._set_boost = set_boost
+    elif name == "group_clip":
+        original, head = learner._move_weights, list(learner._head.parameters())
+        lora = [p for p in learner._trainable if all(p is not h for h in head)]
+
+        def move():
+            if learner.gradient_clip is not None:
+                torch.nn.utils.clip_grad_norm_(head, learner.gradient_clip)
+                torch.nn.utils.clip_grad_norm_(lora, learner.gradient_clip)
+            original()
+        learner._move_weights = move
 if os.environ.get("VARIANTS"):
     VARIANTS = {k: v for k, v in VARIANTS.items() if k in os.environ["VARIANTS"].split(";")}
     VARIANTS.update(json.loads(os.environ.get("EXTRA", "{}")))
@@ -46,11 +73,14 @@ if os.environ.get("VARIANTS"):
 def run(model_id, options, seed):
     X, y, changes = make_stream("abrupt", seed=seed)
     kwargs = {"adapter": LoRA(rank=8, alpha=16), "seed": seed, **options}
+    patched = kwargs.pop("patch", None)
     if "on_drift" in kwargs:
         kwargs["on_drift"] = tuple(kwargs["on_drift"])
     learner = DriftAwareFoundationLearner(
         NumpyStream(X, y).get_schema(), FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE),
         ADWIN(), "continuous", **kwargs)
+    if patched:
+        patch(learner, patched)
     hits, trace, updates = np.empty(len(y), dtype=bool), [], 0
     for i, instance in enumerate(NumpyStream(X, y)):
         hits[i] = learner.predict(instance) == instance.y_index

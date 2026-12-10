@@ -639,6 +639,18 @@ def _predict_block(learner, block):
     return [learner.predict(instance) for instance in block]
 
 
+def _train(learner):
+    """`learner.train`, handing over the prediction just made to learners
+    that take one (their drift signal then uses it instead of predicting again)."""
+    import inspect
+
+    try:
+        takes = "prediction" in inspect.signature(learner.train).parameters
+    except (TypeError, ValueError):
+        takes = False
+    return (lambda instance, y_pred: learner.train(instance, prediction=y_pred)) if takes else (lambda instance, y_pred: learner.train(instance))
+
+
 def _protocol(batch_size: int) -> str:
     return "instance" if batch_size == 1 else f"blocks of {batch_size}"
 
@@ -657,9 +669,10 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
         truth = y
     else:
         pl, tl = [], []
+        train = _train(learner)
         for block in _blocks(stream, max_instances, batch_size):
             for instance, y_pred in zip(block, _predict_block(learner, block)):
-                learner.train(instance)
+                train(instance, y_pred)
                 pl.append(0.0 if y_pred is None else float(y_pred))
                 tl.append(instance.y_value)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
@@ -742,9 +755,10 @@ def prequential_evaluation(
         cumulative = ClassificationEvaluator(schema=schema, window_size=window_size)
         windowed = ClassificationWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
         preds, truth = ([] if store_predictions else None), ([] if store_y else None)
+        train = _train(learner)
         for block in _blocks(stream, max_instances, batch_size):
             for instance, y_pred in zip(block, _predict_block(learner, block)):
-                learner.train(instance)
+                train(instance, y_pred)
                 cumulative.update(instance.y_index, y_pred)
                 if windowed is not None:
                     windowed.update(instance.y_index, y_pred)
@@ -832,7 +846,8 @@ class DelayedLabels:
         self.evaluator = (RegressionEvaluator if schema.is_regression() else ClassificationEvaluator)(schema=schema, window_size=window_size)
         self._waiting = OrderedDict()  # key -> (x, prediction, clock); oldest first
         self._clock = 0
-        self._passes_prediction = "prediction" in inspect.signature(learner.train).parameters
+        parameters = inspect.signature(learner.train).parameters
+        self._passes_prediction, self._passes_observed = "prediction" in parameters, "observed" in parameters
         self.expired, self.unknown, self.labelled = 0, 0, 0
 
     @property
@@ -874,10 +889,10 @@ class DelayedLabels:
         else:
             instance = LabeledInstance(self.schema, x, int(y))
             self.evaluator.update(int(y), prediction)
-        if self._passes_prediction:
-            self.learner.train(instance, prediction=prediction, observed=True)
-        else:
-            self.learner.train(instance)
+        extra = {"prediction": prediction} if self._passes_prediction else {}
+        if self._passes_observed and hasattr(self.learner, "observe"):
+            extra["observed"] = True
+        self.learner.train(instance, **extra)
         self.labelled += 1
         return True
 

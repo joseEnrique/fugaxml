@@ -98,12 +98,39 @@ def test_regression_and_errors():
     assert learner.predict_batch(X[:5]).shape == (5,)
     with pytest.raises(ValueError, match="classification"):
         learner.predict_proba_batch(X[:5])
-    with pytest.raises(ValueError, match="classification"):
-        OnlineInContextLearner(schema, KNeighborsRegressor(3), detector=ADWIN())
     with pytest.raises(ValueError, match="predict_proba"):
         OnlineInContextLearner(NumpyStream(*blobs()).get_schema(), object())
     with pytest.raises(ValueError):
         OnlineInContextLearner(schema, KNeighborsRegressor(3), refit_every=0)
+
+
+def test_regression_drift_with_a_causal_error_scale():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(1200, 3))
+    y = 1000.0 * (3.0 * X[:, 0] + 10.0)   # a large scale: the raw error would be far outside what a detector expects
+    y[600:] = 1000.0 * (-3.0 * X[600:, 1] - 5.0)
+    stream = NumpyStream(X, y, target_type="numeric")
+
+    class Recorder(ADWIN):
+        fed = None
+
+        def add_element(self, value):
+            self.fed = (self.fed or []) + [value]
+            super().add_element(value)
+
+    learner = OnlineInContextLearner(stream.get_schema(), KNeighborsRegressor(3), context_size=400, refit_every=8, detector=Recorder(), keep_on_drift=32)
+    errors = []
+    for instance in stream:
+        errors.append(abs(learner.predict(instance) - instance.y_value))
+        learner.train(instance)
+    fed = np.array(learner.detector.fed)
+    assert len(fed) == 1198, "no scale is known before two targets: those errors are not given to the detector"
+    assert np.isclose(fed[0], errors[2] / np.std(y[:2], ddof=1)), "scaled by the targets before this one only"
+    assert np.median(fed[100:598]) < 0.5, "errors are in units of the target's spread"
+    assert learner.events and 600 < learner.events[0]["instance"] < 700 and learner.events[0]["kept"] == 32
+    plain = OnlineInContextLearner(stream.get_schema(), KNeighborsRegressor(3), context_size=400, refit_every=8)
+    plain_errors = [(abs(plain.predict(i) - i.y_value), plain.train(i))[0] for i in NumpyStream(X, y, target_type="numeric")]
+    assert np.mean(errors[650:800]) < np.mean(plain_errors[650:800]), "dropping the old context recovers sooner"
 
 
 def test_checkpoint_resumes_as_if_never_stopped(tmp_path):

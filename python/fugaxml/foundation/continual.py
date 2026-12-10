@@ -202,6 +202,24 @@ class OnlineAdapterLearner:
         with self._torch.no_grad():
             return float(self._outputs(instance.x[None, :])[0, 0]) * self._y_std() + self._y_mean
 
+    def predict_proba_batch(self, X) -> np.ndarray:
+        """Class probabilities for the rows of `X` (one series per row), 64 rows per pass."""
+        if self._regression:
+            raise ValueError("predict_proba is for classification")
+        X = np.asarray(X, dtype=np.float64)
+        with self._torch.no_grad():
+            parts = [self._torch.softmax(self._outputs(X[i:i + 64]), dim=1) for i in range(0, len(X), 64)]
+        return self._torch.cat(parts).double().cpu().numpy()
+
+    def predict_batch(self, X) -> np.ndarray:
+        """Class indices, or values for a regression schema, for the rows of `X`."""
+        if not self._regression:
+            return self.predict_proba_batch(X).argmax(axis=1)
+        X = np.asarray(X, dtype=np.float64)
+        with self._torch.no_grad():
+            parts = [self._outputs(X[i:i + 64])[:, 0] for i in range(0, len(X), 64)]
+        return self._torch.cat(parts).double().cpu().numpy() * self._y_std() + self._y_mean
+
     # -- learning --------------------------------------------------------------
     def train(self, instance) -> None:
         """Stores the instance; every `update_every` instances runs one step."""
@@ -519,7 +537,26 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         self._last_x, self._last_output, self._last_pooled = instance.x, value, self._pooled[0]
         return value
 
-    def _signal(self, instance) -> float:
+    def observe(self, instance):
+        """`predict`, for an instance whose label will come later or never.
+        A signal that needs no label ("confidence", "embedding") is given to
+        the detector now, and a detection acts now; pass `observed=True` to
+        `train` when the label arrives so that it is not counted again."""
+        value = self.predict(instance)
+        if self.signal != "error":
+            self._feed(self._signal(instance))
+        return value
+
+    def _feed(self, value: float) -> None:
+        self.detector.add_element(value)
+        if self.detector.detected_change():
+            self._on_drift()
+
+    def _signal(self, instance, prediction=None) -> float:
+        if prediction is not None and self.signal == "error":  # the prediction made when the instance was first seen
+            if self._regression:
+                return abs(prediction - instance.y_value) / self._y_std()
+            return float(prediction != instance.y_index)
         # Test-then-train has just predicted this instance: reuse that output.
         if self._last_x is None or not np.array_equal(self._last_x, instance.x):
             self.predict(instance)
@@ -540,14 +577,18 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
             return 1.0 - float(out.max())
         return float(int(np.argmax(out)) != instance.y_index)
 
-    def train(self, instance) -> None:
-        self.detector.add_element(self._signal(instance))
+    def train(self, instance, prediction=None, observed: bool = False) -> None:
+        """Learns from a labelled instance. `prediction` is what `predict`
+        (or `observe`) returned for it earlier, if that was not just now: the
+        error signal then uses it instead of predicting again. `observed=True`
+        says that `observe` already gave this instance to the detector."""
+        value = None if observed and self.signal != "error" else self._signal(instance, prediction)
         self._seen += 1
         y = instance.y_value if self._regression else instance.y_index
         self._recent.append((np.array(instance.x, dtype=np.float64), y))
-        if self.detector.detected_change():
-            self._on_drift()
-        elif self._seen == self._adapt_until:
+        if value is not None:
+            self._feed(value)
+        if self._seen == self._adapt_until:
             self._set_boost(1.0)
         super().train(instance)
 
