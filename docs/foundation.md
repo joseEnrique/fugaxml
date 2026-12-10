@@ -87,10 +87,9 @@ A complete program: `cargo run --release -p fugaxml-foundation --example transfe
   default) downloads from the Hugging Face Hub; without it only local
   directories load.
 
-Version 0.3.0 has wheels for Linux (x86_64 and aarch64, glibc and musl),
-macOS (x86_64 and arm64) and Windows x64. What this page describes beyond
-0.3.0 is in the repository and not yet in a release; see
-[what a release checks](#what-a-release-checks).
+Version 0.4.0 has wheels for Linux (x86_64 and aarch64, glibc and musl),
+macOS (x86_64 and arm64) and Windows x64, and contains everything this
+page describes; see [what a release checks](#what-a-release-checks).
 
 Optional packages, with the versions everything here was verified with:
 `chronos-forecasting` 3.0.0, `torch` 2.11 (GPU) and 2.15 (CPU),
@@ -598,7 +597,7 @@ The PyTorch tests run on Linux x86_64 and CPU. CUDA is not part of any
 workflow: the GPU measurements in the reports were run by hand. The
 workflow can be run without publishing from the Actions tab
 ("Run workflow"): the publishing jobs only run for a version tag. These
-checks were added after 0.3.0 and **have not yet run on GitHub**; the test
+checks were added after 0.3.0 and run for the first time with 0.4.0; the test
 guard and the smoke script were run locally (Linux x86_64) only.
 
 ## Roadmap
