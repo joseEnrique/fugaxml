@@ -678,11 +678,8 @@ Not implemented. In the order we would do it:
    in the layers that mix the variables.
 2. Irregular sampling on a dataset that is irregular at its source, and
    adaptation of the forecaster on such observations.
-3. Multi-label: thresholds learned online, for the learners and for the
-   vote of an ensemble of chains. The text measurement shows where it
-   matters: a linear head seldom answers a rare label.
-4. Text: a stream in a language other than English, and larger encoders.
-5. Follow-ups of the research report, where its results justify them.
+3. Text: a stream in a language other than English, and larger encoders.
+4. Follow-ups of the research report, where its results justify them.
 
 Considered and left out: covariates when adapting a model that brings its
 own loss. No supported model of that kind takes covariates (TimesFM's loss

@@ -1264,3 +1264,12 @@ and Python stays a thin interface. A piece is moved only with a run before
 and a run after that compare every prediction, and a test that keeps the
 two paths equal (`docs/reports/2026-12-11-rust-core.md`). Classes of the
 user and foundation learners keep the Python loop, since they are Python.
+
+### 11.26 Thresholds per label are a wrapper, and off by default
+
+`OnlineThresholds` learns one threshold per label from the probabilities a
+learner gave before training (two histograms per label, best F1). It is a
+wrapper and not the default of any learner: measured, it raised macro-F1
+in 16 of 20 runs and lowered exact match in 11
+(`docs/reports/2026-12-11-multilabel.md`). A threshold of 0 is excluded:
+it answers a label for every instance and measured worse.

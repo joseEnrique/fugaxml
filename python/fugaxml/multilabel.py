@@ -173,6 +173,59 @@ class EnsembleOfChains:
         return f"EnsembleOfChains({len(self.chains)} x {self.chains[0].learners[0]})"
 
 
+class OnlineThresholds:
+    """A multi-label learner with one decision threshold per label, learned
+    on the stream, in place of 0.5 for all.
+
+        learner = OnlineThresholds(BinaryRelevance(schema, NaiveBayes))
+
+    It wraps any multi-label learner with `predict_proba` (those of this
+    module and the foundation learners). Before the wrapped learner trains
+    on an instance, the probabilities it gave for that instance are counted
+    with the true labels; each label then uses the threshold that gives it
+    the best F1 on those counts (`bins` candidate thresholds). A label keeps
+    0.5 until it has been seen `min_positives` times. With `decay` below 1,
+    older instances count less (every count is multiplied by `decay` at
+    every instance, the count of times a label was seen too), for streams
+    that change.
+
+    Rare labels are what it is for: a learner seldom gives them a
+    probability of 0.5, so with one threshold for all they are never
+    predicted. It raises their recall and lowers their precision."""
+
+    def __init__(self, learner, bins: int = 100, decay: float = 1.0, min_positives: int = 5):
+        if not learner.schema.is_multilabel():
+            raise ValueError("OnlineThresholds needs a learner with a multi-label schema")
+        self.learner, self.schema = learner, learner.schema
+        self._native = _core.LabelThresholds(self.schema.get_num_labels(), bins, decay, float(min_positives))  # counts and search in the Rust core
+        self._last = None
+
+    @property
+    def thresholds(self) -> np.ndarray:
+        return self._native.thresholds
+
+    def predict_proba(self, instance) -> np.ndarray:
+        proba = np.ascontiguousarray(self.learner.predict_proba(instance), dtype=np.float64)
+        self._last = (instance, proba)
+        return proba
+
+    def predict(self, instance) -> np.ndarray:
+        return self._native.predict(self.predict_proba(instance))
+
+    def train(self, instance) -> None:
+        # the probabilities given before learning this instance; those just computed by predict are reused
+        proba = self._last[1] if self._last is not None and self._last[0] is instance else self.predict_proba(instance)
+        self._last = None
+        self._native.update(proba, np.ascontiguousarray(instance.y_labels, dtype=np.int64))
+        self.learner.train(instance)
+
+    def __getstate__(self):
+        return {**self.__dict__, "_last": None}
+
+    def __str__(self) -> str:
+        return f"OnlineThresholds({self.learner})"
+
+
 # -- files -------------------------------------------------------------------------------
 def multilabel_stream_from_file(path: str | Path, labels: int | Sequence[str], dataset_name: str | None = None) -> MultiLabelNumpyStream:
     """A multi-label stream from a `.arff` file (dense or sparse, as
@@ -216,4 +269,4 @@ def multilabel_stream_from_file(path: str | Path, labels: int | Sequence[str], d
     return stream
 
 
-__all__ = ["BinaryRelevance", "ClassifierChain", "EnsembleOfChains", "multilabel_stream_from_file"]
+__all__ = ["BinaryRelevance", "ClassifierChain", "EnsembleOfChains", "OnlineThresholds", "multilabel_stream_from_file"]

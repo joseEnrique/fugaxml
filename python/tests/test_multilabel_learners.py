@@ -148,3 +148,66 @@ def test_ensemble_of_chains():
     assert np.array_equal(again.predict_proba(instance), proba), "the same seed gives the same ensemble"
     with pytest.raises(ValueError, match="at least 1"):
         EnsembleOfChains(stream.get_schema(), NaiveBayes, n_chains=0)
+
+
+def test_online_thresholds():
+    import pickle
+
+    from fugaxml import _core
+    from fugaxml.multilabel import OnlineThresholds
+
+    counts = _core.LabelThresholds(2, bins=10, min_positives=2)
+    assert counts.thresholds.tolist() == [0.5, 0.5]
+    # label 0: positives get 0.3 and 0.9, negatives 0.1; label 1: never positive
+    for p, y in [(0.3, 1), (0.1, 0), (0.9, 1), (0.1, 0), (0.15, 0)]:
+        counts.update(np.array([p, 0.2]), np.array([y, 0]))
+    assert counts.thresholds.tolist() == [0.3, 0.5], "0.2 and 0.3 both give F1 = 1; the nearer to 0.5 is kept; a label never seen stays at 0.5"
+    assert counts.predict(np.array([0.35, 0.45])).tolist() == [1, 0] and counts.predict(np.array([0.25, 0.5])).tolist() == [0, 1]
+    assert pickle.loads(pickle.dumps(counts)).thresholds.tolist() == [0.3, 0.5]
+    lowest = _core.LabelThresholds(1, bins=10, min_positives=1)
+    for y in (1, 0, 1):
+        lowest.update(np.array([0.05]), np.array([y]))
+    assert lowest.thresholds.tolist() == [0.5], "a threshold of 0 (the label for every instance) is not a candidate"
+    fading = _core.LabelThresholds(1, bins=10, decay=0.8, min_positives=1)
+    for p, y in [(0.9, 1), (0.1, 0)] * 3 + [(0.2, 1), (0.05, 0)] * 6:
+        fading.update(np.array([p]), np.array([y]))
+    assert fading.thresholds.tolist() == [0.2], "the old positives at 0.9 have faded"
+    for bad in (np.array([0.5]), np.array([0.5, 1.5]), np.array([0.5, np.nan])):
+        with pytest.raises(ValueError, match="2 probabilities between 0 and 1"):
+            counts.predict(bad)
+    with pytest.raises(ValueError, match="0/1 vector of 2 labels"):
+        counts.update(np.array([0.5, 0.5]), np.array([0, 2]))
+    with pytest.raises(ValueError, match="decay"):
+        _core.LabelThresholds(2, decay=0.0)
+
+    # A rare label that Naive Bayes seldom gives 0.5.
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(3000, 4))
+    Y = np.stack([X[:, 0] > 0, X[:, 1] + rng.normal(0, 1.0, 3000) > 1.9], axis=1).astype(int)
+    assert 0.03 < Y[:, 1].mean() < 0.12
+    stream = MultiLabelNumpyStream(X, Y)
+    plain = prequential_evaluation(stream, BinaryRelevance(stream.get_schema(), NaiveBayes))
+    learner = OnlineThresholds(BinaryRelevance(stream.get_schema(), NaiveBayes))
+    tuned = prequential_evaluation(MultiLabelNumpyStream(X, Y), learner)
+    assert learner.thresholds[1] < 0.4 and abs(learner.thresholds[0] - 0.5) < 0.15
+    assert tuned.cumulative.per_label_f1()[1] > plain.cumulative.per_label_f1()[1] + 5 and tuned.cumulative.macro_f1() > plain.cumulative.macro_f1() + 2
+    again = pickle.loads(pickle.dumps(learner))
+    instance = next(iter(MultiLabelNumpyStream(X, Y)))
+    assert np.array_equal(again.predict(instance), learner.predict(instance)) and np.array_equal(again.thresholds, learner.thresholds)
+
+    calls = []
+
+    class Counting(BinaryRelevance):
+        def predict_proba(self, instance):
+            calls.append(1)
+            return super().predict_proba(instance)
+
+    learner = OnlineThresholds(Counting(stream.get_schema(), NaiveBayes))
+    rows = list(MultiLabelNumpyStream(X[:3], Y[:3]))
+    learner.predict(rows[0])
+    learner.train(rows[0])
+    assert len(calls) == 1, "the probabilities of predict are reused by train on the same instance"
+    learner.train(rows[1])
+    assert len(calls) == 2, "without a predict before it, train asks for them"
+    with pytest.raises(ValueError, match="multi-label schema"):
+        OnlineThresholds(NaiveBayes(NumpyStream(X, Y[:, 0]).get_schema()))

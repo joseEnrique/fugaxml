@@ -4283,6 +4283,7 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyChainEnsemble>()?;
     m.add_class::<PyMultiLabelCounts>()?;
     m.add_class::<PyRegressionSums>()?;
+    m.add_class::<PyLabelThresholds>()?;
     m.add_function(wrap_pyfunction!(from_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(load, m)?)?;
     m.add_function(wrap_pyfunction!(read_arff, m)?)?;
@@ -4601,5 +4602,106 @@ impl PyRegressionSums {
     #[allow(clippy::type_complexity)]
     fn __setstate__(&mut self, state: ((f64, f64, f64, f64, f64, i64), Vec<(f64, f64, f64)>)) {
         ((self.abs, self.sq, self.abs_t, self.sq_t, self.sum, self.n), self.buffer) = (state.0, state.1.into());
+    }
+}
+
+/// One decision threshold per label, learned on the stream (`OnlineThresholds`).
+///
+/// For each label it keeps two histograms of the probabilities the learner
+/// gave, one for the instances that had the label and one for those that did
+/// not, and uses the threshold with the best F1 on them. Until a label has
+/// been seen `min_positives` times its threshold is 0.5.
+#[pyclass(name = "LabelThresholds", module = "fugaxml._core")]
+struct PyLabelThresholds {
+    pos: Vec<f64>,
+    neg: Vec<f64>,
+    labels: usize,
+    bins: usize,
+    decay: f64,
+    min_positives: f64,
+}
+
+impl PyLabelThresholds {
+    fn threshold(&self, label: usize) -> f64 {
+        let (pos, neg) = (&self.pos[label * self.bins..][..self.bins], &self.neg[label * self.bins..][..self.bins]);
+        let positives: f64 = pos.iter().sum();
+        if positives < self.min_positives {
+            return 0.5;
+        }
+        // a label is predicted when its probability falls in bin b or above
+        let (mut tp, mut fp, mut best, mut best_f1) = (0.0, 0.0, 0.5, 0.0);
+        // bin 0 is not a candidate: it would predict the label for every instance, whatever the learner says
+        for b in (1..self.bins).rev() {
+            tp += pos[b];
+            fp += neg[b];
+            let f1 = 2.0 * tp / (tp + fp + positives);
+            let t = b as f64 / self.bins as f64;
+            if f1 > best_f1 || (f1 == best_f1 && f1 > 0.0 && (t - 0.5).abs() < (best - 0.5f64).abs()) {
+                (best, best_f1) = (t, f1);
+            }
+        }
+        best
+    }
+
+    fn checked<'a>(&self, proba: &'a PyReadonlyArray1<'_, f64>) -> PyResult<&'a [f64]> {
+        let p = proba.as_slice()?;
+        if p.len() != self.labels || p.iter().any(|v| !(0.0..=1.0).contains(v)) {
+            return Err(PyValueError::new_err(format!("{} probabilities between 0 and 1 are expected", self.labels)));
+        }
+        Ok(p)
+    }
+}
+
+#[pymethods]
+impl PyLabelThresholds {
+    #[new]
+    #[pyo3(signature = (n_labels, bins=100, decay=1.0, min_positives=5.0))]
+    fn new(n_labels: usize, bins: usize, decay: f64, min_positives: f64) -> PyResult<Self> {
+        if n_labels == 0 || bins < 2 || !(decay > 0.0 && decay <= 1.0) || min_positives.is_nan() {
+            return Err(PyValueError::new_err("n_labels >= 1, bins >= 2 and 0 < decay <= 1 are required"));
+        }
+        Ok(Self { pos: vec![0.0; n_labels * bins], neg: vec![0.0; n_labels * bins], labels: n_labels, bins, decay, min_positives })
+    }
+
+    /// Count one instance: the probabilities given for it and its 0/1 labels.
+    fn update(&mut self, proba: PyReadonlyArray1<'_, f64>, y: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
+        let p = self.checked(&proba)?;
+        let y = y.as_slice()?;
+        if y.len() != self.labels || y.iter().any(|&v| v != 0 && v != 1) {
+            return Err(PyValueError::new_err(format!("y must be a 0/1 vector of {} labels", self.labels)));
+        }
+        if self.decay < 1.0 {
+            self.pos.iter_mut().chain(self.neg.iter_mut()).for_each(|v| *v *= self.decay);
+        }
+        for (label, (&p, &y)) in p.iter().zip(y).enumerate() {
+            let bin = ((p * self.bins as f64) as usize).min(self.bins - 1);
+            let counts = if y == 1 { &mut self.pos } else { &mut self.neg };
+            counts[label * self.bins + bin] += 1.0;
+        }
+        Ok(())
+    }
+
+    /// The current threshold of each label.
+    #[getter]
+    fn thresholds<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<f64>> {
+        (0..self.labels).map(|l| self.threshold(l)).collect::<Vec<_>>().into_pyarray(py)
+    }
+
+    /// The 0/1 vector for these probabilities: label i is 1 when its probability reaches its threshold.
+    fn predict<'py>(&self, py: Python<'py>, proba: PyReadonlyArray1<'py, f64>) -> PyResult<Bound<'py, PyArray1<i64>>> {
+        let p = self.checked(&proba)?;
+        Ok(p.iter().enumerate().map(|(l, &p)| (p >= self.threshold(l)) as i64).collect::<Vec<_>>().into_pyarray(py))
+    }
+
+    /// Pickle support.
+    #[allow(clippy::type_complexity)]
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (usize, usize, f64, f64), (Vec<f64>, Vec<f64>))> {
+        let me = slf.borrow();
+        let class = slf.py().import(NATIVE_MODULE)?.getattr("LabelThresholds")?;
+        Ok((class, (me.labels, me.bins, me.decay, me.min_positives), (me.pos.clone(), me.neg.clone())))
+    }
+
+    fn __setstate__(&mut self, state: (Vec<f64>, Vec<f64>)) {
+        (self.pos, self.neg) = state;
     }
 }
