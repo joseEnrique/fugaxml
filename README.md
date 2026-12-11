@@ -102,8 +102,9 @@ for i, x in enumerate(data):
 ```
 
 Longer examples with their output, one per task (classification, regression,
-drift, anomalies, clustering, reading data, evaluation, saving, model
-selection, whole arrays), are in
+several labels per instance, drift, anomalies, clustering, reading data,
+evaluation, saving, model selection, whole arrays, sensors at different
+rates), are in
 [docs/examples](https://github.com/joseEnrique/fugaxml/tree/main/docs/examples)
 and on the [website](https://fugaxml.github.io/).
 
