@@ -172,7 +172,7 @@ What it shows:
   paths have less of it. More than half of the package's 3.25 ms is spent
   outside the network (the exported encoder takes 1.59).
 - 64 windows per call: PyTorch and tch are level (7.5 to 7.7 ms) and
-  Candle takes 2.1 times as long (16.49). Here the time is the
+  Candle takes 2.1 to 2.2 times as long (16.49). Here the time is the
   computation, and PyTorch's kernels are faster.
 - tch equals PyTorch on the batch and is a little faster on one window:
   the same kernels, without Python between the calls.
@@ -182,7 +182,7 @@ window at a time. It does not change the library: the GPU is used for
 training (LoRA, heads), which exists only on the PyTorch backend, and tch
 needs libtorch in every install (decision 11.1).
 
-Limits: one model (8 million parameters), one GPU, one machine, windows of
+Limits: one model (the smallest Chronos-T5), one GPU, one machine, windows of
 one length; the exported encoders are traced for those two batch sizes;
 Candle was built without its cuDNN feature and nothing was tuned on either
 side; PyTorch ran without compilation or mixed precision.
