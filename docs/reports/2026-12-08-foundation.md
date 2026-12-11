@@ -138,6 +138,65 @@ it, with 4 threads: 8.0 ms per window one by one and 4.2 ms per window when a
 accuracy tables above were produced with the Candle backend; the embeddings
 of the two backends agree within 1e-4.
 
+### On a GPU
+
+Added on 2026-12-11. The library's Candle backend runs on CPU only, so
+this is an experiment outside it: a small Rust library with a C interface
+(`foundation/gpu_rust`), loaded from Python with ctypes, in two builds.
+Same model and the same 300 windows; every call takes float windows on the
+host and ends with the embeddings on the host. RTX 4060, float32, after 20
+calls of warm-up; median of three passes in milliseconds per call, with
+[lowest, highest] of the three.
+
+| | One window per call | 64 windows per call |
+|---|---|---|
+| PyTorch, `ChronosPipeline.embed` | 3.25 [3.25, 3.25] | 7.72 [7.71, 7.72] |
+| PyTorch, exported encoder called from Python | 1.59 [1.59, 1.59] | 7.47 [7.46, 7.47] |
+| Rust, Candle with CUDA, called from Python | 1.14 [1.14, 1.14] | 16.49 [16.49, 16.49] |
+| Rust, tch (libtorch), called from Python | 1.37 [1.37, 1.38] | 7.72 [7.72, 7.72] |
+
+- PyTorch `ChronosPipeline.embed` is what a user of the package calls. The
+  exported encoder is the same network saved with `torch.jit.trace` and
+  called from Python after the package's tokenizer.
+- Candle with CUDA is Rust down to the CUDA libraries: tokenizer and
+  network (Candle 0.11.1, cudarc 0.19.10, CUDA toolkit 12.6).
+- tch 0.24.0 runs that exported encoder with the libtorch of PyTorch
+  2.11.0, after a tokenizer in Rust. It is Rust calling the C++ of PyTorch.
+- The embeddings of both Rust builds match the package's within 1e-6.
+
+What it shows:
+
+- One window per call: Candle is the fastest, 2.9 times faster than the
+  package's call and 1.4 times faster than the exported encoder. With a
+  model this small the time is the fixed cost of a call, and the Rust
+  paths have less of it. More than half of the package's 3.25 ms is spent
+  outside the network (the exported encoder takes 1.59).
+- 64 windows per call: PyTorch and tch are level (7.5 to 7.7 ms) and
+  Candle takes 2.1 to 2.2 times as long (16.49). Here the time is the
+  computation, and PyTorch's kernels are faster.
+- tch equals PyTorch on the batch and is a little faster on one window:
+  the same kernels, without Python between the calls.
+
+So "PyTorch is faster" holds on a GPU for batches and not for one small
+window at a time. It does not change the library: the GPU is used for
+training (LoRA, heads), which exists only on the PyTorch backend, and tch
+needs libtorch in every install (decision 11.1).
+
+Limits: one model (the smallest Chronos-T5), one GPU, one machine, windows of
+one length; the exported encoders are traced for those two batch sizes;
+Candle was built without its cuDNN feature and nothing was tuned on either
+side; PyTorch ran without compilation or mixed precision.
+
+```
+python docs/reports/foundation/bench_gpu_rust.py pytorch WORK out.json
+cargo build --release --features candle   # in docs/reports/foundation/gpu_rust; needs nvcc, and CUDA_COMPUTE_CAP where nvidia-smi is missing
+python docs/reports/foundation/bench_gpu_rust.py candle WORK out.json target/release/libgpu_rust.so
+LIBTORCH_USE_PYTORCH=1 cargo build --release --features tch
+python docs/reports/foundation/bench_gpu_rust.py tch WORK out.json target/release/libgpu_rust.so
+```
+
+Results: `foundation/results_gpu_rust.json`.
+
 Other costs, measured once:
 
 | | FugaxML | PyTorch + chronos-forecasting |

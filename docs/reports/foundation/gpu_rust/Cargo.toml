@@ -1,0 +1,26 @@
+# Experiment, not part of the library: Chronos-T5 embeddings on a GPU from
+# Rust, called from Python (bench_gpu_rust.py). Build one feature at a time.
+[package]
+name = "gpu_rust"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[workspace]
+
+[features]
+candle = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:serde_json"]
+tch = ["dep:tch"]
+
+[dependencies]
+candle-core = { version = "0.11", optional = true, features = ["cuda"] }
+candle-nn = { version = "0.11", optional = true, features = ["cuda"] }
+candle-transformers = { version = "0.11", optional = true, features = ["cuda"] }
+serde_json = { version = "1", optional = true }
+tch = { version = "0.24", optional = true }
+
+[profile.release]
+debug = false
