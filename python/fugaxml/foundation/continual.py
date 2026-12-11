@@ -104,8 +104,8 @@ class OnlineAdapterLearner:
     lets the variables attend to each other inside the encoder.
     `variates=[96, 24]`: the variables have these lengths (sensors sampled
     at different rates). With `joint=True` they are taken to cover the same
-    span of time: each value of a shorter one is placed at its moment and
-    the steps between are masked.
+    span of time: each value of a shorter one is repeated up to the rate
+    of the longest.
 
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
@@ -228,10 +228,8 @@ class OnlineAdapterLearner:
                 for position, k in enumerate(variables):
                     parts[k] = together[:, position]
             pooled = torch.stack(parts, dim=1)
-        else:  # each value at its moment; the steps between those of the shorter ones are masked
-            if self.missing != "mask" and not np.isfinite(X).all():
-                raise ValueError('series is empty or has NaN or infinite values; impute them first, or pass missing="mask"')
-            pooled = encode(_on_grid(X, lengths), groups, masked=True)
+        else:  # the values of the shorter ones repeated up to the rate of the longest
+            pooled = encode(_on_grid(X, lengths), groups)
         pooled = pooled.reshape(len(X), -1)  # the variables' embeddings side by side
         if self._auto_head_rate and torch.is_grad_enabled():  # the first step
             self._auto_head_rate = False

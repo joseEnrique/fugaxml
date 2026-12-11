@@ -12,10 +12,6 @@ their variables. LoRA rank 8, seeds 1 and 2, test-then-train.
   a quarter of the rate (each value the mean of four; the others whole);
   and all at a quarter. Each on its own, and jointly for Chronos-2 and
   Chronos-3. No dataset here is sampled at several rates at its source.
-- "joint, last value repeated": the same variables at a quarter, brought
-  back to the length of the others before the learner by repeating each
-  value four times (the oldest steps take the first value where the length
-  is not a multiple of four), then `variates=n, joint=True`.
 - "mixing": joint encoding with `LoRA(mixing_layers=False)` and `True`.
 """
 import json
@@ -51,15 +47,6 @@ def rates(X):
     return {"every variable whole": (X.reshape(len(X), -1), [X.shape[2]] * X.shape[1]),
             "odd variables at a quarter": (np.hstack(mixed), [v.shape[1] for v in mixed]),
             "every variable at a quarter": (low.reshape(len(X), -1), [low.shape[2]] * X.shape[1])}
-
-
-def repeated(X):
-    """(series, variables, length): the odd variables as in `rates`, each value repeated over the steps it averages."""
-    low = np.repeat(quarter(X), FACTOR, axis=2)
-    low = np.concatenate([np.repeat(low[:, :, :1], X.shape[2] - low.shape[2], axis=2), low], axis=2)
-    out = X.copy()
-    out[:, 1::2] = low[:, 1::2]
-    return out.reshape(len(X), -1)
 
 
 def learner(schema, model_id, lengths, joint, mixing, seed):
@@ -99,10 +86,6 @@ if __name__ == "__main__":
                             key = f"lengths | {dataset} | {rate} | {model_id} | {'joint' if joint else 'each on its own'} | {seed}"
                             todo.append((key, lambda flat=flat, lengths=lengths, joint=joint, y=y, multilabel=multilabel, model_id=model_id, seed=seed:
                                          score(np.ascontiguousarray(flat), y, multilabel, lambda schema: learner(schema, model_id, lengths, joint, False, seed))))
-                if mixes and dataset != "ptbxl, all 12 leads":
-                    key = f"lengths | {dataset} | odd variables at a quarter | {model_id} | joint, last value repeated | {seed}"
-                    todo.append((key, lambda X=X, y=y, multilabel=multilabel, model_id=model_id, seed=seed:
-                                 score(repeated(X), y, multilabel, lambda schema: learner(schema, model_id, [X.shape[2]] * X.shape[1], True, False, seed))))
                 if mixes:
                     for mixing in (False, True):
                         key = f"mixing | {dataset} | {model_id} | {'adapters in the mixing layers too' if mixing else 'adapters in the series layers'} | {seed}"

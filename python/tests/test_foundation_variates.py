@@ -99,13 +99,14 @@ def test_refusals_and_the_drift_aware_learner():
     assert learner.telemetry["updates"] == 7
 
 
-def test_values_of_a_slower_variable_go_at_their_moment():
+def test_values_of_a_slower_variable_are_repeated_up_to_the_rate_of_the_longest():
     from fugaxml.foundation import _on_grid
 
-    nan = np.nan
-    assert np.array_equal(_on_grid(np.array([[1., 2, 3, 4, 5, 6, 7, 8]]), [4, 2, 2]), [[1, 2, 3, 4], [nan, 5, nan, 6], [nan, 7, nan, 8]], equal_nan=True)
-    assert np.array_equal(_on_grid(np.arange(10.)[None], [6, 4]), [[0, 1, 2, 3, 4, 5], [nan, 6, 7, nan, 8, 9]], equal_nan=True)
-    assert np.array_equal(_on_grid(np.arange(8.).reshape(2, 4), [3, 1]), [[0, 1, 2], [nan, nan, 3], [4, 5, 6], [nan, nan, 7]], equal_nan=True)
+    assert np.array_equal(_on_grid(np.array([[1., 2, 3, 4, 5, 6, 7, 8]]), [4, 2, 2]), [[1, 2, 3, 4], [5, 5, 6, 6], [7, 7, 8, 8]])
+    assert np.array_equal(_on_grid(np.arange(10.)[None], [6, 4]), [[0, 1, 2, 3, 4, 5], [6, 6, 7, 8, 8, 9]])
+    assert np.array_equal(_on_grid(np.arange(8.).reshape(2, 4), [3, 1]), [[0, 1, 2], [3, 3, 3], [4, 5, 6], [7, 7, 7]])
+    X = np.arange(15.)[None]
+    assert np.array_equal(_on_grid(X, [12, 3]), np.vstack([X[:, :12], np.repeat(X[:, 12:], 4, axis=1)])), "a whole ratio is a plain repeat"
 
 
 def uneven(n=400):
@@ -144,6 +145,8 @@ def test_variables_of_different_lengths(kind):
         other = X.copy()
         other[:, :24] = other[:, 23::-1]  # another shape; a shift or a scale would be normalised away
         assert not np.allclose(model.embed(other, variates=[24, 12], joint=True)[:, d:], J[:, d:], atol=1e-4), "the short variable reads the long one"
+        by_hand = np.hstack([X[:, :24], np.repeat(X[:, 24:], 2, axis=1)])
+        assert np.allclose(J, model.embed(by_hand, variates=2, joint=True), atol=1e-6), "the same as repeating the values by hand"
         assert np.isfinite(model.embed(gaps, missing="mask", variates=[24, 12], joint=True)).all()
         with pytest.raises(ValueError, match="NaN"):
             model.embed(gaps, variates=[24, 12], joint=True)
