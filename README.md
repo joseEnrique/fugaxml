@@ -498,6 +498,11 @@ Thanks as well to:
 
 This project is not affiliated with or endorsed by CapyMOA, MOA or River.
 
+## Changelog
+
+What changed in each version is in
+[CHANGELOG.md](https://github.com/joseEnrique/fugaxml/blob/main/CHANGELOG.md).
+
 ## License
 
 GNU General Public License v3.0 or later (`GPL-3.0-or-later`); full text in
