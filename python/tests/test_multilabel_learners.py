@@ -164,6 +164,10 @@ def test_online_thresholds():
     assert counts.thresholds.tolist() == [0.3, 0.5], "0.2 and 0.3 both give F1 = 1; the nearer to 0.5 is kept; a label never seen stays at 0.5"
     assert counts.predict(np.array([0.35, 0.45])).tolist() == [1, 0] and counts.predict(np.array([0.25, 0.5])).tolist() == [0, 1]
     assert pickle.loads(pickle.dumps(counts)).thresholds.tolist() == [0.3, 0.5]
+    lowest = _core.LabelThresholds(1, bins=10, min_positives=1)
+    for y in (1, 0, 1):
+        lowest.update(np.array([0.05]), np.array([y]))
+    assert lowest.thresholds.tolist() == [0.5], "a threshold of 0 (the label for every instance) is not a candidate"
     fading = _core.LabelThresholds(1, bins=10, decay=0.8, min_positives=1)
     for p, y in [(0.9, 1), (0.1, 0)] * 3 + [(0.2, 1), (0.05, 0)] * 6:
         fading.update(np.array([p]), np.array([y]))

@@ -4630,7 +4630,8 @@ impl PyLabelThresholds {
         }
         // a label is predicted when its probability falls in bin b or above
         let (mut tp, mut fp, mut best, mut best_f1) = (0.0, 0.0, 0.5, 0.0);
-        for b in (0..self.bins).rev() {
+        // bin 0 is not a candidate: it would predict the label for every instance, whatever the learner says
+        for b in (1..self.bins).rev() {
             tp += pos[b];
             fp += neg[b];
             let f1 = 2.0 * tp / (tp + fp + positives);
