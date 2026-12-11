@@ -270,6 +270,68 @@ raw output in `foundation/results_forecasting_irregular.json`. Limits: one
 series, sampling times made by us (independent of the signal), frozen
 models, and nothing about adaptation on irregular observations.
 
+## Irregular at the source
+
+Added on 2026-12-11. The section above made its irregular times; here they
+come with the data. The Intel Berkeley Research Lab sensor data
+(http://db.csail.mit.edu/labdata/labdata.html): 54 motes reported their
+temperature about every 31 seconds for five weeks, over a network that
+lost many reports.
+
+- The first 21 days (later the batteries fail and the readings drift),
+  readings between 0 and 45 degrees, and the four motes with most
+  readings: 46,279 to 47,672 each. Median gap between readings 30 to 31
+  seconds, one gap in a hundred over 90 to 98 seconds, 10 to 28 gaps of
+  more than ten minutes per mote, and one silence of 24.5 hours in all of
+  them.
+- Each mote is one stream: its readings go to an `OnlineForecaster` with
+  their timestamps, on a grid of 2, 5 or 15 minutes; context of 512
+  steps. Every 2 hours from the third day it forecasts the next 2 hours.
+- A forecast is scored against the means of the readings of the four
+  half hours that follow (a half hour without readings is not scored):
+  mean absolute error of the median, in degrees, comparable between
+  grids. "Last reading" is the same score for repeating the last reading
+  before the origin. Means of the four motes; one run each (seed 1 for
+  LoRA rank 4, the learner of "Adapting the forecaster").
+
+| | Chronos-Bolt tiny | Chronos-2 small | Chronos-3 tiny | Last reading |
+|---|---|---|---|---|
+| Frozen, grid of 5 minutes | 0.829 | 0.827 | 0.830 | 1.040 |
+| Frozen, grid of 2 minutes | 0.975 | 0.937 | 0.862 | 1.009 |
+| Frozen, grid of 15 minutes | 0.949 | 0.843 | 0.807 | 1.038 |
+| LoRA 1e-5, grid of 5 minutes | 0.821 | 0.806 | 0.799 | 1.040 |
+| LoRA 1e-4, grid of 5 minutes | 0.807 | 0.818 | 0.894 | 1.040 |
+
+- Frozen, on the 5-minute grid, the three models are 20 % below the last
+  reading (779 forecasts). About one step in ten is empty, most of them
+  in the long silence.
+- The grid matters here, unlike in the section above: with 2 minutes the
+  models are only 3 to 15 % below the last reading, and with 15 minutes
+  9 to 22 %. The context is 512 steps: 17 hours with 2 minutes, 43 hours
+  with 5 and more than five days with 15, and the temperature of a room
+  follows the day. Chronos-3 holds best at both ends. Choose the grid so
+  that the context covers the cycles of the series.
+- A silence longer than the context leaves nothing to forecast from. With
+  the 2-minute grid that happened at 22 origins after the day without
+  readings. The evaluation used to stop there with an error; it now
+  skips such origins and counts them (`skipped_origins`), and
+  `forecaster.ready` tells it beforehand. The last reading is scored on
+  the same origins.
+- Adapting online on these readings, with the rate of 1e-5: 1.0, 2.5 and
+  3.7 % below the frozen model, lower in 4, 2 and 4 of the four motes.
+  With 1e-4: Chronos-Bolt 2.8 % below, Chronos-2 1.0 % below and
+  Chronos-3 7.8 % above, as on the regular series, where that rate made
+  Chronos-2 and Chronos-3 worse. Adaptation works on irregular
+  observations as it does on regular ones: a small gain at the lower rate.
+- Time for the 21 days of one mote: 3 to 6 seconds frozen, 12 to 15 with
+  adaptation (372 steps).
+
+`python docs/reports/foundation/bench_source_irregular.py DEVICE DATA_DIR OUT.json`;
+raw output in `foundation/results_source_irregular.json`. Chronos-2 on an
+RTX 4060, the others on an RTX 2070; torch 2.11.0+cu128. Limits: one
+building and one quantity, four motes, one seed for the adapters, the
+smallest models, and scores against readings, which have their own noise.
+
 ## Limits of these measurements
 
 - One real dataset and one synthetic series; the smallest model of each

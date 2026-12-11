@@ -1,0 +1,632 @@
+{
+ "devices": "cuda:0 (RTX 4060) for Chronos-2, cuda:1 (RTX 2070) for Chronos-Bolt and Chronos-3",
+ "torch": "2.11.0+cu128",
+ "mote 22": {
+  "readings": 47672,
+  "median_gap_seconds": 30.412999838590622,
+  "p99_gap_seconds": 93.89329996705055,
+  "longest_gap_hours": 24.516153611118593,
+  "gaps_over_10_minutes": 10
+ },
+ "mote 48": {
+  "readings": 47279,
+  "median_gap_seconds": 30.750999972224236,
+  "p99_gap_seconds": 89.97836997807032,
+  "longest_gap_hours": 24.540927777749797,
+  "gaps_over_10_minutes": 28
+ },
+ "mote 47": {
+  "readings": 46677,
+  "median_gap_seconds": 30.823999866843224,
+  "p99_gap_seconds": 91.51949996128678,
+  "longest_gap_hours": 24.652417777789136,
+  "gaps_over_10_minutes": 26
+ },
+ "mote 21": {
+  "readings": 46279,
+  "median_gap_seconds": 30.609500035643578,
+  "p99_gap_seconds": 98.22314998358522,
+  "longest_gap_hours": 24.54073222223669,
+  "gaps_over_10_minutes": 15
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | frozen | mote 22": {
+  "mae": 0.9569849340611601,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 0,
+  "seconds": 3.817744627012871
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | frozen | mote 48": {
+  "mae": 0.5779275863254254,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 0,
+  "seconds": 3.3414580459939316
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | frozen | mote 47": {
+  "mae": 0.6593774797609269,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 0,
+  "seconds": 3.3535567140206695
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | frozen | mote 21": {
+  "mae": 1.1117873272794685,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 0,
+  "seconds": 3.369088829989778
+ },
+ "autogluon/chronos-2-small | grid of 2 minutes | frozen | mote 22": {
+  "mae": 1.0706337172467706,
+  "mae_last_reading": 1.1638457005659306,
+  "origins": 194,
+  "skipped_origins": 5,
+  "readings": 47672,
+  "empty_steps": 0.0986772486772487,
+  "updates": 0,
+  "seconds": 3.406191498012049
+ },
+ "autogluon/chronos-2-small | grid of 2 minutes | frozen | mote 48": {
+  "mae": 0.6701423212115216,
+  "mae_last_reading": 0.7589135318424122,
+  "origins": 192,
+  "skipped_origins": 6,
+  "readings": 47279,
+  "empty_steps": 0.1131913204551469,
+  "updates": 0,
+  "seconds": 3.4107263410114683
+ },
+ "autogluon/chronos-2-small | grid of 2 minutes | frozen | mote 47": {
+  "mae": 0.7933421634246156,
+  "mae_last_reading": 0.8661256053243689,
+  "origins": 191,
+  "skipped_origins": 6,
+  "readings": 46677,
+  "empty_steps": 0.11398518126488488,
+  "updates": 0,
+  "seconds": 3.3621689949941356
+ },
+ "autogluon/chronos-2-small | grid of 2 minutes | frozen | mote 21": {
+  "mae": 1.2123429082543897,
+  "mae_last_reading": 1.2488990406809388,
+  "origins": 193,
+  "skipped_origins": 5,
+  "readings": 46279,
+  "empty_steps": 0.10840664065083672,
+  "updates": 0,
+  "seconds": 3.4033206540043466
+ },
+ "autogluon/chronos-2-small | grid of 15 minutes | frozen | mote 22": {
+  "mae": 0.8351121503615712,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.08581349206349209,
+  "updates": 0,
+  "seconds": 3.4064828859991394
+ },
+ "autogluon/chronos-2-small | grid of 15 minutes | frozen | mote 48": {
+  "mae": 0.7531502238335115,
+  "mae_last_reading": 0.8122268612538798,
+  "origins": 195,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.09523809523809523,
+  "updates": 0,
+  "seconds": 3.376479061000282
+ },
+ "autogluon/chronos-2-small | grid of 15 minutes | frozen | mote 47": {
+  "mae": 0.7861705168870126,
+  "mae_last_reading": 0.9087685425206091,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.09771825396825395,
+  "updates": 0,
+  "seconds": 3.3901373209955636
+ },
+ "autogluon/chronos-2-small | grid of 15 minutes | frozen | mote 21": {
+  "mae": 0.9987027760121924,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.0892857142857143,
+  "updates": 0,
+  "seconds": 3.3796786029997747
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 0.0001 | mote 22": {
+  "mae": 0.8580213988758244,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 373,
+  "seconds": 15.03519866798888
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 0.0001 | mote 48": {
+  "mae": 0.6439875075214916,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 372,
+  "seconds": 15.65857606800273
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 0.0001 | mote 47": {
+  "mae": 0.725144111264212,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 372,
+  "seconds": 14.452149406977696
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 0.0001 | mote 21": {
+  "mae": 1.0460534977702909,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 373,
+  "seconds": 16.710640496981796
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 1e-05 | mote 22": {
+  "mae": 0.9072114939559294,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 373,
+  "seconds": 14.463393803016515
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 1e-05 | mote 48": {
+  "mae": 0.5927071408840316,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 372,
+  "seconds": 14.510908138006926
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 1e-05 | mote 47": {
+  "mae": 0.6618949652138337,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 372,
+  "seconds": 14.345977902004961
+ },
+ "autogluon/chronos-2-small | grid of 5 minutes | LoRA 1e-05 | mote 21": {
+  "mae": 1.060573358702989,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 373,
+  "seconds": 14.239552318991628
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | frozen | mote 22": {
+  "mae": 0.870323519193962,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 0,
+  "seconds": 3.5270196680212393
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | frozen | mote 48": {
+  "mae": 0.6710927792485053,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 0,
+  "seconds": 3.05322578700725
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | frozen | mote 47": {
+  "mae": 0.708681313711493,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 0,
+  "seconds": 3.0408841370081063
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | frozen | mote 21": {
+  "mae": 1.0673175470528473,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 0,
+  "seconds": 3.022124120994704
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | frozen | mote 22": {
+  "mae": 0.9937213499522702,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 0,
+  "seconds": 6.486852435977198
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | frozen | mote 48": {
+  "mae": 0.5747809099214972,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 0,
+  "seconds": 6.2623113809968345
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | frozen | mote 47": {
+  "mae": 0.6096427892906603,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 0,
+  "seconds": 6.278718432993628
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | frozen | mote 21": {
+  "mae": 1.141274905520817,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 0,
+  "seconds": 6.324002668989124
+ },
+ "amazon/chronos-bolt-tiny | grid of 2 minutes | frozen | mote 22": {
+  "mae": 1.0999955039411375,
+  "mae_last_reading": 1.1638457005659306,
+  "origins": 194,
+  "skipped_origins": 5,
+  "readings": 47672,
+  "empty_steps": 0.0986772486772487,
+  "updates": 0,
+  "seconds": 3.0436806060024537
+ },
+ "amazon/chronos-bolt-tiny | grid of 2 minutes | frozen | mote 48": {
+  "mae": 0.7427681669449773,
+  "mae_last_reading": 0.7589135318424122,
+  "origins": 192,
+  "skipped_origins": 6,
+  "readings": 47279,
+  "empty_steps": 0.1131913204551469,
+  "updates": 0,
+  "seconds": 3.075472932017874
+ },
+ "amazon/chronos-bolt-tiny | grid of 2 minutes | frozen | mote 47": {
+  "mae": 0.8288207395067454,
+  "mae_last_reading": 0.8661256053243689,
+  "origins": 191,
+  "skipped_origins": 6,
+  "readings": 46677,
+  "empty_steps": 0.11398518126488488,
+  "updates": 0,
+  "seconds": 3.0250264370115474
+ },
+ "amazon/chronos-bolt-tiny | grid of 2 minutes | frozen | mote 21": {
+  "mae": 1.2273053107549665,
+  "mae_last_reading": 1.2488990406809388,
+  "origins": 193,
+  "skipped_origins": 5,
+  "readings": 46279,
+  "empty_steps": 0.10840664065083672,
+  "updates": 0,
+  "seconds": 3.024833428004058
+ },
+ "amazon/chronos-3-tiny | grid of 2 minutes | frozen | mote 22": {
+  "mae": 1.0005830137136045,
+  "mae_last_reading": 1.1638457005659306,
+  "origins": 194,
+  "skipped_origins": 5,
+  "readings": 47672,
+  "empty_steps": 0.0986772486772487,
+  "updates": 0,
+  "seconds": 6.4625146169855725
+ },
+ "amazon/chronos-3-tiny | grid of 2 minutes | frozen | mote 48": {
+  "mae": 0.632917791538703,
+  "mae_last_reading": 0.7589135318424122,
+  "origins": 192,
+  "skipped_origins": 6,
+  "readings": 47279,
+  "empty_steps": 0.1131913204551469,
+  "updates": 0,
+  "seconds": 6.868749740999192
+ },
+ "amazon/chronos-3-tiny | grid of 2 minutes | frozen | mote 47": {
+  "mae": 0.6921826411768199,
+  "mae_last_reading": 0.8661256053243689,
+  "origins": 191,
+  "skipped_origins": 6,
+  "readings": 46677,
+  "empty_steps": 0.11398518126488488,
+  "updates": 0,
+  "seconds": 6.321198493009433
+ },
+ "amazon/chronos-3-tiny | grid of 2 minutes | frozen | mote 21": {
+  "mae": 1.1220240888877473,
+  "mae_last_reading": 1.2488990406809388,
+  "origins": 193,
+  "skipped_origins": 5,
+  "readings": 46279,
+  "empty_steps": 0.10840664065083672,
+  "updates": 0,
+  "seconds": 6.367455748986686
+ },
+ "amazon/chronos-bolt-tiny | grid of 15 minutes | frozen | mote 22": {
+  "mae": 0.9695017529971541,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.08581349206349209,
+  "updates": 0,
+  "seconds": 3.0947564950038213
+ },
+ "amazon/chronos-bolt-tiny | grid of 15 minutes | frozen | mote 48": {
+  "mae": 0.7940417982270505,
+  "mae_last_reading": 0.8122268612538798,
+  "origins": 195,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.09523809523809523,
+  "updates": 0,
+  "seconds": 3.0961676389852073
+ },
+ "amazon/chronos-bolt-tiny | grid of 15 minutes | frozen | mote 47": {
+  "mae": 0.846445901840796,
+  "mae_last_reading": 0.9087685425206091,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.09771825396825395,
+  "updates": 0,
+  "seconds": 3.0948700770095456
+ },
+ "amazon/chronos-bolt-tiny | grid of 15 minutes | frozen | mote 21": {
+  "mae": 1.1865321789268566,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.0892857142857143,
+  "updates": 0,
+  "seconds": 3.0853354089776985
+ },
+ "amazon/chronos-3-tiny | grid of 15 minutes | frozen | mote 22": {
+  "mae": 0.8290912374348314,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.08581349206349209,
+  "updates": 0,
+  "seconds": 7.322638253011974
+ },
+ "amazon/chronos-3-tiny | grid of 15 minutes | frozen | mote 48": {
+  "mae": 0.6811604677968,
+  "mae_last_reading": 0.8122268612538798,
+  "origins": 195,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.09523809523809523,
+  "updates": 0,
+  "seconds": 7.774681060021976
+ },
+ "amazon/chronos-3-tiny | grid of 15 minutes | frozen | mote 47": {
+  "mae": 0.7255943177073498,
+  "mae_last_reading": 0.9087685425206091,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.09771825396825395,
+  "updates": 0,
+  "seconds": 6.271043057000497
+ },
+ "amazon/chronos-3-tiny | grid of 15 minutes | frozen | mote 21": {
+  "mae": 0.9937892547440541,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.0892857142857143,
+  "updates": 0,
+  "seconds": 6.267022981017362
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 0.0001 | mote 22": {
+  "mae": 0.8328660832589946,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 373,
+  "seconds": 12.748696641006973
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 0.0001 | mote 48": {
+  "mae": 0.6742163446462792,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 372,
+  "seconds": 12.949956129014026
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 0.0001 | mote 47": {
+  "mae": 0.6978401639811974,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 372,
+  "seconds": 12.584464188985294
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 0.0001 | mote 21": {
+  "mae": 1.0211668116652872,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 373,
+  "seconds": 12.625074722018326
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 0.0001 | mote 22": {
+  "mae": 1.0555287322869054,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 373,
+  "seconds": 15.271866631985176
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 0.0001 | mote 48": {
+  "mae": 0.6548601560458717,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 372,
+  "seconds": 15.182261157024186
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 0.0001 | mote 47": {
+  "mae": 0.6771862667719301,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 372,
+  "seconds": 15.178901969018625
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 0.0001 | mote 21": {
+  "mae": 1.1897135889303838,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 373,
+  "seconds": 15.230776854994474
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 1e-05 | mote 22": {
+  "mae": 0.860168047675722,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 373,
+  "seconds": 11.95433752099052
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 1e-05 | mote 48": {
+  "mae": 0.6692355368807743,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 372,
+  "seconds": 11.916693306004163
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 1e-05 | mote 47": {
+  "mae": 0.7022573558578614,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 372,
+  "seconds": 11.855552714987425
+ },
+ "amazon/chronos-bolt-tiny | grid of 5 minutes | LoRA 1e-05 | mote 21": {
+  "mae": 1.0533493907906633,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 373,
+  "seconds": 11.86664401399321
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 1e-05 | mote 22": {
+  "mae": 0.9555029509110043,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 373,
+  "seconds": 15.21148870899924
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 1e-05 | mote 48": {
+  "mae": 0.574753992546931,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 372,
+  "seconds": 15.051474184991093
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 1e-05 | mote 47": {
+  "mae": 0.5876213946056208,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 372,
+  "seconds": 15.07104810499004
+ },
+ "amazon/chronos-3-tiny | grid of 5 minutes | LoRA 1e-05 | mote 21": {
+  "mae": 1.0789744941391528,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 373,
+  "seconds": 15.10617754899431
+ }
+}

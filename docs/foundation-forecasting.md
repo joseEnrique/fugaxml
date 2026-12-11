@@ -319,6 +319,19 @@ above that of the hourly series, and with a quarter of them 25 to 37 %.
 Details in the
 [report](reports/2026-12-10-foundation-forecasting.md#irregular-sampling).
 
+On data that are irregular at their source (the temperature reported by
+four motes of the Intel Lab network, about every 31 seconds with many
+reports lost and a silence of a day), frozen models on a 5-minute grid
+were 20 % below repeating the last reading, and adapting online with a
+rate of 1e-5 lowered the error another 1 to 4 %. There the grid mattered:
+choose it so that the context covers the cycles of the series
+([report](reports/2026-12-10-foundation-forecasting.md#irregular-at-the-source)).
+
+After a silence longer than the context there is nothing to forecast
+from: `forecaster.ready` is False and `forecast()` raises until a new
+observation arrives. `rolling_origin_evaluation` skips such origins and
+counts them in `skipped_origins`.
+
 ## Missing values
 
 By default a NaN raises, as before. Two options, for forecasts

@@ -18,6 +18,15 @@ entry says what a user can now do; the measurements behind it are in
   with any model or jointly with Chronos-2 and Chronos-3.
 - `LoRA(mixing_layers=True)`: adapters also in the layers of Chronos-2 and
   Chronos-3 in which the variables attend to each other.
+- `OnlineForecaster.ready`: whether there is an observation in the context
+  to forecast from.
+
+### Changed
+
+- `rolling_origin_evaluation(..., timestamps=...)` no longer stops when a
+  silence longer than the context leaves the forecaster without
+  observations: it skips those origins and returns how many in
+  `skipped_origins`.
 
 ## 0.5.0 - 2026-12-11
 
