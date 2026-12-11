@@ -48,11 +48,16 @@ mod backend {
         Ok(Inner(t5::T5ForConditionalGeneration::load(VarBuilder::from_tensors(tensors, DType::F32, &device), &cfg)?, device))
     }
 
-    pub fn embed(inner: &mut Inner, ids: Vec<i64>, rows: usize) -> Result<Vec<f32>, Failure> {
+    pub fn embed(inner: &mut Inner, ids: Vec<i64>, rows: usize, out: &mut [f32]) -> Result<usize, Failure> {
         let ids: Vec<u32> = ids.into_iter().map(|v| v as u32).collect();
         let columns = ids.len() / rows;
         let states = inner.0.encode(&Tensor::from_vec(ids, (rows, columns), &inner.1)?)?;
-        Ok(states.flatten_all()?.to_vec1::<f32>()?) // copies to the host, so the GPU work is finished
+        let values = states.flatten_all()?.to_vec1::<f32>()?; // copies to the host, so the GPU work is finished
+        if values.len() > out.len() {
+            return Err(format!("{} values do not fit in {}", values.len(), out.len()).into());
+        }
+        out[..values.len()].copy_from_slice(&values);
+        Ok(values.len())
     }
 }
 
@@ -71,12 +76,15 @@ mod backend {
         Ok(Inner(module, device))
     }
 
-    pub fn embed(inner: &mut Inner, ids: Vec<i64>, rows: usize) -> Result<Vec<f32>, Failure> {
+    pub fn embed(inner: &mut Inner, ids: Vec<i64>, rows: usize, out: &mut [f32]) -> Result<usize, Failure> {
         let ids = Tensor::from_slice(&ids).view([rows as i64, -1]).to_device(inner.1);
         let states = tch::no_grad(|| inner.0.forward_ts(&[ids]))?.to_device(Device::Cpu).to_kind(Kind::Float).flatten(0, -1);
-        let mut out = vec![0f32; states.numel()];
-        states.copy_data(&mut out, states.numel()); // on the host, so the GPU work is finished
-        Ok(out)
+        let n = states.numel();
+        if n > out.len() {
+            return Err(format!("{n} values do not fit in {}", out.len()).into());
+        }
+        states.copy_data(&mut out[..n], n); // on the host, so the GPU work is finished
+        Ok(n)
     }
 }
 
@@ -104,15 +112,8 @@ pub unsafe extern "C" fn load(config: *const c_char, weights: *const c_char, cud
 pub unsafe extern "C" fn embed(model: *mut Model, x: *const f64, rows: usize, width: usize, out: *mut f32, capacity: usize) -> i64 {
     let model = &mut *model;
     let ids = model.tokenize(std::slice::from_raw_parts(x, rows * width), width);
-    match backend::embed(&mut model.inner, ids, rows) {
-        Ok(values) if values.len() <= capacity => {
-            std::ptr::copy_nonoverlapping(values.as_ptr(), out, values.len());
-            values.len() as i64
-        }
-        Ok(values) => {
-            eprintln!("embed: {} values do not fit in {capacity}", values.len());
-            -1
-        }
+    match backend::embed(&mut model.inner, ids, rows, std::slice::from_raw_parts_mut(out, capacity)) {
+        Ok(n) => n as i64,
         Err(e) => {
             eprintln!("embed: {e}");
             -1
