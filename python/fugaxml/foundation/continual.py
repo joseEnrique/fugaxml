@@ -22,7 +22,7 @@ from collections import deque
 
 import numpy as np
 
-from . import FoundationModel, _lengths, _on_grid
+from . import FoundationModel, _by_length, _lengths, _on_grid
 from .adapters import LoRA, inject
 from .replay import ClassBalancedReplay, ReservoirReplay
 
@@ -222,8 +222,12 @@ class OnlineAdapterLearner:
         if even:
             pooled = encode(X.reshape(len(X) * n, -1), groups)  # one row per variable
         elif not self.joint:  # each variable as a series of its own length
-            ends = np.cumsum(lengths)
-            pooled = torch.stack([encode(X[:, end - length:end]) for end, length in zip(ends, lengths)], dim=1)
+            parts = [None] * n
+            for length, variables, columns in _by_length(lengths):
+                together = encode(X[:, columns].reshape(-1, length)).reshape(len(X), len(variables), -1)
+                for position, k in enumerate(variables):
+                    parts[k] = together[:, position]
+            pooled = torch.stack(parts, dim=1)
         else:  # each value at its moment; the steps between those of the shorter ones are masked
             if self.missing != "mask" and not np.isfinite(X).all():
                 raise ValueError('series is empty or has NaN or infinite values; impute them first, or pass missing="mask"')

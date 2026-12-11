@@ -117,6 +117,17 @@ def _lengths(variates, width: int) -> list:
     return lengths
 
 
+def _by_length(lengths: list) -> list:
+    """(length, positions of the variables of that length, their columns in
+    an instance), so that variables of one length go through the model together."""
+    starts = np.cumsum([0] + lengths)
+    groups = []
+    for length in sorted(set(lengths)):
+        variables = [k for k, v in enumerate(lengths) if v == length]
+        groups.append((length, variables, np.concatenate([np.arange(starts[k], starts[k] + length) for k in variables])))
+    return groups
+
+
 def _on_grid(rows: np.ndarray, lengths: list) -> np.ndarray:
     """One row per variable, all on the steps of the longest. The variables
     cover the same span of time, so each value of a shorter one goes at its
@@ -492,8 +503,9 @@ class FoundationModel:
             if not joint and even:
                 out = self.embed(rows.reshape(len(rows) * n, -1), missing)
             elif not joint:  # each variable as a series of its own length
-                ends = np.cumsum(lengths)
-                out = np.hstack([self.embed(rows[:, end - length:end], missing) for end, length in zip(ends, lengths)])
+                out = np.empty((len(rows), n, self.embedding_dim))
+                for length, variables, columns in _by_length(lengths):
+                    out[:, variables] = self.embed(rows[:, columns].reshape(-1, length), missing).reshape(len(rows), len(variables), -1)
             elif missing == "ffill":
                 raise ValueError('joint encoding takes missing="error" or "mask": forward filling would give the variables different lengths')
             else:

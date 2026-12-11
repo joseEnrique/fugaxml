@@ -124,6 +124,13 @@ def test_variables_of_different_lengths(kind):
         "each variable is embedded as a series of its own length"
     assert np.allclose(model.embed(X[3], variates=[24, 12]), E[3], atol=1e-5), "one instance, 1-D"
     assert np.allclose(model.embed(X, variates=[18, 18]), model.embed(X, variates=2), atol=1e-6), "equal lengths are the plain case"
+    three = model.embed(X, variates=[12, 12, 12])
+    assert np.allclose(model.embed(X, variates=[12, 16, 8])[:, :d], three[:, :d], atol=1e-5)
+    mixed = model.embed(X, variates=[8, 12, 16])  # lengths met in another order than they are grouped
+    assert np.allclose(mixed[:, d:2 * d], model.embed(X[:, 8:20]), atol=1e-5) and np.allclose(mixed[:, 2 * d:], model.embed(X[:, 20:]), atol=1e-5)
+    same = model.embed(X, variates=[12, 12, 6, 6])
+    assert np.allclose(same[:, d:2 * d], model.embed(X[:, 12:24]), atol=1e-5) and np.allclose(same[:, 3 * d:], model.embed(X[:, 30:]), atol=1e-5), \
+        "variables of one length go through together and keep their places"
     for bad, message in (([24, 11], "lengths"), ([36, 0], "at least 1"), ([], "at least 1")):
         with pytest.raises(ValueError, match=message):
             model.embed(X, variates=bad)
