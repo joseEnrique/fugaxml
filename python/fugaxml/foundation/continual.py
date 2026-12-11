@@ -22,7 +22,7 @@ from collections import deque
 
 import numpy as np
 
-from . import FoundationModel, _lengths, _padded
+from . import FoundationModel, _lengths, _on_grid
 from .adapters import LoRA, inject
 from .replay import ClassBalancedReplay, ReservoirReplay
 
@@ -103,8 +103,9 @@ class OnlineAdapterLearner:
     their embeddings side by side. `joint=True` (Chronos-2 and Chronos-3)
     lets the variables attend to each other inside the encoder.
     `variates=[96, 24]`: the variables have these lengths (sensors sampled
-    at different rates). With `joint=True` they are aligned at their last
-    value and what is missing before the shorter ones is masked.
+    at different rates). With `joint=True` they are taken to cover the same
+    span of time: each value of a shorter one is placed at its moment and
+    the steps between are masked.
 
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
@@ -223,10 +224,10 @@ class OnlineAdapterLearner:
         elif not self.joint:  # each variable as a series of its own length
             ends = np.cumsum(lengths)
             pooled = torch.stack([encode(X[:, end - length:end]) for end, length in zip(ends, lengths)], dim=1)
-        else:  # aligned at the last value; what is missing before the shorter ones is masked
+        else:  # each value at its moment; the steps between those of the shorter ones are masked
             if self.missing != "mask" and not np.isfinite(X).all():
                 raise ValueError('series is empty or has NaN or infinite values; impute them first, or pass missing="mask"')
-            pooled = encode(_padded(X, lengths), groups, masked=True)
+            pooled = encode(_on_grid(X, lengths), groups, masked=True)
         pooled = pooled.reshape(len(X), -1)  # the variables' embeddings side by side
         if self._auto_head_rate and torch.is_grad_enabled():  # the first step
             self._auto_head_rate = False

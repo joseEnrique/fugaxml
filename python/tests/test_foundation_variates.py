@@ -99,6 +99,15 @@ def test_refusals_and_the_drift_aware_learner():
     assert learner.telemetry["updates"] == 7
 
 
+def test_values_of_a_slower_variable_go_at_their_moment():
+    from fugaxml.foundation import _on_grid
+
+    nan = np.nan
+    assert np.array_equal(_on_grid(np.array([[1., 2, 3, 4, 5, 6, 7, 8]]), [4, 2, 2]), [[1, 2, 3, 4], [nan, 5, nan, 6], [nan, 7, nan, 8]], equal_nan=True)
+    assert np.array_equal(_on_grid(np.arange(10.)[None], [6, 4]), [[0, 1, 2, 3, 4, 5], [nan, 6, 7, nan, 8, 9]], equal_nan=True)
+    assert np.array_equal(_on_grid(np.arange(8.).reshape(2, 4), [3, 1]), [[0, 1, 2], [nan, nan, 3], [4, 5, 6], [nan, nan, 7]], equal_nan=True)
+
+
 def uneven(n=400):
     """Two variables of 24 and 12 values: the second is sampled at half the rate and holds the class."""
     X, y = two_variables(n)

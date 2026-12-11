@@ -117,13 +117,16 @@ def _lengths(variates, width: int) -> list:
     return lengths
 
 
-def _padded(rows: np.ndarray, lengths: list) -> np.ndarray:
-    """One row per variable, all as long as the longest: the shorter ones
-    have NaN before their values, which the model masks."""
-    out = np.full((len(rows), len(lengths), max(lengths)), np.nan)
+def _on_grid(rows: np.ndarray, lengths: list) -> np.ndarray:
+    """One row per variable, all on the steps of the longest. The variables
+    cover the same span of time, so each value of a shorter one goes at its
+    moment (the last value at the last step) and the steps between are NaN,
+    which the model masks."""
+    longest = max(lengths)
+    out = np.full((len(rows), len(lengths), longest), np.nan)
     start = 0
     for k, length in enumerate(lengths):
-        out[:, k, -length:] = rows[:, start:start + length]
+        out[:, k, -(-np.arange(1, length + 1) * longest // length) - 1] = rows[:, start:start + length]
         start += length
     return out.reshape(len(rows) * len(lengths), -1)
 
@@ -475,8 +478,9 @@ class FoundationModel:
         `variates=[96, 24]`: the variables have these lengths (sensors
         sampled at different rates), `96 + 24` values per input. On its own,
         each variable is embedded as a series of its length, with any model.
-        With `joint=True` the shorter ones are aligned at their last value
-        and what is missing before it is masked."""
+        With `joint=True` the variables are taken to cover the same span
+        of time: each value of a shorter one is placed at its moment and
+        the steps between are masked."""
         if missing not in ("error", "ffill", "mask"):
             raise ValueError('missing must be "error", "ffill" or "mask"')
         if not isinstance(variates, (int, np.integer)) or variates != 1 or joint:
@@ -495,7 +499,7 @@ class FoundationModel:
             else:
                 if missing == "error":
                     _check_finite(rows)
-                rows = rows.reshape(len(rows) * n, -1) if even else _padded(rows, lengths)
+                rows = rows.reshape(len(rows) * n, -1) if even else _on_grid(rows, lengths)
                 if missing == "mask" or not even:
                     rows = np.stack([_impute(row, "mask", self._masks()) for row in rows])
                 out = self.native.embed(rows, missing == "mask" or not even, joint=n)
