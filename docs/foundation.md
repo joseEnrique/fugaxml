@@ -644,7 +644,9 @@ unless:
 1. The whole Python test suite passes with PyTorch (CPU) and
    `chronos-forecasting` installed. It runs with
    `FUGAXML_REQUIRE_FOUNDATION=1`, which makes the run fail if those
-   packages are missing instead of skipping the foundation tests.
+   packages are missing instead of skipping the foundation tests. One of
+   its tests fails if `CHANGELOG.md` has no dated section for the version
+   being released.
 2. Every wheel that the workflow can execute installs on a clean machine of
    its platform and passes `python/tests/smoke_wheel.py` (a model on a
    stream, the evaluation loop, the array API, saving and loading, and the

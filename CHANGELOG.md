@@ -1,0 +1,122 @@
+# Changelog
+
+What changed in each version of FugaxML. The newest version is first.
+"Unreleased" is what is in the repository and not yet in a release. Each
+entry says what a user can now do; the measurements behind it are in
+`docs/reports/`, and the reasons in `docs/DECISIONS.md`.
+
+## Unreleased
+
+### Added
+
+- Several variables per window in the foundation learners: `variates=n` in
+  `FoundationModel.embed`, `OnlineTransferLearner`, `OnlineAdapterLearner`
+  and `DriftAwareFoundationLearner`. With `joint=True`, Chronos-2 and
+  Chronos-3 encode the variables together.
+- `rolling_origin_evaluation(..., timestamps=...)`: rolling-origin
+  evaluation of a forecaster on observations made at irregular times.
+- `fugaxml.multilabel.EnsembleOfChains`: several classifier chains with
+  random label orders and online bagging.
+- Reports: several variables per window (PTB-XL and two UEA datasets),
+  forecasts from irregularly sampled observations, ensembles of chains.
+
+## 0.4.0 - 2026-12-10
+
+### Added
+
+- Tabular foundation models (TabICL, TabPFN) as online learners:
+  `OnlineInContextLearner`, for classification and for regression with a
+  drift detector.
+- Forecasting a series as it arrives: `OnlineForecaster`, frozen or adapted
+  online with LoRA, with several variables, covariates (past-only and known
+  ahead), missing values, observations at irregular times (`frequency`,
+  timestamps) and a checkpoint; `rolling_origin_evaluation`.
+- Forecast adaptation for models that bring their own loss:
+  `FoundationModel.from_torch(..., forecast_loss=...)`, used by
+  `load_timesfm`.
+- Loaders `load_timesfm`, `load_moment` and `load_text_encoder`; a custom
+  model can forecast (`from_torch(..., forecast=...)`); every model lists
+  what it can do in `capabilities`.
+- `FoundationAutoML`: chooses among configurations on the stream within
+  budgets of time, memory and number of candidates, with a checkpoint.
+- Multi-label classification: `MultiLabelSchema`, `MultiLabelInstance`,
+  `MultiLabelNumpyStream`, `MultiLabelEvaluator`, the foundation learners
+  with a multi-label schema, `BinaryRelevance`, `ClassifierChain` and
+  `multilabel_stream_from_file` (ARFF and CSV).
+- Evaluation protocols: `prequential_evaluation(..., batch_size=...)`
+  (blocks), and `DelayedLabels` for labels that arrive late, out of order
+  or never, with delays counted in predictions or in time (`max_delay`).
+- Full checkpoints of the foundation learners (`save_checkpoint`,
+  `from_checkpoint`): a resumed run equals an uninterrupted one, bit for
+  bit on CPU.
+- Missing values in embeddings: `missing="mask"` and `"ffill"` in `embed`
+  and in the learners.
+- Drift action `"shrink_head"` for `DriftAwareFoundationLearner` (off by
+  default).
+- Guides with examples that are run as written: forecasting, checkpoints,
+  AutoML for foundation models, evaluation protocols, multi-label, tabular
+  models; one example page per task.
+
+### Changed
+
+- At a drift, `"boost_learning_rate"` raises the learning rate of the head
+  only. Raising the adapters' rate too made Chronos-3 unstable.
+- The release workflow publishes only after the whole test suite passes
+  with PyTorch and after each wheel it can execute is installed and run on
+  a clean machine of its platform.
+
+### Fixed
+
+- Online adaptation of Chronos-3 after a drift could diverge.
+
+## 0.3.0 - 2026-12-09
+
+### Added
+
+- Chronos-Bolt, Chronos-2 and Chronos-3 on the PyTorch backend, and the
+  mini and small sizes of Chronos-T5 and Chronos-Bolt: embeddings, quantile
+  forecasts (`forecast_quantiles`, for every model) and LoRA adaptation.
+- `FoundationModel.from_torch`: any PyTorch encoder works with every
+  foundation learner; guide with recipes for TimesFM, MOMENT and PatchTST.
+- Against forgetting: distillation, prioritised replay, Elastic Weight
+  Consolidation, and one set of adapter weights per concept on recurring
+  streams; a drift signal from the embeddings that needs no labels.
+- The head's learning rate is set from the scale of the embeddings when
+  none is given.
+- Reports: the eleven supported models on GPU, the learners on five real
+  UCR datasets, forgetting.
+
+### Fixed
+
+- Every model is loaded in float32; Chronos-3 could not be adapted on CUDA.
+
+## 0.2.0 - 2026-12-08
+
+### Added
+
+- `fugaxml.foundation`: a pretrained Chronos-T5 encoder as a feature
+  extractor for any online model (`FoundationModel`,
+  `OnlineTransferLearner`), online adaptation with LoRA and replay
+  (`OnlineAdapterLearner`) and adaptation driven by a drift detector
+  (`DriftAwareFoundationLearner`). It runs on PyTorch with
+  `pip install "fugaxml[foundation]"`, or on a built-in Rust backend.
+- The `fugaxml` crate is published on crates.io.
+
+## 0.1.0 - 2026-12-01
+
+First release: a Rust core with a Python API compatible with CapyMOA's.
+
+- Classification: Hoeffding trees and their variants, ensembles (Adaptive
+  Random Forest, Streaming Random Patches, bagging and boosting families),
+  Naive Bayes, nearest neighbours, linear models.
+- Regression: FIMT-DD, ORTO, Adaptive Random Forest, SOKNL, gradient
+  boosted trees, nearest neighbours, linear models.
+- Drift detectors on a model's errors (ADWIN, DDM, Page-Hinkley and
+  others) and on the inputs (Kolmogorov-Smirnov, PSI, MMD and others).
+- Anomaly detection (Half-Space Trees, isolation forests, Loda and others)
+  and clustering (CluStream, DenStream, ClusTree).
+- AutoML: AutoClass, successive halving, bandits, adaptive model selection,
+  for classification and regression.
+- Synthetic and drifting streams, ARFF and CSV readers, NumPy streams,
+  prequential evaluation; every model can be saved and loaded.
+- Wheels for Linux, macOS and Windows.
