@@ -22,7 +22,7 @@ from collections import deque
 
 import numpy as np
 
-from . import FoundationModel
+from . import FoundationModel, _by_length, _lengths, _on_grid
 from .adapters import LoRA, inject
 from .replay import ClassBalancedReplay, ReservoirReplay
 
@@ -102,6 +102,10 @@ class OnlineAdapterLearner:
     (`n * length` values). Each goes through the encoder and the head reads
     their embeddings side by side. `joint=True` (Chronos-2 and Chronos-3)
     lets the variables attend to each other inside the encoder.
+    `variates=[96, 24]`: the variables have these lengths (sensors sampled
+    at different rates). With `joint=True` they are taken to cover the same
+    span of time: each value of a shorter one is repeated up to the rate
+    of the longest.
 
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
@@ -129,12 +133,11 @@ class OnlineAdapterLearner:
         distill: float = 0.0,
         seed: int = 1,
         missing: str = "error",
-        variates: int = 1,
+        variates=1,
         joint: bool = False,
     ):
         model._check_variates(variates, joint)
-        if schema.get_num_attributes() % variates:
-            raise ValueError(f"{schema.get_num_attributes()} attributes cannot be split into {variates} variables of the same length")
+        self._lengths = _lengths(variates, schema.get_num_attributes())
         self.variates, self.joint = variates, joint
         if model.info["backend"] != "torch":
             raise ValueError("training needs the PyTorch backend: FoundationModel.from_pretrained(..., backend='torch')")
@@ -176,7 +179,7 @@ class OnlineAdapterLearner:
         generator = torch.Generator().manual_seed(seed)
         self._lora = inject(self._encoder, adapter, generator) if adapter else []
         outputs = 1 if self._regression else schema.get_num_labels() if self._multilabel else schema.get_num_classes()
-        self._head = torch.nn.Linear(model.embedding_dim * variates, outputs, device=self._device)
+        self._head = torch.nn.Linear(model.embedding_dim * len(self._lengths), outputs, device=self._device)
         self._reset_head()
         lora = [p for m in self._lora for p in (m.lora_a, m.lora_b)]
         self._auto_head_rate = head_learning_rate is None
@@ -203,18 +206,31 @@ class OnlineAdapterLearner:
 
     def _outputs(self, X: np.ndarray):
         """Head outputs for the rows of `X`; gradients follow the caller's mode."""
-        torch, n = self._torch, self.variates
-        X = X.reshape(len(X) * n, -1)  # one row per variable
-        groups = torch.arange(len(X) // n).repeat_interleave(n) if self.joint else None
-        if self.missing == "mask":
-            if X.shape[1] == 0 or np.isinf(X).any() or np.isnan(X).all(axis=1).any():
-                raise ValueError("series is empty, has infinite values or has no observed value")
-            pooled = self._native.pooled(torch.tensor(X, dtype=torch.float32), groups)
-        else:
-            if X.shape[1] == 0 or not np.isfinite(X).all():
+        torch, lengths = self._torch, self._lengths
+        n, even = len(lengths), len(set(lengths)) == 1
+        groups = torch.arange(len(X)).repeat_interleave(n) if self.joint else None
+
+        def encode(rows, groups=None, masked=self.missing == "mask"):
+            if masked:
+                if rows.shape[1] == 0 or np.isinf(rows).any() or np.isnan(rows).all(axis=1).any():
+                    raise ValueError("series is empty, has infinite values or has no observed value")
+                return self._native.pooled(torch.tensor(rows, dtype=torch.float32), groups)
+            if rows.shape[1] == 0 or not np.isfinite(rows).all():
                 raise ValueError('series is empty or has NaN or infinite values; impute them first, or pass missing="mask"')
-            pooled = self._native.states(torch.tensor(X, dtype=torch.float32), groups).mean(dim=1)
-        pooled = pooled.reshape(len(X) // n, -1)  # the variables' embeddings side by side
+            return self._native.states(torch.tensor(rows, dtype=torch.float32), groups).mean(dim=1)
+
+        if even:
+            pooled = encode(X.reshape(len(X) * n, -1), groups)  # one row per variable
+        elif not self.joint:  # each variable as a series of its own length
+            parts = [None] * n
+            for length, variables, columns in _by_length(lengths):
+                together = encode(X[:, columns].reshape(-1, length)).reshape(len(X), len(variables), -1)
+                for position, k in enumerate(variables):
+                    parts[k] = together[:, position]
+            pooled = torch.stack(parts, dim=1)
+        else:  # the values of the shorter ones repeated up to the rate of the longest
+            pooled = encode(_on_grid(X, lengths), groups)
+        pooled = pooled.reshape(len(X), -1)  # the variables' embeddings side by side
         if self._auto_head_rate and torch.is_grad_enabled():  # the first step
             self._auto_head_rate = False
             rate = 1.5 / (1.0 + float(pooled.detach().abs().sum(dim=1).mean()))

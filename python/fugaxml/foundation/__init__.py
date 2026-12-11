@@ -104,6 +104,45 @@ def _impute(x: np.ndarray, missing: str, masks: bool) -> np.ndarray:
     return filled if x.ndim == 2 else filled[0]
 
 
+def _lengths(variates, width: int) -> list:
+    """The length of each variable of an instance of `width` values:
+    `variates` is how many (of the same length) or their lengths."""
+    if isinstance(variates, (int, np.integer)):
+        if width % variates:
+            raise ValueError(f"{width} values cannot be split into {variates} variables of the same length")
+        return [width // variates] * int(variates)
+    lengths = [int(v) for v in variates]
+    if sum(lengths) != width:
+        raise ValueError(f"{width} values cannot be split into variables of lengths {lengths}")
+    return lengths
+
+
+def _by_length(lengths: list) -> list:
+    """(length, positions of the variables of that length, their columns in
+    an instance), so that variables of one length go through the model together."""
+    starts = np.cumsum([0] + lengths)
+    groups = []
+    for length in sorted(set(lengths)):
+        variables = [k for k, v in enumerate(lengths) if v == length]
+        groups.append((length, variables, np.concatenate([np.arange(starts[k], starts[k] + length) for k in variables])))
+    return groups
+
+
+def _on_grid(rows: np.ndarray, lengths: list) -> np.ndarray:
+    """One row per variable, all on the steps of the longest. The variables
+    cover the same span of time, so each value of a shorter one goes at its
+    moment (the last value at the last step) and is repeated over the steps
+    since the value before it."""
+    longest = max(lengths)
+    out = np.empty((len(rows), len(lengths), longest))
+    start = 0
+    for k, length in enumerate(lengths):
+        moments = -(-np.arange(1, length + 1) * longest // length) - 1
+        out[:, k] = np.repeat(rows[:, start:start + length], np.diff(moments, prepend=-1), axis=1)
+        start += length
+    return out.reshape(len(rows) * len(lengths), -1)
+
+
 def _check_finite(x: np.ndarray) -> None:
     bad = np.flatnonzero(~np.isfinite(x).all(axis=-1).reshape(-1))
     if x.shape[-1] == 0 or len(bad):
@@ -413,9 +452,12 @@ class FoundationModel:
     def embedding_dim(self) -> int:
         return self.info["embedding_dim"]
 
-    def _check_variates(self, variates: int, joint: bool) -> None:
-        if variates < 1 or (joint and variates == 1):
-            raise ValueError("variates must be at least 1, and joint needs several")
+    def _check_variates(self, variates, joint: bool) -> None:
+        """`variates`: how many variables, or the length of each."""
+        several = isinstance(variates, (int, np.integer))
+        n = variates if several else len(variates)
+        if n < 1 or (joint and n == 1) or (not several and min(variates) < 1):
+            raise ValueError("variates must be at least 1 (and so must each length), and joint needs several")
         if joint and not (self.info["backend"] == "torch" and self.info["architecture"] in ("chronos-2", "chronos-3")):
             raise ValueError(f"joint encoding of several variables needs Chronos-2 or Chronos-3 on the PyTorch backend; this model is {self.info['architecture']}")
 
@@ -443,25 +485,38 @@ class FoundationModel:
         every variable goes through the model on its own; `joint=True`
         (Chronos-2 and Chronos-3) lets them attend to each other, as when
         those models forecast several variables. Inputs must then have the
-        same length, and `missing` is "error" or "mask"."""
+        same length, and `missing` is "error" or "mask".
+
+        `variates=[96, 24]`: the variables have these lengths (sensors
+        sampled at different rates), `96 + 24` values per input. On its own,
+        each variable is embedded as a series of its length, with any model.
+        With `joint=True` the variables are taken to cover the same span
+        of time: each value of a shorter one is repeated up to the rate of
+        the longest."""
         if missing not in ("error", "ffill", "mask"):
             raise ValueError('missing must be "error", "ffill" or "mask"')
-        if variates != 1 or joint:
+        if not isinstance(variates, (int, np.integer)) or variates != 1 or joint:
             self._check_variates(variates, joint)
             x = np.asarray(x, dtype=np.float64)
             rows = x.reshape(-1, x.shape[-1])
-            if rows.shape[1] % variates:
-                raise ValueError(f"{rows.shape[1]} values cannot be split into {variates} variables of the same length")
-            rows = rows.reshape(len(rows) * variates, -1)
-            if not joint:
-                out = self.embed(rows, missing)
+            lengths = _lengths(variates, rows.shape[1])
+            even, n = len(set(lengths)) == 1, len(lengths)
+            if not joint and even:
+                out = self.embed(rows.reshape(len(rows) * n, -1), missing)
+            elif not joint:  # each variable as a series of its own length
+                out = np.empty((len(rows), n, self.embedding_dim))
+                for length, variables, columns in _by_length(lengths):
+                    out[:, variables] = self.embed(rows[:, columns].reshape(-1, length), missing).reshape(len(rows), len(variables), -1)
             elif missing == "ffill":
                 raise ValueError('joint encoding takes missing="error" or "mask": forward filling would give the variables different lengths')
             else:
+                if missing == "error":
+                    _check_finite(rows)
+                rows = rows.reshape(len(rows) * n, -1) if even else _on_grid(rows, lengths)
                 if missing == "mask":
                     rows = np.stack([_impute(row, "mask", self._masks()) for row in rows])
-                out = self.native.embed(rows, missing == "mask", joint=variates)
-            out = out.reshape(-1, variates * self.embedding_dim)
+                out = self.native.embed(rows, missing == "mask", joint=n)
+            out = out.reshape(-1, n * self.embedding_dim)
             return out[0] if x.ndim == 1 else out
         if missing == "mask":
             rows = [x] if np.ndim(x[0]) == 0 else list(x)
@@ -599,7 +654,7 @@ class OnlineTransferLearner:
     """
 
     def __init__(self, schema: Schema, encoder: FoundationModel, estimator, normalize: bool = False, missing: str = "error",
-                 variates: int = 1, joint: bool = False):
+                 variates=1, joint: bool = False):
         if "embedding" not in encoder.capabilities:
             raise ValueError(f"{encoder!r} does not produce embeddings")
         if missing not in ("error", "ffill", "mask") or (missing == "mask" and not encoder._masks()):
@@ -610,7 +665,8 @@ class OnlineTransferLearner:
         self.normalize = normalize
         encoder._check_variates(variates, joint)
         self.variates, self.joint = variates, joint
-        names = [f"e{i}" for i in range(encoder.embedding_dim * variates)]
+        _lengths(variates, schema.get_num_attributes())  # refuses a width that the variables do not add up to
+        names = [f"e{i}" for i in range(encoder.embedding_dim * (variates if isinstance(variates, (int, np.integer)) else len(variates)))]
         labels = None if schema.is_regression() else schema.get_label_values()
         self.embedding_schema = Schema(names, labels)
         self.estimator = estimator(self.embedding_schema)
@@ -620,7 +676,7 @@ class OnlineTransferLearner:
         x, cached = self._last
         if x is None or not np.array_equal(x, instance.x, equal_nan=True):
             missing = getattr(self, "missing", "error")
-            several = {"variates": self.variates, "joint": self.joint} if getattr(self, "variates", 1) > 1 else {}
+            several = {"variates": self.variates, "joint": self.joint} if getattr(self, "variates", 1) != 1 else {}
             e = self.encoder.embed(instance.x, **several) if missing == "error" else self.encoder.embed(instance.x, missing=missing, **several)
             if self.normalize:
                 e /= np.linalg.norm(e) or 1.0

@@ -1273,3 +1273,19 @@ wrapper and not the default of any learner: measured, it raised macro-F1
 in 16 of 20 runs and lowered exact match in 11
 (`docs/reports/2026-12-11-multilabel.md`). A threshold of 0 is excluded:
 it answers a label for every instance and measured worse.
+
+### 11.27 Variables of different lengths: repeated up to the fastest rate when encoded jointly
+
+`variates` takes the length of each variable. Each on its own, a variable
+is a series of its length. Jointly, the variables are taken to cover the
+same span of time: each value of a slower one goes at its moment and is
+repeated over the steps since the value before it. Three versions were
+measured (`docs/reports/2026-12-11-foundation-variates.md`). Values at
+the end of the window lose the moment of each value: 80 % against 99 % in
+a task where the class is how two sensors relate. Each value at its
+moment with the steps between masked keeps it, but leaves Chronos-2 with
+patches that are mostly empty: 2 points below repeating on two of three
+real datasets, and 82 % against 92 % with LoRA in that task. Repeating is
+also the usual practice. Adapters in the mixing layers are an option, off
+by default: 0.1 to 2.1 points, and on by default would change results of
+learners in use.

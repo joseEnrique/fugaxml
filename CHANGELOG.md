@@ -13,6 +13,11 @@ entry says what a user can now do; the measurements behind it are in
   per label, learned on the stream, for any multi-label learner with
   `predict_proba`. It raises macro-F1 on rare labels and lowers exact
   match (guide `multi-label.md`, report `2026-12-11-multilabel.md`).
+- Variables of different lengths in one window: `variates=[96, 24]` in
+  `FoundationModel.embed` and the foundation learners, each on its own
+  with any model or jointly with Chronos-2 and Chronos-3.
+- `LoRA(mixing_layers=True)`: adapters also in the layers of Chronos-2 and
+  Chronos-3 in which the variables attend to each other.
 
 ## 0.5.0 - 2026-12-11
 

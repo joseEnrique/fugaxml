@@ -33,7 +33,7 @@ under [Roadmap](#roadmap) and nowhere else.
 | Irregular observations on a grid (`frequency`, timestamps) | [forecasting](foundation-forecasting.md#timestamps-and-irregular-sampling) | measured on ETTh1 observed at random times, frozen models |
 | Embeddings of series with gaps (`missing="mask"` or `"ffill"`) | [forecasting](foundation-forecasting.md#series-of-different-lengths-and-gaps-in-embeddings) | measured on two datasets, four families |
 | Multi-label classification: binary relevance, classifier chains and their ensembles, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
-| Several variables per window in the learners (`variates`, `joint`) | [this page](#several-variables-per-window) | measured on PTB-XL and two UEA datasets |
+| Several variables per window in the learners (`variates`, `joint`), of the same or of different lengths | [this page](#several-variables-per-window) | measured on PTB-XL and two UEA datasets |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
 | Loaders for TimesFM, MOMENT and four text encoders (long texts in pieces); forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
 | Shrinking the head at a drift (`"shrink_head"`) | this page | measured on four families and three real datasets with renamed labels; off by default |
@@ -529,6 +529,67 @@ LoRA, encoded jointly            91.5
 - Memory and time grow with `n`: every variable is a series through the
   encoder. If a step does not fit, lower `update_every`.
 
+### Variables of different lengths
+
+Sensors sampled at different rates give variables of different lengths.
+`variates` then takes the length of each:
+
+```python
+import numpy as np
+
+from fugaxml.classifier import HoeffdingTree
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner, OnlineTransferLearner
+from fugaxml.stream import NumpyStream
+
+# As above, but the second sensor reports every other step: 48 values of one, then 24 of the other.
+rng = np.random.default_rng(0)
+t = np.arange(48)
+first = np.sin(t / 4 + rng.uniform(0, 6, (600, 1))) + rng.normal(0, 0.1, (600, 48))
+y = rng.integers(0, 2, 600)
+second = (np.where(y[:, None] == 1, first, -first) + rng.normal(0, 0.1, (600, 48)))[:, ::2]
+X = np.hstack([first, second])
+schema = NumpyStream(X, y).get_schema()
+
+
+def load():
+    return FoundationModel.from_pretrained("autogluon/chronos-2-small", backend="torch")
+
+
+print(load().embed(X[:3], variates=[48, 24]).shape)
+for name, learner in {
+    "frozen, each sensor on its own": OnlineTransferLearner(schema, load(), HoeffdingTree, variates=[48, 24]),
+    "frozen, encoded jointly": OnlineTransferLearner(schema, load(), HoeffdingTree, variates=[48, 24], joint=True),
+    "LoRA, encoded jointly": OnlineAdapterLearner(schema, load(), adapter=LoRA(rank=4), variates=[48, 24], joint=True),
+    "LoRA in the mixing layers too": OnlineAdapterLearner(schema, load(), adapter=LoRA(rank=4, mixing_layers=True), variates=[48, 24], joint=True),
+}.items():
+    print(f"{name:32s} {prequential_evaluation(NumpyStream(X, y), learner).cumulative.accuracy():.1f}")
+```
+
+```text
+(3, 1024)
+frozen, each sensor on its own   59.2
+frozen, encoded jointly          98.8
+LoRA, encoded jointly            91.7
+LoRA in the mixing layers too    91.8
+```
+
+- `variates=[48, 24]`: an instance is the 48 values of the first variable,
+  then the 24 of the second. The lengths must add up to the instance.
+- Each on its own works with every model: a variable is embedded as a
+  series of its length.
+- With `joint=True` the variables are taken to cover the same span of
+  time: each value of a slower one is repeated up to the rate of the
+  fastest, as is usually done with sensors at several rates. If yours do
+  not (a shorter history at the same rate), pad them with NaN yourself
+  and pass `missing="mask"`.
+- `LoRA(mixing_layers=True)` also adapts the layers in which the variables
+  attend to each other (Chronos-2 and Chronos-3). It is off by default.
+- Measured: with some variables at a quarter of the rate, accuracy stayed
+  within 1.7 points of having them whole; adapters in the mixing layers
+  added 0.1 to 2.1 points. Each on its own costs one pass through the
+  model per length.
+
 Measured on PTB-XL (macro-F1 with LoRA, one lead / three / twelve):
 Chronos-Bolt tiny 36.7 / 37.6 / 40.7, Chronos-2 small 37.3 / 41.2 / 51.2,
 Chronos-3 tiny 42.2 / 45.6 / 48.6; and on two UEA datasets accuracy rose by
@@ -674,12 +735,11 @@ guard and the smoke script were run locally (Linux x86_64) only.
 
 Not implemented. In the order we would do it:
 
-1. Variables of different lengths or sampling in one window, and adapters
-   in the layers that mix the variables.
-2. Irregular sampling on a dataset that is irregular at its source, and
-   adaptation of the forecaster on such observations.
-3. Text: a stream in a language other than English, and larger encoders.
-4. Follow-ups of the research report, where its results justify them.
+1. Irregular sampling, and variables at several rates, on datasets that
+   have them at their source; adaptation of the forecaster on irregular
+   observations.
+2. Text: a stream in a language other than English, and larger encoders.
+3. Follow-ups of the research report, where its results justify them.
 
 Considered and left out: covariates when adapting a model that brings its
 own loss. No supported model of that kind takes covariates (TimesFM's loss
