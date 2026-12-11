@@ -224,6 +224,30 @@ pub fn read_arff(path: impl AsRef<Path>) -> Result<Dataset> {
     Ok(Dataset { schema, x, y, feature_names: names, categories: cats, class_names })
 }
 
+/// Reads a CSV file of numbers with a header row: the names and the values by
+/// rows. Blank lines and lines that start with `#` are skipped.
+pub fn read_csv_table(path: impl AsRef<Path>) -> Result<(Vec<String>, Vec<f64>)> {
+    let text = fs::read_to_string(path)?;
+    let mut lines = text.lines().enumerate();
+    let header = lines.next().map_or("", |(_, l)| l);
+    let names: Vec<String> = header.trim_end_matches(['\r', '\n']).split(',').map(|h| h.trim().trim_matches(|c| c == '\'' || c == '"').to_string()).collect();
+    let mut values = Vec::new();
+    for (ln, raw) in lines {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let before = values.len();
+        for tok in line.split(',') {
+            values.push(tok.trim().parse::<f64>().map_err(|_| parse_err(ln + 1, format!("bad number `{}`", tok.trim())))?);
+        }
+        if values.len() - before != names.len() {
+            return Err(parse_err(ln + 1, format!("a row has {} values for {} columns", values.len() - before, names.len())));
+        }
+    }
+    Ok((names, values))
+}
+
 /// The columns of an ARFF file as numbers, with no column taken as a class
 /// (multi-label files): names, the values of each nominal column (empty for
 /// a numeric one) and the values by rows.

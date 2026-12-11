@@ -528,12 +528,21 @@ pub struct RegressionEvaluator {
     window_size: usize,
     windows: Vec<RegressionMetrics>,
     predictions: Option<Vec<f64>>,
+    block: usize,
 }
 
 impl RegressionEvaluator {
     /// `window_size == 0` disables windowed metrics.
     pub fn new(window_size: usize) -> Self {
-        Self { cumulative: RegressionMetrics::new(), window: RegressionMetrics::new(), window_size, windows: Vec::new(), predictions: None }
+        Self { cumulative: RegressionMetrics::new(), window: RegressionMetrics::new(), window_size, windows: Vec::new(), predictions: None, block: 0 }
+    }
+
+    /// Evaluation in blocks: every row of a block of `size` rows is predicted
+    /// before any of them is learned. 0 or 1 is plain test-then-train. Blocks
+    /// are counted from the start of each call to [`process`](Self::process).
+    pub fn with_block(mut self, size: usize) -> Self {
+        self.block = size;
+        self
     }
 
     pub fn store_predictions(mut self, store: bool) -> Self {
@@ -565,7 +574,19 @@ impl RegressionEvaluator {
         }
         model.schema().validate_features(xs)?;
         let mut preds = vec![0.0; ys.len()];
-        model.prequential_block(xs, ys, weights, &mut preds);
+        if self.block > 1 {
+            for (start, by) in ys.chunks(self.block).enumerate().map(|(i, by)| (i * self.block, by)) {
+                let bx = &xs[start * nf..(start + by.len()) * nf];
+                for (x, p) in bx.chunks_exact(nf).zip(&mut preds[start..start + by.len()]) {
+                    *p = model.predict(x);
+                }
+                for (i, (x, &y)) in bx.chunks_exact(nf).zip(by).enumerate() {
+                    model.learn(x, y, weights.map_or(1.0, |w| w[start + i]));
+                }
+            }
+        } else {
+            model.prequential_block(xs, ys, weights, &mut preds);
+        }
         for (&y, &p) in ys.iter().zip(&preds) {
             self.update(y, p);
         }
