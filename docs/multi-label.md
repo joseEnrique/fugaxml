@@ -166,6 +166,62 @@ ensemble of 5 chains, Hoeffding tree   macro-F1  93.4  Hamming loss  3.4  exact 
 - Memory and time are those of one classifier per label. Nothing is kept
   beyond the classifiers.
 
+## A threshold per label, learned online
+
+With 0.5 for every label, a rare label is seldom predicted: the learner
+rarely gives it a probability that high. `OnlineThresholds` wraps a
+multi-label learner and learns one threshold per label while the stream
+runs:
+
+```python
+import numpy as np
+
+from fugaxml.classifier import NaiveBayes
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.multilabel import BinaryRelevance, OnlineThresholds
+from fugaxml.stream import MultiLabelNumpyStream
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(3_000, 4))
+Y = np.stack([X[:, 0] > 0, X[:, 1] + rng.normal(0, 1.0, 3_000) > 1.9], axis=1).astype(int)
+print(f"share of instances with each label: {Y.mean(axis=0).round(2)}")
+
+stream = MultiLabelNumpyStream(X, Y, label_names=["common", "rare"])
+plain = BinaryRelevance(stream.get_schema(), NaiveBayes)
+tuned = OnlineThresholds(BinaryRelevance(stream.get_schema(), NaiveBayes))
+for name, learner in (("0.5 for every label", plain), ("thresholds learned online", tuned)):
+    stream.restart()
+    m = prequential_evaluation(stream, learner).cumulative
+    print(f"{name:26s} F1 per label {m.per_label_f1().round(1)}  macro-F1 {m.macro_f1():.1f}  Hamming loss {m.hamming_loss():.1f}  exact match {m.exact_match():.1f}")
+print("thresholds:", tuned.thresholds)
+```
+
+<!-- output -->
+```text
+share of instances with each label: [0.5  0.09]
+0.5 for every label        F1 per label [98.6 26. ]  macro-F1 62.3  Hamming loss 5.2  exact match 89.7
+thresholds learned online  F1 per label [98.5 42.3]  macro-F1 70.4  Hamming loss 7.7  exact match 84.7
+thresholds: [0.47 0.25]
+```
+
+- **`OnlineThresholds(learner, bins=100, decay=1.0, min_positives=5)`**
+  takes any multi-label learner with `predict_proba`: those of this page
+  and the foundation learners below. Use it as the learner: `predict`,
+  `predict_proba` and `train` are the same calls.
+- When it trains on an instance it first counts the probabilities the
+  learner gave for it, with the true labels, and each label then uses the
+  threshold with the best F1 on those counts. A label keeps 0.5 until it
+  has been seen `min_positives` times.
+- `decay` below 1 (for example 0.999) makes older instances count less,
+  for streams that change.
+- What it costs: it predicts more labels, so more of them are wrong. In
+  the example the rare label goes from 26 to 42 of F1 and exact match from
+  89.7 to 84.7. On the datasets we measured, macro-F1 rose in 16 of 20
+  runs and exact match fell in 11
+  ([report](reports/2026-12-11-multilabel.md), "Thresholds learned
+  online"). Use it when missing a rare label is the costly mistake; leave
+  it out when every wrong label is.
+
 ## Reading a file
 
 ```python
@@ -284,7 +340,9 @@ thresholds, replay, checkpoint, drift signal). Run them with
 `python/tests/test_multilabel_learners.py`: binary relevance learns each
 label, a chain gives each classifier the true labels before it when
 training and its own predictions when predicting, orders and their errors,
-and the reader on dense and sparse ARFF and CSV with its refusals. The
+and the reader on dense and sparse ARFF and CSV with its refusals, and
+the thresholds learned online (counts by hand, decay, refusals, a rare
+label, pickling). The
 measurements: `python docs/reports/multilabel/bench_multilabel.py DATA_DIR`
 and `bench_ptbxl.py`.
 

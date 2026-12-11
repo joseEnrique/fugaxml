@@ -7,6 +7,13 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Added
+
+- `fugaxml.multilabel.OnlineThresholds(learner)`: one decision threshold
+  per label, learned on the stream, for any multi-label learner with
+  `predict_proba`. It raises macro-F1 on rare labels and lowers exact
+  match (guide `multi-label.md`, report `2026-12-11-multilabel.md`).
+
 ## 0.5.0 - 2026-12-11
 
 ### Changed

@@ -146,8 +146,11 @@ comment; the commonest label is on 32 % of them, five labels on fewer than
   4.2). Which is better depends on whether a missed rare label or a wrong
   one costs more.
 - The linear head alone is low on macro-F1 (12 to 17): with a 0.5
-  threshold it seldom answers a rare label. This is the case a threshold
-  learned online would address; that is not built.
+  threshold it seldom answers a rare label. Thresholds learned online
+  were built and measured after this report: macro-F1 14.3 to 18.2 for the
+  linear head and 24.2 to 27.8 for LoRA, with a lower exact match
+  ([multi-label report](2026-12-11-multilabel.md), "Thresholds learned
+  online").
 - A classifier chain changed Naive Bayes by less than a point.
 
 Commands: `python docs/reports/foundation/bench_text_more.py DEVICE CACHE_DIR OUT.json PART`
