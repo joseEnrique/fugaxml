@@ -15,6 +15,12 @@ from the first variable to all of them. Encoding the variables jointly
 added 0.1 to 1.8 points over encoding each on its own in 13 comparisons of
 15, and lost 0.1 and 1.2 in the other two; it is not the main effect.
 
+Added later the same day: variables of different lengths in one window
+(`variates=[96, 24]`) and adapters in the layers that mix the variables
+(`LoRA(mixing_layers=True)`). With some variables at a quarter of the
+rate, accuracy stayed within 1.7 points of having them whole. Adapters in
+the mixing layers added 0.1 to 2.1 points in the seven cells measured.
+
 ## Setup
 
 - PTB-XL: the 3,000 records of the [multi-label report](2026-12-11-multilabel.md),
@@ -86,11 +92,121 @@ three and twelve leads; Chronos-3 41, 51 and 96; Chronos-2 48, 69 and 181.
 - Memory and time grow with the number of variables: each is a series
   through the encoder, in prediction and in every training step.
 
+## Different lengths
+
+`variates` also takes the length of each variable, for sensors sampled at
+different rates: an instance is the values of the first, then those of
+the second, and so on.
+
+- Each on its own (any model): a variable is embedded as a series of its
+  own length; variables of one length go through the model together.
+- Jointly (Chronos-2 and Chronos-3): the variables are taken to cover the
+  same span of time. All are put on the steps of the longest; each value
+  of a shorter one goes at its moment and the steps between are NaN, which
+  the model masks.
+
+No dataset here is sampled at several rates at its source, so the rates
+were made: the variables at odd positions at a quarter of the rate (each
+value the mean of four), the others whole. For reference, every variable
+whole and every variable at a quarter. Same data, learner (LoRA rank 8)
+and seeds as above; means of two seeds. "Joint, values at the end" is the
+first version of the joint encoding, which put the values of a shorter
+variable at the end of the window with NaN before them; it was measured
+before being replaced.
+
+PTB-XL, leads I, II and V2 (macro-F1; lead II at a quarter):
+
+| | Every variable whole | Odd variables at a quarter | Every variable at a quarter |
+|---|---|---|---|
+| chronos-bolt-tiny, each on its own | 37.6 | 38.4 | 40.1 |
+| chronos-2-small, each on its own | 41.2 | 41.4 | 41.6 |
+| chronos-2-small, joint | 41.3 | 38.3 | 44.0 |
+| chronos-2-small, joint, values at the end | | 42.2 | |
+| chronos-3-tiny, each on its own | 45.6 | 44.5 | 44.8 |
+| chronos-3-tiny, joint | 45.5 | 44.4 | 44.7 |
+| chronos-3-tiny, joint, values at the end | | 45.2 | |
+
+LSST (accuracy; three of six variables at a quarter):
+
+| | Every variable whole | Odd variables at a quarter | Every variable at a quarter |
+|---|---|---|---|
+| chronos-bolt-tiny, each on its own | 56.6 | 55.2 | 48.9 |
+| chronos-2-small, each on its own | 58.0 | 56.5 | 50.3 |
+| chronos-2-small, joint | 58.4 | 55.8 | 50.5 |
+| chronos-2-small, joint, values at the end | | 56.1 | |
+| chronos-3-tiny, each on its own | 62.1 | 60.4 | 56.7 |
+| chronos-3-tiny, joint | 63.3 | 62.8 | 59.1 |
+| chronos-3-tiny, joint, values at the end | | 62.5 | |
+
+WalkingSittingStanding (accuracy; one of three variables at a quarter):
+
+| | Every variable whole | Odd variables at a quarter | Every variable at a quarter |
+|---|---|---|---|
+| chronos-bolt-tiny, each on its own | 86.0 | 85.7 | 83.3 |
+| chronos-2-small, each on its own | 86.6 | 86.3 | 85.1 |
+| chronos-2-small, joint | 88.2 | 86.1 | 86.4 |
+| chronos-2-small, joint, values at the end | | 87.0 | |
+| chronos-3-tiny, each on its own | 88.4 | 88.1 | 87.1 |
+| chronos-3-tiny, joint | 90.0 | 90.1 | 88.0 |
+| chronos-3-tiny, joint, values at the end | | 89.7 | |
+- Each on its own, with some variables at a quarter: within 1.7 points of
+  every variable whole in the nine cells (-1.7 to +0.8). On LSST and
+  WalkingSittingStanding it is 1.0 to 6.3 points above every variable at a
+  quarter, so the whole variables are used. On PTB-XL a quarter of the
+  rate is about as good as the whole (-0.8 to +2.5 points), so there is
+  nothing to lose there.
+- It takes 1.4 to 2.0 times the time of equal lengths (two lengths, two
+  passes through the model per step). A first version made one pass per
+  variable and took up to 5.6 times; the results were the same within 0.3
+  points and the cells were measured again.
+- Jointly, Chronos-3 gains over each on its own on LSST (+2.4) and
+  WalkingSittingStanding (+2.0) and is level on PTB-XL (-0.1), as with
+  equal lengths. Chronos-2 loses: -3.1 on PTB-XL, -0.7 and -0.2 on the
+  others.
+- Values at their moment against values at the end: for Chronos-3 within
+  0.8 points either way (-0.8, +0.3, +0.4); for Chronos-2 the end is
+  better on the three (by 3.9 on PTB-XL, 0.3 and 0.9). In the guide's
+  example, where the class is whether two sensors move together, it is the
+  other way and by far: 99.0 with values at their moment, and 79.8 with
+  values at the end in an exploratory run that is not stored. The moment
+  is kept because it is what the data mean; a user who wants the other
+  alignment pads the shorter variables with NaN and passes
+  `missing="mask"`.
+
+## Adapters in the mixing layers
+
+Chronos-2 and Chronos-3 have layers in which the series of a group attend
+to each other. LoRA skipped them, since with one series per group they mix
+nothing. `LoRA(mixing_layers=True)` adapts them too. Joint encoding, LoRA
+rank 8, means of two seeds; in every cell: adapters in the series layers,
+then in the mixing layers too.
+
+| | Chronos-2 small | Chronos-3 tiny |
+|---|---|---|
+| PTB-XL, leads I, II and V2 (macro-F1) | 41.3, 41.7 | 45.5, 47.7 |
+| PTB-XL, all 12 leads (macro-F1) | 52.7, 53.0 | does not fit |
+| LSST (accuracy) | 58.4, 59.0 | 63.3, 64.2 |
+| WalkingSittingStanding (accuracy) | 88.2, 88.9 | 90.0, 90.2 |
+
+- Higher in the seven cells, by 0.1 to 2.1 points (differences taken
+  before rounding), and in 12 of the 14
+  runs. Under a point in six cells, which is within the spread of two
+  seeds; the 2.1 of Chronos-3 on three leads holds in both seeds (1.9 and
+  2.4).
+- 4 to 11 % more time.
+- It stays an option, off by default: the gain is small, and turning it
+  on would change the results of learners already in use.
+
+`python docs/reports/foundation/bench_variates_more.py DEVICE PTBXL_CACHE OUT.json [model ...]`;
+raw output in `foundation/results_variates_more.json` (same machines and
+versions as above).
+
 ## Limits
 
 - Three datasets, two seeds, the smallest models; nothing tuned.
-- Variables must have the same length and the same sampling.
-- With LoRA and joint encoding, the adapters still go only into the layers
-  that read one series; the layers that mix the variables stay frozen.
+- The different rates were made by averaging; no dataset sampled at
+  several rates at its source was used. Rates were a whole and a quarter.
+- Joint encoding of different lengths assumes the variables cover the
+  same span of time.
 - The step size of Chronos-2 on twelve leads differs from its other cells,
   as said above.
