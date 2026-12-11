@@ -24,9 +24,9 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import bench_adapt  # noqa: E402
+import bench_variates as base  # noqa: E402  (DEVICE, OUT and MODELS from the same arguments; it adds the folder of bench_ptbxl to the path)
+import bench_adapt  # noqa: E402, I001
 import bench_ptbxl  # noqa: E402
-import bench_variates as base  # noqa: E402  (DEVICE, OUT and MODELS from the same arguments)
 
 from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner  # noqa: E402
 from fugaxml.stream import MultiLabelNumpyStream, NumpyStream  # noqa: E402
