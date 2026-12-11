@@ -14,12 +14,17 @@ class LoRA:
     `target_modules` are the names of the linear layers inside each attention
     block; for T5, "q", "k", "v" and "o". `dropout` is applied to the input
     of the update while training (it uses PyTorch's global random generator).
+
+    `mixing_layers=True` (Chronos-2 and Chronos-3) also adapts the layers
+    in which the variables of one instance attend to each other. They only
+    do so with `joint=True` or when forecasting several variables.
     """
 
     rank: int = 8
     alpha: float = 16.0
     dropout: float = 0.0
     target_modules: tuple = ("q", "v")
+    mixing_layers: bool = False
 
     def __post_init__(self):
         if self.rank < 1 or self.alpha <= 0 or not 0 <= self.dropout < 1 or not self.target_modules:
@@ -46,9 +51,10 @@ def inject(module, config: LoRA, generator):
             h = nn.functional.dropout(x, config.dropout, training=self.active)
             return self.base(x) + self.scale * (h @ self.lora_a.T) @ self.lora_b.T
 
-    # Chronos-2 and Chronos-3 also attend across the series of a group. Here
-    # every series is its own group, so those layers have nothing to learn.
-    group = {id(m) for g in module.modules() if type(g).__name__ == "GroupSelfAttention" for m in g.modules()}
+    # Chronos-2 and Chronos-3 also attend across the series of a group. When
+    # every series is its own group those layers have nothing to mix, so
+    # they are adapted only on request.
+    group = set() if config.mixing_layers else {id(m) for g in module.modules() if type(g).__name__ == "GroupSelfAttention" for m in g.modules()}
     wrapped = []
     for parent in list(module.modules()):
         if id(parent) in group:
