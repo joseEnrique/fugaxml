@@ -1,0 +1,394 @@
+{
+ "multilabel": {
+  "Yeast | binary relevance | NaiveBayes": {
+   "instances": 2417.0,
+   "macro_f1": 44.36089567939083,
+   "micro_f1": 55.30850725230755,
+   "hamming_loss": 29.047225013298668,
+   "exact_match": 9.47455523376086,
+   "seconds_python_loop": 0.48980697710067034,
+   "seconds_rust_loop": 0.06976712797768414
+  },
+  "Yeast | classifier chain | NaiveBayes": {
+   "instances": 2417.0,
+   "macro_f1": 43.924115860103036,
+   "micro_f1": 54.26868408986704,
+   "hamming_loss": 29.475737336722048,
+   "exact_match": 10.219280099296649,
+   "seconds_python_loop": 0.6187998119276017,
+   "seconds_rust_loop": 0.08479908108711243
+  },
+  "Yeast | ensemble of 10 chains | NaiveBayes": {
+   "instances": 2417.0,
+   "macro_f1": 44.44031447195649,
+   "micro_f1": 56.62556721822432,
+   "hamming_loss": 27.965600803830032,
+   "exact_match": 10.674389739346298,
+   "seconds_python_loop": 3.9328968778718263,
+   "seconds_rust_loop": 0.780687513994053
+  },
+  "Yeast | binary relevance | HoeffdingTree": {
+   "instances": 2417.0,
+   "macro_f1": 30.065123921657626,
+   "micro_f1": 60.3239082794377,
+   "hamming_loss": 21.936875701873646,
+   "exact_match": 10.012412081092263,
+   "seconds_python_loop": 0.5190966569352895,
+   "seconds_rust_loop": 0.09637670381926
+  },
+  "Yeast | classifier chain | HoeffdingTree": {
+   "instances": 2417.0,
+   "macro_f1": 33.40584412225553,
+   "micro_f1": 61.809635722679204,
+   "hamming_loss": 22.090549086825586,
+   "exact_match": 14.81175010343401,
+   "seconds_python_loop": 0.6567721138708293,
+   "seconds_rust_loop": 0.11751700099557638
+  },
+  "Yeast | ensemble of 10 chains | HoeffdingTree": {
+   "instances": 2417.0,
+   "macro_f1": 36.25844942345729,
+   "micro_f1": 63.299425924060834,
+   "hamming_loss": 21.537915952479576,
+   "exact_match": 15.970211005378568,
+   "seconds_python_loop": 4.589261665940285,
+   "seconds_rust_loop": 1.207365944981575
+  },
+  "Scene | binary relevance | NaiveBayes": {
+   "instances": 2407.0,
+   "macro_f1": 60.451395950570536,
+   "micro_f1": 57.92522380200106,
+   "hamming_loss": 22.129898905968872,
+   "exact_match": 27.96011632737848,
+   "seconds_python_loop": 0.4116602430585772,
+   "seconds_rust_loop": 0.07768924906849861
+  },
+  "Scene | classifier chain | NaiveBayes": {
+   "instances": 2407.0,
+   "macro_f1": 60.77196740652993,
+   "micro_f1": 58.16976127320955,
+   "hamming_loss": 21.839080459770265,
+   "exact_match": 28.1678437889489,
+   "seconds_python_loop": 0.48787094303406775,
+   "seconds_rust_loop": 0.08753573498688638
+  },
+  "Scene | ensemble of 10 chains | NaiveBayes": {
+   "instances": 2407.0,
+   "macro_f1": 60.56792239917078,
+   "micro_f1": 58.16905211990278,
+   "hamming_loss": 21.451322531505433,
+   "exact_match": 28.791026173660157,
+   "seconds_python_loop": 2.3396346049848944,
+   "seconds_rust_loop": 0.7978757889941335
+  },
+  "Scene | binary relevance | HoeffdingTree": {
+   "instances": 2407.0,
+   "macro_f1": 59.13509695174691,
+   "micro_f1": 60.97560975609756,
+   "hamming_loss": 13.294557540506824,
+   "exact_match": 45.57540506855006,
+   "seconds_python_loop": 0.44422059901989996,
+   "seconds_rust_loop": 0.11310853413306177
+  },
+  "Scene | classifier chain | HoeffdingTree": {
+   "instances": 2407.0,
+   "macro_f1": 62.52150992012279,
+   "micro_f1": 62.37874314635175,
+   "hamming_loss": 12.35285971472086,
+   "exact_match": 47.56958869962609,
+   "seconds_python_loop": 0.5124296930152923,
+   "seconds_rust_loop": 0.11931088892742991
+  },
+  "Scene | ensemble of 10 chains | HoeffdingTree": {
+   "instances": 2407.0,
+   "macro_f1": 64.0358949388897,
+   "micro_f1": 63.449367088607595,
+   "hamming_loss": 12.796011632737796,
+   "exact_match": 50.51931865392605,
+   "seconds_python_loop": 2.7379353810101748,
+   "seconds_rust_loop": 1.199066765140742
+  },
+  "Music | binary relevance | NaiveBayes": {
+   "instances": 592.0,
+   "macro_f1": 62.972750049233944,
+   "micro_f1": 63.555036950602876,
+   "hamming_loss": 26.379504504504542,
+   "exact_match": 17.736486486486488,
+   "seconds_python_loop": 0.08561929618008435,
+   "seconds_rust_loop": 0.007615458918735385
+  },
+  "Music | classifier chain | NaiveBayes": {
+   "instances": 592.0,
+   "macro_f1": 63.81266341120056,
+   "micro_f1": 64.50848795894197,
+   "hamming_loss": 25.30968468468472,
+   "exact_match": 21.114864864864863,
+   "seconds_python_loop": 0.10086104599758983,
+   "seconds_rust_loop": 0.00862820795737207
+  },
+  "Music | ensemble of 10 chains | NaiveBayes": {
+   "instances": 592.0,
+   "macro_f1": 62.22051344893139,
+   "micro_f1": 63.13253012048193,
+   "hamming_loss": 25.84459459459464,
+   "exact_match": 20.777027027027028,
+   "seconds_python_loop": 0.42644798406399786,
+   "seconds_rust_loop": 0.07372385915368795
+  },
+  "Music | binary relevance | HoeffdingTree": {
+   "instances": 592.0,
+   "macro_f1": 48.0602159694977,
+   "micro_f1": 58.20256776034237,
+   "hamming_loss": 24.746621621621603,
+   "exact_match": 19.425675675675677,
+   "seconds_python_loop": 0.08453761599957943,
+   "seconds_rust_loop": 0.00984601303935051
+  },
+  "Music | classifier chain | HoeffdingTree": {
+   "instances": 592.0,
+   "macro_f1": 48.584513834654935,
+   "micro_f1": 58.69461648404002,
+   "hamming_loss": 24.408783783783758,
+   "exact_match": 20.43918918918919,
+   "seconds_python_loop": 0.10388369206339121,
+   "seconds_rust_loop": 0.011015484808012843
+  },
+  "Music | ensemble of 10 chains | HoeffdingTree": {
+   "instances": 592.0,
+   "macro_f1": 52.405741645619344,
+   "micro_f1": 58.96377808344796,
+   "hamming_loss": 25.19707207207206,
+   "exact_match": 21.62162162162162,
+   "seconds_python_loop": 0.4586970480158925,
+   "seconds_rust_loop": 0.10440884786657989
+  },
+  "TMC2007-500 | binary relevance | NaiveBayes": {
+   "instances": 28596.0,
+   "macro_f1": 43.02344357176923,
+   "micro_f1": 54.48492143243631,
+   "hamming_loss": 13.10354912956366,
+   "exact_match": 12.082109385928101,
+   "seconds_python_loop": 19.31447927514091,
+   "seconds_rust_loop": 12.093834565021098
+  },
+  "TMC2007-500 | classifier chain | NaiveBayes": {
+   "instances": 28596.0,
+   "macro_f1": 41.7477895261446,
+   "micro_f1": 52.95005466520893,
+   "hamming_loss": 14.02309922557182,
+   "exact_match": 11.19387326898867,
+   "seconds_python_loop": 22.530025768093765,
+   "seconds_rust_loop": 12.473989855963737
+  },
+  "TMC2007-500 | ensemble of 10 chains | NaiveBayes": {
+   "instances": 28596.0,
+   "macro_f1": 42.093232400083565,
+   "micro_f1": 53.46342301149018,
+   "hamming_loss": 13.783396279196651,
+   "exact_match": 11.74989509022241,
+   "seconds_python_loop": 201.65132080903277,
+   "seconds_rust_loop": 131.54976788093336
+  },
+  "TMC2007-500 | binary relevance | HoeffdingTree": {
+   "instances": 28596.0,
+   "macro_f1": 39.297576535250215,
+   "micro_f1": 59.44621726435306,
+   "hamming_loss": 7.130844746244223,
+   "exact_match": 20.184641208560638,
+   "seconds_python_loop": 21.822190859122202,
+   "seconds_rust_loop": 14.704246096080169
+  },
+  "TMC2007-500 | classifier chain | HoeffdingTree": {
+   "instances": 28596.0,
+   "macro_f1": 39.69763767335847,
+   "micro_f1": 59.52058871273199,
+   "hamming_loss": 7.134818601456063,
+   "exact_match": 21.454049517415022,
+   "seconds_python_loop": 24.843628266826272,
+   "seconds_rust_loop": 15.25266764103435
+  },
+  "TMC2007-500 | ensemble of 10 chains | HoeffdingTree": {
+   "instances": 28596.0,
+   "macro_f1": 43.321620104433684,
+   "micro_f1": 63.59979755467356,
+   "hamming_loss": 6.516327776292977,
+   "exact_match": 25.3741782067422,
+   "seconds_python_loop": 236.5623936681077,
+   "seconds_rust_loop": 164.23308040201664
+  }
+ },
+ "blocks": {
+  "NaiveBayes | blocks of 10": {
+   "instances": 100000,
+   "accuracy": 49.902,
+   "kappa": 24.977676493511247,
+   "f1": 49.902,
+   "windowed_accuracy_mean": 49.902,
+   "windows": 100,
+   "seconds_python_loop": 0.3768852110952139,
+   "seconds_rust_loop": 0.027351776836439967
+  },
+  "NaiveBayes | blocks of 100": {
+   "instances": 100000,
+   "accuracy": 49.86,
+   "kappa": 24.913584491009715,
+   "f1": 49.86,
+   "windowed_accuracy_mean": 49.85999999999999,
+   "windows": 100,
+   "seconds_python_loop": 0.3672805791720748,
+   "seconds_rust_loop": 0.026667100843042135
+  },
+  "NaiveBayes | blocks of 1000": {
+   "instances": 100000,
+   "accuracy": 49.472,
+   "kappa": 24.317919469338175,
+   "f1": 49.472,
+   "windowed_accuracy_mean": 49.47200000000001,
+   "windows": 100,
+   "seconds_python_loop": 0.37273746100254357,
+   "seconds_rust_loop": 0.02682234300300479
+  },
+  "HoeffdingTree | blocks of 10": {
+   "instances": 100000,
+   "accuracy": 69.15,
+   "kappa": 53.586997213573184,
+   "f1": 69.15,
+   "windowed_accuracy_mean": 69.15,
+   "windows": 100,
+   "seconds_python_loop": 0.40738022699952126,
+   "seconds_rust_loop": 0.06111759808845818
+  },
+  "HoeffdingTree | blocks of 100": {
+   "instances": 100000,
+   "accuracy": 69.09100000000001,
+   "kappa": 53.49927778935345,
+   "f1": 69.09100000000001,
+   "windowed_accuracy_mean": 69.091,
+   "windows": 100,
+   "seconds_python_loop": 0.39684199704788625,
+   "seconds_rust_loop": 0.04741235403344035
+  },
+  "HoeffdingTree | blocks of 1000": {
+   "instances": 100000,
+   "accuracy": 68.404,
+   "kappa": 52.468158498582895,
+   "f1": 68.404,
+   "windowed_accuracy_mean": 68.40400000000001,
+   "windows": 100,
+   "seconds_python_loop": 0.40475758793763816,
+   "seconds_rust_loop": 0.047160575864836574
+  },
+  "HoeffdingAdaptiveTree | blocks of 10": {
+   "instances": 100000,
+   "accuracy": 73.301,
+   "kappa": 59.78946454620839,
+   "f1": 73.301,
+   "windowed_accuracy_mean": 73.301,
+   "windows": 100,
+   "seconds_python_loop": 0.4845720499288291,
+   "seconds_rust_loop": 0.11985651403665543
+  },
+  "HoeffdingAdaptiveTree | blocks of 100": {
+   "instances": 100000,
+   "accuracy": 73.307,
+   "kappa": 59.79746409726222,
+   "f1": 73.307,
+   "windowed_accuracy_mean": 73.307,
+   "windows": 100,
+   "seconds_python_loop": 0.47646564804017544,
+   "seconds_rust_loop": 0.11800535093061626
+  },
+  "HoeffdingAdaptiveTree | blocks of 1000": {
+   "instances": 100000,
+   "accuracy": 72.906,
+   "kappa": 59.19235280729103,
+   "f1": 72.906,
+   "windowed_accuracy_mean": 72.906,
+   "windows": 100,
+   "seconds_python_loop": 0.48159912205301225,
+   "seconds_rust_loop": 0.11957256309688091
+  },
+  "KNN | blocks of 10": {
+   "instances": 20000,
+   "accuracy": 62.925,
+   "kappa": 44.25182294377463,
+   "f1": 62.925,
+   "windowed_accuracy_mean": 62.925,
+   "windows": 20,
+   "seconds_python_loop": 0.7245551208034158,
+   "seconds_rust_loop": 0.6433065489400178
+  },
+  "KNN | blocks of 100": {
+   "instances": 20000,
+   "accuracy": 63.029999999999994,
+   "kappa": 44.4018740222862,
+   "f1": 63.029999999999994,
+   "windowed_accuracy_mean": 63.03000000000001,
+   "windows": 20,
+   "seconds_python_loop": 0.7145292579662055,
+   "seconds_rust_loop": 0.6513544800691307
+  },
+  "KNN | blocks of 1000": {
+   "instances": 20000,
+   "accuracy": 61.645,
+   "kappa": 42.287995032509336,
+   "f1": 61.645,
+   "windowed_accuracy_mean": 61.645,
+   "windows": 20,
+   "seconds_python_loop": 0.7007269698660821,
+   "seconds_rust_loop": 0.6355791571550071
+  },
+  "AdaptiveRandomForest of 10 | blocks of 10": {
+   "instances": 100000,
+   "accuracy": 86.107,
+   "kappa": 79.07719673336707,
+   "f1": 86.107,
+   "windowed_accuracy_mean": 86.10700000000001,
+   "windows": 100,
+   "seconds_python_loop": 1.8505261298269033,
+   "seconds_rust_loop": 1.409367037937045
+  },
+  "AdaptiveRandomForest of 10 | blocks of 100": {
+   "instances": 100000,
+   "accuracy": 86.005,
+   "kappa": 78.92367829780068,
+   "f1": 86.005,
+   "windowed_accuracy_mean": 86.005,
+   "windows": 100,
+   "seconds_python_loop": 1.8517838879488409,
+   "seconds_rust_loop": 1.436744858045131
+  },
+  "AdaptiveRandomForest of 10 | blocks of 1000": {
+   "instances": 100000,
+   "accuracy": 85.244,
+   "kappa": 77.776511927201,
+   "f1": 85.244,
+   "windowed_accuracy_mean": 85.24399999999997,
+   "windows": 100,
+   "seconds_python_loop": 2.024764064932242,
+   "seconds_rust_loop": 1.4283830421045423
+  }
+ },
+ "reader_seconds": {
+  "Yeast.arff": [
+   0.195,
+   0.024
+  ],
+  "Scene.arff": [
+   0.483,
+   0.059
+  ],
+  "Music.arff": [
+   0.031,
+   0.004
+  ],
+  "A-TMC7-REDU-X2-500.arff": [
+   0.701,
+   0.137
+  ],
+  "20NG-F.arff": [
+   0.517,
+   0.144
+  ]
+ }
+}

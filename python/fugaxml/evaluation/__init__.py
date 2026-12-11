@@ -644,25 +644,30 @@ class MultiLabelEvaluator:
         self.schema, self.window_size = schema, window_size
         self.instances_seen = 0
         self.result_windows: list[list[float]] = []
-        self._tp = self._fp = self._fn = None
-        self._wrong, self._exact, self._n = 0.0, 0.0, 0
+        self._counts = _core.MultiLabelCounts()  # the counting runs in the Rust core
+
+    _tp, _fp, _fn = (property(lambda self, name=name: getattr(self._counts, name) if self._counts.n or len(self._counts.tp) else None)
+                     for name in ("tp", "fp", "fn"))
+    _wrong, _exact, _n = (property(lambda self, name=name: getattr(self._counts, name)) for name in ("wrong", "exact", "n"))
+
+    @staticmethod
+    def _integers(v):
+        v = np.asarray(v)
+        if v.dtype == np.int64:
+            return v
+        whole = v.astype(np.int64)
+        if v.ndim != 1 or (whole != v).any():
+            raise ValueError("y_true and y_pred must be 0/1 vectors of the same length")
+        return whole
 
     def _vectors(self, y, y_pred):
-        y = np.asarray(y)
-        p = np.zeros_like(y) if y_pred is None else np.asarray(y_pred)
-        if y.ndim != 1 or p.shape != y.shape or not np.isin(y, (0, 1)).all() or not np.isin(p, (0, 1)).all():
-            raise ValueError("y_true and y_pred must be 0/1 vectors of the same length")
-        return y.astype(bool), p.astype(bool)
+        y = self._integers(y)
+        return y, (np.zeros_like(y) if y_pred is None else self._integers(y_pred))
 
     def _add(self, y, p, sign: int = 1) -> None:
-        if self._tp is None:
-            self._tp, self._fp, self._fn = (np.zeros(len(y), dtype=np.int64) for _ in range(3))
-        self._tp += sign * (y & p)
-        self._fp += sign * (~y & p)
-        self._fn += sign * (y & ~p)
-        self._wrong += sign * float((y != p).mean())
-        self._exact += sign * float((y == p).all())
-        self._n += sign
+        if y.ndim != 1 or p.ndim != 1:
+            raise ValueError("y_true and y_pred must be 0/1 vectors of the same length")
+        self._counts.add(y, p, sign)
 
     def update(self, y, y_pred) -> None:
         self._add(*self._vectors(y, y_pred))
@@ -896,7 +901,10 @@ def prequential_evaluation(
         return _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size)
     if schema.is_regression():
         return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size)
-    fast = optimise and batch_size == 1 and isinstance(learner, Classifier) and hasattr(stream, "_take")
+    # the whole loop runs in the Rust core for the library's own classifiers, instance by instance or in blocks
+    own = isinstance(learner, Classifier) and (batch_size == 1 or (type(learner).train is Classifier.train and type(learner).predict is Classifier.predict
+                                                                   and not hasattr(learner, "predict_batch")))
+    fast = optimise and own and hasattr(stream, "_take")
     if fast and not schema.is_compatible_with(learner.schema):
         raise ValueError("the learner's schema is not compatible with the stream's schema")
 
@@ -904,7 +912,7 @@ def prequential_evaluation(
     if fast:
         X, y = stream._take(max_instances)
         ev = _core.PrequentialEvaluator(
-            schema.get_num_classes(), store_predictions=store_predictions, snapshot_every=window_size or 0
+            schema.get_num_classes(), store_predictions=store_predictions, snapshot_every=window_size or 0, block=batch_size
         )
         if len(y):
             ev.process(learner.native, X, y)

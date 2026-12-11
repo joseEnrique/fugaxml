@@ -325,6 +325,7 @@ pub struct PrequentialEvaluator {
     elapsed: Duration,
     predictions: Option<Vec<u32>>,
     snapshot_every: u64,
+    block: usize,
     sliding: Option<SlidingMetrics>,
     cumulative_snapshots: Vec<Metrics>,
     sliding_snapshots: Vec<Metrics>,
@@ -345,6 +346,7 @@ impl PrequentialEvaluator {
             elapsed: Duration::ZERO,
             predictions: None,
             snapshot_every: 0,
+            block: 0,
             sliding: None,
             cumulative_snapshots: Vec::new(),
             sliding_snapshots: Vec::new(),
@@ -354,6 +356,15 @@ impl PrequentialEvaluator {
     /// MOA/CapyMOA-style reporting: every `every` instances, record a copy
     /// of the cumulative metrics and the metrics of the last `every`
     /// instances (sliding window). `every = 0` turns it off.
+    /// Evaluation in blocks: every row of a block of `size` rows is predicted
+    /// before any of them is learned (labels that arrive in batches). 0 or 1
+    /// is plain test-then-train. Blocks are counted from the start of each
+    /// call to [`process`](Self::process).
+    pub fn with_block(mut self, size: usize) -> Self {
+        self.block = size;
+        self
+    }
+
     pub fn with_snapshots(mut self, every: u64) -> Self {
         self.snapshot_every = every;
         self.sliding = (every > 0).then(|| SlidingMetrics::new(self.cumulative.k, every as usize));
@@ -398,13 +409,29 @@ impl PrequentialEvaluator {
             return Err(Error::Shape { what: "n_classes", expected: self.cumulative.k, got: k });
         }
         schema.validate_block(xs, ys, weights)?;
-        self.proba.resize(EVAL_BLOCK.min(ys.len()).max(1) * k, 0.0);
+        let step = if self.block > 1 { self.block } else { EVAL_BLOCK };
+        self.proba.resize(step.min(ys.len()).max(1) * k, 0.0);
         let mut start = 0;
         while start < ys.len() {
-            let end = (start + EVAL_BLOCK).min(ys.len());
+            let end = (start + step).min(ys.len());
             let by = &ys[start..end];
             let proba = &mut self.proba[..by.len() * k];
-            model.prequential_block(&xs[start * nf..end * nf], by, weights.map(|w| &w[start..end]), proba);
+            let bx = &xs[start * nf..end * nf];
+            if self.block > 1 {
+                for (x, p) in bx.chunks_exact(nf).zip(proba.chunks_exact_mut(k)) {
+                    if !model.votes_into(x, p) {
+                        p.fill(1.0 / k as f64);
+                    }
+                }
+                for (i, (x, &y)) in bx.chunks_exact(nf).zip(by).enumerate() {
+                    let w = weights.map_or(1.0, |w| w[start + i]);
+                    if w > 0.0 {
+                        model.learn(x, y as usize, w);
+                    }
+                }
+            } else {
+                model.prequential_block(bx, by, weights.map(|w| &w[start..end]), proba);
+            }
             for (p, &y) in proba.chunks_exact(k).zip(by) {
                 let pred = argmax(p);
                 let pt = p[y as usize];

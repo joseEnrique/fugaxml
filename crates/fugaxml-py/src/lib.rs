@@ -960,15 +960,16 @@ impl PyPrequentialEvaluator {
 #[pymethods]
 impl PyPrequentialEvaluator {
     #[new]
-    #[pyo3(signature = (n_classes, window_size=0, store_predictions=false, snapshot_every=0))]
-    fn new(n_classes: usize, window_size: u64, store_predictions: bool, snapshot_every: u64) -> PyResult<Self> {
+    #[pyo3(signature = (n_classes, window_size=0, store_predictions=false, snapshot_every=0, block=0))]
+    fn new(n_classes: usize, window_size: u64, store_predictions: bool, snapshot_every: u64, block: usize) -> PyResult<Self> {
         if n_classes < 2 {
             return Err(PyValueError::new_err("n_classes must be >= 2"));
         }
         Ok(Self {
             inner: rs::PrequentialEvaluator::new(n_classes, window_size)
                 .store_predictions(store_predictions)
-                .with_snapshots(snapshot_every),
+                .with_snapshots(snapshot_every)
+                .with_block(block),
         })
     }
 
@@ -3668,6 +3669,16 @@ fn read_arff<'py>(py: Python<'py>, path: &str) -> PyResult<(Bound<'py, PyArray2<
     dataset_to_py(py, d)
 }
 
+/// Every column of a dense or sparse ARFF file, with no class column:
+/// `(names, nominal values per column (empty if numeric), matrix)`.
+#[pyfunction]
+fn read_arff_table<'py>(py: Python<'py>, path: &str) -> PyResult<(Vec<String>, Vec<Vec<String>>, Bound<'py, PyArray2<f64>>)> {
+    let t = py.detach(|| rs::data::read_arff_table(path)).map_err(to_py_err)?;
+    let columns = t.names.len().max(1);
+    let matrix = Array2::from_shape_vec((t.values.len() / columns, t.names.len()), t.values).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok((t.names, t.nominal, matrix.into_pyarray(py)))
+}
+
 /// Read a CSV with a header row. Returns `(X, y, info)` like `read_arff`.
 ///
 /// Feature columns whose values all parse as numbers are numeric; the others
@@ -4259,9 +4270,162 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(stats_energy_distance, m)?)?;
     m.add_class::<PyMetrics>()?;
     m.add_class::<PySlidingMetrics>()?;
+    m.add_class::<PyLabelChain>()?;
+    m.add_class::<PyMultiLabelCounts>()?;
     m.add_function(wrap_pyfunction!(from_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(load, m)?)?;
     m.add_function(wrap_pyfunction!(read_arff, m)?)?;
     m.add_function(wrap_pyfunction!(read_csv, m)?)?;
+    m.add_function(wrap_pyfunction!(read_arff_table, m)?)?;
     Ok(())
+}
+
+// -- Multi-label ------------------------------------------------------------------------
+
+/// One binary classifier per label, visited in `order`. With `chain`, the
+/// classifier at each position also reads the labels before it as 0/1
+/// features: the true ones when learning, its own answers when predicting.
+/// The loop over the labels runs here; the classifiers stay shared with
+/// Python (`fugaxml.multilabel`).
+#[pyclass(name = "LabelChain", module = "fugaxml")]
+struct PyLabelChain {
+    learners: Vec<Py<PyClassifier>>,
+    order: Vec<usize>,
+    chain: bool,
+    n_features: usize,
+}
+
+#[pymethods]
+impl PyLabelChain {
+    #[new]
+    fn new(py: Python<'_>, learners: Vec<Py<PyClassifier>>, order: Vec<usize>, chain: bool, n_features: usize) -> PyResult<Self> {
+        let n = learners.len();
+        let mut seen = vec![false; n];
+        if order.len() != n || order.iter().any(|&k| k >= n || std::mem::replace(&mut seen[k], true)) {
+            return Err(PyValueError::new_err("order must be a permutation of the label positions"));
+        }
+        for (position, learner) in learners.iter().enumerate() {
+            let expected = n_features + if chain { position } else { 0 };
+            if learner.bind(py).borrow().dims() != (expected, 2) {
+                return Err(PyValueError::new_err(format!("the classifier at position {position} must read {expected} features and 2 classes")));
+            }
+        }
+        Ok(Self { learners, order, chain, n_features })
+    }
+
+    /// The probability of each label, in the order of the schema (0 where a classifier has no vote yet).
+    fn predict_proba<'py>(&self, py: Python<'py>, x: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        let x = borrow_row(x, self.n_features)?;
+        let mut xs = x.as_slice()?.to_vec();
+        let mut out = vec![0.0; self.order.len()];
+        for (learner, &label) in self.learners.iter().zip(&self.order) {
+            let learner = learner.bind(py).borrow();
+            let model = learner.inner.get();
+            model.schema().validate_features(&xs).map_err(to_py_err)?;
+            let mut votes = [0.0; 2];
+            if model.votes_into(&xs, &mut votes) && votes[0] + votes[1] > 0.0 {
+                out[label] = votes[1] / (votes[0] + votes[1]);
+            }
+            if self.chain {
+                xs.push(if out[label] >= 0.5 { 1.0 } else { 0.0 });
+            }
+        }
+        Ok(out.into_pyarray(py))
+    }
+
+    /// Update every classifier with one instance; `y` is its 0/1 vector of labels.
+    fn learn(&self, py: Python<'_>, x: &Bound<'_, PyAny>, y: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
+        let x = borrow_row(x, self.n_features)?;
+        let mut xs = x.as_slice()?.to_vec();
+        let y = y.as_array();
+        if y.len() != self.order.len() || y.iter().any(|&v| v != 0 && v != 1) {
+            return Err(PyValueError::new_err(format!("y must be a 0/1 vector of {} labels", self.order.len())));
+        }
+        for (learner, &label) in self.learners.iter().zip(&self.order) {
+            let mut learner = learner.bind(py).borrow_mut();
+            let target = y[label] as usize;
+            learner.inner.get().schema().validate_instance(&xs, target).map_err(to_py_err)?;
+            learner.inner.get_mut().learn(&xs, target, 1.0);
+            if self.chain {
+                xs.push(target as f64);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The counts behind the multi-label metrics (`MultiLabelEvaluator`).
+#[pyclass(name = "MultiLabelCounts", module = "fugaxml")]
+#[derive(Default)]
+struct PyMultiLabelCounts {
+    tp: Vec<i64>,
+    fp: Vec<i64>,
+    fn_: Vec<i64>,
+    wrong: f64,
+    exact: f64,
+    n: i64,
+}
+
+#[pymethods]
+impl PyMultiLabelCounts {
+    #[new]
+    fn new() -> Self {
+        Self::default()
+    }
+
+    /// Add (`sign` 1) or take back (`sign` -1) one instance: its true and predicted 0/1 vectors.
+    #[pyo3(signature = (y, p, sign=1))]
+    fn add(&mut self, y: PyReadonlyArray1<'_, i64>, p: PyReadonlyArray1<'_, i64>, sign: i64) -> PyResult<()> {
+        let (y, p) = (y.as_array(), p.as_array());
+        if y.len() != p.len() || y.iter().chain(p.iter()).any(|&v| v != 0 && v != 1) {
+            return Err(PyValueError::new_err("y_true and y_pred must be 0/1 vectors of the same length"));
+        }
+        if self.tp.is_empty() {
+            (self.tp, self.fp, self.fn_) = (vec![0; y.len()], vec![0; y.len()], vec![0; y.len()]);
+        }
+        if self.tp.len() != y.len() {
+            return Err(PyValueError::new_err(format!("{} labels, after instances with {}", y.len(), self.tp.len())));
+        }
+        let mut wrong = 0usize;
+        for (k, (&t, &q)) in y.iter().zip(p.iter()).enumerate() {
+            self.tp[k] += sign * (t & q);
+            self.fp[k] += sign * ((1 - t) & q);
+            self.fn_[k] += sign * (t & (1 - q));
+            wrong += (t != q) as usize;
+        }
+        self.wrong += sign as f64 * (wrong as f64 / y.len() as f64);
+        self.exact += sign as f64 * ((wrong == 0) as u8 as f64);
+        self.n += sign;
+        Ok(())
+    }
+
+    #[getter]
+    fn tp<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<i64>> {
+        self.tp.clone().into_pyarray(py)
+    }
+
+    #[getter]
+    fn fp<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<i64>> {
+        self.fp.clone().into_pyarray(py)
+    }
+
+    #[getter(r#fn)]
+    fn fn_<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<i64>> {
+        self.fn_.clone().into_pyarray(py)
+    }
+
+    #[getter]
+    fn wrong(&self) -> f64 {
+        self.wrong
+    }
+
+    #[getter]
+    fn exact(&self) -> f64 {
+        self.exact
+    }
+
+    #[getter]
+    fn n(&self) -> i64 {
+        self.n
+    }
 }

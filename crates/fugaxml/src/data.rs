@@ -224,6 +224,91 @@ pub fn read_arff(path: impl AsRef<Path>) -> Result<Dataset> {
     Ok(Dataset { schema, x, y, feature_names: names, categories: cats, class_names })
 }
 
+/// The columns of an ARFF file as numbers, with no column taken as a class
+/// (multi-label files): names, the values of each nominal column (empty for
+/// a numeric one) and the values by rows.
+pub struct ArffTable {
+    pub names: Vec<String>,
+    pub nominal: Vec<Vec<String>>,
+    pub values: Vec<f64>,
+}
+
+/// Reads every column of a dense or sparse ARFF file (as MULAN and MEKA
+/// distribute multi-label data). A nominal value is its position among the
+/// values of its column, `?` is NaN, and what a sparse row does not list is 0.
+pub fn read_arff_table(path: impl AsRef<Path>) -> Result<ArffTable> {
+    let text = String::from_utf8_lossy(&fs::read(path)?).into_owned();
+    let mut table = ArffTable { names: Vec::new(), nominal: Vec::new(), values: Vec::new() };
+    let (mut in_data, mut toks) = (false, Vec::new());
+    for (ln, raw) in text.lines().enumerate() {
+        let ln = ln + 1;
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('%') {
+            continue;
+        }
+        if !in_data {
+            let lower = line.to_ascii_lowercase();
+            if lower.starts_with("@attribute") {
+                let rest = line["@attribute".len()..].trim_start();
+                let (name, ty) = if let Some(q) = rest.chars().next().filter(|c| *c == '\'' || *c == '"') {
+                    let end = rest[1..].find(q).ok_or_else(|| parse_err(ln, "unterminated attribute name"))?;
+                    (&rest[1..1 + end], rest[end + 2..].trim())
+                } else {
+                    let end = rest.find(char::is_whitespace).ok_or_else(|| parse_err(ln, "attribute without type"))?;
+                    (&rest[..end], rest[end..].trim())
+                };
+                table.names.push(name.trim().to_string());
+                if ty.starts_with('{') {
+                    let end = ty.rfind('}').ok_or_else(|| parse_err(ln, "nominal values without a closing brace"))?;
+                    split_csv(&ty[1..end], &mut toks);
+                    table.nominal.push(toks.clone());
+                } else {
+                    let t = ty.to_ascii_lowercase();
+                    if !matches!(t.split_whitespace().next(), Some("numeric" | "real" | "integer")) {
+                        return Err(parse_err(ln, format!("attribute '{name}' has type '{ty}'; only numeric and nominal attributes are read")));
+                    }
+                    table.nominal.push(Vec::new());
+                }
+            } else if lower.starts_with("@data") {
+                in_data = true;
+            }
+            continue;
+        }
+        let n = table.names.len();
+        let start = table.values.len();
+        table.values.resize(start + n, 0.0);
+        let set = |index: usize, tok: &str, values: &mut [f64]| -> Result<()> {
+            let tok = tok.trim().trim_matches(|c| c == '\'' || c == '"');
+            let cats = table.nominal.get(index).ok_or_else(|| parse_err(ln, format!("column {index} of {n}")))?;
+            values[start + index] = if tok == "?" {
+                f64::NAN
+            } else if cats.is_empty() {
+                tok.parse().map_err(|_| parse_err(ln, format!("bad number `{tok}`")))?
+            } else {
+                cats.iter().position(|c| c == tok).ok_or_else(|| parse_err(ln, format!("`{tok}` is not a value of column {index}")))? as f64
+            };
+            Ok(())
+        };
+        if line.starts_with('{') {
+            split_csv(line.trim_matches(|c| c == '{' || c == '}'), &mut toks);
+            for pair in toks.iter().filter(|p| !p.is_empty()) {
+                let (index, value) = pair.split_once(char::is_whitespace).ok_or_else(|| parse_err(ln, format!("`{pair}` is not an index and a value")))?;
+                let index = index.parse().map_err(|_| parse_err(ln, format!("bad column index `{index}`")))?;
+                set(index, value, &mut table.values)?;
+            }
+        } else {
+            split_csv(line, &mut toks);
+            if toks.len() != n {
+                return Err(parse_err(ln, format!("a row has {} values for {n} attributes", toks.len())));
+            }
+            for (index, tok) in toks.iter().enumerate() {
+                set(index, tok, &mut table.values)?;
+            }
+        }
+    }
+    Ok(table)
+}
+
 /// Options for [`read_csv_with`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct CsvOptions {
