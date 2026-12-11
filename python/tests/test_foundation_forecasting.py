@@ -334,6 +334,67 @@ def test_loaders_of_timesfm_and_moment(tmp_path):
         assert np.allclose(resumed.predict_proba(instance), learner.predict_proba(instance), atol=1e-5)
 
 
+@pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads four text encoders (700 MB); set FUGAXML_NETWORK_TESTS=1")
+@pytest.mark.parametrize("model_id, license", [("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "Apache-2.0"),
+                                                ("BAAI/bge-small-en-v1.5", "MIT"), ("intfloat/e5-small-v2", "MIT")])
+def test_other_text_encoders(model_id, license):
+    from fugaxml.foundation import load_text_encoder
+
+    model = load_text_encoder(model_id, device=os.environ.get("FUGAXML_TEST_DEVICE", "cpu"))
+    assert model.info["license"] == license and model.info["pooling"] == ("cls" if "bge" in model_id else "mean")
+    texts = ["the cat sat on the mat", "a kitten rests on a rug", "interest rates rose again this quarter", "the central bank raised rates"]
+    if "multilingual" in model_id:
+        texts[1], texts[3] = "un gatito descansa sobre una alfombra", "el banco central subió los tipos de interés"
+    X = model.tokenize(texts, max_length=32)
+    E = model.embed(X)
+    E = E / np.linalg.norm(E, axis=1, keepdims=True)
+    assert E.shape == (4, 384) and E[0] @ E[1] > E[0] @ E[2] and E[2] @ E[3] > E[1] @ E[3], "texts on the same subject are closer"
+    assert np.allclose(model.embed(model.tokenize(texts[:1], max_length=64)), model.embed(X[:1]), atol=1e-4), "padding does not change an embedding"
+
+
+@pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads a text encoder (90 MB); set FUGAXML_NETWORK_TESTS=1")
+def test_long_texts_in_pieces(tmp_path):
+    import pickle
+
+    from fugaxml.foundation import OnlineAdapterLearner, load_text_encoder
+    from fugaxml.stream import NumpyStream
+
+    device = os.environ.get("FUGAXML_TEST_DEVICE", "cpu")
+    one, four = load_text_encoder(device=device), load_text_encoder(device=device, chunks=4)
+    animals, money = "the dog barked at the cat while a horse ran across the field ", "the bank raised its interest rate and the stock market fell "
+    short, long = "the cat sat on the mat", animals * 3 + money * 12
+    X = four.tokenize([short, long], max_length=16)
+    assert X.shape == (2, 64) and (X[0, 16:] == 0).all() and (X[1].reshape(4, 16) != 0).all(), "a short text fills one piece, a long one all four"
+    assert np.allclose(four.embed(X[:1]), one.embed(one.tokenize([short], 16)), atol=1e-5), "a text that fits is embedded as before"
+    assert np.allclose(four.embed(X), np.vstack([four.embed(X[:1]), four.embed(X[1:])]), atol=1e-5), "a text does not depend on its batch"
+
+    def cosine(a, b):
+        return float(a @ b / np.linalg.norm(a) / np.linalg.norm(b))
+
+    about_money, cut, whole = one.embed(one.tokenize([money], 16))[0], one.embed(one.tokenize([long], 16))[0], four.embed(X[1:])[0]
+    assert cosine(whole, about_money) > cosine(cut, about_money) + 0.1, "what comes after the first piece is read"
+    again = pickle.loads(pickle.dumps(four))
+    assert again.info["chunks"] == 4 and np.allclose(again.embed(again.tokenize([short, long], 16)), four.embed(X), atol=1e-5)
+    with pytest.raises(ValueError, match="cannot be split into 4 pieces"):
+        four.embed(X[:, :30])
+    with pytest.raises(ValueError, match="chunks must be at least 1"):
+        load_text_encoder(chunks=0)
+
+    # The class is in the end of the text, past the first piece.
+    texts = [animals * 2 + (animals if label else money) for label in (0, 1)] * 24
+    X, y = four.tokenize(texts, 16), np.array([0, 1] * 24)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), four, adapter=LoRA(rank=2, target_modules=("query", "value")), update_every=8)
+    hits = []
+    for instance in stream:
+        hits.append(learner.predict(instance) == instance.y_index)
+        learner.train(instance)
+    assert learner.telemetry["updates"] == 6 and np.mean(hits[24:]) > 0.9
+    learner.save_checkpoint(tmp_path / "long.pt")
+    resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "long.pt")
+    assert np.allclose(resumed.predict_proba(next(iter(NumpyStream(X, y)))), learner.predict_proba(next(iter(NumpyStream(X, y)))), atol=1e-5)
+
+
 @pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads a text encoder (90 MB); set FUGAXML_NETWORK_TESTS=1")
 def test_loader_of_a_text_encoder(tmp_path):
     import pickle

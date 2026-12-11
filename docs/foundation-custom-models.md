@@ -199,7 +199,7 @@ quantiles = timesfm.forecast_quantiles(series, prediction_length=24)   # (3, 24)
 |---|---|---|---|---|---|
 | `load_timesfm(model_id, revision, device)` | `google/timesfm-2.5-200m-transformers` at `5a9806b9` (Apache-2.0) | 1,280 | up to 128 steps, quantiles 0.1 to 0.9 (others in that range are interpolated) | `("q_proj", "v_proj")` | left-padded to a multiple of 32; no NaN |
 | `load_moment(model_id, revision, device)` | `AutonLab/MOMENT-1-small` at `411e2882` (MIT) | 512 | none: its forecasting head is not pretrained | default `("q", "v")` | the last 512 values, left-padded, with a mask |
-| `load_text_encoder(model_id, revision, device)` | `sentence-transformers/all-MiniLM-L6-v2` at `1110a243` (Apache-2.0) | 384 | none | `("query", "value")` | token ids from `model.tokenize(texts)`, padded |
+| `load_text_encoder(model_id, revision, device, chunks, pooling)` | `sentence-transformers/all-MiniLM-L6-v2` at `1110a243` (Apache-2.0), and [three more](#text) | 384 | none | `("query", "value")` | token ids from `model.tokenize(texts)`, padded |
 
 Moirai has no loader on purpose: its weights are published under
 CC BY-NC 4.0, which does not allow commercial use, and FugaxML only ships
@@ -230,8 +230,10 @@ LoRA steps, pickling and checkpoint resumption for both, and online
 adaptation of TimesFM's forecasts with a checkpoint
 (`test_loaders_of_timesfm_and_moment`); for the text encoder, that texts on
 the same subject are closer, that padding does not change an embedding,
-LoRA steps, pickling and a checkpoint (`test_loader_of_a_text_encoder`).
-Both run with `FUGAXML_NETWORK_TESTS=1`. They were not run on CPU.
+LoRA steps, pickling and a checkpoint (`test_loader_of_a_text_encoder`,
+`test_other_text_encoders`, `test_long_texts_in_pieces`). All run with
+`FUGAXML_NETWORK_TESTS=1`. The text tests were also run on CPU; the TimesFM
+and MOMENT test was not.
 
 ### Text
 
@@ -245,21 +247,108 @@ from fugaxml.foundation import LoRA, OnlineAdapterLearner, load_text_encoder
 from fugaxml.stream import NumpyStream
 
 encoder = load_text_encoder(device="cuda")
-X = encoder.tokenize(texts, max_length=128)            # (len(texts), 128) token ids; longer texts are cut
+X = encoder.tokenize(texts, max_length=128)            # (len(texts), 128) token ids; longer texts are cut (see below)
 stream = NumpyStream(X, labels)
 learner = OnlineAdapterLearner(stream.get_schema(), encoder, adapter=LoRA(rank=8, alpha=16, target_modules=("query", "value")))
 ```
 
-The embedding is the mean of the last states over the real tokens.
 `encoder.embed(X)` gives the embeddings for a classical learner
 (`OnlineTransferLearner`, or any classifier on the array).
 
-Measured on 5,000 posts of 20 Newsgroups as a stream (20 classes, three
-seeds, RTX 4060): Naive Bayes on the frozen embeddings 57.5 %, a linear
-head 63.7 %, LoRA rank 8 64.3 %, against 14.8 % for Naive Bayes on hashed
-word counts. With the labels renamed at the middle the drift-aware learner
-was the best, 55.9 %. Details in the
-[report](reports/2026-12-11-foundation-text.md).
+Four encoders were tested; each is pinned to a commit and used as its
+authors say (how a text becomes one vector, and a prefix where one is
+asked for):
+
+| `model_id` | Languages | Licence | Vector of a text |
+|---|---|---|---|
+| `sentence-transformers/all-MiniLM-L6-v2` (default) | English | Apache-2.0 | mean of the token states |
+| `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | 50 | Apache-2.0 | mean of the token states |
+| `BAAI/bge-small-en-v1.5` | English | MIT | state of the first token |
+| `intfloat/e5-small-v2` | English | MIT | mean of the token states; texts prefixed with "query: " |
+
+All give 384 numbers per text and take `LoRA(target_modules=("query", "value"))`.
+Another BERT-like model of `transformers` loads too (`pooling="mean"` or
+`"cls"`), without a recorded licence, as a sign that it was not tested.
+
+**Long texts.** `tokenize` cuts a text at `max_length` tokens. With
+`load_text_encoder(chunks=n)` it cuts the text into up to `n` pieces of
+`max_length` tokens instead; a row holds the pieces one after another, each
+piece goes through the encoder, and the embedding is their mean weighted by
+their number of tokens. A text that fits in one piece gets the embedding it
+had. Time and memory grow with the pieces a text really has.
+
+**Several labels per text.** Give the learner a multi-label stream of token
+ids; nothing else changes ([multi-label guide](multi-label.md)).
+
+The three, run as written (CPU, 40 seconds):
+
+```python
+import numpy as np
+
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.foundation import LoRA, OnlineAdapterLearner, load_text_encoder
+from fugaxml.stream import MultiLabelNumpyStream, NumpyStream
+
+# 1. Another encoder: a multilingual one. A sentence and its translation are close.
+encoder = load_text_encoder("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+E = encoder.embed(encoder.tokenize(["the central bank raised rates", "el banco central subió los tipos", "my cat sleeps all day"], max_length=32))
+E /= np.linalg.norm(E, axis=1, keepdims=True)
+print(f"{encoder.info['license']}, translation {E[0] @ E[1]:.2f}, other subject {E[0] @ E[2]:.2f}")
+
+# 2. Long texts. Each begins with the same filler; what it is about comes after the first 16 tokens.
+filler = "thank you all for coming today and welcome to this meeting, before we start here is the news: "
+subjects = {"sport": "the team won the match with a late goal", "money": "the bank raised its interest rate again",
+            "weather": "heavy rain and strong wind are expected tonight"}
+names = list(subjects)
+picks = np.random.default_rng(0).integers(0, 3, 120)
+texts = [filler + subjects[names[k]] for k in picks]
+for chunks in (1, 3):
+    encoder = load_text_encoder(chunks=chunks)                       # up to `chunks` pieces of max_length tokens
+    X = encoder.tokenize(texts, max_length=16)
+    learner = OnlineAdapterLearner(NumpyStream(X, picks).get_schema(), encoder, update_every=8)
+    accuracy = prequential_evaluation(NumpyStream(X, picks), learner).cumulative.accuracy()
+    print(f"{chunks} piece(s) of 16 tokens: rows of {X.shape[1]} ids, accuracy {accuracy:.1f}")
+
+# 3. Several labels per text: a 0/1 vector per text, the same learner.
+both = [(a, b) for a in range(3) for b in range(3)]
+pairs = [both[k] for k in np.random.default_rng(1).integers(0, 9, 160)]
+texts = [subjects[names[a]] + ". " + subjects[names[b]] for a, b in pairs]
+Y = np.zeros((len(pairs), 3), dtype=int)
+for row, (a, b) in enumerate(pairs):
+    Y[row, [a, b]] = 1
+encoder = load_text_encoder()
+X = encoder.tokenize(texts, max_length=32)
+stream = MultiLabelNumpyStream(X, Y, label_names=names)
+learner = OnlineAdapterLearner(stream.get_schema(), encoder, adapter=LoRA(rank=4, target_modules=("query", "value")), update_every=8)
+result = prequential_evaluation(stream, learner)
+print(f"multi-label: macro-F1 {result.cumulative.macro_f1():.1f}, exact match {result.cumulative.exact_match():.1f}")
+```
+
+```text
+Apache-2.0, translation 0.87, other subject 0.01
+1 piece(s) of 16 tokens: rows of 16 ids, accuracy 37.5
+3 piece(s) of 16 tokens: rows of 48 ids, accuracy 89.2
+multi-label: macro-F1 97.1, exact match 93.8
+```
+
+Measured (three seeds, RTX 4060; [report](reports/2026-12-11-foundation-text.md)):
+
+- 5,000 posts of 20 Newsgroups as a stream, 20 classes, default encoder:
+  Naive Bayes on the frozen embeddings 57.5 %, a linear head 63.7 %, LoRA
+  rank 8 64.3 %, against 14.8 % for Naive Bayes on hashed word counts. With
+  the labels renamed at the middle the drift-aware learner was the best,
+  55.9 %.
+- The other encoders on that stream: bge-small 66.1 % frozen with Naive
+  Bayes and 65.7 % with LoRA; e5-small 64.6 % and 61.3 %; the multilingual
+  one 59.5 % and 59.4 %. Training a head online helped only the default
+  encoder.
+- Long texts (half of those posts exceed 128 tokens): `chunks=4` raised
+  LoRA from 64.3 to 65.9 %, the same as one pass of 512 tokens in half the
+  time. It lowered Naive Bayes on frozen embeddings from 57.5 to 54.9 %.
+- Several labels (10,000 comments of GoEmotions, 28 emotions): LoRA gave
+  the best micro-F1 with every encoder (39 to 42) and the best macro-F1
+  with three of four (24 to 27); Naive Bayes on frozen embeddings came
+  close on macro-F1 (21 to 28) with many more wrong labels.
 
 ## A model that forecasts
 

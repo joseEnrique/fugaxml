@@ -11,7 +11,7 @@ here and nowhere else.
 |---|---|---|---|---|
 | `load_timesfm` | yes | yes, and its adaptation | yes | `transformers` |
 | `load_moment` | yes | no (its forecasting head is not pretrained) | yes | `momentfm` |
-| `load_text_encoder` | yes, of token ids (`model.tokenize(texts)`) | no | yes | `transformers` |
+| `load_text_encoder` (four tested encoders) | yes, of token ids (`model.tokenize(texts)`); long texts in pieces | no | yes | `transformers` |
 """
 from __future__ import annotations
 
@@ -26,7 +26,12 @@ PINNED = {
     "google/timesfm-2.5-200m-transformers": ("5a9806b9b291fad9233b5249d88263f1846304d3", "Apache-2.0"),
     "AutonLab/MOMENT-1-small": ("411e288267f82cce86296dbe4d6c8bc533cc162f", "MIT"),
     "sentence-transformers/all-MiniLM-L6-v2": ("1110a243fdf4706b3f48f1d95db1a4f5529b4d41", "Apache-2.0"),
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": ("e8f8c211226b894fcb81acc59f3b34ba3efd5f42", "Apache-2.0"),
+    "BAAI/bge-small-en-v1.5": ("5c38ec7c405ec4b44b94cc5a9bb96e735b38267a", "MIT"),
+    "intfloat/e5-small-v2": ("ffb93f3bd4047442299a41ebb6fa998a38507c52", "MIT"),
 }
+# Text encoders that are not used as the default is: (how a text becomes one vector, what is written before each text).
+_TEXT = {"BAAI/bge-small-en-v1.5": ("cls", ""), "intfloat/e5-small-v2": ("mean", "query: ")}
 
 
 def _left_pad(x, length: int):
@@ -114,19 +119,37 @@ def load_moment(model_id: str = "AutonLab/MOMENT-1-small", revision: str | None 
     return _finish(model, load_moment, model_id, revision, device, "moment", context_length=512)
 
 
-def load_text_encoder(model_id: str = "sentence-transformers/all-MiniLM-L6-v2", revision: str | None = None, device: str = "cpu") -> FoundationModel:
+def load_text_encoder(model_id: str = "sentence-transformers/all-MiniLM-L6-v2", revision: str | None = None, device: str = "cpu",
+                      chunks: int = 1, pooling: str | None = None) -> FoundationModel:
     """A text encoder from `transformers` (default: all-MiniLM-L6-v2, 23 M
     parameters, Apache-2.0, 384 numbers per text).
 
     An instance holds the token ids of a text, padded to a fixed length:
     `model.tokenize(texts, max_length=128)` returns that array, one row per
-    text, and it is what a stream is made of. The embedding is the mean of
-    the last states over the real tokens, as the model was trained to be
-    used. LoRA: `LoRA(target_modules=("query", "value"))`. Other BERT-like
-    models of `transformers` work if their pad token id is not a token of
-    the text; only the default was tested."""
+    text, and it is what a stream is made of. LoRA:
+    `LoRA(target_modules=("query", "value"))`.
+
+    Long texts: with `chunks=n` a text is cut into up to `n` pieces of
+    `max_length` tokens instead of being cut at the first; a row holds the
+    pieces one after another (`n * max_length` ids), each goes through the
+    encoder and the embedding is their mean, weighted by their number of
+    tokens. Time and memory grow with `n`.
+
+    The embedding of a piece is the mean of the last states over its real
+    tokens (`pooling="mean"`) or the state of its first token (`"cls"`);
+    the default is what each tested model was trained with. Tested:
+    all-MiniLM-L6-v2, paraphrase-multilingual-MiniLM-L12-v2 (50 languages),
+    BAAI/bge-small-en-v1.5 and intfloat/e5-small-v2 (whose texts are
+    prefixed with "query: ", as its authors ask). Other BERT-like models of
+    `transformers` work if their pad token id is not a token of the text."""
     from transformers import AutoModel, AutoTokenizer
 
+    if chunks < 1:
+        raise ValueError("chunks must be at least 1")
+    known_pooling, prefix = _TEXT.get(model_id, ("mean", ""))
+    pooling = pooling or known_pooling
+    if pooling not in ("mean", "cls"):
+        raise ValueError('pooling must be "mean" or "cls"')
     pinned = PINNED.get(model_id)
     revision = revision or (pinned[0] if pinned else None)
     net = AutoModel.from_pretrained(model_id, revision=revision).to(device)
@@ -134,16 +157,38 @@ def load_text_encoder(model_id: str = "sentence-transformers/all-MiniLM-L6-v2", 
     pad = tokenizer.pad_token_id
 
     def encode(x):
-        ids = x.long()
-        ids = ids[:, :max(int((ids != pad).sum(1).max()), 1)]  # drop the columns that are padding in every row
+        if x.shape[1] % chunks:
+            raise ValueError(f"rows of {x.shape[1]} token ids cannot be split into {chunks} pieces; build them with model.tokenize")
+        ids = x.long().reshape(len(x) * chunks, -1)
+        real = (ids != pad).any(1)  # pieces past the end of a short text are not encoded
+        ids = ids[real]
+        ids = ids[:, :max(int((ids != pad).sum(1).max()), 1)] if len(ids) else ids  # drop the columns that are padding in every row
         mask = (ids != pad).to(x.dtype)
-        states = net(input_ids=ids, attention_mask=mask.long()).last_hidden_state
-        return (states * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True).clamp(min=1)
+        pooled = x.new_zeros(len(real), net.config.hidden_size)
+        if len(ids):
+            states = net(input_ids=ids, attention_mask=mask.long()).last_hidden_state
+            pooled[real] = states[:, 0] if pooling == "cls" else (states * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True)
+        weight = x.new_zeros(len(real))
+        weight[real] = mask.sum(1) if pooling == "mean" else 1.0
+        weight = weight.reshape(len(x), chunks, 1)
+        return (pooled.reshape(len(x), chunks, -1) * weight).sum(1) / weight.sum(1).clamp(min=1)
 
     def tokenize(texts, max_length: int = 128) -> np.ndarray:
-        """Token ids `(len(texts), max_length)`, truncated and padded."""
-        return np.asarray(tokenizer(list(texts), padding="max_length", truncation=True, max_length=max_length)["input_ids"], dtype=np.float64)
+        """Token ids `(len(texts), chunks * max_length)`: each text cut into up to `chunks` pieces, padded."""
+        out = np.full((len(texts), chunks, max_length), pad, dtype=np.float64)
+        encoded = tokenizer([prefix + text for text in texts], padding="max_length", truncation=True, max_length=max_length,
+                            return_overflowing_tokens=chunks > 1)
+        counts = np.zeros(len(out), dtype=int)
+        for position, ids in enumerate(encoded["input_ids"]):
+            row = encoded["overflow_to_sample_mapping"][position] if chunks > 1 else position
+            if counts[row] < chunks:
+                out[row, counts[row]] = ids
+                counts[row] += 1
+        return out.reshape(len(out), -1)
 
     model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.hidden_size, name=model_id)
     model.tokenize = tokenize
-    return _finish(model, load_text_encoder, model_id, revision, device, "text-encoder", context_length=net.config.max_position_embeddings)
+    model = _finish(model, load_text_encoder, model_id, revision, device, "text-encoder", context_length=net.config.max_position_embeddings,
+                    chunks=chunks, pooling=pooling)
+    model._rebuild[1].update(chunks=chunks, pooling=pooling)
+    return model

@@ -1241,3 +1241,18 @@ time (`docs/reports/2026-12-11-multilabel.md`). It stays a plain option.
 the mean of the observations of each later grid step and skips empty
 steps: it is what a user has. The benchmark that scores against the true
 signal does so in its own script, because only a constructed case has one.
+
+### 11.23 Long texts: pieces encoded apart, one mean
+
+`load_text_encoder(chunks=n)` cuts a text into pieces, encodes each and
+takes the mean weighted by tokens, inside the encoder, so learners,
+streams and checkpoints see one embedding of the usual size. Measured as
+good as one pass of 512 tokens at half the time, and not limited to 512
+(`docs/reports/2026-12-11-foundation-text.md`). It is off by default: it
+lowered Naive Bayes on frozen embeddings.
+
+### 11.24 The default text encoder stays
+
+bge-small measured 1.4 points better with LoRA and 8.6 better frozen, at
+about twice the time. The default is not changed on one dataset; the guide
+gives the numbers.

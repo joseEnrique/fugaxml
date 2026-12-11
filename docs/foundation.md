@@ -35,7 +35,7 @@ under [Roadmap](#roadmap) and nowhere else.
 | Multi-label classification: binary relevance, classifier chains and their ensembles, foundation learners | [multi-label](multi-label.md) | measured on five public datasets and PTB-XL |
 | Several variables per window in the learners (`variates`, `joint`) | [this page](#several-variables-per-window) | measured on PTB-XL and two UEA datasets |
 | Choosing among configurations on the stream (AutoML) | [AutoML](foundation-automl.md) | measured |
-| Loaders for TimesFM, MOMENT and a text encoder; forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
+| Loaders for TimesFM, MOMENT and four text encoders (long texts in pieces); forecasts and forecast adaptation from custom models | [custom models](foundation-custom-models.md) | measured on GPU |
 | Shrinking the head at a drift (`"shrink_head"`) | this page | measured on four families and three real datasets with renamed labels; off by default |
 | Adaptive-rank LoRA, Learning without Forgetting with a teacher, calibration drift signal | [research report](reports/2026-12-10-foundation-research.md) | experimental, no gain measured: scripts and results only, not in the API |
 
@@ -137,8 +137,8 @@ All are time-series models under Apache-2.0, load at a pinned revision, and
 are covered by the tests that run with `FUGAXML_NETWORK_TESTS=1`. Larger
 sizes (`base`, `large`) use the same code and load by id, but have not been
 tested, so they are not listed as supported. TimesFM 2.5 and MOMENT have
-ready loaders (`load_timesfm`, `load_moment`), and so has a text encoder
-(`load_text_encoder`), all verified on GPU; TabPFN and TabICL are used
+ready loaders (`load_timesfm`, `load_moment`), and so have four text
+encoders (`load_text_encoder`), all verified on GPU; TabPFN and TabICL are used
 through `OnlineInContextLearner`; Moirai has no loader because its weights
 are under a non-commercial licence (CC BY-NC 4.0). A PyTorch encoder of any library can be wrapped with
 `from_torch` (see "Any PyTorch model").
@@ -595,8 +595,9 @@ of candidates. See [AutoML for foundation models](foundation-automl.md).
 - Irregular observations are put on a grid whose step you choose; no model
   here reads time itself.
 - Masks in embeddings need the PyTorch backend and a Chronos model.
-- The text encoder reads token ids: an instance is one text cut to a fixed
-  number of tokens. Only all-MiniLM-L6-v2 was tested.
+- The text encoder reads token ids: an instance is one text, cut to a fixed
+  number of tokens or into a fixed number of pieces that are encoded apart.
+  Four small encoders were tested, on English streams.
 - The default head learning rate is set from the scale of the embeddings at
   the first step (see `OnlineAdapterLearner`). The adaptation report was
   measured with it fixed at 0.2; pass `head_learning_rate=0.2` to reproduce
@@ -673,14 +674,14 @@ guard and the smoke script were run locally (Linux x86_64) only.
 
 Not implemented. In the order we would do it:
 
-1. Text: other encoders, texts longer than the token limit, and a
-   multi-label text measurement.
-2. Variables of different lengths or sampling in one window, and adapters
+1. Variables of different lengths or sampling in one window, and adapters
    in the layers that mix the variables.
-3. Irregular sampling on a dataset that is irregular at its source, and
+2. Irregular sampling on a dataset that is irregular at its source, and
    adaptation of the forecaster on such observations.
-4. Multi-label: thresholds learned online, for the learners and for the
-   vote of an ensemble of chains.
+3. Multi-label: thresholds learned online, for the learners and for the
+   vote of an ensemble of chains. The text measurement shows where it
+   matters: a linear head seldom answers a rare label.
+4. Text: a stream in a language other than English, and larger encoders.
 5. Follow-ups of the research report, where its results justify them.
 
 Considered and left out: covariates when adapting a model that brings its
