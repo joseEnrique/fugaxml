@@ -17,7 +17,11 @@ entry says what a user can now do; the measurements behind it are in
   evaluation of a forecaster on observations made at irregular times.
 - `fugaxml.multilabel.EnsembleOfChains`: several classifier chains with
   random label orders and online bagging.
-- Reports: several variables per window (PTB-XL and two UEA datasets),
+- `load_text_encoder`: three more tested encoders
+  (paraphrase-multilingual-MiniLM-L12-v2, bge-small-en-v1.5, e5-small-v2),
+  `pooling=`, and long texts read in pieces with `chunks=n`.
+- Reports: text encoders compared, long texts and multi-label text
+  (GoEmotions); several variables per window (PTB-XL and two UEA datasets),
   forecasts from irregularly sampled observations, ensembles of chains.
 
 ## 0.4.0 - 2026-12-10

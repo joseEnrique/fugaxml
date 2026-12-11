@@ -225,7 +225,7 @@ detector decide when, and can return to the weights of a concept that comes back
 [docs/foundation.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation.md)
 for what is supported, the limits and the measurements.
 
-Models from other libraries (TimesFM, MOMENT, PatchTST, a text encoder, a
+Models from other libraries (TimesFM, MOMENT, PatchTST, text encoders, a
 network of your own) plug in with `FoundationModel.from_torch` or a ready
 loader; the step-by-step guide is
 [docs/foundation-custom-models.md](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-custom-models.md).
