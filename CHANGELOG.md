@@ -7,6 +7,17 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Changed
+
+- Faster, with the same results: the loop over the labels of
+  `BinaryRelevance`, `ClassifierChain` and `EnsembleOfChains`, the
+  multi-label metrics, the multi-label ARFF reader and evaluation in
+  blocks (`batch_size=n`) of the library's classifiers now run in the Rust
+  core (1.1 to 14 times less time; report `2026-12-11-rust-core.md`).
+- With `store_predictions=True` and `batch_size` above 1, predictions made
+  before any training are stored as class 0, not `None`, as they already
+  were with `batch_size=1`.
+
 ### Added
 
 - Several variables per window in the foundation learners: `variates=n` in

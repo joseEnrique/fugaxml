@@ -1256,3 +1256,11 @@ lowered Naive Bayes on frozen embeddings.
 bge-small measured 1.4 points better with LoRA and 8.6 better frozen, at
 about twice the time. The default is not changed on one dataset; the guide
 gives the numbers.
+
+### 11.25 The PyTorch layer is Python; everything else is the Rust core
+
+A loop over instances or labels outside the PyTorch layer belongs in Rust,
+and Python stays a thin interface. A piece is moved only with a run before
+and a run after that compare every prediction, and a test that keeps the
+two paths equal (`docs/reports/2026-12-11-rust-core.md`). Classes of the
+user and foundation learners keep the Python loop, since they are Python.

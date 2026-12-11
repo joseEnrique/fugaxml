@@ -12,6 +12,8 @@ from typing import Callable, Sequence
 
 import numpy as np
 
+from . import _core
+from .classifier import Classifier
 from .core import LabeledInstance
 from .stream import MultiLabelNumpyStream, Schema
 
@@ -41,14 +43,30 @@ class BinaryRelevance:
             binary = Schema(names + extra, ["0", "1"], {**nominal, **{e: ["0", "1"] for e in extra}}, name, schema.dataset_name)
             self._schemas.append(binary)
             self.learners.append(base(binary))
+        self._bind()
+
+    def _bind(self) -> None:
+        """The loop over the labels runs in the Rust core when every classifier is one of the library's own."""
+        own = all(isinstance(l, Classifier) and type(l).train is Classifier.train and type(l).predict_proba is Classifier.predict_proba
+                  for l in self.learners)
+        self._native = _core.LabelChain([l.native for l in self.learners], self._order, self._chain, self.schema.get_num_attributes()) if own else None
+
+    def __getstate__(self):
+        return {k: v for k, v in self.__dict__.items() if k != "_native"}
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._bind()
 
     def _label_order(self) -> list[int]:
         return list(range(self.schema.get_num_labels()))
 
     def predict_proba(self, instance) -> np.ndarray:
         """The probability of each label, in the order of the schema."""
-        out = np.zeros(self.schema.get_num_labels())
         x = np.asarray(instance.x, dtype=np.float64)
+        if self._native is not None:
+            return self._native.predict_proba(x)
+        out = np.zeros(self.schema.get_num_labels())
         for position, label in enumerate(self._order):
             proba = self.learners[position].predict_proba(LabeledInstance(self._schemas[position], x, 0))
             if proba is not None and len(proba) > 1 and np.sum(proba) > 0:
@@ -62,6 +80,8 @@ class BinaryRelevance:
 
     def train(self, instance) -> None:
         x = np.asarray(instance.x, dtype=np.float64)
+        if self._native is not None:
+            return self._native.learn(x, np.asarray(instance.y_labels, dtype=np.int64))
         for position, label in enumerate(self._order):
             y = int(instance.y_labels[label])
             self.learners[position].train(LabeledInstance(self._schemas[position], x, y))
@@ -136,71 +156,6 @@ class EnsembleOfChains:
 
 
 # -- files -------------------------------------------------------------------------------
-def _split(line: str) -> list[str]:
-    """The fields of an ARFF line: separated by commas, optionally quoted."""
-    fields, current, quote = [], [], None
-    for ch in line:
-        if quote:
-            if ch == quote:
-                quote = None
-            else:
-                current.append(ch)
-        elif ch in "'\"":
-            quote = ch
-        elif ch == ",":
-            fields.append("".join(current).strip())
-            current = []
-        else:
-            current.append(ch)
-    fields.append("".join(current).strip())
-    return fields
-
-
-def _read_arff(path: Path):
-    """Names, nominal values (None for numeric) and a float matrix of a dense or sparse ARFF file."""
-    names, values, rows, in_data = [], [], [], False
-    with open(path, encoding="utf-8", errors="replace") as f:
-        for raw in f:
-            line = raw.strip()
-            if not line or line.startswith("%"):
-                continue
-            lower = line.lower()
-            if not in_data:
-                if lower.startswith("@attribute"):
-                    rest = line[len("@attribute"):].strip()
-                    if rest[0] in "'\"":
-                        end = rest.index(rest[0], 1)
-                        name, kind = rest[1:end], rest[end + 1:].strip()
-                    else:
-                        name, _, kind = rest.partition(" ") if " " in rest else rest.partition("\t")
-                        kind = kind.strip()
-                    names.append(name.strip())
-                    values.append(_split(kind[1:kind.rindex("}")]) if kind.startswith("{") else None)
-                    if values[-1] is None and kind.lower().split()[0] not in ("numeric", "real", "integer"):
-                        raise ValueError(f"{path.name}: attribute '{name}' has type '{kind}'; only numeric and nominal attributes are read")
-                elif lower.startswith("@data"):
-                    in_data = True
-                continue
-            row = np.zeros(len(names))
-            if line.startswith("{"):  # sparse: {index value, index value}; what is not listed is the first value (0)
-                pairs = [p.split(None, 1) for p in _split(line.strip("{}")) if p]
-            else:
-                fields = _split(line)
-                if len(fields) != len(names):
-                    raise ValueError(f"{path.name}: a row has {len(fields)} values for {len(names)} attributes")
-                pairs = list(enumerate(fields))
-            for index, value in pairs:
-                index, value = int(index), value.strip().strip("'\"")
-                if value == "?":
-                    row[index] = np.nan
-                elif values[index] is None:
-                    row[index] = float(value)
-                else:
-                    row[index] = values[index].index(value)
-            rows.append(row)
-    return names, values, np.array(rows).reshape(len(rows), len(names))
-
-
 def multilabel_stream_from_file(path: str | Path, labels: int | Sequence[str], dataset_name: str | None = None) -> MultiLabelNumpyStream:
     """A multi-label stream from a `.arff` file (dense or sparse, as
     distributed by MULAN and MEKA) or a `.csv` file with a header row.
@@ -214,7 +169,8 @@ def multilabel_stream_from_file(path: str | Path, labels: int | Sequence[str], d
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix == ".arff":
-        names, values, data = _read_arff(path)
+        names, values, data = _core.read_arff_table(str(path))  # parsed in the Rust core
+        values = [v or None for v in values]
     elif suffix == ".csv":
         with open(path, encoding="utf-8") as f:
             names = [h.strip().strip("'\"") for h in f.readline().rstrip("\r\n").split(",")]
