@@ -7,6 +7,8 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-11
+
 ### Changed
 
 - Faster, with the same results: the loop over the labels of
