@@ -477,45 +477,46 @@ class RegressionEvaluator:
     the mean of the targets seen before each instance, and `adjusted_r2`
     counts the target among the attributes."""
 
+    _WINDOWED = False
+
     def __init__(self, schema: Schema = None, window_size=None):
         self.schema = schema
         self.window_size = window_size
-        self.instances_seen = 0
         self.result_windows: list[list[float]] = []
-        self._abs = self._sq = self._abs_t = self._sq_t = self._sum = 0.0
+        self._sums = _core.RegressionSums(window_size if self._WINDOWED else None)  # the sums are kept in the Rust core
+        self._total = 0
 
-    def _mean_before(self) -> float:
-        return self._sum / self.instances_seen if self.instances_seen else 0.0
+    _abs, _sq, _abs_t, _sq_t, _sum, instances_seen = (property(lambda self, i=i: self._sums.state[i]) for i in range(6))
 
     def update(self, y: float, y_pred: float | None) -> None:
         y = float(y)
         if not np.isfinite(y):
             raise ValueError(f"Invalid ground-truth y = {y}")
-        p = 0.0 if y_pred is None else float(y_pred)
-        mean = self._mean_before()
-        self._add(y, p, mean)
-        if self.window_size is not None and self.instances_seen % self.window_size == 0:
+        self._sums.update(y, 0.0 if y_pred is None else float(y_pred))
+        self._total += 1
+        if self.window_size is not None and self._total % self.window_size == 0:
             self.result_windows.append(self.metrics())
 
-    def _add(self, y: float, p: float, mean: float, sign: float = 1.0) -> None:
-        self._abs += sign * abs(y - p)
-        self._sq += sign * (y - p) ** 2
-        self._abs_t += sign * abs(mean - y)
-        self._sq_t += sign * (mean - y) ** 2
-        self._sum += sign * y
-        self.instances_seen += int(sign)
+    def update_many(self, y, y_pred) -> None:
+        """`update` for arrays of targets and predictions, in order."""
+        y, p = np.ascontiguousarray(y, dtype=np.float64), np.ascontiguousarray(y_pred, dtype=np.float64)
+        step, start = self.window_size or max(len(y), 1), 0
+        while start < len(y):
+            end = min(len(y), start + step - self._total % step)  # up to the next row of result_windows
+            self._sums.update_many(y[start:end], p[start:end])
+            self._total += end - start
+            if self.window_size is not None and self._total % self.window_size == 0:
+                self.result_windows.append(self.metrics())
+            start = end
 
     def get_instances_seen(self) -> int:
-        return self.instances_seen
+        return self._total
 
     def metrics_header(self) -> list[str]:
         return list(_REGRESSION_HEADER)
 
-    def _count(self) -> float:
-        return float(self.instances_seen)
-
     def metrics(self) -> list[float]:
-        n = self._count()
+        n = float(self.instances_seen)  # in the windowed evaluator, the instances in the window
         with np.errstate(divide="ignore", invalid="ignore"):
             mae = float(np.float64(self._abs) / n) if n else 0.0
             rmse = float(np.sqrt(np.float64(self._sq) / n)) if n else 0.0
@@ -525,7 +526,7 @@ class RegressionEvaluator:
             p = self.schema.get_num_attributes() + 1 if self.schema is not None else 1
             total = float(self.get_instances_seen())  # also for the windowed evaluator, as in MOA
             adj = float(1.0 - (1.0 - r2) * np.float64(total - 1.0) / (total - 1.0 - p))
-        return [n, mae, rmse, rmae, rrmse, r2, adj]
+        return [float(self._total), mae, rmse, rmae, rrmse, r2, adj]
 
     def metrics_dict(self) -> dict:
         return dict(zip(self.metrics_header(), self.metrics()))
@@ -563,40 +564,10 @@ class RegressionWindowedEvaluator(RegressionEvaluator):
     instances (`capymoa.evaluation.RegressionWindowedEvaluator`); one row is
     recorded every `window_size` instances."""
 
+    _WINDOWED = True
+
     def __init__(self, schema: Schema = None, window_size=1000):
         super().__init__(schema, window_size)
-        self._buffer: list[tuple[float, float, float]] = []
-        self._total = 0
-
-    def _mean_before(self) -> float:
-        # MOA's windowed evaluator counts the incoming instance in the
-        # denominator (but not in the sum) until the window is full.
-        return self._sum / min(len(self._buffer) + 1, self.window_size)
-
-    def update(self, y: float, y_pred: float | None) -> None:
-        y = float(y)
-        if not np.isfinite(y):
-            raise ValueError(f"Invalid ground-truth y = {y}")
-        p = 0.0 if y_pred is None else float(y_pred)
-        mean = self._mean_before()
-        if len(self._buffer) == self.window_size:
-            self._add(*self._buffer.pop(0), sign=-1.0)
-        self._buffer.append((y, p, mean))
-        self._add(y, p, mean)
-        self._total += 1
-        if self._total % self.window_size == 0:
-            self.result_windows.append(self.metrics())
-
-    def get_instances_seen(self) -> int:
-        return self._total
-
-    def _count(self) -> float:
-        return float(len(self._buffer))
-
-    def metrics(self) -> list[float]:
-        m = super().metrics()
-        m[0] = float(self._total)
-        return m
 
     def _column(self, name):
         i = self.metrics_header().index(name)
@@ -824,11 +795,13 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
     cumulative = RegressionEvaluator(schema=schema, window_size=window_size)
     windowed = RegressionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
     start_wall, start_cpu = time.perf_counter(), time.process_time()
-    if optimise and batch_size == 1 and isinstance(learner, Regressor) and hasattr(stream, "_take"):
+    own = isinstance(learner, Regressor) and (batch_size == 1 or (type(learner).train is Regressor.train and type(learner).predict is Regressor.predict
+                                                                  and not hasattr(learner, "predict_batch")))
+    if optimise and own and hasattr(stream, "_take"):  # the whole loop runs in the Rust core
         if not schema.is_compatible_with(learner.schema):
             raise ValueError("the learner's schema is not compatible with the stream's schema")
         X, y = stream._take(max_instances)
-        preds = learner.native.prequential(X, y, store_predictions=True)["predictions"] if len(y) else np.zeros(0)
+        preds = learner.native.prequential(X, y, store_predictions=True, block=batch_size)["predictions"] if len(y) else np.zeros(0)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         truth = y
     else:
@@ -841,10 +814,9 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
                 tl.append(instance.y_value)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         preds, truth = np.array(pl, dtype=np.float64), np.array(tl, dtype=np.float64)
-    for yi, pi in zip(truth.tolist(), preds.tolist()):
-        cumulative.update(yi, pi)
-        if windowed is not None:
-            windowed.update(yi, pi)
+    cumulative.update_many(truth, preds)
+    if windowed is not None:
+        windowed.update_many(truth, preds)
     if windowed is not None and len(truth) % window_size != 0:
         windowed.result_windows.append(windowed.metrics())
     return PrequentialResults(

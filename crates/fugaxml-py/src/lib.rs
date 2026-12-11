@@ -2495,7 +2495,7 @@ impl PyRegressor {
     /// Prequential (predict, score, train) evaluation of one block in Rust.
     /// Returns a dict: the cumulative metrics plus "windows" (list of dicts)
     /// and, if requested, "predictions".
-    #[pyo3(signature = (X, y, window_size=0, store_predictions=false))]
+    #[pyo3(signature = (X, y, window_size=0, store_predictions=false, block=0))]
     #[allow(non_snake_case)]
     fn prequential<'py>(
         &mut self,
@@ -2504,13 +2504,14 @@ impl PyRegressor {
         y: &Bound<'py, PyAny>,
         window_size: usize,
         store_predictions: bool,
+        block: usize,
     ) -> PyResult<Bound<'py, PyDict>> {
         let nf = self.n_features();
         let xr = borrow_x(X, nf)?;
         let xs = xr.as_slice()?;
         let yr = borrow_targets(y, xs.len() / nf)?;
         let ys = yr.as_slice()?;
-        let mut ev = rs::RegressionEvaluator::new(window_size).store_predictions(store_predictions);
+        let mut ev = rs::RegressionEvaluator::new(window_size).store_predictions(store_predictions).with_block(block);
         let m = self.inner.get_mut();
         let start = std::time::Instant::now();
         py.detach(|| ev.process(m, xs, ys, None)).map_err(to_py_err)?;
@@ -3679,6 +3680,14 @@ fn read_arff_table<'py>(py: Python<'py>, path: &str) -> PyResult<(Vec<String>, V
     Ok((t.names, t.nominal, matrix.into_pyarray(py)))
 }
 
+/// A CSV file of numbers with a header row: `(names, matrix)`.
+#[pyfunction]
+fn read_csv_table<'py>(py: Python<'py>, path: &str) -> PyResult<(Vec<String>, Bound<'py, PyArray2<f64>>)> {
+    let (names, values) = py.detach(|| rs::data::read_csv_table(path)).map_err(to_py_err)?;
+    let matrix = Array2::from_shape_vec((values.len() / names.len().max(1), names.len()), values).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok((names, matrix.into_pyarray(py)))
+}
+
 /// Read a CSV with a header row. Returns `(X, y, info)` like `read_arff`.
 ///
 /// Feature columns whose values all parse as numbers are numeric; the others
@@ -4271,12 +4280,15 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyMetrics>()?;
     m.add_class::<PySlidingMetrics>()?;
     m.add_class::<PyLabelChain>()?;
+    m.add_class::<PyChainEnsemble>()?;
     m.add_class::<PyMultiLabelCounts>()?;
+    m.add_class::<PyRegressionSums>()?;
     m.add_function(wrap_pyfunction!(from_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(load, m)?)?;
     m.add_function(wrap_pyfunction!(read_arff, m)?)?;
     m.add_function(wrap_pyfunction!(read_csv, m)?)?;
     m.add_function(wrap_pyfunction!(read_arff_table, m)?)?;
+    m.add_function(wrap_pyfunction!(read_csv_table, m)?)?;
     Ok(())
 }
 
@@ -4316,7 +4328,19 @@ impl PyLabelChain {
     /// The probability of each label, in the order of the schema (0 where a classifier has no vote yet).
     fn predict_proba<'py>(&self, py: Python<'py>, x: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyArray1<f64>>> {
         let x = borrow_row(x, self.n_features)?;
-        let mut xs = x.as_slice()?.to_vec();
+        Ok(self.proba(py, x.as_slice()?)?.into_pyarray(py))
+    }
+
+    /// Update every classifier with one instance; `y` is its 0/1 vector of labels.
+    fn learn(&self, py: Python<'_>, x: &Bound<'_, PyAny>, y: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
+        let x = borrow_row(x, self.n_features)?;
+        self.learn_row(py, x.as_slice()?, y.as_slice()?)
+    }
+}
+
+impl PyLabelChain {
+    fn proba(&self, py: Python<'_>, x: &[f64]) -> PyResult<Vec<f64>> {
+        let mut xs = x.to_vec();
         let mut out = vec![0.0; self.order.len()];
         for (learner, &label) in self.learners.iter().zip(&self.order) {
             let learner = learner.bind(py).borrow();
@@ -4330,14 +4354,11 @@ impl PyLabelChain {
                 xs.push(if out[label] >= 0.5 { 1.0 } else { 0.0 });
             }
         }
-        Ok(out.into_pyarray(py))
+        Ok(out)
     }
 
-    /// Update every classifier with one instance; `y` is its 0/1 vector of labels.
-    fn learn(&self, py: Python<'_>, x: &Bound<'_, PyAny>, y: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
-        let x = borrow_row(x, self.n_features)?;
-        let mut xs = x.as_slice()?.to_vec();
-        let y = y.as_array();
+    fn learn_row(&self, py: Python<'_>, x: &[f64], y: &[i64]) -> PyResult<()> {
+        let mut xs = x.to_vec();
         if y.len() != self.order.len() || y.iter().any(|&v| v != 0 && v != 1) {
             return Err(PyValueError::new_err(format!("y must be a 0/1 vector of {} labels", self.order.len())));
         }
@@ -4354,8 +4375,55 @@ impl PyLabelChain {
     }
 }
 
+/// Several label chains voting (`EnsembleOfChains`): the loops over the chains run here.
+#[pyclass(name = "ChainEnsemble", module = "fugaxml")]
+struct PyChainEnsemble {
+    chains: Vec<Py<PyLabelChain>>,
+}
+
+#[pymethods]
+impl PyChainEnsemble {
+    #[new]
+    fn new(chains: Vec<Py<PyLabelChain>>) -> PyResult<Self> {
+        if chains.is_empty() {
+            return Err(PyValueError::new_err("an ensemble needs at least one chain"));
+        }
+        Ok(Self { chains })
+    }
+
+    /// For each label, the share of the chains that predict it.
+    fn predict_proba<'py>(&self, py: Python<'py>, x: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        let first = self.chains[0].bind(py).borrow();
+        let x = borrow_row(x, first.n_features)?;
+        let mut votes = vec![0.0; first.order.len()];
+        for chain in &self.chains {
+            for (v, p) in votes.iter_mut().zip(chain.bind(py).borrow().proba(py, x.as_slice()?)?) {
+                *v += (p >= 0.5) as u8 as f64;
+            }
+        }
+        let n = self.chains.len() as f64;
+        Ok(votes.into_iter().map(|v| v / n).collect::<Vec<_>>().into_pyarray(py))
+    }
+
+    /// Chain `i` learns the instance `times[i]` times (online bagging).
+    fn learn(&self, py: Python<'_>, x: &Bound<'_, PyAny>, y: PyReadonlyArray1<'_, i64>, times: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
+        let times = times.as_slice()?;
+        if times.len() != self.chains.len() {
+            return Err(PyValueError::new_err(format!("{} counts for {} chains", times.len(), self.chains.len())));
+        }
+        for (chain, &k) in self.chains.iter().zip(times) {
+            let chain = chain.bind(py).borrow();
+            let row = borrow_row(x, chain.n_features)?;
+            for _ in 0..k {
+                chain.learn_row(py, row.as_slice()?, y.as_slice()?)?;
+            }
+        }
+        Ok(())
+    }
+}
+
 /// The counts behind the multi-label metrics (`MultiLabelEvaluator`).
-#[pyclass(name = "MultiLabelCounts", module = "fugaxml")]
+#[pyclass(name = "MultiLabelCounts", module = "fugaxml._core")] // the real module, so that pickle finds the class
 #[derive(Default)]
 struct PyMultiLabelCounts {
     tp: Vec<i64>,
@@ -4427,5 +4495,111 @@ impl PyMultiLabelCounts {
     #[getter]
     fn n(&self) -> i64 {
         self.n
+    }
+
+    /// Pickle support.
+    #[allow(clippy::type_complexity)]
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (), (Vec<i64>, Vec<i64>, Vec<i64>, f64, f64, i64))> {
+        let me = slf.borrow();
+        let class = slf.py().import(NATIVE_MODULE)?.getattr("MultiLabelCounts")?;
+        Ok((class, (), (me.tp.clone(), me.fp.clone(), me.fn_.clone(), me.wrong, me.exact, me.n)))
+    }
+
+    fn __setstate__(&mut self, state: (Vec<i64>, Vec<i64>, Vec<i64>, f64, f64, i64)) {
+        (self.tp, self.fp, self.fn_, self.wrong, self.exact, self.n) = state;
+    }
+}
+
+/// The sums behind the regression metrics of the Python evaluators
+/// (`RegressionEvaluator`, and `RegressionWindowedEvaluator` when `window`
+/// is given: then they are the sums of the last `window` instances). The
+/// arithmetic and its order are those of the Python loop this replaces.
+#[pyclass(name = "RegressionSums", module = "fugaxml._core")] // the real module, so that pickle finds the class
+struct PyRegressionSums {
+    abs: f64,
+    sq: f64,
+    abs_t: f64,
+    sq_t: f64,
+    sum: f64,
+    n: i64,
+    window: Option<usize>,
+    buffer: std::collections::VecDeque<(f64, f64, f64)>,
+}
+
+impl PyRegressionSums {
+    fn add(&mut self, y: f64, p: f64, mean: f64, sign: f64) {
+        self.abs += sign * (y - p).abs();
+        self.sq += sign * ((y - p) * (y - p));
+        self.abs_t += sign * (mean - y).abs();
+        self.sq_t += sign * ((mean - y) * (mean - y));
+        self.sum += sign * y;
+        self.n += sign as i64;
+    }
+
+    fn one(&mut self, y: f64, p: f64) {
+        match self.window {
+            None => {
+                let mean = if self.n != 0 { self.sum / self.n as f64 } else { 0.0 };
+                self.add(y, p, mean, 1.0);
+            }
+            Some(w) => {
+                // MOA's windowed evaluator counts the incoming instance in the denominator until the window is full
+                let mean = self.sum / (self.buffer.len() + 1).min(w) as f64;
+                if self.buffer.len() == w {
+                    let (y0, p0, m0) = self.buffer.pop_front().unwrap();
+                    self.add(y0, p0, m0, -1.0);
+                }
+                self.buffer.push_back((y, p, mean));
+                self.add(y, p, mean, 1.0);
+            }
+        }
+    }
+}
+
+#[pymethods]
+impl PyRegressionSums {
+    #[new]
+    #[pyo3(signature = (window=None))]
+    fn new(window: Option<usize>) -> Self {
+        Self { abs: 0.0, sq: 0.0, abs_t: 0.0, sq_t: 0.0, sum: 0.0, n: 0, window, buffer: Default::default() }
+    }
+
+    /// Add one instance: its target and its prediction.
+    fn update(&mut self, y: f64, p: f64) {
+        self.one(y, p)
+    }
+
+    /// Add instances in order.
+    fn update_many(&mut self, y: PyReadonlyArray1<'_, f64>, p: PyReadonlyArray1<'_, f64>) -> PyResult<()> {
+        let (y, p) = (y.as_array(), p.as_array());
+        if y.len() != p.len() {
+            return Err(PyValueError::new_err("as many predictions as targets"));
+        }
+        if let Some(bad) = y.iter().find(|v| !v.is_finite()) {
+            return Err(PyValueError::new_err(format!("Invalid ground-truth y = {bad}")));
+        }
+        for (&y, &p) in y.iter().zip(p.iter()) {
+            self.one(y, p);
+        }
+        Ok(())
+    }
+
+    /// `(abs, sq, abs_t, sq_t, sum, n, instances in the window)`.
+    #[getter]
+    fn state(&self) -> (f64, f64, f64, f64, f64, i64, usize) {
+        (self.abs, self.sq, self.abs_t, self.sq_t, self.sum, self.n, self.buffer.len())
+    }
+
+    /// Pickle support.
+    #[allow(clippy::type_complexity)]
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Option<usize>,), ((f64, f64, f64, f64, f64, i64), Vec<(f64, f64, f64)>))> {
+        let me = slf.borrow();
+        let class = slf.py().import(NATIVE_MODULE)?.getattr("RegressionSums")?;
+        Ok((class, (me.window,), ((me.abs, me.sq, me.abs_t, me.sq_t, me.sum, me.n), me.buffer.iter().copied().collect())))
+    }
+
+    #[allow(clippy::type_complexity)]
+    fn __setstate__(&mut self, state: ((f64, f64, f64, f64, f64, i64), Vec<(f64, f64, f64)>)) {
+        ((self.abs, self.sq, self.abs_t, self.sq_t, self.sum, self.n), self.buffer) = (state.0, state.1.into());
     }
 }

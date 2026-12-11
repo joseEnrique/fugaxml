@@ -81,7 +81,7 @@ class BinaryRelevance:
     def train(self, instance) -> None:
         x = np.asarray(instance.x, dtype=np.float64)
         if self._native is not None:
-            return self._native.learn(x, np.asarray(instance.y_labels, dtype=np.int64))
+            return self._native.learn(x, np.ascontiguousarray(instance.y_labels, dtype=np.int64))
         for position, label in enumerate(self._order):
             y = int(instance.y_labels[label])
             self.learners[position].train(LabeledInstance(self._schemas[position], x, y))
@@ -139,15 +139,33 @@ class EnsembleOfChains:
         self.schema = schema
         self.chains = [ClassifierChain(schema, base, seed=seed + i) for i in range(n_chains)]
         self._rng = np.random.default_rng(seed)
+        self._bind()
+
+    def _bind(self) -> None:
+        """The loops over the chains run in the Rust core when every chain does."""
+        own = all(chain._native is not None for chain in self.chains)
+        self._native = _core.ChainEnsemble([chain._native for chain in self.chains]) if own else None
+
+    def __getstate__(self):
+        return {k: v for k, v in self.__dict__.items() if k != "_native"}
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._bind()
 
     def predict_proba(self, instance) -> np.ndarray:
+        if self._native is not None:
+            return self._native.predict_proba(np.asarray(instance.x, dtype=np.float64))
         return np.mean([chain.predict(instance) for chain in self.chains], axis=0)
 
     def predict(self, instance) -> np.ndarray:
         return (self.predict_proba(instance) >= 0.5).astype(np.int64)
 
     def train(self, instance) -> None:
-        for chain, times in zip(self.chains, self._rng.poisson(1.0, len(self.chains))):
+        times = self._rng.poisson(1.0, len(self.chains))  # drawn here in both paths, so that they stay the same numbers
+        if self._native is not None:
+            return self._native.learn(np.asarray(instance.x, dtype=np.float64), np.ascontiguousarray(instance.y_labels, dtype=np.int64), times.astype(np.int64))
+        for chain, times in zip(self.chains, times):
             for _ in range(times):
                 chain.train(instance)
 
@@ -172,9 +190,7 @@ def multilabel_stream_from_file(path: str | Path, labels: int | Sequence[str], d
         names, values, data = _core.read_arff_table(str(path))  # parsed in the Rust core
         values = [v or None for v in values]
     elif suffix == ".csv":
-        with open(path, encoding="utf-8") as f:
-            names = [h.strip().strip("'\"") for h in f.readline().rstrip("\r\n").split(",")]
-        data = np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2)
+        names, data = _core.read_csv_table(str(path))  # parsed in the Rust core
         values = [None] * len(names)
     else:
         raise ValueError(f"unsupported file type '{path.suffix}': expected .arff or .csv")
