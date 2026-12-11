@@ -18,7 +18,9 @@ added 0.1 to 1.8 points over encoding each on its own in 13 comparisons of
 Added later the same day: variables of different lengths in one window
 (`variates=[96, 24]`) and adapters in the layers that mix the variables
 (`LoRA(mixing_layers=True)`). With some variables at a quarter of the
-rate, accuracy stayed within 1.7 points of having them whole. Adapters in
+rate, accuracy stayed within 1.7 points of having them whole; encoded
+jointly, the values of a slower variable are repeated up to the rate of
+the fastest. Adapters in
 the mixing layers added 0.1 to 2.1 points in the seven cells measured.
 
 ## Setup
@@ -101,18 +103,20 @@ the second, and so on.
 - Each on its own (any model): a variable is embedded as a series of its
   own length; variables of one length go through the model together.
 - Jointly (Chronos-2 and Chronos-3): the variables are taken to cover the
-  same span of time. All are put on the steps of the longest; each value
-  of a shorter one goes at its moment and the steps between are NaN, which
-  the model masks.
+  same span of time. All are put on the steps of the longest: each value
+  of a shorter one goes at its moment and is repeated over the steps since
+  the value before it. It is what is usually done with sensors at several
+  rates, and it was chosen by measurement (below).
 
 No dataset here is sampled at several rates at its source, so the rates
 were made: the variables at odd positions at a quarter of the rate (each
 value the mean of four), the others whole. For reference, every variable
 whole and every variable at a quarter. Same data, learner (LoRA rank 8)
-and seeds as above; means of two seeds. "Joint, values at the end" is the
-first version of the joint encoding, which put the values of a shorter
-variable at the end of the window with NaN before them; it was measured
-before being replaced.
+and seeds as above; means of two seeds. Two earlier versions of the joint
+encoding were measured before being replaced and are kept in the tables:
+"values at the end" put the values of a shorter variable at the end of
+the window with NaN before them, and "steps between masked" put each
+value at its moment with NaN, which the model masks, at the steps between.
 
 PTB-XL, leads I, II and V2 (macro-F1; lead II at a quarter):
 
@@ -120,10 +124,12 @@ PTB-XL, leads I, II and V2 (macro-F1; lead II at a quarter):
 |---|---|---|---|
 | chronos-bolt-tiny, each on its own | 37.6 | 38.4 | 40.1 |
 | chronos-2-small, each on its own | 41.2 | 41.4 | 41.6 |
-| chronos-2-small, joint | 41.3 | 38.3 | 44.0 |
+| chronos-2-small, joint | 41.3 | 40.4 | 44.0 |
+| chronos-2-small, joint, steps between masked | | 38.3 | |
 | chronos-2-small, joint, values at the end | | 42.2 | |
 | chronos-3-tiny, each on its own | 45.6 | 44.5 | 44.8 |
-| chronos-3-tiny, joint | 45.5 | 44.4 | 44.7 |
+| chronos-3-tiny, joint | 45.5 | 45.1 | 44.7 |
+| chronos-3-tiny, joint, steps between masked | | 44.4 | |
 | chronos-3-tiny, joint, values at the end | | 45.2 | |
 
 LSST (accuracy; three of six variables at a quarter):
@@ -133,9 +139,11 @@ LSST (accuracy; three of six variables at a quarter):
 | chronos-bolt-tiny, each on its own | 56.6 | 55.2 | 48.9 |
 | chronos-2-small, each on its own | 58.0 | 56.5 | 50.3 |
 | chronos-2-small, joint | 58.4 | 55.8 | 50.5 |
+| chronos-2-small, joint, steps between masked | | 55.8 | |
 | chronos-2-small, joint, values at the end | | 56.1 | |
 | chronos-3-tiny, each on its own | 62.1 | 60.4 | 56.7 |
-| chronos-3-tiny, joint | 63.3 | 62.8 | 59.1 |
+| chronos-3-tiny, joint | 63.3 | 62.7 | 59.1 |
+| chronos-3-tiny, joint, steps between masked | | 62.8 | |
 | chronos-3-tiny, joint, values at the end | | 62.5 | |
 
 WalkingSittingStanding (accuracy; one of three variables at a quarter):
@@ -144,10 +152,12 @@ WalkingSittingStanding (accuracy; one of three variables at a quarter):
 |---|---|---|---|
 | chronos-bolt-tiny, each on its own | 86.0 | 85.7 | 83.3 |
 | chronos-2-small, each on its own | 86.6 | 86.3 | 85.1 |
-| chronos-2-small, joint | 88.2 | 86.1 | 86.4 |
+| chronos-2-small, joint | 88.2 | 87.8 | 86.4 |
+| chronos-2-small, joint, steps between masked | | 86.1 | |
 | chronos-2-small, joint, values at the end | | 87.0 | |
 | chronos-3-tiny, each on its own | 88.4 | 88.1 | 87.1 |
-| chronos-3-tiny, joint | 90.0 | 90.1 | 88.0 |
+| chronos-3-tiny, joint | 90.0 | 89.9 | 88.0 |
+| chronos-3-tiny, joint, steps between masked | | 90.1 | |
 | chronos-3-tiny, joint, values at the end | | 89.7 | |
 - Each on its own, with some variables at a quarter: within 1.7 points of
   every variable whole in the nine cells (-1.7 to +0.8). On LSST and
@@ -159,19 +169,22 @@ WalkingSittingStanding (accuracy; one of three variables at a quarter):
   passes through the model per step). A first version made one pass per
   variable and took up to 5.6 times; the results were the same within 0.3
   points and the cells were measured again.
-- Jointly, Chronos-3 gains over each on its own on LSST (+2.4) and
-  WalkingSittingStanding (+2.0) and is level on PTB-XL (-0.1), as with
-  equal lengths. Chronos-2 loses: -3.1 on PTB-XL, -0.7 and -0.2 on the
-  others.
-- Values at their moment against values at the end: for Chronos-3 within
-  0.8 points either way (-0.8, +0.3, +0.4); for Chronos-2 the end is
-  better on the three (by 3.9 on PTB-XL, 0.3 and 0.9). In the guide's
-  example, where the class is whether two sensors move together, it is the
-  other way and by far: 99.0 with values at their moment, and 79.8 with
-  values at the end in an exploratory run that is not stored. The moment
-  is kept because it is what the data mean; a user who wants the other
-  alignment pads the shorter variables with NaN and passes
-  `missing="mask"`.
+- Jointly against each on its own: Chronos-3 gains on the three (+0.6, +2.3, +1.8);
+  Chronos-2 gains on WalkingSittingStanding and loses on the other two
+  (+1.5, -1.0, -0.7). It takes the time of equal lengths.
+- The three joint encodings: repeating the values is above masking the
+  steps between for Chronos-2 on PTB-XL and WalkingSittingStanding (by 2.1
+  and 1.7) and level on LSST, and within 0.7 points for Chronos-3 (+0.7, -0.1, -0.2).
+  Against values at the end it is within 0.3 points except for Chronos-2
+  on PTB-XL (-1.8) and WalkingSittingStanding (+0.8).
+- The guide's example, where the class is whether two sensors move
+  together, separates them: frozen, 98.8 with repeated values and 99.0
+  with masked steps, against 79.8 with values at the end (the last one in
+  an exploratory run that is not stored); with LoRA, 91.7 with repeated
+  values against 82.0 with masked steps. Values at the end lose the
+  moment of each value, and masked steps leave Chronos-2 patches with one
+  observed value in four. Repeating keeps the moment and gives the model
+  whole patches, so it is the one kept.
 
 ## Adapters in the mixing layers
 

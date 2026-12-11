@@ -239,36 +239,6 @@
   "accuracy": 86.16,
   "seconds": 76.20870932698017
  },
- "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | joint | 1": {
-  "macro_f1": 37.80671269262935,
-  "micro_f1": 55.77160493827161,
-  "hamming_loss": 19.1066666666664,
-  "exact_match": 44.833333333333336,
-  "seconds": 72.0946908199985
- },
- "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | joint | 2": {
-  "macro_f1": 38.753032447092046,
-  "micro_f1": 56.40473627556512,
-  "hamming_loss": 18.89999999999974,
-  "exact_match": 45.4,
-  "seconds": 72.04717293102294
- },
- "lengths | LSST | odd variables at a quarter | autogluon/chronos-2-small | joint | 1": {
-  "accuracy": 56.00000000000001,
-  "seconds": 75.03928180597723
- },
- "lengths | LSST | odd variables at a quarter | autogluon/chronos-2-small | joint | 2": {
-  "accuracy": 55.63451776649746,
-  "seconds": 74.41028573299991
- },
- "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | joint | 1": {
-  "accuracy": 86.46000000000001,
-  "seconds": 77.66934647102607
- },
- "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | joint | 2": {
-  "accuracy": 85.64,
-  "seconds": 78.29211593198124
- },
  "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | each on its own, one pass per variable | 1": {
   "macro_f1": 40.5167520220396,
   "micro_f1": 58.08722264728386,
@@ -328,6 +298,66 @@
  "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | each on its own | 2": {
   "accuracy": 85.14,
   "seconds": 130.51979657600168
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | joint, steps between masked | 1": {
+  "macro_f1": 37.80671269262935,
+  "micro_f1": 55.77160493827161,
+  "hamming_loss": 19.1066666666664,
+  "exact_match": 44.833333333333336,
+  "seconds": 72.0946908199985
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | joint, steps between masked | 2": {
+  "macro_f1": 38.753032447092046,
+  "micro_f1": 56.40473627556512,
+  "hamming_loss": 18.89999999999974,
+  "exact_match": 45.4,
+  "seconds": 72.04717293102294
+ },
+ "lengths | LSST | odd variables at a quarter | autogluon/chronos-2-small | joint, steps between masked | 1": {
+  "accuracy": 56.00000000000001,
+  "seconds": 75.03928180597723
+ },
+ "lengths | LSST | odd variables at a quarter | autogluon/chronos-2-small | joint, steps between masked | 2": {
+  "accuracy": 55.63451776649746,
+  "seconds": 74.41028573299991
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | joint, steps between masked | 1": {
+  "accuracy": 86.46000000000001,
+  "seconds": 77.66934647102607
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | joint, steps between masked | 2": {
+  "accuracy": 85.64,
+  "seconds": 78.29211593198124
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | joint | 1": {
+  "macro_f1": 38.997038121082845,
+  "micro_f1": 57.01983699830847,
+  "hamming_loss": 18.633333333333077,
+  "exact_match": 45.9,
+  "seconds": 70.51185086500482
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | autogluon/chronos-2-small | joint | 2": {
+  "macro_f1": 41.80923807505348,
+  "micro_f1": 58.51369759346148,
+  "hamming_loss": 18.273333333333085,
+  "exact_match": 47.06666666666667,
+  "seconds": 69.64921954501187
+ },
+ "lengths | LSST | odd variables at a quarter | autogluon/chronos-2-small | joint | 1": {
+  "accuracy": 56.588832487309645,
+  "seconds": 71.41223852400435
+ },
+ "lengths | LSST | odd variables at a quarter | autogluon/chronos-2-small | joint | 2": {
+  "accuracy": 55.045685279187815,
+  "seconds": 71.62526224300382
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | joint | 1": {
+  "accuracy": 88.88000000000001,
+  "seconds": 74.7032741800067
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | autogluon/chronos-2-small | joint | 2": {
+  "accuracy": 86.74,
+  "seconds": 74.9366112179996
  },
  "lengths | ptbxl, leads I, II and V2 | every variable whole | amazon/chronos-bolt-tiny | each on its own | 1": {
   "macro_f1": 37.38870026189177,
@@ -611,36 +641,6 @@
   "accuracy": 89.36,
   "seconds": 94.18339865698363
  },
- "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-3-tiny | joint | 1": {
-  "macro_f1": 43.850102820124604,
-  "micro_f1": 59.6733103551626,
-  "hamming_loss": 17.939999999999674,
-  "exact_match": 48.03333333333333,
-  "seconds": 75.48928922999767
- },
- "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-3-tiny | joint | 2": {
-  "macro_f1": 44.851950260776334,
-  "micro_f1": 60.74793875147232,
-  "hamming_loss": 17.77333333333298,
-  "exact_match": 49.833333333333336,
-  "seconds": 74.9208581240091
- },
- "lengths | LSST | odd variables at a quarter | amazon/chronos-3-tiny | joint | 1": {
-  "accuracy": 63.065989847715734,
-  "seconds": 96.28525599298882
- },
- "lengths | LSST | odd variables at a quarter | amazon/chronos-3-tiny | joint | 2": {
-  "accuracy": 62.47715736040609,
-  "seconds": 96.06405773898587
- },
- "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | joint | 1": {
-  "accuracy": 90.42,
-  "seconds": 97.46432767898659
- },
- "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | joint | 2": {
-  "accuracy": 89.86,
-  "seconds": 93.56434140200145
- },
  "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-bolt-tiny | each on its own, one pass per variable | 1": {
   "macro_f1": 38.399854683926904,
   "micro_f1": 57.320588681535426,
@@ -760,5 +760,65 @@
  "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | each on its own | 2": {
   "accuracy": 87.6,
   "seconds": 125.38065946399001
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-3-tiny | joint, steps between masked | 1": {
+  "macro_f1": 43.850102820124604,
+  "micro_f1": 59.6733103551626,
+  "hamming_loss": 17.939999999999674,
+  "exact_match": 48.03333333333333,
+  "seconds": 75.48928922999767
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-3-tiny | joint, steps between masked | 2": {
+  "macro_f1": 44.851950260776334,
+  "micro_f1": 60.74793875147232,
+  "hamming_loss": 17.77333333333298,
+  "exact_match": 49.833333333333336,
+  "seconds": 74.9208581240091
+ },
+ "lengths | LSST | odd variables at a quarter | amazon/chronos-3-tiny | joint, steps between masked | 1": {
+  "accuracy": 63.065989847715734,
+  "seconds": 96.28525599298882
+ },
+ "lengths | LSST | odd variables at a quarter | amazon/chronos-3-tiny | joint, steps between masked | 2": {
+  "accuracy": 62.47715736040609,
+  "seconds": 96.06405773898587
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | joint, steps between masked | 1": {
+  "accuracy": 90.42,
+  "seconds": 97.46432767898659
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | joint, steps between masked | 2": {
+  "accuracy": 89.86,
+  "seconds": 93.56434140200145
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-3-tiny | joint | 1": {
+  "macro_f1": 44.17647906493859,
+  "micro_f1": 60.176461791535814,
+  "hamming_loss": 17.75333333333303,
+  "exact_match": 49.1,
+  "seconds": 77.890679078002
+ },
+ "lengths | ptbxl, leads I, II and V2 | odd variables at a quarter | amazon/chronos-3-tiny | joint | 2": {
+  "macro_f1": 46.08516351299184,
+  "micro_f1": 61.8122497404716,
+  "hamming_loss": 17.16666666666629,
+  "exact_match": 49.96666666666667,
+  "seconds": 77.59291823298554
+ },
+ "lengths | LSST | odd variables at a quarter | amazon/chronos-3-tiny | joint | 1": {
+  "accuracy": 62.842639593908636,
+  "seconds": 100.28940973899444
+ },
+ "lengths | LSST | odd variables at a quarter | amazon/chronos-3-tiny | joint | 2": {
+  "accuracy": 62.51776649746192,
+  "seconds": 100.02721605601255
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | joint | 1": {
+  "accuracy": 90.32,
+  "seconds": 100.44125600799453
+ },
+ "lengths | WalkingSittingStanding | odd variables at a quarter | amazon/chronos-3-tiny | joint | 2": {
+  "accuracy": 89.4,
+  "seconds": 96.58541880399571
  }
 }

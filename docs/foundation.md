@@ -569,9 +569,9 @@ for name, learner in {
 ```text
 (3, 1024)
 frozen, each sensor on its own   59.2
-frozen, encoded jointly          99.0
-LoRA, encoded jointly            82.0
-LoRA in the mixing layers too    85.5
+frozen, encoded jointly          98.8
+LoRA, encoded jointly            91.7
+LoRA in the mixing layers too    91.8
 ```
 
 - `variates=[48, 24]`: an instance is the 48 values of the first variable,
@@ -579,9 +579,10 @@ LoRA in the mixing layers too    85.5
 - Each on its own works with every model: a variable is embedded as a
   series of its length.
 - With `joint=True` the variables are taken to cover the same span of
-  time: each value of a slower one is placed at its moment and the steps
-  between are masked. If yours do not (a shorter history at the same
-  rate), pad them with NaN yourself and pass `missing="mask"`.
+  time: each value of a slower one is repeated up to the rate of the
+  fastest, as is usually done with sensors at several rates. If yours do
+  not (a shorter history at the same rate), pad them with NaN yourself
+  and pass `missing="mask"`.
 - `LoRA(mixing_layers=True)` also adapts the layers in which the variables
   attend to each other (Chronos-2 and Chronos-3). It is off by default.
 - Measured: with some variables at a quarter of the rate, accuracy stayed
