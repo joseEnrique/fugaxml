@@ -574,6 +574,11 @@ LoRA, encoded jointly            91.7
 LoRA in the mixing layers too    91.8
 ```
 
+- On sensors with rates of their own (accelerometers at 100 values per
+  second and a heart rate at about 9, PAMAP2), the slow variable given at
+  its own rate scored the same as held up to the fast rate, so it needs
+  no preparation; it also added nothing to the accelerometers there
+  ([report](reports/2026-12-11-foundation-variates.md#different-rates-at-the-source)).
 - `variates=[48, 24]`: an instance is the 48 values of the first variable,
   then the 24 of the second. The lengths must add up to the instance.
 - Each on its own works with every model: a variable is embedded as a
@@ -735,11 +740,12 @@ guard and the smoke script were run locally (Linux x86_64) only.
 
 Not implemented. In the order we would do it:
 
-1. Irregular sampling, and variables at several rates, on datasets that
-   have them at their source; adaptation of the forecaster on irregular
-   observations.
-2. Text: a stream in a language other than English, and larger encoders.
-3. Follow-ups of the research report, where its results justify them.
+1. Text: a stream in a language other than English, and larger encoders.
+2. Follow-ups of the research report, where its results justify them.
+3. A variable whose level carries the information (a heart rate next to
+   an accelerometer): in the one measurement with sensors at different
+   rates at their source it added nothing, perhaps because the models
+   scale each series.
 
 Considered and left out: covariates when adapting a model that brings its
 own loss. No supported model of that kind takes covariates (TimesFM's loss

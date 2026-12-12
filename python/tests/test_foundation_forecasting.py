@@ -698,3 +698,27 @@ def test_rolling_origin_with_timestamps():
         rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8), obs, start=100, timestamps=times)
     with pytest.raises(ValueError, match="time order"):
         rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, frequency=2.0), obs, start=100, timestamps=times[::-1])
+
+
+def test_a_silence_longer_than_the_context():
+    """Observed on real sensor data: a day without readings empties the context."""
+    times = np.r_[np.arange(0.0, 100.0), np.arange(300.0, 420.0)]          # nothing between 100 and 300
+    values = 10 + np.sin(times / 5)
+    forecaster = OnlineForecaster(load("chronos-bolt"), 8, context_length=32, frequency=1.0)
+    assert not forecaster.ready
+    for t, v in zip(times[:100], values[:100]):
+        forecaster.update(v, timestamp=t)
+    assert forecaster.ready
+    forecaster._move(250)                                                  # time passes without readings
+    assert not forecaster.ready
+    with pytest.raises(ValueError, match="no observed value in the last 32 steps"):
+        forecaster.forecast()
+    forecaster.update(values[100], timestamp=times[100])
+    assert forecaster.ready and forecaster.forecast().shape == (3, 8)
+
+    scores = rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, context_length=32, frequency=1.0), values, start=40, step=20, timestamps=times)
+    # Origins 40 to 400 by 20. From 140 to 300 the context is empty: skipped. At 100 and 120 there is a
+    # context and a forecast, but no reading in the 8 steps that follow, so nothing to score.
+    assert scores["skipped_origins"] == 9 and scores["origins"] == [40, 60, 80, 320, 340, 360, 380, 400], scores["origins"]
+    plain = rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, context_length=32), values, start=40)
+    assert plain["skipped_origins"] == 0

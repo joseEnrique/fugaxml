@@ -188,6 +188,14 @@ class OnlineForecaster:
             if self.replay is not None:
                 self.replay.add(*pair)
 
+    @property
+    def ready(self) -> bool:
+        """Whether there is anything to forecast from: an observed value in
+        the last `context_length` steps. With timestamps, a long silence can
+        empty the context of a forecaster that had values before."""
+        steps = list(self._history)[-self.context_length:] + ([self._open()] if self._grid is not None else [])
+        return bool(steps) and bool(np.isfinite(np.stack(steps, axis=1)[:self.variates, -self.context_length:]).any())
+
     def forecast(self, future_covariates: dict | None = None) -> np.ndarray:
         """Quantiles `(len(quantile_levels), prediction_length)` of the next
         values, from the last `context_length` steps given to `update`; with
@@ -200,7 +208,7 @@ class OnlineForecaster:
         values = np.stack(steps, axis=1)[:, -self.context_length:]
         context = values[0] if self.variates == 1 else values[:self.variates]
         if not np.isfinite(context).any():
-            raise ValueError("no observed value yet")
+            raise ValueError(f"no observed value in the last {self.context_length} steps; see `ready`")
         if set(future_covariates or {}) != set(self._known):
             raise ValueError(f"forecast needs the next {self.prediction_length} values of {list(self._known)}; got {sorted(future_covariates or {})}")
         names = self._past_only + self._known
@@ -376,7 +384,10 @@ def rolling_origin_evaluation(forecaster, series, start: int, step: int | None =
     the forecaster's grid, which begins at the first timestamp; at an origin
     the forecaster has been given the observations made before that step
     begins, and its forecast is scored against the mean of the observations
-    of each later step. Steps without observations are not scored.
+    of each later step. Steps without observations are not scored, and an
+    origin at which the forecaster has no observation in its context (after
+    a silence longer than the context) is skipped and counted in
+    `skipped_origins`.
     """
     series = np.asarray(series, dtype=np.float64)
     timed = timestamps is not None
@@ -404,13 +415,16 @@ def rolling_origin_evaluation(forecaster, series, start: int, step: int | None =
     if start < 1 or step < 1 or start + horizon > steps:
         raise ValueError("start and step must be at least 1 and start + prediction_length within the series")
     median = int(np.argmin(np.abs(levels - 0.5)))
-    fed, origins, maes, scaled, pinball, total = 0, [], [], [], 0.0, 0.0
+    fed, origins, maes, scaled, pinball, total, skipped = 0, [], [], [], 0.0, 0.0, 0
     for origin in range(start, steps - horizon + 1, step):
         while timed and fed < len(cells) and cells[fed] < origin:
             forecaster.update(observed[fed], timestamp=timestamps[fed])
             fed += 1
         if timed:
             forecaster._move(origin - 1)  # time has reached the origin even if the last steps brought nothing
+            if not forecaster.ready:
+                skipped += 1
+                continue
         for t in range(fed, 0 if timed else origin):
             value = series[:, t] if many else series[0, t]
             forecaster.update(value, {name: values[t] for name, values in covariates.items()}) if covariates else forecaster.update(value)
@@ -437,4 +451,4 @@ def rolling_origin_evaluation(forecaster, series, start: int, step: int | None =
         maes.append(float(np.mean(errors)))
         scaled.append(float(np.nanmean(ratios)) if np.isfinite(ratios).any() else np.nan)
     return {"origins": origins, "mae": maes, "mase": float(np.nanmean(scaled)) if scaled else float("nan"),
-            "wql": 2 * pinball / total if total else float("nan"), "protocol": f"rolling origin, step {step}, horizon {horizon}" + (f", on a grid of {forecaster.frequency}" if timed else "")}
+            "wql": 2 * pinball / total if total else float("nan"), "skipped_origins": skipped, "protocol": f"rolling origin, step {step}, horizon {horizon}" + (f", on a grid of {forecaster.frequency}" if timed else "")}

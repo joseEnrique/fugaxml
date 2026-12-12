@@ -108,7 +108,8 @@ the second, and so on.
   the value before it. It is what is usually done with sensors at several
   rates, and it was chosen by measurement (below).
 
-No dataset here is sampled at several rates at its source, so the rates
+No dataset of this section is sampled at several rates at its source (one
+is in "Different rates at the source", below), so the rates
 were made: the variables at odd positions at a quarter of the rate (each
 value the mean of four), the others whole. For reference, every variable
 whole and every variable at a quarter. Same data, learner (LoRA rank 8)
@@ -214,11 +215,63 @@ then in the mixing layers too.
 raw output in `foundation/results_variates_more.json` (same machines and
 versions as above).
 
+## Different rates at the source
+
+Added on 2026-12-11. PAMAP2 (https://archive.ics.uci.edu/dataset/231): nine
+people did twelve activities wearing inertial units at 100 values per
+second and a heart-rate monitor at about 9, with uneven gaps between its
+readings.
+
+- A window is 2.56 seconds of one activity: 256 values of each of six
+  variables (the three axes of the accelerometers of the hand and of the
+  chest; lost values, 0.4 %, hold the value before), without overlap.
+  7,542 windows, 12 classes, the largest with 12.3 % of the windows.
+- Windows are shuffled and the first 5,000 used, test-then-train; LoRA
+  rank 8 as above; seeds 1 and 2 (shuffle and learner).
+- "Motion only": the six variables. "Heart rate at its own rate": plus
+  the 20 heart-rate readings before the end of the window, as a seventh
+  variable of length 20 (`variates=[256] * 6 + [20]`). "Heart rate held":
+  plus the last reading at each of the 256 moments, the usual preparation
+  (`variates=7`).
+
+Accuracy, mean of two seeds:
+
+| | Motion only | Heart rate at its own rate | Heart rate held |
+|---|---|---|---|
+| Chronos-Bolt tiny, each on its own | 78.1 | 78.2 | 78.3 |
+| Chronos-2 small, each on its own | 78.6 | 78.5 | 78.7 |
+| Chronos-2 small, jointly | 78.1 | 78.4 | 78.3 |
+| Chronos-3 tiny, each on its own | 86.5 | 86.3 | 86.3 |
+| Chronos-3 tiny, jointly | 85.9 | 85.7 | 85.7 |
+
+- The heart rate added nothing: every cell is within 0.3 points of
+  motion only, less than the difference between the two seeds (up to 1.1
+  points). A negative result for the variable, in both forms.
+- The variable at its own rate gave the same as the one held up to the
+  fast rate (within 0.2 points), so a slow sensor can be given as it
+  comes, without preparing it. Each on its own it took 1.6 to 1.8 times
+  the time (a second pass for the short variable); jointly, the same.
+- A possible reason, not checked: over 2.56 seconds the heart rate hardly
+  moves, and the models scale each series, so its level, which is what
+  tells a run from a rest, does not reach the embedding.
+- Jointly was not better than each on its own here (0.1 to 0.6 points
+  lower), as with Chronos-2 on the datasets above.
+- Chronos-3 tiny was 8 points above the other two.
+
+`python docs/reports/foundation/bench_source_rates.py DEVICE PAMAP2_DIR OUT.json [model ...]`;
+raw output in `foundation/results_source_rates.json`. Chronos-2 on an RTX
+4060, the others on an RTX 2070; torch 2.11.0+cu128. Limits: one dataset,
+two seeds, shuffled windows (in the order of recording, windows of one
+activity come together), two of the three inertial units and only their
+accelerometers.
+
 ## Limits
 
 - Three datasets, two seeds, the smallest models; nothing tuned.
-- The different rates were made by averaging; no dataset sampled at
-  several rates at its source was used. Rates were a whole and a quarter.
+- In the three datasets the different rates were made by averaging, a
+  whole and a quarter. The one dataset with rates of its own (PAMAP2)
+  showed that the path works, not that it helps: its slow variable added
+  nothing.
 - Joint encoding of different lengths assumes the variables cover the
   same span of time.
 - The step size of Chronos-2 on twelve leads differs from its other cells,

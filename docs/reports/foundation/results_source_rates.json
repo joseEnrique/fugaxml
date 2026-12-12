@@ -1,0 +1,129 @@
+{
+ "devices": "cuda:0 (RTX 4060) for Chronos-2, cuda:1 (RTX 2070) for Chronos-Bolt and Chronos-3",
+ "torch": "2.11.0+cu128",
+ "data": {
+  "windows": 7542,
+  "classes": 12,
+  "largest_class_share": 0.12317687616016972
+ },
+ "motion only | autogluon/chronos-2-small | each on its own | 1": {
+  "accuracy": 78.7,
+  "seconds": 92.56942956001149
+ },
+ "motion only | autogluon/chronos-2-small | joint | 1": {
+  "accuracy": 78.64,
+  "seconds": 89.79099268000573
+ },
+ "heart rate at its own rate | autogluon/chronos-2-small | each on its own | 1": {
+  "accuracy": 79.02,
+  "seconds": 153.65734690401587
+ },
+ "heart rate at its own rate | autogluon/chronos-2-small | joint | 1": {
+  "accuracy": 78.8,
+  "seconds": 98.97479385900078
+ },
+ "heart rate held up to 100 per second | autogluon/chronos-2-small | each on its own | 1": {
+  "accuracy": 78.97999999999999,
+  "seconds": 96.94337879301747
+ },
+ "heart rate held up to 100 per second | autogluon/chronos-2-small | joint | 1": {
+  "accuracy": 78.52,
+  "seconds": 97.41237952100346
+ },
+ "motion only | autogluon/chronos-2-small | each on its own | 2": {
+  "accuracy": 78.48,
+  "seconds": 90.36729341701721
+ },
+ "motion only | autogluon/chronos-2-small | joint | 2": {
+  "accuracy": 77.5,
+  "seconds": 90.45454288797919
+ },
+ "heart rate at its own rate | autogluon/chronos-2-small | each on its own | 2": {
+  "accuracy": 78.03999999999999,
+  "seconds": 155.19844120298512
+ },
+ "heart rate at its own rate | autogluon/chronos-2-small | joint | 2": {
+  "accuracy": 77.98,
+  "seconds": 97.87126442001318
+ },
+ "heart rate held up to 100 per second | autogluon/chronos-2-small | each on its own | 2": {
+  "accuracy": 78.5,
+  "seconds": 94.20777867900324
+ },
+ "heart rate held up to 100 per second | autogluon/chronos-2-small | joint | 2": {
+  "accuracy": 78.06,
+  "seconds": 94.22443286998896
+ },
+ "motion only | amazon/chronos-bolt-tiny | each on its own | 1": {
+  "accuracy": 78.60000000000001,
+  "seconds": 30.988287518004654
+ },
+ "heart rate at its own rate | amazon/chronos-bolt-tiny | each on its own | 1": {
+  "accuracy": 78.75999999999999,
+  "seconds": 51.79269048201968
+ },
+ "heart rate held up to 100 per second | amazon/chronos-bolt-tiny | each on its own | 1": {
+  "accuracy": 78.53999999999999,
+  "seconds": 28.319700278982054
+ },
+ "motion only | amazon/chronos-3-tiny | each on its own | 1": {
+  "accuracy": 86.33999999999999,
+  "seconds": 72.24160778700025
+ },
+ "motion only | amazon/chronos-3-tiny | joint | 1": {
+  "accuracy": 85.74000000000001,
+  "seconds": 108.03976138497819
+ },
+ "heart rate at its own rate | amazon/chronos-3-tiny | each on its own | 1": {
+  "accuracy": 86.38,
+  "seconds": 131.0697632310039
+ },
+ "heart rate at its own rate | amazon/chronos-3-tiny | joint | 1": {
+  "accuracy": 85.76,
+  "seconds": 119.50655223600916
+ },
+ "heart rate held up to 100 per second | amazon/chronos-3-tiny | each on its own | 1": {
+  "accuracy": 86.42,
+  "seconds": 78.169828914979
+ },
+ "heart rate held up to 100 per second | amazon/chronos-3-tiny | joint | 1": {
+  "accuracy": 85.66,
+  "seconds": 119.09865302199614
+ },
+ "motion only | amazon/chronos-bolt-tiny | each on its own | 2": {
+  "accuracy": 77.58,
+  "seconds": 28.84235638898099
+ },
+ "heart rate at its own rate | amazon/chronos-bolt-tiny | each on its own | 2": {
+  "accuracy": 77.7,
+  "seconds": 53.11624847399071
+ },
+ "heart rate held up to 100 per second | amazon/chronos-bolt-tiny | each on its own | 2": {
+  "accuracy": 78.03999999999999,
+  "seconds": 29.26329936098773
+ },
+ "motion only | amazon/chronos-3-tiny | each on its own | 2": {
+  "accuracy": 86.64,
+  "seconds": 75.2195899010112
+ },
+ "motion only | amazon/chronos-3-tiny | joint | 2": {
+  "accuracy": 86.0,
+  "seconds": 111.37759832799202
+ },
+ "heart rate at its own rate | amazon/chronos-3-tiny | each on its own | 2": {
+  "accuracy": 86.16,
+  "seconds": 136.83115872598137
+ },
+ "heart rate at its own rate | amazon/chronos-3-tiny | joint | 2": {
+  "accuracy": 85.56,
+  "seconds": 119.68899211401003
+ },
+ "heart rate held up to 100 per second | amazon/chronos-3-tiny | each on its own | 2": {
+  "accuracy": 86.22,
+  "seconds": 78.37524111600942
+ },
+ "heart rate held up to 100 per second | amazon/chronos-3-tiny | joint | 2": {
+  "accuracy": 85.74000000000001,
+  "seconds": 118.68911488799495
+ }
+}
