@@ -7,6 +7,8 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-21
+
 ### Added
 
 - `fugaxml.multilabel.OnlineThresholds(learner)`: one decision threshold
@@ -20,6 +22,8 @@ entry says what a user can now do; the measurements behind it are in
   Chronos-3 in which the variables attend to each other.
 - `OnlineForecaster.ready`: whether there is an observation in the context
   to forecast from.
+- Example pages with their output: several labels per instance, sensors
+  at different rates, readings at irregular times (`docs/examples`).
 
 ### Changed
 
