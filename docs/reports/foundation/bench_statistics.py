@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 import bench_source_rates as source  # noqa: E402  (DEVICE, OUT and MODELS from the same arguments)
 
 from fugaxml.classifier import AdaptiveRandomForestClassifier  # noqa: E402
-from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner, OnlineTransferLearner  # noqa: E402
+from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner, OnlineTransferLearner, load_timestral  # noqa: E402
 from fugaxml.stream import NumpyStream  # noqa: E402
 
 base = source.base
@@ -40,14 +40,17 @@ if __name__ == "__main__":
                 for kind in ("frozen", "LoRA"):
                     for k in ks:
                         key = f"{kind} | {name} | statistics={k} | {model_id} | {seed}"
-                        if key in results or (kind == "LoRA" and k == 0):
+                        if key in results or (kind == "LoRA" and k == 0 and "Timestral" not in model_id):  # Chronos without statistics is in bench_source_rates
                             continue
-                        model, schema = FoundationModel.from_pretrained(model_id, backend="torch", device=base.DEVICE), NumpyStream(X, y).get_schema()
+                        timestral = "Timestral" in model_id
+                        model = load_timestral(model_id, device=base.DEVICE) if timestral else FoundationModel.from_pretrained(model_id, backend="torch", device=base.DEVICE)
+                        schema = NumpyStream(X, y).get_schema()
                         if kind == "frozen":
                             learner = OnlineTransferLearner(schema, model, lambda s: AdaptiveRandomForestClassifier(s, ensemble_size=10, random_seed=seed),
                                                             variates=variates, statistics=k)
                         else:
-                            learner = OnlineAdapterLearner(schema, model, adapter=LoRA(rank=8, alpha=16), seed=seed, variates=variates, statistics=k)
+                            learner = OnlineAdapterLearner(schema, model, adapter=LoRA(rank=8, alpha=16, **({"target_modules": ("wQKV", "wO")} if timestral else {})),
+                                                           seed=seed, variates=variates, statistics=k)
                         start, hits = time.perf_counter(), 0
                         for instance in NumpyStream(X, y):
                             hits += learner.predict(instance) == instance.y_index

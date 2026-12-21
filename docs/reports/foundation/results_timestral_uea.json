@@ -1,0 +1,36 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "lengths | LSST | every variable whole | mistralai/Timestral-5M | each on its own | 1": {
+  "accuracy": 47.5736040609137,
+  "seconds": 69.53327681799783
+ },
+ "lengths | LSST | every variable whole | mistralai/Timestral-28M | each on its own | 1": {
+  "accuracy": 48.50761421319797,
+  "seconds": 99.59702485899834
+ },
+ "lengths | LSST | every variable whole | mistralai/Timestral-5M | each on its own | 2": {
+  "accuracy": 46.51776649746193,
+  "seconds": 67.22801434099893
+ },
+ "lengths | LSST | every variable whole | mistralai/Timestral-28M | each on its own | 2": {
+  "accuracy": 47.837563451776646,
+  "seconds": 99.91928679500052
+ },
+ "lengths | WalkingSittingStanding | every variable whole | mistralai/Timestral-5M | each on its own | 1": {
+  "accuracy": 75.56,
+  "seconds": 66.90007202999914
+ },
+ "lengths | WalkingSittingStanding | every variable whole | mistralai/Timestral-28M | each on its own | 1": {
+  "accuracy": 78.34,
+  "seconds": 98.23725562000254
+ },
+ "lengths | WalkingSittingStanding | every variable whole | mistralai/Timestral-5M | each on its own | 2": {
+  "accuracy": 75.0,
+  "seconds": 66.87767823700051
+ },
+ "lengths | WalkingSittingStanding | every variable whole | mistralai/Timestral-28M | each on its own | 2": {
+  "accuracy": 79.02,
+  "seconds": 98.10505710500001
+ }
+}

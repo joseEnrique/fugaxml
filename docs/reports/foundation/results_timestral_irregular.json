@@ -1,0 +1,392 @@
+{
+ "device": "cuda:0",
+ "torch": "2.11.0+cu128",
+ "mote 22": {
+  "readings": 47672,
+  "median_gap_seconds": 30.412999838590622,
+  "p99_gap_seconds": 93.89329996705055,
+  "longest_gap_hours": 24.516153611118593,
+  "gaps_over_10_minutes": 10
+ },
+ "mote 48": {
+  "readings": 47279,
+  "median_gap_seconds": 30.750999972224236,
+  "p99_gap_seconds": 89.97836997807032,
+  "longest_gap_hours": 24.540927777749797,
+  "gaps_over_10_minutes": 28
+ },
+ "mote 47": {
+  "readings": 46677,
+  "median_gap_seconds": 30.823999866843224,
+  "p99_gap_seconds": 91.51949996128678,
+  "longest_gap_hours": 24.652417777789136,
+  "gaps_over_10_minutes": 26
+ },
+ "mote 21": {
+  "readings": 46279,
+  "median_gap_seconds": 30.609500035643578,
+  "p99_gap_seconds": 98.22314998358522,
+  "longest_gap_hours": 24.54073222223669,
+  "gaps_over_10_minutes": 15
+ },
+ "mistralai/Timestral-5M | grid of 5 minutes | frozen | mote 22": {
+  "mae": 0.9639728926595582,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 0,
+  "seconds": 5.511252036001679
+ },
+ "mistralai/Timestral-5M | grid of 5 minutes | frozen | mote 48": {
+  "mae": 0.5852435536951024,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 0,
+  "seconds": 4.953067446000205
+ },
+ "mistralai/Timestral-5M | grid of 5 minutes | frozen | mote 47": {
+  "mae": 0.617460160784642,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 0,
+  "seconds": 4.946045811000658
+ },
+ "mistralai/Timestral-5M | grid of 5 minutes | frozen | mote 21": {
+  "mae": 1.0930987778941146,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 0,
+  "seconds": 4.970768961997237
+ },
+ "mistralai/Timestral-28M | grid of 5 minutes | frozen | mote 22": {
+  "mae": 0.8524326529982752,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 0,
+  "seconds": 6.373305847999291
+ },
+ "mistralai/Timestral-28M | grid of 5 minutes | frozen | mote 48": {
+  "mae": 0.5536464632554045,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 0,
+  "seconds": 6.34756466899853
+ },
+ "mistralai/Timestral-28M | grid of 5 minutes | frozen | mote 47": {
+  "mae": 0.6158604217228171,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 0,
+  "seconds": 6.342684369999915
+ },
+ "mistralai/Timestral-28M | grid of 5 minutes | frozen | mote 21": {
+  "mae": 1.0143809819595446,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 0,
+  "seconds": 6.373245446997316
+ },
+ "mistralai/Timestral-209M | grid of 5 minutes | frozen | mote 22": {
+  "mae": 0.7975332767664721,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.09093915343915349,
+  "updates": 0,
+  "seconds": 10.624582002998068
+ },
+ "mistralai/Timestral-209M | grid of 5 minutes | frozen | mote 48": {
+  "mae": 0.5342844740211696,
+  "mae_last_reading": 0.8145373843205546,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.1048453778733256,
+  "updates": 0,
+  "seconds": 10.57852570400064
+ },
+ "mistralai/Timestral-209M | grid of 5 minutes | frozen | mote 47": {
+  "mae": 0.5668499199450546,
+  "mae_last_reading": 0.9114216875706194,
+  "origins": 193,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.1053414916487514,
+  "updates": 0,
+  "seconds": 10.56220505300007
+ },
+ "mistralai/Timestral-209M | grid of 5 minutes | frozen | mote 21": {
+  "mae": 0.9339690938701755,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.09672619047619047,
+  "updates": 0,
+  "seconds": 11.147258791999775
+ },
+ "mistralai/Timestral-5M | grid of 2 minutes | frozen | mote 22": {
+  "mae": 0.9860855438298306,
+  "mae_last_reading": 1.1638457005659306,
+  "origins": 194,
+  "skipped_origins": 5,
+  "readings": 47672,
+  "empty_steps": 0.0986772486772487,
+  "updates": 0,
+  "seconds": 6.1660743600004935
+ },
+ "mistralai/Timestral-5M | grid of 2 minutes | frozen | mote 48": {
+  "mae": 0.6189345286656815,
+  "mae_last_reading": 0.7589135318424122,
+  "origins": 192,
+  "skipped_origins": 6,
+  "readings": 47279,
+  "empty_steps": 0.1131913204551469,
+  "updates": 0,
+  "seconds": 6.099694915999862
+ },
+ "mistralai/Timestral-5M | grid of 2 minutes | frozen | mote 47": {
+  "mae": 0.6763078053879589,
+  "mae_last_reading": 0.8661256053243689,
+  "origins": 191,
+  "skipped_origins": 6,
+  "readings": 46677,
+  "empty_steps": 0.11398518126488488,
+  "updates": 0,
+  "seconds": 6.169213199002115
+ },
+ "mistralai/Timestral-5M | grid of 2 minutes | frozen | mote 21": {
+  "mae": 1.1295814731821765,
+  "mae_last_reading": 1.2488990406809388,
+  "origins": 193,
+  "skipped_origins": 5,
+  "readings": 46279,
+  "empty_steps": 0.10840664065083672,
+  "updates": 0,
+  "seconds": 6.242610107001383
+ },
+ "mistralai/Timestral-28M | grid of 2 minutes | frozen | mote 22": {
+  "mae": 0.9900682171176377,
+  "mae_last_reading": 1.1638457005659306,
+  "origins": 194,
+  "skipped_origins": 5,
+  "readings": 47672,
+  "empty_steps": 0.0986772486772487,
+  "updates": 0,
+  "seconds": 7.621862468000472
+ },
+ "mistralai/Timestral-28M | grid of 2 minutes | frozen | mote 48": {
+  "mae": 0.6150592598816625,
+  "mae_last_reading": 0.7589135318424122,
+  "origins": 192,
+  "skipped_origins": 6,
+  "readings": 47279,
+  "empty_steps": 0.1131913204551469,
+  "updates": 0,
+  "seconds": 7.5265573440010485
+ },
+ "mistralai/Timestral-28M | grid of 2 minutes | frozen | mote 47": {
+  "mae": 0.6719756687463359,
+  "mae_last_reading": 0.8661256053243689,
+  "origins": 191,
+  "skipped_origins": 6,
+  "readings": 46677,
+  "empty_steps": 0.11398518126488488,
+  "updates": 0,
+  "seconds": 7.516971504999674
+ },
+ "mistralai/Timestral-28M | grid of 2 minutes | frozen | mote 21": {
+  "mae": 1.1043547126755986,
+  "mae_last_reading": 1.2488990406809388,
+  "origins": 193,
+  "skipped_origins": 5,
+  "readings": 46279,
+  "empty_steps": 0.10840664065083672,
+  "updates": 0,
+  "seconds": 7.562776105001831
+ },
+ "mistralai/Timestral-209M | grid of 2 minutes | frozen | mote 22": {
+  "mae": 0.9850162360908726,
+  "mae_last_reading": 1.1638457005659306,
+  "origins": 194,
+  "skipped_origins": 5,
+  "readings": 47672,
+  "empty_steps": 0.0986772486772487,
+  "updates": 0,
+  "seconds": 11.971737722000398
+ },
+ "mistralai/Timestral-209M | grid of 2 minutes | frozen | mote 48": {
+  "mae": 0.6003195596305332,
+  "mae_last_reading": 0.7589135318424122,
+  "origins": 192,
+  "skipped_origins": 6,
+  "readings": 47279,
+  "empty_steps": 0.1131913204551469,
+  "updates": 0,
+  "seconds": 11.798093225002958
+ },
+ "mistralai/Timestral-209M | grid of 2 minutes | frozen | mote 47": {
+  "mae": 0.6423690016256718,
+  "mae_last_reading": 0.8661256053243689,
+  "origins": 191,
+  "skipped_origins": 6,
+  "readings": 46677,
+  "empty_steps": 0.11398518126488488,
+  "updates": 0,
+  "seconds": 11.661989662999986
+ },
+ "mistralai/Timestral-209M | grid of 2 minutes | frozen | mote 21": {
+  "mae": 1.079230778489624,
+  "mae_last_reading": 1.2488990406809388,
+  "origins": 193,
+  "skipped_origins": 5,
+  "readings": 46279,
+  "empty_steps": 0.10840664065083672,
+  "updates": 0,
+  "seconds": 11.665233236002678
+ },
+ "mistralai/Timestral-5M | grid of 15 minutes | frozen | mote 22": {
+  "mae": 0.7379203350171533,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.08581349206349209,
+  "updates": 0,
+  "seconds": 4.943289847997221
+ },
+ "mistralai/Timestral-5M | grid of 15 minutes | frozen | mote 48": {
+  "mae": 0.6323114417154334,
+  "mae_last_reading": 0.8122268612538798,
+  "origins": 195,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.09523809523809523,
+  "updates": 0,
+  "seconds": 4.946529842000018
+ },
+ "mistralai/Timestral-5M | grid of 15 minutes | frozen | mote 47": {
+  "mae": 0.6908956875049411,
+  "mae_last_reading": 0.9087685425206091,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.09771825396825395,
+  "updates": 0,
+  "seconds": 4.948326783000084
+ },
+ "mistralai/Timestral-5M | grid of 15 minutes | frozen | mote 21": {
+  "mae": 0.9161948001552594,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.0892857142857143,
+  "updates": 0,
+  "seconds": 4.959961182998086
+ },
+ "mistralai/Timestral-28M | grid of 15 minutes | frozen | mote 22": {
+  "mae": 0.704274604335075,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.08581349206349209,
+  "updates": 0,
+  "seconds": 6.370843519998743
+ },
+ "mistralai/Timestral-28M | grid of 15 minutes | frozen | mote 48": {
+  "mae": 0.6177692445712746,
+  "mae_last_reading": 0.8122268612538798,
+  "origins": 195,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.09523809523809523,
+  "updates": 0,
+  "seconds": 6.340430791999097
+ },
+ "mistralai/Timestral-28M | grid of 15 minutes | frozen | mote 47": {
+  "mae": 0.6525726201582559,
+  "mae_last_reading": 0.9087685425206091,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.09771825396825395,
+  "updates": 0,
+  "seconds": 6.362452565997955
+ },
+ "mistralai/Timestral-28M | grid of 15 minutes | frozen | mote 21": {
+  "mae": 0.8839216737148112,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.0892857142857143,
+  "updates": 0,
+  "seconds": 6.412522822000028
+ },
+ "mistralai/Timestral-209M | grid of 15 minutes | frozen | mote 22": {
+  "mae": 0.6765870966853323,
+  "mae_last_reading": 1.175635856146234,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 47672,
+  "empty_steps": 0.08581349206349209,
+  "updates": 0,
+  "seconds": 11.319341297999927
+ },
+ "mistralai/Timestral-209M | grid of 15 minutes | frozen | mote 48": {
+  "mae": 0.6276766034433499,
+  "mae_last_reading": 0.8122268612538798,
+  "origins": 195,
+  "skipped_origins": 0,
+  "readings": 47279,
+  "empty_steps": 0.09523809523809523,
+  "updates": 0,
+  "seconds": 11.893790932997945
+ },
+ "mistralai/Timestral-209M | grid of 15 minutes | frozen | mote 47": {
+  "mae": 0.6689276823888172,
+  "mae_last_reading": 0.9087685425206091,
+  "origins": 194,
+  "skipped_origins": 0,
+  "readings": 46677,
+  "empty_steps": 0.09771825396825395,
+  "updates": 0,
+  "seconds": 11.482433425997442
+ },
+ "mistralai/Timestral-209M | grid of 15 minutes | frozen | mote 21": {
+  "mae": 0.8213346754401333,
+  "mae_last_reading": 1.2572209213706038,
+  "origins": 196,
+  "skipped_origins": 0,
+  "readings": 46279,
+  "empty_steps": 0.0892857142857143,
+  "updates": 0,
+  "seconds": 11.740856358999736
+ }
+}

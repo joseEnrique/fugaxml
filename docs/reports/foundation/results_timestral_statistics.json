@@ -1,0 +1,132 @@
+{
+ "device": "cuda:1",
+ "torch": "2.11.0+cu128",
+ "frozen | motion | statistics=0 | mistralai/Timestral-5M | 1": {
+  "accuracy": 67.0,
+  "seconds": 85.15464658199926
+ },
+ "frozen | motion | statistics=1 | mistralai/Timestral-5M | 1": {
+  "accuracy": 77.16,
+  "seconds": 79.72835066599873
+ },
+ "frozen | motion | statistics=8 | mistralai/Timestral-5M | 1": {
+  "accuracy": 82.2,
+  "seconds": 89.34304953600076
+ },
+ "LoRA | motion | statistics=0 | mistralai/Timestral-5M | 1": {
+  "accuracy": 71.52,
+  "seconds": 70.54350433699801
+ },
+ "LoRA | motion | statistics=1 | mistralai/Timestral-5M | 1": {
+  "accuracy": 81.88,
+  "seconds": 74.58915006000097
+ },
+ "LoRA | motion | statistics=8 | mistralai/Timestral-5M | 1": {
+  "accuracy": 82.94,
+  "seconds": 93.02153457999884
+ },
+ "frozen | motion and heart rate | statistics=8 | mistralai/Timestral-5M | 1": {
+  "accuracy": 80.6,
+  "seconds": 136.76709555100024
+ },
+ "LoRA | motion and heart rate | statistics=8 | mistralai/Timestral-5M | 1": {
+  "accuracy": 83.48,
+  "seconds": 150.00662664300035
+ },
+ "frozen | motion | statistics=0 | mistralai/Timestral-28M | 1": {
+  "accuracy": 70.94,
+  "seconds": 123.85249514599855
+ },
+ "frozen | motion | statistics=1 | mistralai/Timestral-28M | 1": {
+  "accuracy": 74.54,
+  "seconds": 120.66959991300246
+ },
+ "frozen | motion | statistics=8 | mistralai/Timestral-28M | 1": {
+  "accuracy": 81.12,
+  "seconds": 130.779306086999
+ },
+ "LoRA | motion | statistics=0 | mistralai/Timestral-28M | 1": {
+  "accuracy": 74.68,
+  "seconds": 107.72762650999721
+ },
+ "LoRA | motion | statistics=1 | mistralai/Timestral-28M | 1": {
+  "accuracy": 83.42,
+  "seconds": 114.58765230200152
+ },
+ "LoRA | motion | statistics=8 | mistralai/Timestral-28M | 1": {
+  "accuracy": 84.36,
+  "seconds": 127.59096964399941
+ },
+ "frozen | motion and heart rate | statistics=8 | mistralai/Timestral-28M | 1": {
+  "accuracy": 77.84,
+  "seconds": 203.83804014199995
+ },
+ "LoRA | motion and heart rate | statistics=8 | mistralai/Timestral-28M | 1": {
+  "accuracy": 84.36,
+  "seconds": 213.398249271002
+ },
+ "frozen | motion | statistics=0 | mistralai/Timestral-5M | 2": {
+  "accuracy": 67.6,
+  "seconds": 77.7603260169999
+ },
+ "frozen | motion | statistics=1 | mistralai/Timestral-5M | 2": {
+  "accuracy": 75.92,
+  "seconds": 76.48665038800027
+ },
+ "frozen | motion | statistics=8 | mistralai/Timestral-5M | 2": {
+  "accuracy": 83.74,
+  "seconds": 86.49946808599998
+ },
+ "LoRA | motion | statistics=0 | mistralai/Timestral-5M | 2": {
+  "accuracy": 72.18,
+  "seconds": 66.61716591799996
+ },
+ "LoRA | motion | statistics=1 | mistralai/Timestral-5M | 2": {
+  "accuracy": 82.36,
+  "seconds": 72.49963885099714
+ },
+ "LoRA | motion | statistics=8 | mistralai/Timestral-5M | 2": {
+  "accuracy": 83.1,
+  "seconds": 86.86668902299789
+ },
+ "frozen | motion and heart rate | statistics=8 | mistralai/Timestral-5M | 2": {
+  "accuracy": 81.92,
+  "seconds": 140.06244952799898
+ },
+ "LoRA | motion and heart rate | statistics=8 | mistralai/Timestral-5M | 2": {
+  "accuracy": 83.08,
+  "seconds": 151.6126457829996
+ },
+ "frozen | motion | statistics=0 | mistralai/Timestral-28M | 2": {
+  "accuracy": 71.58,
+  "seconds": 124.34373828200114
+ },
+ "frozen | motion | statistics=1 | mistralai/Timestral-28M | 2": {
+  "accuracy": 75.9,
+  "seconds": 121.31391011200321
+ },
+ "frozen | motion | statistics=8 | mistralai/Timestral-28M | 2": {
+  "accuracy": 80.74,
+  "seconds": 131.1470639979998
+ },
+ "LoRA | motion | statistics=0 | mistralai/Timestral-28M | 2": {
+  "accuracy": 74.92,
+  "seconds": 109.07267555100043
+ },
+ "LoRA | motion | statistics=1 | mistralai/Timestral-28M | 2": {
+  "accuracy": 83.66,
+  "seconds": 113.08047710100072
+ },
+ "LoRA | motion | statistics=8 | mistralai/Timestral-28M | 2": {
+  "accuracy": 84.4,
+  "seconds": 129.38336351700127
+ },
+ "frozen | motion and heart rate | statistics=8 | mistralai/Timestral-28M | 2": {
+  "accuracy": 79.64,
+  "seconds": 205.82847683900036
+ },
+ "LoRA | motion and heart rate | statistics=8 | mistralai/Timestral-28M | 2": {
+  "accuracy": 83.92,
+  "seconds": 215.96689935299946
+ }
+}

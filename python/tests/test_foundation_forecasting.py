@@ -722,3 +722,43 @@ def test_a_silence_longer_than_the_context():
     assert scores["skipped_origins"] == 9 and scores["origins"] == [40, 60, 80, 320, 340, 360, 380, 400], scores["origins"]
     plain = rolling_origin_evaluation(OnlineForecaster(load("chronos-bolt"), 8, context_length=32), values, start=40)
     assert plain["skipped_origins"] == 0
+
+
+@pytest.mark.skipif(not os.environ.get("FUGAXML_NETWORK_TESTS"), reason="downloads Timestral-5M; set FUGAXML_NETWORK_TESTS=1")
+def test_loader_of_timestral(tmp_path):
+    import pickle
+
+    pytest.importorskip("timestral")  # pip install git+https://github.com/mistralai/timestral.git
+    from fugaxml.foundation import OnlineAdapterLearner, load_timestral
+    from fugaxml.foundation.loaders import PINNED
+    from fugaxml.stream import NumpyStream
+
+    from test_foundation import windows
+
+    device = os.environ.get("FUGAXML_TEST_DEVICE", "cpu")
+    X, y = windows(96)
+    values = series(300)
+    model = load_timestral(device=device)
+    assert model.capabilities == ["embedding", "forecasting", "adaptation"], "frozen forecasts: the package has no training loss"
+    assert model.info["revision"] == PINNED["mistralai/Timestral-5M"][0] and model.info["architecture"] == "timestral" and model.info["license"] == "Modified MIT"
+    assert model.embed(X[:4]).shape == (4, 192)
+    assert np.allclose(model.embed(X[:2, :50]), model.embed(X[:2, :50] * 100 + 5), atol=1e-3), "a window that is not a multiple of the patch; scale does not matter"
+    quantiles = model.forecast_quantiles(values[:256], 24, (0.1, 0.25, 0.5, 0.9))
+    assert quantiles.shape == (4, 24) and (np.diff(quantiles, axis=0) >= -1e-4).all()
+    assert np.abs(quantiles[2] - values[256:280]).mean() < np.abs(values[255] - values[256:280]).mean(), "better than repeating the last value"
+    with pytest.raises(ValueError, match="quantile levels"):
+        model.forecast_quantiles(values, 8, (0.001, 0.5))
+    assert rolling_origin_evaluation(OnlineForecaster(model, 24, context_length=256), values, start=200)["mase"] > 0
+
+    before = model.embed(X[:4])
+    again = pickle.loads(pickle.dumps(model))
+    assert again.info["revision"] == model.info["revision"] and np.allclose(again.embed(X[:4]), before, atol=1e-5)
+    stream = NumpyStream(X, y)
+    learner = OnlineAdapterLearner(stream.get_schema(), model, adapter=LoRA(rank=2, target_modules=("wQKV", "wO")), update_every=16)
+    for instance in stream:
+        learner.train(instance)
+    assert learner.telemetry["updates"] == 6 and any(float(w.lora_b.abs().sum()) > 0 for w in learner._lora), "the adapters moved"
+    learner.save_checkpoint(tmp_path / "timestral.ckpt")
+    resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "timestral.ckpt")
+    instance = next(iter(NumpyStream(X, y)))
+    assert np.allclose(resumed.predict_proba(instance), learner.predict_proba(instance), atol=1e-5)
