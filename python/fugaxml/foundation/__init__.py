@@ -104,6 +104,26 @@ def _impute(x: np.ndarray, missing: str, masks: bool) -> np.ndarray:
     return filled if x.ndim == 2 else filled[0]
 
 
+def _statistics(rows: np.ndarray, lengths, patches: int) -> np.ndarray:
+    """What scaling each series removes, as features: every variable of each
+    row is cut into `patches` pieces, and the mean, the standard deviation,
+    the minimum and the maximum of each piece are put side by side (the
+    absolute statistics of arXiv 2510.26777)."""
+    out, start = [], 0
+    for length in lengths:
+        for piece in np.array_split(rows[:, start:start + length], patches, axis=1):
+            out += [piece.mean(axis=1), piece.std(axis=1), piece.min(axis=1), piece.max(axis=1)]
+        start += length
+    return np.stack(out, axis=1)
+
+
+def _check_statistics(statistics: int, lengths, missing: str) -> None:
+    if statistics < 0 or (statistics and min(lengths) < statistics):
+        raise ValueError(f"statistics is a number of pieces, from 1 to the length of the shortest variable ({min(lengths)}); 0 for none")
+    if statistics and missing != "error":
+        raise ValueError("statistics need instances without missing values")
+
+
 def _lengths(variates, width: int) -> list:
     """The length of each variable of an instance of `width` values:
     `variates` is how many (of the same length) or their lengths."""
@@ -651,10 +671,16 @@ class OnlineTransferLearner:
     "error" (default), "ffill" or "mask". `variates=n`: an instance holds
     `n` variables one after another; the estimator gets their embeddings
     side by side (`joint=True`: encoded together, Chronos-2 and Chronos-3).
+
+    `statistics=k` (0: none): the models scale every series, so the level
+    and the spread of the values do not reach the embedding. With `k`, each
+    variable is cut into `k` pieces and the mean, the standard deviation,
+    the minimum and the maximum of each piece go to the estimator next to
+    the embedding (arXiv 2510.26777, which uses 8).
     """
 
     def __init__(self, schema: Schema, encoder: FoundationModel, estimator, normalize: bool = False, missing: str = "error",
-                 variates=1, joint: bool = False):
+                 variates=1, joint: bool = False, statistics: int = 0):
         if "embedding" not in encoder.capabilities:
             raise ValueError(f"{encoder!r} does not produce embeddings")
         if missing not in ("error", "ffill", "mask") or (missing == "mask" and not encoder._masks()):
@@ -665,8 +691,10 @@ class OnlineTransferLearner:
         self.normalize = normalize
         encoder._check_variates(variates, joint)
         self.variates, self.joint = variates, joint
-        _lengths(variates, schema.get_num_attributes())  # refuses a width that the variables do not add up to
-        names = [f"e{i}" for i in range(encoder.embedding_dim * (variates if isinstance(variates, (int, np.integer)) else len(variates)))]
+        lengths = _lengths(variates, schema.get_num_attributes())  # refuses a width that the variables do not add up to
+        _check_statistics(statistics, lengths, missing)
+        self.statistics = statistics
+        names = [f"e{i}" for i in range(encoder.embedding_dim * len(lengths))] + [f"s{i}" for i in range(4 * statistics * len(lengths))]
         labels = None if schema.is_regression() else schema.get_label_values()
         self.embedding_schema = Schema(names, labels)
         self.estimator = estimator(self.embedding_schema)
@@ -680,6 +708,9 @@ class OnlineTransferLearner:
             e = self.encoder.embed(instance.x, **several) if missing == "error" else self.encoder.embed(instance.x, missing=missing, **several)
             if self.normalize:
                 e /= np.linalg.norm(e) or 1.0
+            if getattr(self, "statistics", 0):
+                x = np.asarray(instance.x, dtype=np.float64)
+                e = np.concatenate([e, _statistics(x[None, :], _lengths(self.variates, len(x)), self.statistics)[0]])
             cached = e
             self._last = (np.array(instance.x, copy=True), cached)
         if isinstance(instance, LabeledInstance):

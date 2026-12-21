@@ -199,3 +199,62 @@ def test_adapters_in_the_layers_that_mix_the_variables():
         assert sum(moved) > len(plain._lora), f"{kind}: the adapters of the mixing layers learn"
     bolt = OnlineAdapterLearner(schema, load("chronos-bolt"), adapter=LoRA(rank=2, mixing_layers=True), variates=2)
     assert len(bolt._lora) == len(OnlineAdapterLearner(schema, load("chronos-bolt"), adapter=LoRA(rank=2), variates=2)._lora), "a model without such layers is unchanged"
+
+
+def levels(n=400, width=24):
+    """The class is the level of the second variable, which scaling each series removes; the shapes say nothing."""
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, n)
+    X = rng.normal(0, 1, (n, 2 * width))
+    X[:, width:] += np.where(y[:, None] == 1, 3.0, -3.0)
+    return X, y
+
+
+def test_statistics_give_the_learners_the_level_that_scaling_removes(tmp_path):
+    from fugaxml.foundation import _statistics
+
+    rows = np.array([[1.0, 2.0, 3.0, 5.0, 10.0, 20.0]])
+    # two variables of lengths 4 and 2, each in 2 pieces: mean, deviation, minimum and maximum of each piece
+    assert np.allclose(_statistics(rows, [4, 2], 2), [[1.5, 0.5, 1, 2, 4, 1, 3, 5, 10, 0, 10, 10, 20, 0, 20, 20]])
+
+    X, y = levels()
+    schema, instances = NumpyStream(X, y).get_schema(), list(NumpyStream(X, y))
+
+    def accuracy(learner, checkpoint=None):
+        hits = []
+        for i, instance in enumerate(instances):
+            hits.append(learner.predict(instance) == instance.y_index)
+            learner.train(instance)
+            if checkpoint and i == 199:
+                learner.save_checkpoint(checkpoint)
+        return np.mean(hits[200:])
+
+    plain = OnlineTransferLearner(schema, load("chronos-bolt"), NaiveBayes, variates=2)
+    with_statistics = OnlineTransferLearner(schema, load("chronos-bolt"), NaiveBayes, variates=2, statistics=2)
+    assert with_statistics.embedding_schema.get_num_attributes() == plain.embedding_schema.get_num_attributes() + 4 * 2 * 2
+    assert accuracy(plain) < 0.7 and accuracy(with_statistics) > 0.95
+    with_statistics.save(tmp_path / "t.pkl")
+    assert OnlineTransferLearner.load(tmp_path / "t.pkl").predict(instances[0]) == with_statistics.predict(instances[0])
+
+    assert accuracy(OnlineAdapterLearner(schema, load("chronos-bolt"), adapter=LoRA(rank=2), update_every=16, variates=2)) < 0.7
+    learner = OnlineAdapterLearner(schema, load("chronos-bolt"), adapter=LoRA(rank=2), update_every=16, variates=2, statistics=2)
+    assert accuracy(learner, tmp_path / "s.ckpt") > 0.95
+    assert np.allclose(learner.predict_proba_batch(X[:5]), [learner.predict_proba(i) for i in instances[:5]], atol=1e-5)
+    resumed = OnlineAdapterLearner.from_checkpoint(tmp_path / "s.ckpt", model=load("chronos-bolt"))
+    assert resumed.statistics == 2
+    for instance in instances[200:]:
+        resumed.train(instance)
+    assert np.array_equal(resumed.predict_proba(instances[0]), learner.predict_proba(instances[0])), "resumes exactly"
+
+    # at a drift the last layer of the statistics network goes with the head
+    aware = DriftAwareFoundationLearner(schema, load("chronos-bolt"), ADWIN(), on_drift=("reset_head",), update_every=16, variates=2, statistics=2)
+    for instance in instances[:64]:
+        aware.train(instance)
+    assert float(aware._side[2].weight.abs().sum()) > 0
+    aware._on_drift()
+    assert float(aware._side[2].weight.abs().sum()) == 0 and float(aware._head.weight.abs().sum()) == 0
+
+    with pytest.raises(ValueError, match="number of pieces"):
+        OnlineTransferLearner(schema, load("chronos-bolt"), NaiveBayes, variates=2, statistics=25)
+    with pytest.raises(ValueError, match="without missing values"):
+        OnlineAdapterLearner(schema, load("chronos-bolt"), variates=2, statistics=2, missing="mask")

@@ -26,15 +26,17 @@ import bench_source_rates as source  # noqa: E402  (DEVICE, OUT and MODELS from 
 from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner  # noqa: E402
 
 base, more = source.base, source.more
+PATCHES = 8
 
 
 class WithLevels(OnlineAdapterLearner):
-    alone = False
+    alone, patches = False, 0  # patches > 0: mean, deviation, minimum and maximum of each of that many patches (arXiv 2510.26777)
 
-    def __init__(self, schema, model, **kwargs):
+    def __init__(self, schema, model, in_patches=False, **kwargs):
         super().__init__(schema, model, **kwargs)
         torch.manual_seed(kwargs["seed"])
-        n = 2 * len(self._lengths)
+        self.patches = PATCHES if in_patches else 0
+        n = (4 * PATCHES if in_patches else 2) * len(self._lengths)
         self._side = torch.nn.Sequential(torch.nn.Linear(n, 32), torch.nn.ReLU(), torch.nn.Linear(32, schema.get_num_classes())).to(self._device)
         torch.nn.init.zeros_(self._side[2].weight)
         self._optimizer.add_param_group({"params": list(self._side.parameters()), "lr": 0.01})
@@ -45,7 +47,10 @@ class WithLevels(OnlineAdapterLearner):
     def _outputs(self, X):
         ends = np.cumsum(self._lengths)
         parts = [X[:, end - length:end] for length, end in zip(self._lengths, ends)]
-        z = np.hstack([np.stack([p.mean(axis=1) for p in parts], axis=1), np.stack([p.std(axis=1) for p in parts], axis=1)])
+        if self.patches:
+            z = np.stack([f(piece, axis=1) for p in parts for piece in np.array_split(p, self.patches, axis=1) for f in (np.mean, np.std, np.min, np.max)], axis=1)
+        else:
+            z = np.hstack([np.stack([p.mean(axis=1) for p in parts], axis=1), np.stack([p.std(axis=1) for p in parts], axis=1)])
         if torch.is_grad_enabled():  # training: the running scale learns from these rows (replayed ones count again)
             self._seen += len(z)
             self._sum += z.sum(axis=0)
@@ -69,6 +74,16 @@ if __name__ == "__main__":
                     continue
                 build = lambda schema: WithLevels(schema, FoundationModel.from_pretrained(model_id, backend="torch", device=base.DEVICE),  # noqa: E731
                                                   adapter=LoRA(rank=8, alpha=16), seed=seed, variates=variates)
+                results[key] = more.score(np.ascontiguousarray(X[order]), y_all[order], False, build)
+                print(key, {k: round(v, 1) for k, v in results[key].items()}, flush=True)
+                json.dump(results, open(base.OUT, "w"), indent=1)
+        for model_id in base.MODELS:
+            for name, (X, variates) in variants.items():
+                key = f"{name.replace('levels', 'statistics in 8 patches')} | {model_id} | each on its own | {seed}"
+                if key in results:
+                    continue
+                build = lambda schema: WithLevels(schema, FoundationModel.from_pretrained(model_id, backend="torch", device=base.DEVICE),  # noqa: E731
+                                                  in_patches=True, adapter=LoRA(rank=8, alpha=16), seed=seed, variates=variates)
                 results[key] = more.score(np.ascontiguousarray(X[order]), y_all[order], False, build)
                 print(key, {k: round(v, 1) for k, v in results[key].items()}, flush=True)
                 json.dump(results, open(base.OUT, "w"), indent=1)

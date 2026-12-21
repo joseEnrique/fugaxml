@@ -408,5 +408,197 @@
  "amazon/chronos-3-tiny | motion and heart rate, with their levels | adaptive random forest | 2": {
   "accuracy": 79.3,
   "features": 2702
+ },
+ "no model | statistics in 8 patches of motion, no model | Naive Bayes | 1": {
+  "accuracy": 82.04,
+  "features": 192
+ },
+ "no model | statistics in 8 patches of motion, no model | Hoeffding tree | 1": {
+  "accuracy": 82.02000000000001,
+  "features": 192
+ },
+ "no model | statistics in 8 patches of motion, no model | adaptive random forest | 1": {
+  "accuracy": 81.89999999999999,
+  "features": 192
+ },
+ "no model | statistics in 8 patches of motion and heart rate, no model | Naive Bayes | 1": {
+  "accuracy": 83.12,
+  "features": 224
+ },
+ "no model | statistics in 8 patches of motion and heart rate, no model | Hoeffding tree | 1": {
+  "accuracy": 83.1,
+  "features": 224
+ },
+ "no model | statistics in 8 patches of motion and heart rate, no model | adaptive random forest | 1": {
+  "accuracy": 80.22,
+  "features": 224
+ },
+ "no model | statistics in 8 patches of motion, no model | Naive Bayes | 2": {
+  "accuracy": 82.69999999999999,
+  "features": 192
+ },
+ "no model | statistics in 8 patches of motion, no model | Hoeffding tree | 2": {
+  "accuracy": 82.67999999999999,
+  "features": 192
+ },
+ "no model | statistics in 8 patches of motion, no model | adaptive random forest | 2": {
+  "accuracy": 81.8,
+  "features": 192
+ },
+ "no model | statistics in 8 patches of motion and heart rate, no model | Naive Bayes | 2": {
+  "accuracy": 83.38,
+  "features": 224
+ },
+ "no model | statistics in 8 patches of motion and heart rate, no model | Hoeffding tree | 2": {
+  "accuracy": 83.38,
+  "features": 224
+ },
+ "no model | statistics in 8 patches of motion and heart rate, no model | adaptive random forest | 2": {
+  "accuracy": 82.02000000000001,
+  "features": 224
+ },
+ "amazon/chronos-bolt-tiny | motion, with its statistics in 8 patches | Naive Bayes | 1": {
+  "accuracy": 82.08,
+  "features": 1728
+ },
+ "amazon/chronos-bolt-tiny | motion, with its statistics in 8 patches | Hoeffding tree | 1": {
+  "accuracy": 82.08,
+  "features": 1728
+ },
+ "amazon/chronos-bolt-tiny | motion, with its statistics in 8 patches | adaptive random forest | 1": {
+  "accuracy": 81.92,
+  "features": 1728
+ },
+ "amazon/chronos-bolt-tiny | motion and heart rate, with their statistics in 8 patches | Naive Bayes | 1": {
+  "accuracy": 82.06,
+  "features": 2016
+ },
+ "amazon/chronos-bolt-tiny | motion and heart rate, with their statistics in 8 patches | Hoeffding tree | 1": {
+  "accuracy": 82.04,
+  "features": 2016
+ },
+ "amazon/chronos-bolt-tiny | motion and heart rate, with their statistics in 8 patches | adaptive random forest | 1": {
+  "accuracy": 81.92,
+  "features": 2016
+ },
+ "amazon/chronos-bolt-tiny | motion, with its statistics in 8 patches | Naive Bayes | 2": {
+  "accuracy": 82.44,
+  "features": 1728
+ },
+ "amazon/chronos-bolt-tiny | motion, with its statistics in 8 patches | Hoeffding tree | 2": {
+  "accuracy": 82.44,
+  "features": 1728
+ },
+ "amazon/chronos-bolt-tiny | motion, with its statistics in 8 patches | adaptive random forest | 2": {
+  "accuracy": 82.52000000000001,
+  "features": 1728
+ },
+ "amazon/chronos-bolt-tiny | motion and heart rate, with their statistics in 8 patches | Naive Bayes | 2": {
+  "accuracy": 82.08,
+  "features": 2016
+ },
+ "amazon/chronos-bolt-tiny | motion and heart rate, with their statistics in 8 patches | Hoeffding tree | 2": {
+  "accuracy": 82.08,
+  "features": 2016
+ },
+ "amazon/chronos-bolt-tiny | motion and heart rate, with their statistics in 8 patches | adaptive random forest | 2": {
+  "accuracy": 81.36,
+  "features": 2016
+ },
+ "autogluon/chronos-2-small | motion, with its statistics in 8 patches | Naive Bayes | 1": {
+  "accuracy": 79.64,
+  "features": 3264
+ },
+ "autogluon/chronos-2-small | motion, with its statistics in 8 patches | Hoeffding tree | 1": {
+  "accuracy": 79.64,
+  "features": 3264
+ },
+ "autogluon/chronos-2-small | motion, with its statistics in 8 patches | adaptive random forest | 1": {
+  "accuracy": 77.66,
+  "features": 3264
+ },
+ "autogluon/chronos-2-small | motion and heart rate, with their statistics in 8 patches | Naive Bayes | 1": {
+  "accuracy": 79.9,
+  "features": 3808
+ },
+ "autogluon/chronos-2-small | motion and heart rate, with their statistics in 8 patches | Hoeffding tree | 1": {
+  "accuracy": 79.88,
+  "features": 3808
+ },
+ "autogluon/chronos-2-small | motion and heart rate, with their statistics in 8 patches | adaptive random forest | 1": {
+  "accuracy": 78.46,
+  "features": 3808
+ },
+ "autogluon/chronos-2-small | motion, with its statistics in 8 patches | Naive Bayes | 2": {
+  "accuracy": 80.25999999999999,
+  "features": 3264
+ },
+ "autogluon/chronos-2-small | motion, with its statistics in 8 patches | Hoeffding tree | 2": {
+  "accuracy": 80.25999999999999,
+  "features": 3264
+ },
+ "autogluon/chronos-2-small | motion, with its statistics in 8 patches | adaptive random forest | 2": {
+  "accuracy": 78.8,
+  "features": 3264
+ },
+ "autogluon/chronos-2-small | motion and heart rate, with their statistics in 8 patches | Naive Bayes | 2": {
+  "accuracy": 80.36,
+  "features": 3808
+ },
+ "autogluon/chronos-2-small | motion and heart rate, with their statistics in 8 patches | Hoeffding tree | 2": {
+  "accuracy": 80.36,
+  "features": 3808
+ },
+ "autogluon/chronos-2-small | motion and heart rate, with their statistics in 8 patches | adaptive random forest | 2": {
+  "accuracy": 79.28,
+  "features": 3808
+ },
+ "amazon/chronos-3-tiny | motion, with its statistics in 8 patches | Naive Bayes | 1": {
+  "accuracy": 84.74000000000001,
+  "features": 2496
+ },
+ "amazon/chronos-3-tiny | motion, with its statistics in 8 patches | Hoeffding tree | 1": {
+  "accuracy": 84.72,
+  "features": 2496
+ },
+ "amazon/chronos-3-tiny | motion, with its statistics in 8 patches | adaptive random forest | 1": {
+  "accuracy": 83.26,
+  "features": 2496
+ },
+ "amazon/chronos-3-tiny | motion and heart rate, with their statistics in 8 patches | Naive Bayes | 1": {
+  "accuracy": 84.24000000000001,
+  "features": 2912
+ },
+ "amazon/chronos-3-tiny | motion and heart rate, with their statistics in 8 patches | Hoeffding tree | 1": {
+  "accuracy": 84.22,
+  "features": 2912
+ },
+ "amazon/chronos-3-tiny | motion and heart rate, with their statistics in 8 patches | adaptive random forest | 1": {
+  "accuracy": 81.14,
+  "features": 2912
+ },
+ "amazon/chronos-3-tiny | motion, with its statistics in 8 patches | Naive Bayes | 2": {
+  "accuracy": 84.22,
+  "features": 2496
+ },
+ "amazon/chronos-3-tiny | motion, with its statistics in 8 patches | Hoeffding tree | 2": {
+  "accuracy": 84.2,
+  "features": 2496
+ },
+ "amazon/chronos-3-tiny | motion, with its statistics in 8 patches | adaptive random forest | 2": {
+  "accuracy": 83.96000000000001,
+  "features": 2496
+ },
+ "amazon/chronos-3-tiny | motion and heart rate, with their statistics in 8 patches | Naive Bayes | 2": {
+  "accuracy": 84.2,
+  "features": 2912
+ },
+ "amazon/chronos-3-tiny | motion and heart rate, with their statistics in 8 patches | Hoeffding tree | 2": {
+  "accuracy": 84.2,
+  "features": 2912
+ },
+ "amazon/chronos-3-tiny | motion and heart rate, with their statistics in 8 patches | adaptive random forest | 2": {
+  "accuracy": 82.04,
+  "features": 2912
  }
 }
