@@ -9,6 +9,7 @@ edition = "2021"
 license = "GPL-3.0-or-later"
 rust-version = "1.80"
 repository = "https://github.com/joseEnrique/fugaxml"
+homepage = "https://fugaxml.github.io/"
 
 [profile.release]
 opt-level = 3

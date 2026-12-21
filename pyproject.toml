@@ -23,7 +23,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/joseEnrique/fugaxml"
+Homepage = "https://fugaxml.github.io/"
+Documentation = "https://fugaxml.github.io/"
 Repository = "https://github.com/joseEnrique/fugaxml"
 Issues = "https://github.com/joseEnrique/fugaxml/issues"
 

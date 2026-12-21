@@ -253,7 +253,8 @@ Accuracy, mean of two seeds:
   the time (a second pass for the short variable); jointly, the same.
 - A possible reason, not checked: over 2.56 seconds the heart rate hardly
   moves, and the models scale each series, so its level, which is what
-  tells a run from a rest, does not reach the embedding.
+  tells a run from a rest, does not reach the embedding. Checked later:
+  see [the report on `statistics`](2026-12-21-foundation-statistics.md).
 - Jointly was not better than each on its own here (0.1 to 0.6 points
   lower), as with Chronos-2 on the datasets above.
 - Chronos-3 tiny was 8 points above the other two.

@@ -602,6 +602,74 @@ Chronos-3 tiny 42.2 / 45.6 / 48.6; and on two UEA datasets accuracy rose by
 to 1.8 points in 13 comparisons of 15. See the
 [report](reports/2026-12-11-foundation-variates.md).
 
+### The level of the values: `statistics`
+
+The models scale every series before reading it. They see its shape, not
+its level: a heart rate of 60 and one of 150, both steady, look the same.
+When the level or the spread of the values tells the classes apart, give
+it back to the learner with `statistics`:
+
+```python
+import numpy as np
+
+from fugaxml.classifier import HoeffdingTree
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.foundation import FoundationModel, LoRA, OnlineAdapterLearner, OnlineTransferLearner
+from fugaxml.stream import NumpyStream
+
+rng = np.random.default_rng(0)
+t = np.arange(64)
+y = rng.integers(0, 3, 900)                                    # resting, walking, running
+pace = np.array([0.0, 1.0, 1.0])[y, None]                      # walking and running move alike...
+level = np.array([60.0, 90.0, 150.0])[y, None]                 # ...and differ in the heart rate
+motion = pace * np.sin(t / 3 + rng.uniform(0, 6, (900, 1))) + rng.normal(0, 0.3, (900, 64))
+heart = level + rng.normal(0, 8, (900, 1)) + rng.normal(0, 1, (900, 64))
+X = np.hstack([motion, heart])
+schema = NumpyStream(X, y).get_schema()
+
+
+def load():
+    return FoundationModel.from_pretrained("amazon/chronos-bolt-tiny", backend="torch")
+
+
+for name, learner in {
+    "frozen": OnlineTransferLearner(schema, load(), HoeffdingTree, variates=2),
+    "frozen, statistics=8": OnlineTransferLearner(schema, load(), HoeffdingTree, variates=2, statistics=8),
+    "LoRA": OnlineAdapterLearner(schema, load(), adapter=LoRA(rank=4), variates=2),
+    "LoRA, statistics=8": OnlineAdapterLearner(schema, load(), adapter=LoRA(rank=4), variates=2, statistics=8),
+}.items():
+    print(f"{name:22s} {prequential_evaluation(NumpyStream(X, y), learner).cumulative.accuracy():.1f}")
+```
+
+```text
+frozen                 63.9
+frozen, statistics=8   98.8
+LoRA                   62.0
+LoRA, statistics=8     91.7
+```
+
+- `statistics=k`: each variable is cut into `k` pieces, and the mean, the
+  standard deviation, the minimum and the maximum of each piece are
+  computed on the values as they come: `4 * k` numbers per variable. `0`
+  (the default) is none; `1` takes the window whole.
+- With a frozen model (`OnlineTransferLearner`) they go to the classifier
+  next to the embedding. This is the recipe of the paper
+  "Pre-trained Forecasting Models: Strong Zero-Shot Feature Extractors for
+  Time Series Classification" ([arXiv 2510.26777](https://arxiv.org/abs/2510.26777)),
+  which uses 8 pieces.
+- With an adapted model (`OnlineAdapterLearner` and
+  `DriftAwareFoundationLearner`) they are scaled by their running mean and
+  deviation and go through a small network (one hidden layer of 32) whose
+  outputs are added to those of the head. This part is ours: the paper
+  keeps the model frozen. Checkpoints include it, and `reset_head` and
+  `shrink_head` treat its last layer as part of the head.
+- Leave it off when the level is noise for the task: sensors with
+  different calibrations, people with different resting heart rates.
+- Not with `missing="mask"` or `"ffill"`: the statistics need every value.
+
+What was measured, and against the statistics without any model, is in
+the [report](reports/2026-12-21-foundation-statistics.md).
+
 ## Forecasting
 
 ```python
@@ -742,10 +810,8 @@ Not implemented. In the order we would do it:
 
 1. Text: a stream in a language other than English, and larger encoders.
 2. Follow-ups of the research report, where its results justify them.
-3. A variable whose level carries the information (a heart rate next to
-   an accelerometer): in the one measurement with sensors at different
-   rates at their source it added nothing, perhaps because the models
-   scale each series.
+3. `statistics` on more datasets: it was measured on one (PAMAP2), where
+   the level carries much of the class.
 
 Considered and left out: covariates when adapting a model that brings its
 own loss. No supported model of that kind takes covariates (TimesFM's loss
