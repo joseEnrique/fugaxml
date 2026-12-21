@@ -1,0 +1,172 @@
+{
+ "devices": "cuda:0 (RTX 4060) for Chronos-2, cuda:1 (RTX 2070) for Chronos-Bolt and Chronos-3",
+ "torch": "2.11.0+cu128",
+ "frozen | motion | statistics=0 | autogluon/chronos-2-small | 1": {
+  "accuracy": 71.9,
+  "seconds": 129.12742067199997
+ },
+ "frozen | motion | statistics=1 | autogluon/chronos-2-small | 1": {
+  "accuracy": 73.52,
+  "seconds": 131.85575547100052
+ },
+ "frozen | motion | statistics=8 | autogluon/chronos-2-small | 1": {
+  "accuracy": 77.56,
+  "seconds": 141.14318365500003
+ },
+ "LoRA | motion | statistics=1 | autogluon/chronos-2-small | 1": {
+  "accuracy": 84.72,
+  "seconds": 96.61267743400003
+ },
+ "LoRA | motion | statistics=8 | autogluon/chronos-2-small | 1": {
+  "accuracy": 85.28,
+  "seconds": 111.85542941899985
+ },
+ "frozen | motion and heart rate | statistics=8 | autogluon/chronos-2-small | 1": {
+  "accuracy": 78.66,
+  "seconds": 209.87513761099945
+ },
+ "LoRA | motion and heart rate | statistics=8 | autogluon/chronos-2-small | 1": {
+  "accuracy": 85.88,
+  "seconds": 190.939877928
+ },
+ "frozen | motion | statistics=0 | autogluon/chronos-2-small | 2": {
+  "accuracy": 72.84,
+  "seconds": 128.67608629900042
+ },
+ "frozen | motion | statistics=1 | autogluon/chronos-2-small | 2": {
+  "accuracy": 75.24,
+  "seconds": 134.1881282280001
+ },
+ "frozen | motion | statistics=8 | autogluon/chronos-2-small | 2": {
+  "accuracy": 79.16,
+  "seconds": 135.13333775899991
+ },
+ "LoRA | motion | statistics=1 | autogluon/chronos-2-small | 2": {
+  "accuracy": 84.54,
+  "seconds": 95.693524669
+ },
+ "LoRA | motion | statistics=8 | autogluon/chronos-2-small | 2": {
+  "accuracy": 85.1,
+  "seconds": 122.01875903600012
+ },
+ "frozen | motion and heart rate | statistics=8 | autogluon/chronos-2-small | 2": {
+  "accuracy": 78.24,
+  "seconds": 214.6498165970006
+ },
+ "LoRA | motion and heart rate | statistics=8 | autogluon/chronos-2-small | 2": {
+  "accuracy": 86.1,
+  "seconds": 182.21602761099894
+ },
+ "frozen | motion | statistics=0 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 73.02,
+  "seconds": 56.35665649600014
+ },
+ "frozen | motion | statistics=1 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 75.14,
+  "seconds": 56.15319895599987
+ },
+ "frozen | motion | statistics=8 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 81.44,
+  "seconds": 64.21664171000066
+ },
+ "LoRA | motion | statistics=1 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 84.78,
+  "seconds": 34.226445594000324
+ },
+ "LoRA | motion | statistics=8 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 85.64,
+  "seconds": 50.20116744900042
+ },
+ "frozen | motion and heart rate | statistics=8 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 82.26,
+  "seconds": 95.53436629999942
+ },
+ "LoRA | motion and heart rate | statistics=8 | amazon/chronos-bolt-tiny | 1": {
+  "accuracy": 86.64,
+  "seconds": 76.65753479899922
+ },
+ "frozen | motion | statistics=0 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 78.52,
+  "seconds": 108.52807345499969
+ },
+ "frozen | motion | statistics=1 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 79.52,
+  "seconds": 112.21664788599992
+ },
+ "frozen | motion | statistics=8 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 83.14,
+  "seconds": 116.62313253899993
+ },
+ "LoRA | motion | statistics=1 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 86.88,
+  "seconds": 81.15789409700028
+ },
+ "LoRA | motion | statistics=8 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 86.78,
+  "seconds": 103.40673825399972
+ },
+ "frozen | motion and heart rate | statistics=8 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 80.12,
+  "seconds": 185.11737469499985
+ },
+ "LoRA | motion and heart rate | statistics=8 | amazon/chronos-3-tiny | 1": {
+  "accuracy": 87.34,
+  "seconds": 158.57619853100005
+ },
+ "frozen | motion | statistics=0 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 72.56,
+  "seconds": 54.20455103200038
+ },
+ "frozen | motion | statistics=1 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 77.26,
+  "seconds": 55.90662004800015
+ },
+ "frozen | motion | statistics=8 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 82.54,
+  "seconds": 64.80425195099997
+ },
+ "LoRA | motion | statistics=1 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 84.7,
+  "seconds": 33.97108447499977
+ },
+ "LoRA | motion | statistics=8 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 85.36,
+  "seconds": 52.65598106900052
+ },
+ "frozen | motion and heart rate | statistics=8 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 81.6,
+  "seconds": 97.99670151399914
+ },
+ "LoRA | motion and heart rate | statistics=8 | amazon/chronos-bolt-tiny | 2": {
+  "accuracy": 85.52,
+  "seconds": 77.61428409600012
+ },
+ "frozen | motion | statistics=0 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 78.9,
+  "seconds": 107.33016260300064
+ },
+ "frozen | motion | statistics=1 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 81.04,
+  "seconds": 111.31950722700094
+ },
+ "frozen | motion | statistics=8 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 83.08,
+  "seconds": 120.64127831400037
+ },
+ "LoRA | motion | statistics=1 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 87.28,
+  "seconds": 76.15415769200081
+ },
+ "LoRA | motion | statistics=8 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 86.96,
+  "seconds": 89.74342938500013
+ },
+ "frozen | motion and heart rate | statistics=8 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 80.8,
+  "seconds": 177.18827097600115
+ },
+ "LoRA | motion and heart rate | statistics=8 | amazon/chronos-3-tiny | 2": {
+  "accuracy": 87.08,
+  "seconds": 150.8132843739986
+ }
+}

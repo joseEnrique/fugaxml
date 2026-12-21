@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "../../docs/foundation.md"
 keywords = ["machine-learning", "online-learning", "foundation-models", "time-series"]
 categories = ["science", "algorithms"]

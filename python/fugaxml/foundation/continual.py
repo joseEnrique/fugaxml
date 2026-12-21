@@ -22,7 +22,7 @@ from collections import deque
 
 import numpy as np
 
-from . import FoundationModel, _by_length, _lengths, _on_grid
+from . import FoundationModel, _by_length, _check_statistics, _lengths, _on_grid, _statistics
 from .adapters import LoRA, inject
 from .replay import ClassBalancedReplay, ReservoirReplay
 
@@ -107,6 +107,14 @@ class OnlineAdapterLearner:
     span of time: each value of a shorter one is repeated up to the rate
     of the longest.
 
+    `statistics=k` (0: none): the models scale every series, so the level
+    and the spread of the values do not reach the head. With `k`, each
+    variable is cut into `k` pieces; the mean, the standard deviation, the
+    minimum and the maximum of each piece (the absolute statistics of
+    arXiv 2510.26777), scaled by their running mean and deviation, go
+    through a small network (one hidden layer of 32) whose outputs are
+    added to the head's. Its last layer is reset or shrunk with the head.
+
     `telemetry` reports the number of steps, the last loss and gradient norm,
     the size of the last weight change and the time spent in steps.
 
@@ -135,9 +143,12 @@ class OnlineAdapterLearner:
         missing: str = "error",
         variates=1,
         joint: bool = False,
+        statistics: int = 0,
     ):
         model._check_variates(variates, joint)
         self._lengths = _lengths(variates, schema.get_num_attributes())
+        _check_statistics(statistics, self._lengths, missing)
+        self.statistics = statistics
         self.variates, self.joint = variates, joint
         if model.info["backend"] != "torch":
             raise ValueError("training needs the PyTorch backend: FoundationModel.from_pretrained(..., backend='torch')")
@@ -155,7 +166,7 @@ class OnlineAdapterLearner:
         self._init = dict(
             adapter=adapter, learning_rate=learning_rate, head_learning_rate=head_learning_rate, update_every=update_every,
             replay=replay, replay_buffer_size=replay_buffer_size, replay_ratio=replay_ratio, gradient_clip=gradient_clip,
-            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed, missing=missing, variates=variates, joint=joint)
+            accumulate=accumulate, ewc=ewc, distill=distill, seed=seed, missing=missing, variates=variates, joint=joint, statistics=statistics)
         self._torch = torch
         self.schema, self.model, self.adapter = schema, model, adapter
         self.update_every, self.replay_ratio = update_every, replay_ratio
@@ -186,6 +197,14 @@ class OnlineAdapterLearner:
         groups = [{"params": list(self._head.parameters()), "lr": head_learning_rate or 0.0}]
         if lora:
             groups.append({"params": lora, "lr": learning_rate})
+        self._side = None
+        if statistics:  # a small network on the statistics, whose outputs are added to the head's
+            n = 4 * statistics * len(self._lengths)
+            torch.manual_seed(seed)  # its layers start from the global generator
+            self._side = torch.nn.Sequential(torch.nn.Linear(n, 32), torch.nn.ReLU(), torch.nn.Linear(32, outputs)).to(self._device)
+            torch.nn.init.zeros_(self._side[2].weight)
+            groups.append({"params": list(self._side.parameters()), "lr": 0.01})
+            self._scale = torch.zeros(3, n, dtype=torch.float64)  # count, sum and sum of squares of the statistics seen in training
         self._trainable = [p for g in groups for p in g["params"]]
         self._optimizer = torch.optim.AdamW(groups, weight_decay=0.0)
         self._base_lrs = [g["lr"] for g in groups]
@@ -203,6 +222,9 @@ class OnlineAdapterLearner:
         with self._torch.no_grad():
             self._head.weight.zero_()
             self._head.bias.zero_()
+            if getattr(self, "_side", None) is not None:  # its last layer is part of the head
+                self._side[2].weight.zero_()
+                self._side[2].bias.zero_()
 
     def _outputs(self, X: np.ndarray):
         """Head outputs for the rows of `X`; gradients follow the caller's mode."""
@@ -237,7 +259,13 @@ class OnlineAdapterLearner:
             self._base_lrs[0] = self._optimizer.param_groups[0]["lr"] = rate
             self.telemetry["head_learning_rate"] = rate
         self._pooled = pooled.detach()
-        return self._head(pooled)
+        if self._side is None:
+            return self._head(pooled)
+        count, total, squares = self._scale
+        mean = total / count.clamp(min=1)
+        deviation = (squares / count.clamp(min=1) - mean ** 2).clamp(min=1e-12).sqrt()
+        z = (torch.as_tensor(_statistics(X, lengths, self.statistics)) - mean) / deviation
+        return self._head(pooled) + self._side(z.to(self._device, torch.float32))
 
     def _losses(self, batch):
         """Outputs and the loss of each `(x, y)` of `batch`."""
@@ -308,6 +336,9 @@ class OnlineAdapterLearner:
             self._y_mean += delta / self._y_n
             self._y_m2 += delta * (y - self._y_mean)
         self._pending.append((np.array(instance.x, dtype=np.float64), y))
+        if self._side is not None:  # the running scale of the statistics
+            z = self._torch.as_tensor(_statistics(self._pending[-1][0][None, :], self._lengths, self.statistics)[0])
+            self._scale += self._torch.stack([self._torch.ones_like(z), z, z ** 2])
         if len(self._pending) >= self.update_every:
             self._step_on_pending()
 
@@ -414,6 +445,8 @@ class OnlineAdapterLearner:
         state = {"head.weight": self._head.weight, "head.bias": self._head.bias}
         for i, m in enumerate(self._lora):
             state[f"lora.{i}.a"], state[f"lora.{i}.b"] = m.lora_a, m.lora_b
+        if self._side is not None:
+            state.update({f"statistics.{name}": p for name, p in self._side.state_dict().items()}, **{"statistics.scale": self._scale})
         state = {k: v.detach().cpu().clone() for k, v in state.items()}
         state["target"] = self._torch.tensor([self._y_n, self._y_mean, self._y_m2], dtype=self._torch.float64)
         return state
@@ -428,6 +461,9 @@ class OnlineAdapterLearner:
             for i, m in enumerate(self._lora):
                 m.lora_a.copy_(state[f"lora.{i}.a"])
                 m.lora_b.copy_(state[f"lora.{i}.b"])
+            if self._side is not None:
+                self._side.load_state_dict({name: state[f"statistics.{name}"] for name in self._side.state_dict()})
+                self._scale = state["statistics.scale"].clone()
         n, mean, m2 = state["target"].tolist()
         self._y_n, self._y_mean, self._y_m2 = int(n), mean, m2
 
@@ -701,6 +737,9 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
             with self._torch.no_grad():
                 self._head.weight.mul_(self.head_shrink)
                 self._head.bias.mul_(self.head_shrink)
+                if self._side is not None:
+                    self._side[2].weight.mul_(self.head_shrink)
+                    self._side[2].bias.mul_(self.head_shrink)
         if "clear_replay" in self.on_drift and self.replay is not None:
             self.replay.clear()
         if "boost_learning_rate" in self.on_drift:
