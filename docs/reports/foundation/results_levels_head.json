@@ -1,0 +1,68 @@
+{
+ "devices": "cuda:0 (RTX 4060) for Chronos-2, cuda:1 (RTX 2070) for the rest",
+ "torch": "2.11.0+cu128",
+ "motion, with its levels | autogluon/chronos-2-small | each on its own | 1": {
+  "accuracy": 84.88,
+  "seconds": 96.16796376999991
+ },
+ "motion and heart rate, with their levels | autogluon/chronos-2-small | each on its own | 1": {
+  "accuracy": 84.88,
+  "seconds": 156.7691714749999
+ },
+ "motion, with its levels | autogluon/chronos-2-small | each on its own | 2": {
+  "accuracy": 84.04,
+  "seconds": 93.08960956899955
+ },
+ "motion and heart rate, with their levels | autogluon/chronos-2-small | each on its own | 2": {
+  "accuracy": 84.6,
+  "seconds": 157.99184925900045
+ },
+ "motion, with its levels | amazon/chronos-bolt-tiny | each on its own | 1": {
+  "accuracy": 84.56,
+  "seconds": 34.75264835600046
+ },
+ "motion and heart rate, with their levels | amazon/chronos-bolt-tiny | each on its own | 1": {
+  "accuracy": 85.14,
+  "seconds": 55.50730059600028
+ },
+ "motion, with its levels | amazon/chronos-3-tiny | each on its own | 1": {
+  "accuracy": 86.86,
+  "seconds": 78.0385756630003
+ },
+ "motion and heart rate, with their levels | amazon/chronos-3-tiny | each on its own | 1": {
+  "accuracy": 87.28,
+  "seconds": 139.3786269579996
+ },
+ "motion, with its levels | amazon/chronos-bolt-tiny | each on its own | 2": {
+  "accuracy": 84.52,
+  "seconds": 31.066828576000262
+ },
+ "motion and heart rate, with their levels | amazon/chronos-bolt-tiny | each on its own | 2": {
+  "accuracy": 85.61999999999999,
+  "seconds": 55.90946890600026
+ },
+ "motion, with its levels | amazon/chronos-3-tiny | each on its own | 2": {
+  "accuracy": 87.14,
+  "seconds": 77.42040763900059
+ },
+ "motion and heart rate, with their levels | amazon/chronos-3-tiny | each on its own | 2": {
+  "accuracy": 86.98,
+  "seconds": 134.424102166
+ },
+ "levels of motion alone, no model | 1": {
+  "accuracy": 76.08,
+  "seconds": 26.964752973999566
+ },
+ "levels of motion and heart rate alone, no model | 1": {
+  "accuracy": 77.24,
+  "seconds": 42.45665089300019
+ },
+ "levels of motion alone, no model | 2": {
+  "accuracy": 76.24,
+  "seconds": 23.462915437000447
+ },
+ "levels of motion and heart rate alone, no model | 2": {
+  "accuracy": 77.3,
+  "seconds": 42.70498343899999
+ }
+}
