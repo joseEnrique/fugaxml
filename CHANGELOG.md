@@ -9,6 +9,10 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Added
 
+- `docs/capabilities.md`: what each learner supports (missing values, new
+  categories, weights, blocks, late labels, persistence) and what each
+  optional family needs, printed by a script that runs every learner and
+  kept true by a test.
 - `DelayedLabels(on_metric=...)`: a callback told, as they happen, the
   time of each prediction and training, the delay of each label, and the
   counts of predictions, labels, expirations, duplicates, drifts, model

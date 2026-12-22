@@ -1292,6 +1292,10 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   learner that exposes neither reports none. Levels (`gauges()`) are
   computed on demand because a scrape asks every few seconds and an
   observation arrives every few microseconds.
+- The capability matrix is generated, not written: a script runs every
+  learner through each case and a test compares its output with the page.
+  Writing it by hand would have said that every regressor takes missing
+  values; running it found one that ended the process.
 - The Kafka worker is an example, not an API of the library: the choices
   in it (assignor, checkpoint cadence, what to do with a lost partition)
   belong to the deployment. Its test runs against a real broker and is
