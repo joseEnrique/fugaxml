@@ -134,6 +134,20 @@ fn leaf_size(mut node: &RhNode, x: &[f64]) -> usize {
     node.data.len() / x.len()
 }
 
+/// The information content of the leaf `x` falls in, scaled to `[0, 1]`.
+fn leaf_score(tree: &RhNode, x: &[f64], total: f64) -> f64 {
+    let min = (total / (total + 1e-10 * total)).ln();
+    let max = (total / (1.0 + 1e-10 * total)).ln();
+    let size = leaf_size(tree, x) as f64;
+    if size == 0.0 {
+        1.0
+    } else if size == total {
+        0.0
+    } else {
+        ((1.0 / (size / total + 1e-10)).ln() - min) / (max - min + 1e-10)
+    }
+}
+
 fn count(node: &RhNode) -> usize {
     1 + node.split.as_ref().map_or(0, |s| count(&s.left) + count(&s.right))
 }
@@ -163,6 +177,9 @@ pub struct StreamRhf {
     draws: Vec<Vec<(f64, f64)>>,
     trees: Vec<RhNode>,
     current: Vec<f64>,
+    /// Threads of the block route; not saved (see `AnomalyDetector::set_jobs`).
+    #[serde(skip)]
+    jobs: crate::ensemble::Executor,
 }
 
 impl StreamRhf {
@@ -177,7 +194,7 @@ impl StreamRhf {
         if schema.n_features() == 0 {
             return Err(Error::InvalidConfig("at least one feature is required".into()));
         }
-        let mut s = Self { schema, max_height, window_size, seed, draws: vec![Vec::new(); n_trees], trees: Vec::new(), current: Vec::new() };
+        let mut s = Self { schema, max_height, window_size, seed, draws: vec![Vec::new(); n_trees], trees: Vec::new(), current: Vec::new(), jobs: Default::default() };
         AnomalyDetector::reset(&mut s);
         Ok(s)
     }
@@ -216,24 +233,47 @@ impl AnomalyDetector for StreamRhf {
 
     fn score(&self, x: &[f64]) -> f64 {
         let total = 2.0 * self.window_size as f64;
-        let min = (total / (total + 1e-10 * total)).ln();
-        let max = (total / (1.0 + 1e-10 * total)).ln();
-        let sum: f64 = self
-            .trees
-            .iter()
-            .map(|t| {
-                let size = leaf_size(t, x) as f64;
-                if size == 0.0 {
-                    1.0
-                } else if size == total {
-                    0.0
-                } else {
-                    ((1.0 / (size / total + 1e-10)).ln() - min) / (max - min + 1e-10)
-                }
-            })
-            .sum();
+        let sum: f64 = self.trees.iter().map(|t| leaf_score(t, x, total)).sum();
         sum / self.trees.len() as f64
     }
+
+    /// Tree by tree: each one scores and takes in the rows of a block, with
+    /// the same window ends as row by row.
+    fn score_then_learn_rows(&mut self, rows: &[f64], d: usize) -> Vec<f64> {
+        let (window, max_height, total, trees) = (self.window_size, self.max_height, 2.0 * self.window_size as f64, self.trees.len() as f64);
+        let mut out = Vec::with_capacity(rows.len() / d);
+        for block in rows.chunks(crate::anomaly::FOREST_ROWS * d) {
+            // The rows since the last rebuild, then the block.
+            let before = self.current.len() / d;
+            let mut stream = std::mem::take(&mut self.current);
+            stream.extend_from_slice(block);
+            let n = block.len() / d;
+            let mut members: Vec<(&mut RhNode, &Vec<(f64, f64)>)> = self.trees.iter_mut().zip(&self.draws).collect();
+            let sums = self.jobs.sum_per_row(&mut members, n, |(tree, draws), buf| {
+                let mut start = 0; // the first row not yet in a reference window
+                for (i, value) in buf.iter_mut().enumerate() {
+                    let at = before + i;
+                    let x = &stream[at * d..(at + 1) * d];
+                    *value = leaf_score(tree, x, total);
+                    if at + 1 - start >= window {
+                        **tree = build(stream[start * d..(at + 1) * d].to_vec(), d, 0, max_height, draws, 1);
+                        start = at + 1;
+                    } else {
+                        insert(tree, x, max_height, draws);
+                    }
+                }
+            });
+            out.extend(sums.into_iter().map(|sum| sum / trees));
+            self.current = stream[(before + n) / window * window * d..].to_vec();
+        }
+        out
+    }
+
+    fn set_jobs(&mut self, n_jobs: usize) -> Result<()> {
+        self.jobs = crate::ensemble::Executor::new(n_jobs)?;
+        Ok(())
+    }
+
 
     fn reset(&mut self) {
         // Like CapyMOA, each node position gets a seed below 10 000 that fixes its two random numbers.

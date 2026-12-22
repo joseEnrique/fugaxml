@@ -2938,6 +2938,15 @@ impl PyHalfSpaceTrees {
         Ok(rs::AnomalyDetector::score(&self.inner, x))
     }
 
+    /// The score of one row, then learning from it.
+    fn score_then_learn_one(&mut self, x: PyReadonlyArray1<'_, f64>) -> PyResult<f64> {
+        let x = x.as_slice()?;
+        if x.len() != self.n_features() {
+            return Err(PyValueError::new_err(format!("x must have {} values, got {}", self.n_features(), x.len())));
+        }
+        Ok(rs::AnomalyDetector::score_then_learn(&mut self.inner, x))
+    }
+
     /// Scores every row and then learns from it (prequential order);
     /// returns the scores.
     #[allow(non_snake_case)]
@@ -2948,11 +2957,7 @@ impl PyHalfSpaceTrees {
         let m = &mut self.inner;
         let out: Vec<f64> = py.detach(|| {
             xs.chunks_exact(nf)
-                .map(|x| {
-                    let s = rs::AnomalyDetector::score(m, x);
-                    rs::AnomalyDetector::learn(m, x);
-                    s
-                })
+                .map(|x| rs::AnomalyDetector::score_then_learn(m, x))
                 .collect()
         });
         Ok(out.into_pyarray(py))
@@ -3192,6 +3197,22 @@ impl PyAnomalyDetector {
         Ok(self.inner.get().score(x))
     }
 
+    /// Threads for the block route of the detectors that can use them
+    /// (1 = sequential, 0 = one per core). Not saved with the model.
+    fn set_jobs(&mut self, n_jobs: usize) -> PyResult<()> {
+        self.inner.get_mut().set_jobs(n_jobs).map_err(to_py_err)
+    }
+
+    /// The score of one row, then learning from it.
+    fn score_then_learn_one(&mut self, x: PyReadonlyArray1<'_, f64>) -> PyResult<f64> {
+        let x = x.as_slice()?;
+        if x.len() != self.n_features() {
+            return Err(PyValueError::new_err(format!("x must have {} values, got {}", self.n_features(), x.len())));
+        }
+        finite_features(x)?;
+        Ok(self.inner.get_mut().score_then_learn(x))
+    }
+
     /// Scores every row and then learns from it (prequential order);
     /// returns the scores.
     #[allow(non_snake_case)]
@@ -3201,15 +3222,7 @@ impl PyAnomalyDetector {
         let xs = xr.as_slice()?;
         finite_features(xs)?;
         let m = self.inner.get_mut();
-        let out: Vec<f64> = py.detach(|| {
-            xs.chunks_exact(nf)
-                .map(|x| {
-                    let s = m.score(x);
-                    m.learn(x);
-                    s
-                })
-                .collect()
-        });
+        let out: Vec<f64> = py.detach(|| m.score_then_learn_rows(xs, nf));
         Ok(out.into_pyarray(py))
     }
 

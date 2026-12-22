@@ -207,3 +207,43 @@ def test_detector_against_capymoa(capymoa, name):
         )
         assert abs(m[0] - m[1]) < tol_auc, (name, kind, m)
         assert abs(m[2] - m[3]) / scale < tol_median and abs(m[4] - m[5]) / scale < tol_median, (name, kind, m)
+
+
+def test_every_route_gives_the_same_scores_and_a_loaded_model_continues():
+    """One call per row, score then train, one block, and a model pickled half way: bit for bit the same."""
+    import pickle
+
+    from fugaxml import anomaly
+    from fugaxml.core import Instance
+    from fugaxml.stream import Schema
+
+    rng = np.random.default_rng(4)
+    X = rng.random((1500, 5)) ** 2
+    X[:, -1] = np.round(X[:, -1], 1)  # ties
+    X[rng.random(1500) < 0.05] = rng.random(5)
+    schema = Schema([f"f{i}" for i in range(5)], ["0", "1"])
+    makers = [lambda: anomaly.HalfSpaceTrees(schema, random_seed=3), lambda: anomaly.Loda(schema, random_state=3),
+              lambda: anomaly.Loda(schema, max_bins=10, random_state=3), lambda: anomaly.RSHash(schema, m=50, s=300, seed=3),
+              lambda: anomaly.RobustRandomCutForest(schema, tree_size=64, n_trees=20, random_state=3),
+              lambda: anomaly.IForestASD(schema, window_size=256, random_state=3),
+              # With threads: the block route uses them, and a loaded model asks for them again.
+              lambda: anomaly.RobustRandomCutForest(schema, tree_size=64, n_trees=20, random_state=3, number_of_jobs=3),
+              lambda: anomaly.StreamingIsolationForest(schema, n_trees=20, seed=3, number_of_jobs=3),
+              lambda: anomaly.StreamRHF(schema, num_trees=20, random_seed=3, number_of_jobs=3),
+              lambda: anomaly.StreamRHF(schema, num_trees=20, window_size=7, random_seed=3)]
+    for make in makers:
+        block = make().native.score_then_learn(X)
+        separate, together, resumed = make(), make(), make()
+        one, two, three = [], [], []
+        for i, x in enumerate(X):
+            instance = Instance.from_array(schema, x)
+            one.append(separate.score_instance(instance))
+            separate.train(instance)
+            two.append(together.score_then_train(instance))
+            if i == 700:
+                resumed = pickle.loads(pickle.dumps(resumed))
+            three.append(resumed.score_then_train(instance))
+        name = type(separate).__name__
+        assert np.array_equal(block, one), name
+        assert np.array_equal(block, two), name
+        assert np.array_equal(block, three), name

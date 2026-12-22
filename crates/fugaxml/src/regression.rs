@@ -135,6 +135,9 @@ pub struct KnnRegressor {
     xs: Vec<f64>,
     ys: Vec<f64>,
     head: usize,
+    /// As in [`crate::Knn`]: the range of each feature in the window, kept by `learn`. Not saved.
+    #[serde(skip)]
+    ranges: Vec<(f64, f64)>,
 }
 
 impl KnnRegressor {
@@ -142,7 +145,7 @@ impl KnnRegressor {
         if k == 0 || window_size == 0 {
             return Err(Error::InvalidConfig("k and window_size must be >= 1".into()));
         }
-        Ok(Self { schema, k, window_size, median, xs: Vec::new(), ys: Vec::new(), head: 0 })
+        Ok(Self { schema, k, window_size, median, xs: Vec::new(), ys: Vec::new(), head: 0, ranges: Vec::new() })
     }
 
     pub fn len(&self) -> usize {
@@ -167,10 +170,14 @@ impl Regressor for KnnRegressor {
         if self.ys.len() < self.window_size {
             self.xs.extend_from_slice(x);
             self.ys.push(y);
+            crate::knn::update_ranges(&mut self.ranges, &self.xs, nf, None, x);
         } else {
-            self.xs[self.head * nf..(self.head + 1) * nf].copy_from_slice(x);
+            let row = self.head * nf..(self.head + 1) * nf;
+            let old = self.xs[row.clone()].to_vec();
+            self.xs[row].copy_from_slice(x);
             self.ys[self.head] = y;
             self.head = (self.head + 1) % self.window_size;
+            crate::knn::update_ranges(&mut self.ranges, &self.xs, nf, Some(&old), x);
         }
     }
 
@@ -183,13 +190,7 @@ impl Regressor for KnnRegressor {
         let mut scale = vec![0.0f64; nf];
         for (f, s) in scale.iter_mut().enumerate() {
             if let FeatureKind::Numeric = self.schema.kind(f) {
-                let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
-                for v in self.xs.iter().skip(f).step_by(nf) {
-                    if !v.is_nan() {
-                        lo = lo.min(*v);
-                        hi = hi.max(*v);
-                    }
-                }
+                let (lo, hi) = if self.ranges.len() == nf { self.ranges[f] } else { crate::knn::scan_range(&self.xs, nf, f) };
                 *s = if hi > lo { 1.0 / (hi - lo) } else { 0.0 };
             }
         }

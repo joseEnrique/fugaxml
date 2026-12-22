@@ -1225,6 +1225,31 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
 - One session per partition, not one per machine or one for all: the
   partition is the unit that moves between workers, so it is the unit of
   state. Machines share the model of their partition.
+- The anomaly detectors were made faster only by changes that leave every
+  score bit for bit the same (checked against scores recorded before, by
+  every route, and across a save and load): they are ports whose results
+  were compared with CapyMOA, and that comparison must keep its meaning.
+  What changed is how the work is done. Half-Space Trees end a window by
+  visiting the nodes that were used, not the whole tree. LODA finds the
+  counts of every candidate histogram by searching the sorted window, and
+  projects an instance once for scoring and learning. RS-Hash hashes an
+  instance once per component and remembers the cells of its window. The
+  Random Cut Forest computes the sides of a box once per node and, given
+  a block, goes tree by tree, so that one tree stays in the processor's
+  cache; each row still adds its trees in the same order. The streaming
+  isolation forest does the same with blocks, and rescans a node's range
+  after a removal only when the instance removed had its lowest or highest
+  value. The same three forests accept
+  `number_of_jobs`: the trees run apart over runs of rows and their values
+  are added afterwards in the order of the trees, so threads cannot change
+  a score; the pool is not part of the saved model. `StreamRHF` keeps
+  recomputing its kurtoses: running moments would change the rounding and
+  either the saved format or the exactness of a restored model. The new state
+  (cells, node lists) is derived, is not saved, and is rebuilt after
+  loading, so the model format did not change.
+- Not done, because it would change results or resource use: histograms
+  of fixed bins in LODA, a decay instead of a window in RS-Hash, and
+  another hash.
 - Probabilities get their own evaluators instead of new columns in
   `ClassificationEvaluator`: that one receives classes, not
   probabilities, and its `roc_auc` keeps its meaning (the AUC of the

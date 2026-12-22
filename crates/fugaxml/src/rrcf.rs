@@ -99,13 +99,18 @@ impl RcTree {
     fn find_cut(&self, x: &[f64], rng: &mut Rng) -> Cut {
         let d = x.len();
         let mut node = self.root;
+        let mut side = vec![0.0; d]; // the sides of the extended box, computed once per node
         loop {
             let (lo, hi) = (&self.lo[node as usize * d..][..d], &self.hi[node as usize * d..][..d]);
-            let total: f64 = (0..d).map(|j| hi[j].max(x[j]) - lo[j].min(x[j])).sum();
+            let mut total = 0.0;
+            for j in 0..d {
+                side[j] = hi[j].max(x[j]) - lo[j].min(x[j]);
+                total += side[j];
+            }
             let r = total * rng.next_f64();
             let (mut cum, mut dim) = (0.0, d - 1);
             for j in 0..d {
-                cum += hi[j].max(x[j]) - lo[j].min(x[j]);
+                cum += side[j];
                 if cum >= r {
                     dim = j;
                     break;
@@ -305,6 +310,9 @@ pub struct RobustRandomCutForest {
     tree_size: usize,
     seed: u64,
     trees: Vec<RcTree>,
+    /// Threads of the block route; not saved (see `AnomalyDetector::set_jobs`).
+    #[serde(skip)]
+    jobs: crate::ensemble::Executor,
 }
 
 impl RobustRandomCutForest {
@@ -317,7 +325,7 @@ impl RobustRandomCutForest {
             return Err(Error::InvalidConfig("at least one feature is required".into()));
         }
         let trees = (0..n_trees).map(|t| RcTree::new(Rng::derive(seed, t as u64))).collect();
-        Ok(Self { schema, tree_size, seed, trees })
+        Ok(Self { schema, tree_size, seed, trees, jobs: Default::default() })
     }
 
     pub fn n_trees(&self) -> usize {
@@ -337,6 +345,29 @@ impl AnomalyDetector for RobustRandomCutForest {
 
     fn score(&self, x: &[f64]) -> f64 {
         self.trees.iter().map(|t| t.codisp(x)).sum::<f64>() / self.trees.len() as f64
+    }
+
+    /// Tree by tree instead of row by row: the trees do not depend on each
+    /// other, and one tree fits in the processor's cache where the forest
+    /// does not. Each row still adds its trees in the same order.
+    fn score_then_learn_rows(&mut self, rows: &[f64], n_features: usize) -> Vec<f64> {
+        let (size, trees) = (self.tree_size, self.trees.len() as f64);
+        let mut out = Vec::with_capacity(rows.len() / n_features);
+        for block in rows.chunks(crate::anomaly::FOREST_ROWS * n_features) {
+            let sums = self.jobs.sum_per_row(&mut self.trees, block.len() / n_features, |tree, buf| {
+                for (value, x) in buf.iter_mut().zip(block.chunks_exact(n_features)) {
+                    *value = tree.codisp(x);
+                    tree.learn(x, size);
+                }
+            });
+            out.extend(sums.into_iter().map(|sum| sum / trees));
+        }
+        out
+    }
+
+    fn set_jobs(&mut self, n_jobs: usize) -> Result<()> {
+        self.jobs = crate::ensemble::Executor::new(n_jobs)?;
+        Ok(())
     }
 
     fn reset(&mut self) {

@@ -51,7 +51,35 @@ impl<'de> serde::Deserialize<'de> for Executor {
     }
 }
 
+impl Default for Executor {
+    fn default() -> Self {
+        Self::new(1).expect("a sequential executor needs no pool")
+    }
+}
+
 impl Executor {
+    /// Per row, the sum over `members`, in their order, of the value each
+    /// one writes for it into a buffer of `n_rows`. The members run on the
+    /// threads there are; the sums are added in the same order either way.
+    pub(crate) fn sum_per_row<T: Send>(&self, members: &mut [T], n_rows: usize, f: impl Fn(&mut T, &mut [f64]) + Sync + Send) -> Vec<f64> {
+        let mut out = vec![0.0; n_rows];
+        #[cfg(feature = "parallel")]
+        if self.pool.is_some() {
+            let mut work: Vec<(&mut T, Vec<f64>)> = members.iter_mut().map(|m| (m, vec![0.0; n_rows])).collect();
+            self.for_each(&mut work, |(member, buf)| f(member, buf));
+            for (_, buf) in &work {
+                out.iter_mut().zip(buf).for_each(|(sum, v)| *sum += v);
+            }
+            return out;
+        }
+        let mut buf = vec![0.0; n_rows];
+        for member in members {
+            f(member, &mut buf);
+            out.iter_mut().zip(&buf).for_each(|(sum, v)| *sum += v);
+        }
+        out
+    }
+
     /// `n_jobs`: 1 = sequential, 0 = one thread per available core, `n` = `n` threads.
     pub(crate) fn new(n_jobs: usize) -> Result<Self> {
         #[cfg(feature = "parallel")]
