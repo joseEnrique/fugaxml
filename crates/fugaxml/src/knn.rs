@@ -26,6 +26,42 @@ pub struct Knn {
     ys: Vec<u32>,
     /// Position of the oldest row once the buffer is full.
     head: usize,
+    /// Lowest and highest value of each feature in the window (missing
+    /// values apart), kept up to date by `learn` so that a prediction does
+    /// not scan the window for them. Not saved: empty until the next `learn`.
+    #[serde(skip)]
+    ranges: Vec<(f64, f64)>,
+}
+
+/// The range of feature `f` over a row-major window, missing values apart.
+pub(crate) fn scan_range(xs: &[f64], nf: usize, f: usize) -> (f64, f64) {
+    let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+    for v in xs.iter().skip(f).step_by(nf) {
+        if !v.is_nan() {
+            lo = lo.min(*v);
+            hi = hi.max(*v);
+        }
+    }
+    (lo, hi)
+}
+
+/// Brings `ranges` up to date after `x` was written into the window `xs`,
+/// in place of the row `old` if one left. A feature is scanned again only
+/// when the row that left had its lowest or highest value: otherwise its
+/// range can only have grown, by `x`.
+pub(crate) fn update_ranges(ranges: &mut Vec<(f64, f64)>, xs: &[f64], nf: usize, old: Option<&[f64]>, x: &[f64]) {
+    if ranges.len() != nf || xs.len() == nf {
+        *ranges = (0..nf).map(|f| scan_range(xs, nf, f)).collect(); // the first row, or a model that was just loaded
+        return;
+    }
+    for f in 0..nf {
+        let (lo, hi) = ranges[f];
+        if old.is_some_and(|old| old[f] <= lo || old[f] >= hi) {
+            ranges[f] = scan_range(xs, nf, f);
+        } else if !x[f].is_nan() {
+            ranges[f] = (lo.min(x[f]), hi.max(x[f]));
+        }
+    }
 }
 
 impl Knn {
@@ -36,7 +72,7 @@ impl Knn {
         if window_size == 0 {
             return Err(Error::InvalidConfig("window_size must be >= 1".into()));
         }
-        Ok(Self { schema, k, window_size, weighted: false, xs: Vec::new(), ys: Vec::new(), head: 0 })
+        Ok(Self { schema, k, window_size, weighted: false, xs: Vec::new(), ys: Vec::new(), head: 0, ranges: Vec::new() })
     }
 
     /// Votes weighted by `1 / distance` instead of one vote per neighbour.
@@ -67,10 +103,14 @@ impl Classifier for Knn {
         if self.ys.len() < self.window_size {
             self.xs.extend_from_slice(x);
             self.ys.push(y as u32);
+            update_ranges(&mut self.ranges, &self.xs, nf, None, x);
         } else {
-            self.xs[self.head * nf..(self.head + 1) * nf].copy_from_slice(x);
+            let row = self.head * nf..(self.head + 1) * nf;
+            let old = self.xs[row.clone()].to_vec();
+            self.xs[row].copy_from_slice(x);
             self.ys[self.head] = y as u32;
             self.head = (self.head + 1) % self.window_size;
+            update_ranges(&mut self.ranges, &self.xs, nf, Some(&old), x);
         }
     }
 
@@ -82,15 +122,10 @@ impl Classifier for Knn {
         let nf = self.schema.n_features();
         // 1 / range per numeric feature (0 when the feature is constant).
         let mut scale = vec![0.0f64; nf];
+        let categorical: Vec<bool> = (0..nf).map(|f| matches!(self.schema.kind(f), FeatureKind::Categorical(_))).collect();
         for (f, s) in scale.iter_mut().enumerate() {
-            if let FeatureKind::Numeric = self.schema.kind(f) {
-                let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
-                for v in self.xs.iter().skip(f).step_by(nf) {
-                    if !v.is_nan() {
-                        lo = lo.min(*v);
-                        hi = hi.max(*v);
-                    }
-                }
+            if !categorical[f] {
+                let (lo, hi) = if self.ranges.len() == nf { self.ranges[f] } else { scan_range(&self.xs, nf, f) }; // just loaded: not kept yet
                 *s = if hi > lo { 1.0 / (hi - lo) } else { 0.0 };
             }
         }
@@ -106,7 +141,7 @@ impl Classifier for Knn {
                     1.0
                 } else if scale[f] > 0.0 {
                     (a - b) * scale[f]
-                } else if let FeatureKind::Categorical(_) = self.schema.kind(f) {
+                } else if categorical[f] {
                     (a != b) as u8 as f64
                 } else {
                     0.0
@@ -135,6 +170,7 @@ impl Classifier for Knn {
     fn reset(&mut self) {
         self.xs.clear();
         self.ys.clear();
+        self.ranges.clear();
         self.head = 0;
     }
 
