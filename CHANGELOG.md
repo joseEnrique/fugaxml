@@ -39,6 +39,22 @@ entry says what a user can now do; the measurements behind it are in
   declared schema (classification or regression), in bounded memory.
   `IterableStream`: a stream over any iterable of instances, pairs or
   chunks, read once.
+- `DelayedLabels.save_checkpoint(directory, position=)` and
+  `DelayedLabels.from_checkpoint(directory)`: a session is saved with its
+  learner, waiting observations, metrics, counters and clock, and continues
+  in this process or another exactly as if it had not stopped. A session
+  can also be pickled. The classification evaluators can now be pickled.
+- `DelayedLabels(..., deduplicate=N, hold_labels=N)`: messages delivered
+  twice are recognised, and a label that arrives before its observation
+  waits for it. Counters `duplicates`, `duplicate_labels`, `held`;
+  `watermark`.
+- `position` and `seek(position)` in the in-memory streams,
+  `IterableStream` and `CSVChunkStream`.
+- An example worker for two Kafka topics (readings and labels) with one
+  session per partition, checkpoints that hold their offsets, recovery and
+  rebalancing: `python/examples/kafka_delayed_labels.py`, guide
+  `docs/streaming-kafka.md`, report `2026-12-22-session.md`. Kafka is not
+  a dependency.
 - `prequential_evaluation(..., on_window=, max_windows=)`: the windowed
   metrics handed over as they are computed, and a limit on the rows kept.
   `max_windows` in `RegressionEvaluator` and `RegressionWindowedEvaluator`.
@@ -62,6 +78,10 @@ entry says what a user can now do; the measurements behind it are in
   could credit a new candidate with a prediction it never made.
 - `AnomalyDetectionWindowedEvaluator` kept every label and score of the
   stream. It now keeps the last `window_size`.
+
+- `FoundationAutoML.save_checkpoint` chose `save(path)` for a candidate of
+  the library's classifiers, whose class has no `load`, so the checkpoint
+  could not be restored. Such a candidate is now pickled.
 
 ### Changed
 

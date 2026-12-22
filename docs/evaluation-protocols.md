@@ -232,11 +232,14 @@ False
 | | Default | Meaning |
 |---|---|---|
 | `DelayedLabels(learner, schema, max_pending, max_age, window_size, max_delay)` | 10,000, `None`, `None`, `None` | `max_pending` and `max_age` must be at least 1; `max_delay` in the units of the timestamps |
+| `deduplicate`, `hold_labels` | 0, 0 | how many labelled keys are remembered to recognise repetitions, and how many early labels are kept ([below](#messages-delivered-twice-and-labels-that-come-first)) |
+| `save_checkpoint(directory, position=None)`, `from_checkpoint(directory, learner=None)` | | [stopping and continuing](#stopping-and-continuing-a-session) |
 | `predict(key, instance, timestamp=None)` | | returns the prediction; a key that is already waiting raises `ValueError` |
 | `label(key, y, timestamp=None)` | | `y`: class index, number (regression) or 0/1 vector (multi-label); returns whether it was used |
 | `mean_delay` | | average time between prediction and label; `None` without timestamps |
 | `evaluator` | | a `ClassificationEvaluator`, `RegressionEvaluator` or `MultiLabelEvaluator`, by the schema |
-| `pending`, `expired`, `unknown`, `labelled`, `train_errors` | | counters |
+| `pending`, `expired`, `unknown`, `labelled`, `train_errors`, `duplicates`, `duplicate_labels`, `held` | | counters |
+| `watermark` | | the latest timestamp seen: what the session takes as now |
 
 Memory per waiting observation: one copy of the attribute values (8 bytes
 each), the prediction, and the context described below if the learner has
@@ -309,6 +312,109 @@ yourself. Without it these learners use what they compute at the moment of
 training, which is right only when the label comes right after the
 prediction.
 
+### Three times
+
+An observation has three moments, and the session keeps them apart:
+
+- **When it happened**: the `timestamp` you give to `predict`. Delays are
+  measured from it, and `max_delay` counts from it.
+- **When it arrived**: the order of the calls to `predict`. `max_pending`
+  and `max_age` count arrivals, not time. A reading can arrive after one
+  that happened later.
+- **When its label was received**: the `timestamp` you give to `label`.
+  `mean_delay` is the average of this minus the first. A label received
+  more than `max_delay` after its observation happened is ignored.
+
+`watermark` is the latest timestamp seen in either call. Observations
+expire when the watermark is more than `max_delay` past their time, so
+time moves only when a call brings a later timestamp.
+
+### Messages delivered twice, and labels that come first
+
+Queues and brokers deliver at least once, and readings and labels often
+travel separately. Two options, both off by default and both bounded:
+
+```python
+session = DelayedLabels(NaiveBayes(readings), readings, deduplicate=1_000, hold_labels=1_000)
+reading = Instance.from_array(readings, [71.0])
+
+print(session.label("r-1", 1), "| held:", session.held)               # the label arrives before its reading
+print(session.predict("r-1", reading), "| labelled:", session.labelled)   # predicted, then the held label is applied
+print(session.predict("r-1", reading), "| duplicates:", session.duplicates)   # delivered again: the first prediction, the model is not asked
+print(session.label("r-1", 1), "| duplicate labels:", session.duplicate_labels, "| labelled:", session.labelled)
+```
+
+<!-- output -->
+```text
+False | held: 1
+None | labelled: 1
+None | duplicates: 1
+False | duplicate labels: 1 | labelled: 1
+```
+
+(The prediction is `None` because this model had learned nothing when it
+was asked; the repetition returns that same first answer.)
+
+- `deduplicate=N` remembers the keys and predictions of the last `N`
+  labelled observations. A repeated `predict`, for a key that is waiting
+  or remembered, returns the first prediction and does not ask the
+  learner. A repeated label is ignored.
+- `hold_labels=N` keeps up to `N` labels whose observation has not been
+  predicted. When it is, the label is applied right after the prediction.
+  Beyond `N` the oldest is dropped (`unknown`).
+
+A repeated label and a repeated pair are different cases. Without
+`deduplicate`, a second label for the same key is always ignored, because
+the observation is no longer waiting; but a second `predict` and `label`
+with the same key, after the first was labelled, is a new observation and
+is scored again. With `deduplicate`, both repetitions are recognised
+while the key is among the last `N`.
+
+### Stopping and continuing a session
+
+```python
+session.predict("r-2", reading)                                       # still waiting when the process stops
+session.save_checkpoint("session-state", position={"row": 2})
+
+restored = DelayedLabels.from_checkpoint("session-state")             # in this process or another
+print(restored.pending, restored.labelled, restored.position, restored.label("r-2", 0))
+```
+
+<!-- output -->
+```text
+1 1 {'row': 2} True
+```
+
+`save_checkpoint(directory, position=...)` writes the learner (a
+pipeline with its transforms, detectors and random state included), the
+waiting observations with their predictions and contexts, the held
+labels, the remembered keys, the metrics, the counters and the clock. A
+session restored from it continues exactly as the one that was saved: the
+tests compare an uninterrupted run with one stopped twice and finished in
+another process, event by event.
+
+- `position` is whatever tells you where your source was: a row number,
+  the offsets of a consumer. It comes back as `restored.position`. The
+  in-memory streams, `IterableStream` and `CSVChunkStream` have
+  `stream.position` and `stream.seek(position)`.
+- The checkpoint replaces the previous one in one step: a process that
+  dies while saving leaves the previous checkpoint usable.
+- The learner is saved with its own `save_checkpoint(path)` if it has one,
+  else it is pickled. A learner that needs more than a file to come back
+  (a foundation learner needs its model, `FoundationAutoML` its
+  candidates) is restored by you from `directory/learner.ckpt` and passed
+  as `from_checkpoint(directory, learner=...)`.
+- A checkpoint written by a newer format, or one that is not a session,
+  raises before anything is restored.
+- **Trust.** `session.pkl` and a pickled `learner.ckpt` are pickle files:
+  loading them runs code. Restore only checkpoints that you wrote, from a
+  place others cannot write to. The models of the Rust core inside them
+  are in their own checked format, but the file around them is not.
+- A session whose learner can be pickled can also be pickled whole.
+
+A complete worker on top of this, with two Kafka topics, is in
+[Readings and labels from Kafka](streaming-kafka.md).
+
 ### Observations without labels and drift
 
 A drift signal that needs no label can move as soon as an observation is
@@ -367,6 +473,14 @@ unknown and repeated labels, regression, timestamps (expiry by time,
 late labels, datetimes). Run them with
 `pytest python/tests/test_evaluation_protocols.py`.
 
+`python/tests/test_recoverable_session.py`: an uninterrupted run against
+one stopped after 137 and after 500 events and finished in another process
+(a pipeline with an adaptive random forest, multi-label thresholds, and a
+model selection whose incumbent changes), compared by event id with
+metrics, counters and selection history; pickle; a checkpoint that fails
+to save leaves the previous one; repeated labels and repeated pairs;
+early labels; the three times; positions of the streams.
+
 `python/tests/test_evaluation_reliability.py`: a redefined method gives the
 same result on both routes (classification, regression, anomaly detection,
 per instance and in blocks) and the library's learners keep the fast loop;
@@ -390,7 +504,7 @@ evaluator keeps at most its window over 100,000 instances and each of its
 - The anomaly and clustering evaluators have no block or delayed mode.
 - A learner with `observe` (the drift-aware foundation learner) is asked
   through `observe`, which has no context.
-- The pending observations and the metrics of a `DelayedLabels` session
-  cannot be saved and restored yet.
+- A checkpoint is read by the version that wrote it and later ones; the
+  format number is checked, the content of a pickled learner is not.
 - The exact AUC of a whole stream needs memory that grows with it; there is
   no approximate one.

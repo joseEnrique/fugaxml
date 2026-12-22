@@ -274,6 +274,16 @@ class _ArrayStream(Stream):
     def restart(self) -> None:
         self._pos = 0
 
+    @property
+    def position(self) -> int:
+        """How many instances have been read: what `seek` takes to come back here."""
+        return self._pos
+
+    def seek(self, position: int) -> None:
+        if not 0 <= position <= len(self._y):
+            raise ValueError(f"position {position} is outside the stream")
+        self._pos = int(position)
+
     def __len__(self) -> int:
         return len(self._y)
 
@@ -437,7 +447,7 @@ class IterableStream(Stream):
 
     def __init__(self, schema: Schema, source):
         self._schema, self._source = schema, source
-        self._iterator, self._buffer, self._read = self._open(), deque(), False
+        self._iterator, self._buffer, self._read, self._position = self._open(), deque(), False, 0
         self._once = self._iterator is source
 
     def _open(self):
@@ -482,7 +492,22 @@ class IterableStream(Stream):
     def next_instance(self):
         if not self._fill():
             raise StopIteration("the stream has no more instances")
+        self._position += 1
         return self._buffer.popleft()
+
+    @property
+    def position(self) -> int:
+        """How many instances have been read: what `seek` takes to come back here."""
+        return self._position
+
+    def seek(self, position: int) -> None:
+        """Moves to where `position` instances have been read, by reading
+        and discarding (a source has no index). Going back restarts the
+        source, which one that can be read only once refuses."""
+        if position < self._position:
+            self.restart()
+        while self._position < position:
+            self.next_instance()
 
     def get_schema(self) -> Schema:
         return self._schema
@@ -492,7 +517,7 @@ class IterableStream(Stream):
             return
         if self._once:
             raise ValueError("this stream reads its source once and has already read from it: it cannot restart")
-        self._iterator, self._read = self._open(), False
+        self._iterator, self._read, self._position = self._open(), False, 0
         self._buffer.clear()
 
     def __str__(self) -> str:

@@ -17,7 +17,7 @@ from itertools import islice
 
 import numpy as np
 
-from .. import _context, _core
+from .. import _checkpoint, _context, _core
 from ..anomaly import AnomalyDetector
 from ..classifier import Classifier
 from ..regressor import Regressor
@@ -1107,12 +1107,37 @@ class DelayedLabels:
     `evaluator` holds the metrics (a `ClassificationEvaluator` or a
     `RegressionEvaluator`, by the schema); `pending` is how many
     observations are waiting.
+
+    Messages delivered more than once, and labels that come first:
+
+    - `deduplicate=N` remembers the keys and predictions of the last `N`
+      labelled observations. A `predict` for a key that is waiting or
+      remembered returns the prediction made the first time and asks the
+      learner nothing (counted in `duplicates`); a label for a remembered
+      key is ignored and counted in `duplicate_labels`. Without it, a
+      `predict` for a waiting key raises and one for a labelled key is a
+      new observation.
+    - `hold_labels=N` keeps up to `N` labels whose observation has not been
+      predicted yet (readings and labels often travel separately). When
+      the `predict` for that key comes, the label is applied right after
+      the prediction. `held` says how many are kept; beyond `N` the oldest
+      is dropped and counted in `unknown`. A second label for a key that is
+      held replaces the first and is counted in `duplicate_labels`.
+
+    `save_checkpoint(directory)` writes the whole session (learner, waiting
+    observations, metrics, counters, clock) and `from_checkpoint(directory)`
+    continues it, in this process or another. The session can also be
+    pickled when its learner can.
     """
 
+    CHECKPOINT_FORMAT = 1
+
     def __init__(self, learner, schema: Schema, max_pending: int = 10_000, max_age: int | None = None, window_size: int | None = None,
-                 max_delay=None):
+                 max_delay=None, deduplicate: int = 0, hold_labels: int = 0):
         if max_pending < 1 or (max_age is not None and max_age < 1):
             raise ValueError("max_pending and max_age must be at least 1")
+        if deduplicate < 0 or hold_labels < 0:
+            raise ValueError("deduplicate and hold_labels are numbers of keys to remember, 0 or more")
         from collections import OrderedDict
 
         self.learner, self.schema, self.max_pending, self.max_age = learner, schema, max_pending, max_age
@@ -1122,6 +1147,19 @@ class DelayedLabels:
         self._clock, self.max_delay, self._now, self._delay, self._timed = 0, max_delay, None, None, 0
         self._takes = _context.accepts(learner)
         self.expired, self.unknown, self.labelled, self.train_errors = 0, 0, 0, 0
+        self.deduplicate, self.hold_labels, self.duplicates, self.duplicate_labels = deduplicate, hold_labels, 0, 0
+        self._done = OrderedDict()  # key -> prediction, of the last `deduplicate` labelled observations
+        self._held = OrderedDict()  # key -> (label, timestamp), labels that came before their observation
+        self.position = None  # where the source was at the last checkpoint, if the caller said
+
+    @property
+    def held(self) -> int:
+        return len(self._held)
+
+    @property
+    def watermark(self):
+        """The latest timestamp seen in `predict` or `label`: what the session takes as now."""
+        return self._now
 
     @property
     def pending(self) -> int:
@@ -1153,7 +1191,13 @@ class DelayedLabels:
     def predict(self, key, instance, timestamp=None):
         """The learner's prediction for `instance`, remembered under `key`."""
         if key in self._waiting:
-            raise ValueError(f"an observation with key {key!r} is already waiting for its label")
+            if not self.deduplicate:
+                raise ValueError(f"an observation with key {key!r} is already waiting for its label")
+            self.duplicates += 1
+            return self._waiting[key][1]
+        if key in self._done:
+            self.duplicates += 1
+            return self._done[key]
         self._tick(timestamp)
         self._clock += 1
         if hasattr(self.learner, "observe"):  # `observe` also updates the drift signals that need no label
@@ -1162,6 +1206,8 @@ class DelayedLabels:
             prediction, context = _context.predict(self.learner, instance)
         self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock, timestamp, context)
         self._expire()
+        if key in self._held:  # its label came first
+            self.label(key, *self._held.pop(key))
         return prediction
 
     def _checked(self, y):
@@ -1188,9 +1234,20 @@ class DelayedLabels:
         entry = self._waiting.pop(key, None)
         if entry is not None and self.max_delay is not None and timestamp - entry[3] > self.max_delay:
             self.expired += 1  # labelled out of time order: later ones were seen first
-            entry = None
-        if entry is None:
             self.unknown += 1
+            return False
+        if entry is None:
+            if key in self._done:
+                self.duplicate_labels += 1
+            elif self.hold_labels:
+                self.duplicate_labels += key in self._held  # delivered again while held: the newest is kept
+                self._held[key] = (y, timestamp)
+                self._held.move_to_end(key)
+                if len(self._held) > self.hold_labels:
+                    self._held.popitem(last=False)
+                    self.unknown += 1
+            else:
+                self.unknown += 1
             return False
         x, prediction, _, at, context = entry
         if timestamp is not None and at is not None:
@@ -1205,6 +1262,10 @@ class DelayedLabels:
             instance = LabeledInstance(self.schema, x, y)
             self.evaluator.update(y, prediction)
         self.labelled += 1  # scored: the prediction was made and its label is known, whatever training does
+        if self.deduplicate:
+            self._done[key] = prediction
+            if len(self._done) > self.deduplicate:
+                self._done.popitem(last=False)
         extra = {"observed": True} if "observed" in self._takes and hasattr(self.learner, "observe") else {}
         try:
             _context.train(self.learner, self._takes, instance, prediction, context, **extra)
@@ -1212,6 +1273,39 @@ class DelayedLabels:
             self.train_errors += 1
             raise
         return True
+
+    def save_checkpoint(self, directory, position=None) -> None:
+        """Writes the session into `directory`: the learner (with its own
+        `save_checkpoint(path)` or `save(path)` if it has one, else pickled),
+        the waiting observations with their predictions and contexts, the
+        held labels, the metrics, the counters and the clock.
+
+        `position` is yours: where your source was when you called (a row
+        number, the offsets of a consumer). It comes back as
+        `session.position`, to continue reading from there.
+
+        The checkpoint replaces the one that was in `directory` in one
+        step. The files hold pickled objects: load only checkpoints you trust."""
+        with _checkpoint.replacing(directory) as folder:
+            saved = _checkpoint.save_learner(self.learner, os.path.join(folder, "learner.ckpt"))
+            state = {name: value for name, value in self.__dict__.items() if name != "learner"}
+            _checkpoint.write_state(folder, "session", "DelayedLabels", self.CHECKPOINT_FORMAT,
+                                    {"schema": self.schema, "learner": saved, "state": {**state, "position": position}})
+
+    @classmethod
+    def from_checkpoint(cls, directory, learner=None):
+        """The session saved by `save_checkpoint`, ready to continue.
+
+        The learner is restored as it was saved. One that needs more than
+        its file (a foundation learner needs its model) is restored by you
+        and passed as `learner`; its file is `directory/learner.ckpt`.
+        A checkpoint written by a newer format, or that is not a session,
+        raises before anything is restored."""
+        saved = _checkpoint.read_state(directory, "session", "DelayedLabels", cls.CHECKPOINT_FORMAT)
+        session = cls.__new__(cls)
+        session.__dict__.update(saved["state"])
+        session.learner = learner if learner is not None else _checkpoint.load_learner(saved["learner"], os.path.join(saved["directory"], "learner.ckpt"))
+        return session
 
 
 class ClusteringEvaluator:

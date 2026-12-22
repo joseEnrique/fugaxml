@@ -1097,6 +1097,23 @@ impl PyMetrics {
 
 #[pymethods]
 impl PyMetrics {
+    fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        Ok(PyBytes::new(py, &rs::persist::encode("metrics", &self.inner).map_err(to_py_err)?))
+    }
+
+    #[staticmethod]
+    fn from_bytes(data: &[u8]) -> PyResult<Self> {
+        let inner = rs::persist::decode("metrics", data).map_err(to_py_err)?;
+        Ok(Self { inner })
+    }
+
+    /// Pickle support: the counts are part of a saved evaluation.
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyBytes>,))> {
+        let py = slf.py();
+        let f = slf.get_type().getattr("from_bytes")?;
+        Ok((f, (slf.borrow().to_bytes(py)?,)))
+    }
+
     #[new]
     fn new(n_classes: usize) -> PyResult<Self> {
         if n_classes < 2 {
@@ -1199,6 +1216,23 @@ struct PySlidingMetrics {
 
 #[pymethods]
 impl PySlidingMetrics {
+    fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        Ok(PyBytes::new(py, &rs::persist::encode("sliding_metrics", &(self.k, &self.inner)).map_err(to_py_err)?))
+    }
+
+    #[staticmethod]
+    fn from_bytes(data: &[u8]) -> PyResult<Self> {
+        let (k, inner) = rs::persist::decode("sliding_metrics", data).map_err(to_py_err)?;
+        Ok(Self { inner, k })
+    }
+
+    /// Pickle support: the counts are part of a saved evaluation.
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyBytes>,))> {
+        let py = slf.py();
+        let f = slf.get_type().getattr("from_bytes")?;
+        Ok((f, (slf.borrow().to_bytes(py)?,)))
+    }
+
     #[new]
     fn new(n_classes: usize, window: usize) -> PyResult<Self> {
         if n_classes < 2 || window == 0 {
