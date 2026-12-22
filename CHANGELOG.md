@@ -87,6 +87,10 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Fixed
 
+- `ShrubsRegressor` (and the batch tree it is made of) ended the process
+  on some inputs with missing values: two NaN next to each other in the
+  sorted values gave a NaN threshold and a recursion without end. A cut
+  now needs a number on its left; a missing value still goes right.
 - `prequential_evaluation` and `prequential_evaluation_anomaly` with
   `optimise=True` ignored `predict`, `train` or `score_instance` redefined
   in a subclass of a library learner. They now call them, and both routes
