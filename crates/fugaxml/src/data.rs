@@ -647,3 +647,93 @@ mod tests {
         }
     }
 }
+
+/// A CSV file read a few rows at a time, with the columns and their values
+/// declared beforehand, so that memory stays at one chunk and the encoding
+/// of categories and classes cannot change from one chunk to the next.
+pub struct CsvChunks {
+    reader: std::io::BufReader<fs::File>,
+    delimiter: char,
+    n_cols: usize,
+    features: Vec<(usize, Option<std::collections::HashMap<String, f64>>, String)>,
+    target: (usize, Option<std::collections::HashMap<String, f64>>),
+    unknown_is_missing: bool,
+    line: usize,
+}
+
+impl CsvChunks {
+    /// `features`: name and, for a nominal column, its values in order.
+    /// `target`: name of the column and the class labels in order, or `None`
+    /// for a numeric target. Columns of the file that are not named are
+    /// skipped. With `unknown_is_missing` a nominal value that was not
+    /// declared is read as missing (NaN) instead of being an error.
+    pub fn open(
+        path: impl AsRef<Path>,
+        delimiter: char,
+        features: &[(String, Option<Vec<String>>)],
+        target: (&str, Option<Vec<String>>),
+        unknown_is_missing: bool,
+    ) -> Result<Self> {
+        use std::io::BufRead as _;
+        let mut reader = std::io::BufReader::new(fs::File::open(path)?);
+        let mut header = String::new();
+        reader.read_line(&mut header)?;
+        let mut names = Vec::new();
+        split_delimited(header.trim_end_matches(['\r', '\n']), delimiter, &mut names);
+        let find = |name: &str| {
+            names.iter().position(|n| n == name).ok_or_else(|| parse_err(1, format!("the file has no column `{name}`")))
+        };
+        let index = |values: Vec<String>| values.into_iter().enumerate().map(|(i, v)| (v, i as f64)).collect();
+        let features = features
+            .iter()
+            .map(|(name, values)| Ok((find(name)?, values.clone().map(index), name.clone())))
+            .collect::<Result<Vec<_>>>()?;
+        let target = (find(target.0)?, target.1.map(index));
+        Ok(Self { reader, delimiter, n_cols: names.len(), features, target, unknown_is_missing, line: 1 })
+    }
+
+    /// The next rows, at most `rows`: the feature values by rows and the
+    /// targets (class indices or numbers). Both are empty at the end of the file.
+    pub fn next_chunk(&mut self, rows: usize) -> Result<(Vec<f64>, Vec<f64>)> {
+        use std::io::BufRead as _;
+        let (mut x, mut y) = (Vec::with_capacity(rows * self.features.len()), Vec::with_capacity(rows));
+        let (mut raw, mut toks) = (String::new(), Vec::new());
+        while y.len() < rows {
+            raw.clear();
+            if self.reader.read_line(&mut raw)? == 0 {
+                break;
+            }
+            self.line += 1;
+            let line = raw.trim_end_matches(['\r', '\n']);
+            if line.trim().is_empty() {
+                continue;
+            }
+            split_delimited(line, self.delimiter, &mut toks);
+            if toks.len() != self.n_cols {
+                return Err(parse_err(self.line, format!("expected {} values, found {}", self.n_cols, toks.len())));
+            }
+            for (col, values, name) in &self.features {
+                let tok = toks[*col].as_str();
+                x.push(match values {
+                    _ if is_missing(tok) => f64::NAN,
+                    None => tok.parse::<f64>().map_err(|_| parse_err(self.line, format!("bad number `{tok}` in column `{name}`")))?,
+                    Some(values) => match values.get(tok) {
+                        Some(&v) => v,
+                        None if self.unknown_is_missing => f64::NAN,
+                        None => return Err(parse_err(self.line, format!("value `{tok}` not declared for column `{name}`"))),
+                    },
+                });
+            }
+            let tok = toks[self.target.0].as_str();
+            y.push(match &self.target.1 {
+                _ if is_missing(tok) => return Err(parse_err(self.line, "missing target value")),
+                None => match tok.parse::<f64>() {
+                    Ok(v) if v.is_finite() => v,
+                    _ => return Err(parse_err(self.line, format!("bad target `{tok}`"))),
+                },
+                Some(labels) => *labels.get(tok).ok_or_else(|| parse_err(self.line, format!("class `{tok}` is not in the schema")))?,
+            });
+        }
+        Ok((x, y))
+    }
+}

@@ -1,18 +1,20 @@
 """Schemas and streams, mirroring `capymoa.stream`.
 
-All streams here are in-memory: the file is parsed once (in Rust) into a
-float64 matrix, and instances are views of its rows. Nominal values are
+Most streams here are in-memory: the file is parsed once (in Rust) into a
+float64 matrix, and instances are views of its rows. `CSVChunkStream` and
+`IterableStream` read as they go and keep one chunk. Nominal values are
 stored as category indices and missing values as NaN.
 """
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 from typing import Iterator, Sequence
 
 import numpy as np
 
 from . import _core
-from .core import LabeledInstance, MultiLabelInstance, RegressionInstance
+from .core import Instance, LabeledInstance, MultiLabelInstance, RegressionInstance
 
 # `fugaxml.stream` is a module, but like `capymoa.stream` it has the
 # submodules `generator` and `drift`; they live in `_streams/`.
@@ -418,4 +420,127 @@ def stream_from_file(
     raise ValueError(f"unsupported file type '{path.suffix}': expected .arff or .csv")
 
 
-__all__ = ["Schema", "MultiLabelSchema", "Stream", "NumpyStream", "MultiLabelNumpyStream", "ARFFStream", "CSVStream", "stream_from_file"]
+class IterableStream(Stream):
+    """A stream over any iterable, read once and never held in memory: a
+    generator, a database cursor, a queue consumer, the batches of a
+    Parquet file.
+
+    `source` yields instances, or `(x, y)` pairs, or `(X, y)` chunks with one
+    row per instance. `y` follows the schema, which is given and does not
+    depend on what has been read: a class index or a class label, a number
+    for regression, a 0/1 vector for a multi-label schema.
+
+    `restart()` starts again only if the source can be iterated again (a
+    list, an object with `__iter__`); a generator or an iterator cannot, and
+    restarting it after reading raises. `prequential_evaluation` restarts
+    the stream by default, which is harmless before anything is read."""
+
+    def __init__(self, schema: Schema, source):
+        self._schema, self._source = schema, source
+        self._iterator, self._buffer, self._read = self._open(), deque(), False
+        self._once = self._iterator is source
+
+    def _open(self):
+        return iter(self._source)
+
+    def _one(self, x: np.ndarray, y):
+        schema = self._schema
+        if x.shape != (schema.get_num_attributes(),):
+            raise ValueError(f"an instance has {schema.get_num_attributes()} values, not shape {x.shape}")
+        if schema.is_multilabel():
+            return MultiLabelInstance(schema, x, schema.check_labels(y))
+        if schema.is_regression():
+            return RegressionInstance(schema, x, float(y))
+        index = schema._label_index.get(str(y)) if isinstance(y, (str, np.str_)) else int(y)
+        if index is None or not schema.is_y_index_in_range(index):
+            raise ValueError(f"{y!r} is not a class of the schema")
+        return LabeledInstance(schema, x, index)
+
+    def _fill(self) -> bool:
+        while not self._buffer:
+            try:
+                item = next(self._iterator)
+            except StopIteration:
+                return False
+            self._read = True
+            if isinstance(item, Instance):
+                self._buffer.append(item)
+                continue
+            x, y = item
+            x = np.asarray(x, dtype=np.float64)
+            if x.ndim == 2:
+                if len(x) != len(y):
+                    raise ValueError(f"a chunk has {len(x)} rows and {len(y)} targets")
+                self._buffer.extend(self._one(row, target) for row, target in zip(x, y))
+            else:
+                self._buffer.append(self._one(x, y))
+        return True
+
+    def has_more_instances(self) -> bool:
+        return self._fill()
+
+    def next_instance(self):
+        if not self._fill():
+            raise StopIteration("the stream has no more instances")
+        return self._buffer.popleft()
+
+    def get_schema(self) -> Schema:
+        return self._schema
+
+    def restart(self) -> None:
+        if not self._read:
+            return
+        if self._once:
+            raise ValueError("this stream reads its source once and has already read from it: it cannot restart")
+        self._iterator, self._read = self._open(), False
+        self._buffer.clear()
+
+    def __str__(self) -> str:
+        return f"IterableStream({self._schema.dataset_name})"
+
+
+class CSVChunkStream(IterableStream):
+    """A CSV file with a header row, read `chunk_size` rows at a time, so
+    that a file larger than memory can be evaluated.
+
+    The schema is given, not inferred: its feature names and its target name
+    are looked up in the header (other columns of the file are skipped),
+    nominal values and class labels are encoded by their position in the
+    schema, and a numeric target is read for a regression schema. The
+    encoding is therefore the same in every chunk, also in a chunk where
+    only one class appears. Empty cells, `?`, `NA` and `NaN` are missing
+    values. A nominal value that the schema does not list is read as
+    missing with `unknown="missing"` and raises with `unknown="error"`; a
+    class that the schema does not list always raises.
+
+    It restarts by opening the file again. Multi-label schemas are not read."""
+
+    def __init__(self, path: str | Path, schema: Schema, chunk_size: int = 10_000, delimiter: str = ",", unknown: str = "missing"):
+        if schema.is_multilabel():
+            raise ValueError("CSVChunkStream reads one target column; for multi-label data use multilabel_stream_from_file")
+        if chunk_size < 1 or unknown not in ("missing", "error"):
+            raise ValueError("chunk_size must be at least 1 and unknown 'missing' or 'error'")
+        self._path, self._chunk_size, self._delimiter, self._unknown = str(path), int(chunk_size), delimiter, unknown
+        self._schema = schema
+        super().__init__(schema, None)
+
+    def _open(self):  # the chunks of the file, from its start
+        schema, nominal = self._schema, self._schema.get_nominal_attributes()
+        # opened here, not at the first read: a missing file or column is reported when the stream is made
+        reader = _core.CsvChunks(self._path, [(name, nominal.get(name)) for name in schema.feature_names], schema.target_name,
+                                 None if schema.is_regression() else schema.get_label_values(), self._delimiter, self._unknown == "missing")
+        return self._chunks(reader)
+
+    def _chunks(self, reader):
+        while True:
+            X, y = reader.next_chunk(self._chunk_size)
+            if not len(y):
+                return
+            yield X, y
+
+    def __str__(self) -> str:
+        return f"CSVChunkStream({self._path})"
+
+
+__all__ = ["Schema", "MultiLabelSchema", "Stream", "NumpyStream", "MultiLabelNumpyStream", "ARFFStream", "CSVStream", "IterableStream",
+           "CSVChunkStream", "stream_from_file"]

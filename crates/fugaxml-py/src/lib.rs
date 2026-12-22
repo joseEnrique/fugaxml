@@ -3709,6 +3709,116 @@ fn read_csv<'py>(
 }
 
 // ---------------------------------------------------------------------------
+// Incremental transforms and chunked reading
+// ---------------------------------------------------------------------------
+
+/// An incremental transform of the values of an instance
+/// (`fugaxml.preprocessing`). `update(x)` is called once per event: it
+/// takes `x` into the state and returns its representation. `transform(x)`
+/// returns the representation and changes nothing.
+#[pyclass(name = "Transform", module = "fugaxml._core")] // the real module, so that pickle finds the class
+struct PyTransform {
+    inner: rs::transform::Transform,
+}
+
+#[pymethods]
+impl PyTransform {
+    /// `kind`: "imputer", "scaler" or "one_hot"; `cats[c]` is the number of
+    /// categories of column `c`, 0 for a numeric one.
+    #[staticmethod]
+    fn columns(kind: &str, cats: Vec<u32>) -> PyResult<Self> {
+        use rs::transform::{Imputer, OneHot, Scaler, Transform};
+        let inner = match kind {
+            "imputer" => Transform::Imputer(Imputer::new(cats)),
+            "scaler" => Transform::Scaler(Scaler::new(cats)),
+            "one_hot" => Transform::OneHot(OneHot::new(cats)),
+            _ => return Err(PyValueError::new_err(format!("unknown transform '{kind}'"))),
+        };
+        Ok(Self { inner })
+    }
+
+    #[staticmethod]
+    #[pyo3(signature = (dim, values, entity=None, time=None, lags=vec![], differences=vec![], windows=vec![], ewma=vec![], elapsed=false,
+                        max_entities=10_000, max_idle=None, late_is_error=false))]
+    #[allow(clippy::too_many_arguments)]
+    fn entity(
+        dim: usize,
+        values: Vec<usize>,
+        entity: Option<usize>,
+        time: Option<usize>,
+        lags: Vec<usize>,
+        differences: Vec<usize>,
+        windows: Vec<usize>,
+        ewma: Vec<f64>,
+        elapsed: bool,
+        max_entities: usize,
+        max_idle: Option<f64>,
+        late_is_error: bool,
+    ) -> PyResult<Self> {
+        let cfg = rs::transform::EntityConfig { entity, time, values, lags, differences, windows, ewma, elapsed, max_entities, max_idle, late_is_error };
+        Ok(Self { inner: rs::transform::Transform::Entity(rs::transform::EntityFeatures::new(dim, cfg).map_err(to_py_err)?) })
+    }
+
+    fn update<'py>(&mut self, py: Python<'py>, x: PyReadonlyArray1<'py, f64>) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        Ok(self.inner.update(x.as_slice()?).map_err(to_py_err)?.into_pyarray(py))
+    }
+
+    fn transform<'py>(&self, py: Python<'py>, x: PyReadonlyArray1<'py, f64>) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        Ok(self.inner.transform(x.as_slice()?).map_err(to_py_err)?.into_pyarray(py))
+    }
+
+    /// For entity features: (entities remembered, late readings, entities evicted, entities expired).
+    #[getter]
+    fn counters(&self) -> Option<(usize, u64, u64, u64)> {
+        match &self.inner {
+            rs::transform::Transform::Entity(t) => Some((t.entities(), t.late, t.evicted, t.expired)),
+            _ => None,
+        }
+    }
+
+    fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        Ok(PyBytes::new(py, &rs::persist::encode("transform", &self.inner).map_err(to_py_err)?))
+    }
+
+    #[staticmethod]
+    fn from_bytes(data: &[u8]) -> PyResult<Self> {
+        Ok(Self { inner: rs::persist::decode("transform", data).map_err(to_py_err)? })
+    }
+
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyBytes>,))> {
+        let py = slf.py();
+        let f = slf.get_type().getattr("from_bytes")?;
+        Ok((f, (slf.borrow().to_bytes(py)?,)))
+    }
+}
+
+/// A CSV file read in chunks with a declared schema (`fugaxml.stream.CSVChunkStream`).
+#[pyclass(name = "CsvChunks", module = "fugaxml._core", unsendable)]
+struct PyCsvChunks {
+    inner: rs::data::CsvChunks,
+    width: usize,
+}
+
+#[pymethods]
+impl PyCsvChunks {
+    /// `features`: (name, values of a nominal column or None) in the order of
+    /// the schema; `labels`: the class labels, or None for a numeric target.
+    #[new]
+    #[pyo3(signature = (path, features, target, labels=None, delimiter=',', unknown_is_missing=true))]
+    fn new(path: &str, features: Vec<(String, Option<Vec<String>>)>, target: &str, labels: Option<Vec<String>>, delimiter: char, unknown_is_missing: bool) -> PyResult<Self> {
+        let width = features.len();
+        Ok(Self { inner: rs::data::CsvChunks::open(path, delimiter, &features, (target, labels), unknown_is_missing).map_err(to_py_err)?, width })
+    }
+
+    /// The next rows, at most `rows`: `(X, y)`, both empty at the end of the file.
+    fn next_chunk<'py>(&mut self, py: Python<'py>, rows: usize) -> PyResult<(Bound<'py, PyArray2<f64>>, Bound<'py, PyArray1<f64>>)> {
+        let (x, y) = self.inner.next_chunk(rows).map_err(to_py_err)?;
+        let x = Array2::from_shape_vec((y.len(), self.width), x).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok((x.into_pyarray(py), y.into_pyarray(py)))
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Synthetic stream generators
 // ---------------------------------------------------------------------------
 
@@ -4255,6 +4365,8 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyAdwinBagging>()?;
     m.add_class::<PyOzaBoost>()?;
     m.add_class::<PyDwm>()?;
+    m.add_class::<PyTransform>()?;
+    m.add_class::<PyCsvChunks>()?;
     m.add_class::<PySmoothBoost>()?;
     m.add_class::<PyLinear>()?;
     m.add_class::<PyEfdt>()?;

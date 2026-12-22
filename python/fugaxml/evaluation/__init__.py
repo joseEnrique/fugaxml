@@ -502,10 +502,10 @@ class RegressionEvaluator:
 
     _WINDOWED = False
 
-    def __init__(self, schema: Schema = None, window_size=None):
+    def __init__(self, schema: Schema = None, window_size=None, max_windows: int | None = None):
         self.schema = schema
         self.window_size = window_size
-        self.result_windows: list[list[float]] = []
+        self.result_windows = _rows(max_windows)  # one row every `window_size` instances; the last `max_windows` if given
         self._sums = _core.RegressionSums(window_size if self._WINDOWED else None)  # the sums are kept in the Rust core
         self._total = 0
 
@@ -589,8 +589,8 @@ class RegressionWindowedEvaluator(RegressionEvaluator):
 
     _WINDOWED = True
 
-    def __init__(self, schema: Schema = None, window_size=1000):
-        super().__init__(schema, window_size)
+    def __init__(self, schema: Schema = None, window_size=1000, max_windows: int | None = None):
+        super().__init__(schema, window_size, max_windows)
 
     def _column(self, name):
         i = self.metrics_header().index(name)
@@ -750,10 +750,12 @@ class MultiLabelWindowedEvaluator(MultiLabelEvaluator):
         return self._column(4)
 
 
-def _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size):
+def _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size, on_window=None, max_windows=None):
     schema = stream.get_schema()
     cumulative = MultiLabelEvaluator(schema=schema, window_size=window_size)
     windowed = MultiLabelWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+    _retain(max_windows, cumulative, windowed)
+    emit = _emitter(on_window, windowed, window_size)
     preds, truth = [], []
     start_wall, start_cpu = time.perf_counter(), time.process_time()
     train = _train(learner)
@@ -763,6 +765,7 @@ def _prequential_multilabel(stream, learner, max_instances, window_size, store_p
             cumulative.update(instance.y_labels, y_pred)
             if windowed is not None:
                 windowed.update(instance.y_labels, y_pred)
+                emit(windowed.get_instances_seen())
             if store_predictions:
                 preds.append(np.zeros_like(instance.y_labels) if y_pred is None else np.asarray(y_pred))
             if store_y:
@@ -770,12 +773,40 @@ def _prequential_multilabel(stream, learner, max_instances, window_size, store_p
     wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
     if windowed is not None and windowed.get_instances_seen() % window_size != 0:
         windowed.result_windows.append(windowed.metrics())
+        emit(windowed.get_instances_seen(), last=True)
     return PrequentialResults(
         learner=str(learner), stream=stream, wallclock=wall, cpu_time=cpu, max_instances=max_instances,
         cumulative_evaluator=cumulative, windowed_evaluator=windowed,
         ground_truth_y=np.stack(truth) if truth else None, predictions=np.stack(preds) if preds else None,
         protocol=_protocol(batch_size),
     )
+
+
+def _rows(max_windows):
+    """Where an evaluator keeps its rows of metrics: all of them, or the last `max_windows`."""
+    if max_windows is None:
+        return []
+    if max_windows < 1:
+        raise ValueError("max_windows must be at least 1, or None to keep every row")
+    return deque(maxlen=max_windows)
+
+
+def _retain(max_windows, *evaluators) -> None:
+    for evaluator in evaluators:
+        if evaluator is not None and max_windows is not None:
+            evaluator.result_windows = deque(evaluator.result_windows, maxlen=_rows(max_windows).maxlen)
+
+
+def _emitter(on_window, windowed, window_size):
+    """`emit(seen)`: hands the row of metrics just recorded to `on_window`, when `seen` instances close a window."""
+    if on_window is None:
+        return lambda seen, last=False: None
+    header = windowed.metrics_header()
+
+    def emit(seen, last=False):
+        if (seen % window_size == 0) != last:  # `last`: the shorter window at the end of the stream
+            on_window(dict(zip(header, windowed.result_windows[-1])))
+    return emit
 
 
 def _native_loop(learner, base, methods, batch_size: int = 1) -> bool:
@@ -831,10 +862,12 @@ def _protocol(batch_size: int) -> str:
     return "instance" if batch_size == 1 else f"blocks of {batch_size}"
 
 
-def _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size=1):
+def _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size=1,
+                            on_window=None, max_windows=None):
     schema = stream.get_schema()
-    cumulative = RegressionEvaluator(schema=schema, window_size=window_size)
-    windowed = RegressionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+    cumulative = RegressionEvaluator(schema=schema, window_size=window_size, max_windows=max_windows)
+    windowed = RegressionWindowedEvaluator(schema=schema, window_size=window_size, max_windows=max_windows) if window_size is not None else None
+    emit = _emitter(on_window, windowed, window_size)
     start_wall, start_cpu = time.perf_counter(), time.process_time()
     own = _native_loop(learner, Regressor, ("train", "predict"), batch_size)
     if optimise and own and hasattr(stream, "_take"):  # the whole loop runs in the Rust core
@@ -844,21 +877,36 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
         preds = learner.native.prequential(X, y, store_predictions=True, block=batch_size)["predictions"] if len(y) else np.zeros(0)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         truth = y
+        cumulative.update_many(truth, preds)
+        if windowed is not None:
+            windowed.update_many(truth, preds)
+        if on_window is not None:  # an in-memory stream evaluated in one call to the core: the rows are handed over afterwards
+            header = windowed.metrics_header()
+            for row in windowed.result_windows:
+                on_window(dict(zip(header, row)))
+        seen = len(truth)
     else:
-        pl, tl = [], []
+        # Nothing is accumulated unless asked for: the stream may have no end.
+        pl, tl, seen = ([] if store_predictions else None), ([] if store_y else None), 0
         train = _train(learner)
         for block in _blocks(stream, max_instances, batch_size):
             for instance, (y_pred, context) in zip(block, _predict_block(learner, block)):
                 train(instance, y_pred, context)
-                pl.append(0.0 if y_pred is None else float(y_pred))
-                tl.append(instance.y_value)
+                value = 0.0 if y_pred is None else float(y_pred)
+                cumulative.update(instance.y_value, value)
+                seen += 1
+                if windowed is not None:
+                    windowed.update(instance.y_value, value)
+                    emit(seen)
+                if pl is not None:
+                    pl.append(value)
+                if tl is not None:
+                    tl.append(instance.y_value)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
-        preds, truth = np.array(pl, dtype=np.float64), np.array(tl, dtype=np.float64)
-    cumulative.update_many(truth, preds)
-    if windowed is not None:
-        windowed.update_many(truth, preds)
-    if windowed is not None and len(truth) % window_size != 0:
+        preds, truth = np.array(pl or [], dtype=np.float64), np.array(tl or [], dtype=np.float64)
+    if windowed is not None and seen % window_size != 0:
         windowed.result_windows.append(windowed.metrics())
+        emit(seen, last=True)
     return PrequentialResults(
         learner=str(learner), stream=stream, wallclock=wall, cpu_time=cpu, max_instances=max_instances,
         cumulative_evaluator=cumulative, windowed_evaluator=windowed,
@@ -879,6 +927,8 @@ def prequential_evaluation(
     restart_stream: bool = True,
     progress_bar: bool = False,
     batch_size: int = 1,
+    on_window=None,
+    max_windows: int | None = None,
 ) -> PrequentialResults:
     """Test-then-train evaluation with cumulative and windowed metrics
     (same signature as `capymoa.evaluation.prequential_evaluation`).
@@ -901,18 +951,30 @@ def prequential_evaluation(
       the labels up to the start of its block, so results are not comparable
       with the instance protocol: it is the right measure when labels arrive
       in batches or the model is too slow to be called per instance.
+
+    For streams without an end: `on_window(metrics)` is called with the
+    windowed metrics (a dict) every `window_size` instances, as they are
+    computed, and `max_windows` keeps only the last that many rows in the
+    evaluators. Predictions and targets are kept only with
+    `store_predictions` and `store_y`. (In the fast path the stream is in
+    memory and evaluated in one call: `on_window` then receives the rows
+    when it returns.)
     """
     if window_size is not None and window_size <= 0:
         raise ValueError("window_size must be positive or None")
+    if on_window is not None and window_size is None:
+        raise ValueError("on_window needs a window_size")
+    _rows(max_windows)  # validates it
     if batch_size < 1:
         raise ValueError("batch_size must be at least 1")
     if restart_stream:
         stream.restart()
     schema = stream.get_schema()
     if schema.is_multilabel():
-        return _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size)
+        return _prequential_multilabel(stream, learner, max_instances, window_size, store_predictions, store_y, batch_size, on_window, max_windows)
     if schema.is_regression():
-        return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size)
+        return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size,
+                                       on_window, max_windows)
     # the whole loop runs in the Rust core for the library's own classifiers, instance by instance or in blocks
     own = _native_loop(learner, Classifier, ("train", "predict"), batch_size)
     fast = optimise and own and hasattr(stream, "_take")
@@ -929,11 +991,17 @@ def prequential_evaluation(
             ev.process(learner.native, X, y)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         cumulative, windowed = _from_native(schema, window_size, ev)
+        if on_window is not None:  # an in-memory stream evaluated in one call to the core: the rows are handed over afterwards
+            for row in windowed.result_windows:
+                on_window(dict(zip(windowed.metrics_header(), row)))
+        _retain(max_windows, cumulative, windowed)
         predictions = ev.predictions.astype(np.int64) if store_predictions and len(y) else None
         ground_truth = y.astype(np.int64) if store_y and len(y) else None
     else:
         cumulative = ClassificationEvaluator(schema=schema, window_size=window_size)
         windowed = ClassificationWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
+        _retain(max_windows, cumulative, windowed)
+        emit = _emitter(on_window, windowed, window_size)
         preds, truth = ([] if store_predictions else None), ([] if store_y else None)
         train = _train(learner)
         for block in _blocks(stream, max_instances, batch_size):
@@ -942,6 +1010,7 @@ def prequential_evaluation(
                 cumulative.update(instance.y_index, y_pred)
                 if windowed is not None:
                     windowed.update(instance.y_index, y_pred)
+                    emit(windowed.get_instances_seen())
                 if preds is not None:
                     preds.append(y_pred)
                 if truth is not None:
@@ -949,6 +1018,7 @@ def prequential_evaluation(
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
         if windowed is not None and windowed.get_instances_seen() % window_size != 0:
             windowed.result_windows.append(windowed.metrics())
+            emit(windowed.get_instances_seen(), last=True)
         predictions = np.array(preds) if preds else None
         ground_truth = np.array(truth) if truth else None
 

@@ -82,6 +82,7 @@ pub mod seed;
 pub mod sgbt;
 pub mod sgt;
 pub mod stats;
+pub mod transform;
 pub mod tree;
 
 pub use anomaly::{AnomalyDetector, HalfSpaceTrees};
