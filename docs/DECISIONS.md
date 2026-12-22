@@ -1236,7 +1236,10 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   instance once per component and remembers the cells of its window. The
   Random Cut Forest computes the sides of a box once per node and, given
   a block, goes tree by tree, so that one tree stays in the processor's
-  cache; each row still adds its trees in the same order. The new state
+  cache; each row still adds its trees in the same order. The streaming
+  isolation forest does the same with blocks, and rescans a node's range
+  after a removal only when the instance removed had its lowest or highest
+  value. The new state
   (cells, node lists) is derived, is not saved, and is rebuilt after
   loading, so the model format did not change.
 - Not done, because it would change results or resource use: histograms

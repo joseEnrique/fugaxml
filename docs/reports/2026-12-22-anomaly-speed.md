@@ -34,6 +34,14 @@ the Random Cut Forest has none.
   the processor's cache where the forest does not. Each row still adds
   its trees in the same order, so the sum is the same number.
 
+- **Streaming isolation forest** (added after the measurements below).
+  Taking an instance out of a tree rescanned the range of every node on
+  its path; now only where the instance had the lowest or highest value of
+  the node. Blocks go tree by tree. On 4,000 instances of synthetic data
+  with the defaults, on the development machine: 30 / 156 / 101
+  microseconds per instance before and 20 / 49 / 55 after, for 1 / 4 / 12
+  features, with equal scores.
+
 The state added (cells, lists of used nodes) is derived from the model, is
 not saved, and is rebuilt after loading: the model format is unchanged.
 
@@ -100,8 +108,15 @@ for each row; PySAD's column above is also instance by instance):
 
 - Three datasets and one machine.
 - The Random Cut Forest is still behind PySAD's engine on two datasets.
-- The other anomaly detectors, and the rest of the library, were not part
-  of this change.
+- `StreamRHF`, the slowest detector left, recomputes the kurtosis of the
+  whole window at every insertion. Updating it incrementally would be
+  much faster but would not round the same way, so its scores could
+  change: not done.
+- The classifiers and regressors were profiled and not changed. Their
+  ensembles already process blocks member by member and can use threads
+  (`number_of_jobs`), and the time of the trees is spread over routines
+  that were already tuned (attribute observers, the descent to the leaf,
+  FIMTDD's search tree).
 - Not done, because it would change the scores or the use of the machine:
   fixed bins in LODA, a decay instead of a window in RS-Hash, threads over
   the trees.
