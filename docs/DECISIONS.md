@@ -1198,6 +1198,37 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   default `restart_stream=True` of the evaluation works with a generator,
   and raises after it if the source cannot be read again, instead of
   evaluating an empty stream.
+- The first mechanism of recovery is pickle, as the roadmap proposed, and
+  the session checkpoint is built on it: a directory with `session.pkl`
+  (format number, kind, version, state) and the learner saved by its own
+  method when its class can read it back, else pickled. The formats that
+  existed are reused: the models of the core keep their checked binary
+  format inside the pickle, and the foundation learners and
+  `FoundationAutoML` their own checkpoints. What was missing was small:
+  the classification metrics could not be pickled.
+- A checkpoint is written to a new folder and renamed over the old one.
+  A reader that finds the folder missing and the `.old` one present was
+  interrupted between the two renames and reads the old one.
+- The session does not know its source. `position` is an opaque value the
+  caller stores with the state, because only state and position saved
+  together can be consistent. In the Kafka example the session is the
+  source of truth and the committed offsets are for monitoring: restoring
+  state from one place and offsets from another is how work gets lost or
+  repeated.
+- Deduplication remembers the last N labelled keys with their
+  predictions, not a set of all keys ever seen: memory must be bounded,
+  and a repetition comes soon after the original or not at all. A
+  repeated reading returns the first prediction instead of raising,
+  because the producer that retried expects an answer.
+- Early labels are held, bounded, instead of being refused for the caller
+  to retry: a broker cannot be asked to redeliver one message later.
+- One session per partition, not one per machine or one for all: the
+  partition is the unit that moves between workers, so it is the unit of
+  state. Machines share the model of their partition.
+- The Kafka worker is an example, not an API of the library: the choices
+  in it (assignor, checkpoint cadence, what to do with a lost partition)
+  belong to the deployment. Its test runs against a real broker and is
+  skipped without one.
 - Arrow and Parquet are not dependencies. `IterableStream` takes chunks of
   arrays, which is what `pyarrow` batches convert to; the example is in
   the guide and its test runs where `pyarrow` is installed.

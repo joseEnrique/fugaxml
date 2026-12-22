@@ -17,7 +17,7 @@ from collections import deque
 
 import numpy as np
 
-from .. import _context
+from .. import _checkpoint, _context
 
 __all__ = ["FoundationAutoML"]
 
@@ -295,17 +295,9 @@ class FoundationAutoML:
             if candidate is None:
                 continue
             learner, path = candidate["learner"], os.path.join(directory, role + ".ckpt")
-            how = next((name for name in ("save_checkpoint", "save") if callable(getattr(learner, name, None))), "pickle")
-            try:
-                if how == "pickle":
-                    with open(path, "wb") as f:
-                        pickle.dump(learner, f)
-                else:
-                    getattr(learner, how)(path)
-            except Exception as error:
-                raise ValueError(f"candidate {candidate['name']!r} cannot be saved ({error!r}); give it save_checkpoint(path) or make it picklable") from error
+            saved = _checkpoint.save_learner(learner, path, f"candidate {candidate['name']!r}")
             live[role] = {"name": candidate["name"], "memory": candidate["memory"], "entry": self.history.index(candidate["entry"]),
-                          "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], "how": how, "class": type(learner)}
+                          "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], **saved}
         state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema, "options": self._options,
                  "candidates": [name for name, _, _ in self._specs], "queue": [name for name, _, _ in self._queue],
                  "cycles_left": self._cycles_left, "unfit": set(self._unfit), "recent": list(self._recent), "history": self.history,

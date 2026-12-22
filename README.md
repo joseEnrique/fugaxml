@@ -243,6 +243,7 @@ More guides, each with a complete example that was run as written:
 | Forecast a series as it arrives, with covariates, several variables, missing values or irregular timestamps | [Forecasting](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-forecasting.md) |
 | Let the stream choose among model configurations, within a budget | [AutoML for foundation models](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-automl.md) |
 | Impute, scale and encode as the data arrives, add features from the past of each machine, read a CSV file in chunks or any source once | [Pipelines and data read as it arrives](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/pipelines.md) |
+| Consume readings and labels from two Kafka topics, with recovery after a crash and rebalancing | [Readings and labels from Kafka](https://github.com/joseEnrique/fugaxml/blob/main/docs/streaming-kafka.md) |
 | Evaluate in blocks, or with labels that arrive late, out of order or never | [Evaluation protocols](https://github.com/joseEnrique/fugaxml/blob/main/docs/evaluation-protocols.md) |
 | Predict several labels per instance (binary relevance, classifier chains and ensembles, foundation models) | [Multi-label classification](https://github.com/joseEnrique/fugaxml/blob/main/docs/multi-label.md) |
 

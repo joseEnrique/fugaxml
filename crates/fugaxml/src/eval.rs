@@ -238,7 +238,7 @@ impl Metrics {
 /// `WindowClassificationPerformanceEvaluator` semantics: every statistic,
 /// including the majority class used by `kappa_m`, is computed over the
 /// sliding window.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SlidingMetrics {
     k: usize,
     /// `(truth, predicted, no-change hit | majority hit << 1)`.
