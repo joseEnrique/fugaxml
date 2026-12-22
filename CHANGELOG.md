@@ -24,6 +24,24 @@ entry says what a user can now do; the measurements behind it are in
   `evaluation-protocols.md`).
 - `max_windows` in the anomaly evaluators limits the rows kept in
   `result_windows`; `DelayedLabels.train_errors`.
+- `fugaxml.preprocessing`: incremental transforms (`Imputer`,
+  `StandardScaler`, `OneHotEncoder`, `Select`, `Chain`, `Union`) and
+  `Pipeline(schema, transforms..., learner)`, a learner that updates its
+  transforms once per event and trains on the representation computed
+  when the event was first seen, also with late labels (example page
+  `docs/examples/pipelines.md`, report
+  `2026-12-22-pipelines.md`).
+- `EntityFeatures`: lags, differences, moving means, exponentially
+  weighted means and the time since the last reading, per entity, with a
+  limit of entities, expiry after a silence and a defined treatment of
+  readings that arrive out of order.
+- `fugaxml.stream.CSVChunkStream`: a CSV file read in chunks with a
+  declared schema (classification or regression), in bounded memory.
+  `IterableStream`: a stream over any iterable of instances, pairs or
+  chunks, read once.
+- `prequential_evaluation(..., on_window=, max_windows=)`: the windowed
+  metrics handed over as they are computed, and a limit on the rows kept.
+  `max_windows` in `RegressionEvaluator` and `RegressionWindowedEvaluator`.
 
 ### Fixed
 
@@ -49,8 +67,10 @@ entry says what a user can now do; the measurements behind it are in
 
 - `DelayedLabels.label` raises `ValueError` for `True`/`False` and for text
   as a class index, which were converted before.
-- `result_windows` of an anomaly evaluator built with `max_windows` is a
-  `deque`.
+- `result_windows` of an evaluator built with `max_windows` is a `deque`.
+- The Python loop of `prequential_evaluation` for regression updates the
+  metrics instance by instance and no longer holds every prediction and
+  target in lists; the results are the same.
 
 ## 0.6.0 - 2026-12-21
 

@@ -1161,6 +1161,47 @@ of 3 to 5 runs, commit `4a231ea` against this change):
 
 The label validation costs `DelayedLabels` about one microsecond per label.
 
+Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
+
+- A transform has `update(x)`, once per event, which takes the values into
+  its state and returns their representation, and `transform(x)`, which
+  changes nothing. We did not copy the pair `learn_one` / `transform_one`
+  of River: with two calls per event, features that depend on the order of
+  the readings (a lag, the time since the last one) need the transform to
+  know whether the reading it is asked about is already in its history.
+  One call that does both has one meaning.
+- A transform uses the current values for its own statistics (the scaler
+  includes the reading it scales). That is not leakage: the values are
+  known when the prediction is made. No transform sees a label.
+- `Pipeline` is a learner. The representation computed when an event is
+  first seen is the context of that event (phase A): the learner trains on
+  it when the label arrives. Recomputing it then would use a state that
+  later events have changed, and would update the state twice.
+- The entity and the time of a reading are columns of the instance.
+  Instances stay what they are (a vector and a schema), and every stream,
+  evaluator and session works unchanged. The price: an entity is a number.
+- A reading older than the last one of its entity does not change the
+  history. Inserting it would need the whole past of the entity; treating
+  it as the newest would put a future reading in its lags. Its features
+  are missing, and it is counted.
+- Entities are bounded by count (the one seen longest ago goes) and
+  optionally by silence. Expiry by silence is checked for the entity that
+  reports and for the ones seen longest ago; it is exact for the first and
+  a way to free memory for the rest.
+- State and arithmetic are in the Rust core (`transform.rs`), serialised
+  with the format of the models, so a pipeline can be pickled.
+- `CSVChunkStream` takes a declared schema and does not infer one: an
+  inferred encoding depends on the rows read so far, and a chunk with one
+  class would get another. It has no `_take`, so it is evaluated by the
+  Python loop; the native loop needs the whole stream in memory.
+- `IterableStream.restart()` does nothing before the first read, so the
+  default `restart_stream=True` of the evaluation works with a generator,
+  and raises after it if the source cannot be read again, instead of
+  evaluating an empty stream.
+- Arrow and Parquet are not dependencies. `IterableStream` takes chunks of
+  arrays, which is what `pyarrow` batches convert to; the example is in
+  the guide and its test runs where `pyarrow` is installed.
+
 ### 11.9 Chronos-3 instability after a drift
 
 Reproduced before changing anything (`bench_chronos3.py`). Cause: after a

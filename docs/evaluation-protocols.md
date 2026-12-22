@@ -58,6 +58,9 @@ protocol to every learner, so that they can be compared with each other.
 | Parameter | Default | Meaning |
 |---|---|---|
 | `batch_size` | 1 | 1: per instance. N > 1: blocks of N (the last block may be shorter). Less than 1 raises `ValueError`. |
+| `on_window` | `None` | A function called with the windowed metrics (a dict) every `window_size` instances, as soon as they are computed, and once more for a shorter last window. |
+| `max_windows` | `None` | Keep only the last that many rows of metrics in the evaluators. `None` keeps all. |
+| `store_predictions`, `store_y` | `False` | Keep every prediction and target. Without them nothing grows with the stream, so a source without an end can be evaluated ([example](examples/pipelines.md#any-source-read-once)). |
 | `results.protocol` | | `"instance"` or `"blocks of N"` |
 
 Regression and multi-label streams accept `batch_size` in the same way.
@@ -378,6 +381,9 @@ evaluator keeps at most its window over 100,000 instances and each of its
 ## Limits
 
 - Block evaluation runs in Python even for models with a fast path.
+- On the fast path the stream is in memory and evaluated in one call to
+  the core: `on_window` receives the rows when that call returns, not
+  while it runs.
 - With `max_delay` every `predict` and `label` needs a timestamp. Old
   observations are dropped as time advances in the calls: nothing happens
   between calls.
