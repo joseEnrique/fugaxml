@@ -1,0 +1,58 @@
+{
+ "device": "cuda:0",
+ "torch": "2.11.0+cu128",
+ "adapt | mistralai/Timestral-5M | ETTh1 OT | frozen | 1": {
+  "mase": 2.2464180767262136,
+  "wql": 0.07623964535900057,
+  "mae_first_half": 1.5636492800042332,
+  "mae_second_half": 1.893081336562592,
+  "seconds": 4.706042240999523,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | mistralai/Timestral-5M | synthetic | frozen | 1": {
+  "mase": 0.681004407640624,
+  "wql": 0.018328809099823398,
+  "mae_first_half": 0.3150432119649941,
+  "mae_second_half": 0.44234747606528446,
+  "seconds": 4.124998322000465,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | mistralai/Timestral-28M | ETTh1 OT | frozen | 1": {
+  "mase": 2.2309213606416045,
+  "wql": 0.07501147292233255,
+  "mae_first_half": 1.5111624830697914,
+  "mae_second_half": 1.9058475776285093,
+  "seconds": 5.498240051998437,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | mistralai/Timestral-28M | synthetic | frozen | 1": {
+  "mase": 0.6252378129286591,
+  "wql": 0.016642975814753765,
+  "mae_first_half": 0.29879972258325765,
+  "mae_second_half": 0.3996826258876879,
+  "seconds": 5.489814590000606,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | mistralai/Timestral-209M | ETTh1 OT | frozen | 1": {
+  "mase": 2.223677649895981,
+  "wql": 0.07469951399166129,
+  "mae_first_half": 1.5093136077903837,
+  "mae_second_half": 1.8977673253925738,
+  "seconds": 9.745088028997998,
+  "updates": 0,
+  "origins": 207
+ },
+ "adapt | mistralai/Timestral-209M | synthetic | frozen | 1": {
+  "mase": 0.5927629046033323,
+  "wql": 0.015624548484115297,
+  "mae_first_half": 0.2923553712452013,
+  "mae_second_half": 0.3730398819768984,
+  "seconds": 9.544312664002064,
+  "updates": 0,
+  "origins": 207
+ }
+}

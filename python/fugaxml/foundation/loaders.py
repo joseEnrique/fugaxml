@@ -11,6 +11,7 @@ here and nowhere else.
 |---|---|---|---|---|
 | `load_timesfm` | yes | yes, and its adaptation | yes | `transformers` |
 | `load_moment` | yes | no (its forecasting head is not pretrained) | yes | `momentfm` |
+| `load_timestral` | yes | yes (frozen: its training loss is not published) | yes | `timestral`, from GitHub |
 | `load_text_encoder` (four tested encoders) | yes, of token ids (`model.tokenize(texts)`); long texts in pieces | no | yes | `transformers` |
 """
 from __future__ import annotations
@@ -19,12 +20,15 @@ import numpy as np
 
 from . import FoundationModel
 
-__all__ = ["load_timesfm", "load_moment", "load_text_encoder", "PINNED"]
+__all__ = ["load_timesfm", "load_moment", "load_timestral", "load_text_encoder", "PINNED"]
 
 # Model id -> (commit that was tested, licence).
 PINNED = {
     "google/timesfm-2.5-200m-transformers": ("5a9806b9b291fad9233b5249d88263f1846304d3", "Apache-2.0"),
     "AutonLab/MOMENT-1-small": ("411e288267f82cce86296dbe4d6c8bc533cc162f", "MIT"),
+    "mistralai/Timestral-5M": ("bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f", "Modified MIT"),
+    "mistralai/Timestral-28M": ("49b26409ac87b5935539a5d8ffe7f397b720db47", "Modified MIT"),
+    "mistralai/Timestral-209M": ("9874d252ab0aae16f7f7c999f98f98d6ad7d8365", "Modified MIT"),
     "sentence-transformers/all-MiniLM-L6-v2": ("1110a243fdf4706b3f48f1d95db1a4f5529b4d41", "Apache-2.0"),
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": ("e8f8c211226b894fcb81acc59f3b34ba3efd5f42", "Apache-2.0"),
     "BAAI/bge-small-en-v1.5": ("5c38ec7c405ec4b44b94cc5a9bb96e735b38267a", "MIT"),
@@ -117,6 +121,48 @@ def load_moment(model_id: str = "AutonLab/MOMENT-1-small", revision: str | None 
 
     model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.d_model, name=model_id)
     return _finish(model, load_moment, model_id, revision, device, "moment", context_length=512)
+
+
+def load_timestral(model_id: str = "mistralai/Timestral-5M", revision: str | None = None, device: str = "cpu") -> FoundationModel:
+    """Timestral (Mistral AI; 5, 28, 123 and 209 M parameters), from its
+    inference package (`pip install git+https://github.com/mistralai/timestral.git`,
+    Apache-2.0). The weights have their own licence (Modified MIT: read it
+    on the model's page before using them in a company).
+
+    Embedding: the mean of the states of the context patches, one per 32
+    values; a series is left-padded to a multiple of 32 and the padding is
+    given to the model as missing. Forecasting: quantiles 0.01 to 0.99
+    (levels in between are interpolated), any horizon; the package
+    forecasts beyond 1,024 steps block by block. LoRA:
+    `LoRA(target_modules=("wQKV", "wO"))` for a learner. An
+    `OnlineForecaster` uses it frozen: the package has no training loss."""
+    import torch
+    from timestral import TimestralForecaster
+
+    pinned = PINNED.get(model_id)
+    revision = revision or (pinned[0] if pinned else None)
+    forecaster = TimestralForecaster.from_pretrained(model_id, revision=revision, device=device)
+    net, patch, trained = forecaster.model, forecaster.patch_size, np.array(forecaster.quantile_levels)
+
+    def encode(x):
+        values, mask = _left_pad(x, -(-x.shape[1] // patch) * patch)
+        states = []  # the package has no call that returns the states: they are taken from the transformer as it forecasts one patch
+        hook = net.transformer.register_forward_hook(lambda module, inputs, output: states.append(output))
+        try:
+            net.predict_block(values, mask, torch.arange(len(values), device=values.device), 1)
+        finally:
+            hook.remove()
+        return states[0][:, :values.shape[1] // patch]  # the context patches; the last token is the forecast query
+
+    def forecast(context, prediction_length, quantile_levels):
+        if min(quantile_levels) < trained[0] or max(quantile_levels) > trained[-1]:
+            raise ValueError(f"quantile levels must be within [{trained[0]}, {trained[-1]}]")
+        full = forecaster.forecast(context.reshape(1, 1, -1), prediction_length=prediction_length).quantiles[0, 0]  # (steps, levels)
+        full = full.double().cpu().numpy() if hasattr(full, "cpu") else np.asarray(full, dtype=np.float64)
+        return np.stack([[np.interp(q, trained, step) for step in full] for q in quantile_levels])
+
+    model = FoundationModel.from_torch(net, encode, embedding_dim=net.config.d_model, name=model_id, encoder=net.transformer, forecast=forecast)
+    return _finish(model, load_timestral, model_id, revision, device, "timestral", context_length=net.config.context_length)
 
 
 def load_text_encoder(model_id: str = "sentence-transformers/all-MiniLM-L6-v2", revision: str | None = None, device: str = "cpu",

@@ -50,6 +50,10 @@ def load(model_id):
         from fugaxml.foundation import load_timesfm
 
         return load_timesfm(model_id, device=DEVICE)
+    if "Timestral" in model_id:
+        from fugaxml.foundation import load_timestral
+
+        return load_timestral(model_id, device=DEVICE)
     return FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
 
 
@@ -69,6 +73,8 @@ def adapt(results):
     for model_id in MODELS:
         for name, values in data.items():
             for variant, rate in variants.items():
+                if rate is not None and "Timestral" in model_id:  # its training loss is not published: frozen only
+                    continue
                 for seed in ((1,) if rate is None else (1, 2, 3)):
                     key = f"adapt | {model_id} | {name} | {variant} | {seed}"
                     if key in results:

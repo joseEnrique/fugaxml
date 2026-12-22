@@ -78,7 +78,12 @@ def blocks(times, values, origin):
 
 def run(model_id, times, values, grid, rate, seed=1):
     horizon = EVERY // grid
-    model = FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
+    if "Timestral" in model_id:
+        from fugaxml.foundation import load_timestral
+
+        model = load_timestral(model_id, device=DEVICE)
+    else:
+        model = FoundationModel.from_pretrained(model_id, backend="torch", device=DEVICE)
     forecaster = Recording(model, horizon, CONTEXT, adapter=None if rate is None else LoRA(rank=4, alpha=8), learning_rate=rate or 0.0,
                            seed=seed, batch_size=8, frequency=float(grid))
     forecaster.made = []
@@ -116,6 +121,8 @@ if __name__ == "__main__":
     for grid, rate in todo:
         for model_id in MODELS:
             for mote, (times, values) in data.items():
+                if rate is not None and "Timestral" in model_id:  # frozen only
+                    continue
                 key = f"{model_id} | grid of {grid} minutes | {'frozen' if rate is None else f'LoRA {rate:g}'} | mote {mote}"
                 if key not in results:
                     results[key] = run(model_id, times, values, grid, rate)

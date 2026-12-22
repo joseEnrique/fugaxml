@@ -137,7 +137,8 @@ All are time-series models under Apache-2.0, load at a pinned revision, and
 are covered by the tests that run with `FUGAXML_NETWORK_TESTS=1`. Larger
 sizes (`base`, `large`) use the same code and load by id, but have not been
 tested, so they are not listed as supported. TimesFM 2.5 and MOMENT have
-ready loaders (`load_timesfm`, `load_moment`), and so have four text
+ready loaders (`load_timesfm`, `load_moment`), Timestral has one
+(`load_timestral`, [measured here](reports/2026-12-21-foundation-timestral.md)), and so have four text
 encoders (`load_text_encoder`), all verified on GPU; TabPFN and TabICL are used
 through `OnlineInContextLearner`; Moirai has no loader because its weights
 are under a non-commercial licence (CC BY-NC 4.0). A PyTorch encoder of any library can be wrapped with
