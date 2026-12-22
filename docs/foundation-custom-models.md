@@ -199,11 +199,16 @@ quantiles = timesfm.forecast_quantiles(series, prediction_length=24)   # (3, 24)
 |---|---|---|---|---|---|
 | `load_timesfm(model_id, revision, device)` | `google/timesfm-2.5-200m-transformers` at `5a9806b9` (Apache-2.0) | 1,280 | up to 128 steps, quantiles 0.1 to 0.9 (others in that range are interpolated) | `("q_proj", "v_proj")` | left-padded to a multiple of 32; no NaN |
 | `load_moment(model_id, revision, device)` | `AutonLab/MOMENT-1-small` at `411e2882` (MIT) | 512 | none: its forecasting head is not pretrained | default `("q", "v")` | the last 512 values, left-padded, with a mask |
+| `load_timestral(model_id, revision, device)` | `mistralai/Timestral-5M` at `bdd20cfc`, `-28M` at `49b26409`, `-209M` at `9874d252` (weights under Mistral's Modified MIT licence, which restricts large companies) | 192 for the 5 M model | any horizon, quantiles 0.01 to 0.99; frozen only (the package has no training loss) | `("wQKV", "wO")` | left-padded to a multiple of 32, the padding given as missing; needs `pip install git+https://github.com/mistralai/timestral.git` |
 | `load_text_encoder(model_id, revision, device, chunks, pooling)` | `sentence-transformers/all-MiniLM-L6-v2` at `1110a243` (Apache-2.0), and [three more](#text) | 384 | none | `("query", "value")` | token ids from `model.tokenize(texts)`, padded |
 
 Moirai has no loader on purpose: its weights are published under
-CC BY-NC 4.0, which does not allow commercial use, and FugaxML only ships
-loaders for models that any user may run.
+CC BY-NC 4.0, which does not allow commercial use. Timestral's weights can
+be used commercially with the restrictions of their licence; how it did
+next to the Chronos models is in its
+[report](reports/2026-12-21-foundation-timestral.md): ahead as a
+forecaster on irregular sensor data, behind as an encoder for
+classification.
 
 What a loader adds to a plain `from_torch`:
 
