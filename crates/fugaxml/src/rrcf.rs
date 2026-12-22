@@ -99,13 +99,18 @@ impl RcTree {
     fn find_cut(&self, x: &[f64], rng: &mut Rng) -> Cut {
         let d = x.len();
         let mut node = self.root;
+        let mut side = vec![0.0; d]; // the sides of the extended box, computed once per node
         loop {
             let (lo, hi) = (&self.lo[node as usize * d..][..d], &self.hi[node as usize * d..][..d]);
-            let total: f64 = (0..d).map(|j| hi[j].max(x[j]) - lo[j].min(x[j])).sum();
+            let mut total = 0.0;
+            for j in 0..d {
+                side[j] = hi[j].max(x[j]) - lo[j].min(x[j]);
+                total += side[j];
+            }
             let r = total * rng.next_f64();
             let (mut cum, mut dim) = (0.0, d - 1);
             for j in 0..d {
-                cum += hi[j].max(x[j]) - lo[j].min(x[j]);
+                cum += side[j];
                 if cum >= r {
                     dim = j;
                     break;
@@ -337,6 +342,22 @@ impl AnomalyDetector for RobustRandomCutForest {
 
     fn score(&self, x: &[f64]) -> f64 {
         self.trees.iter().map(|t| t.codisp(x)).sum::<f64>() / self.trees.len() as f64
+    }
+
+    /// Tree by tree instead of row by row: the trees do not depend on each
+    /// other, and one tree fits in the processor's cache where the forest
+    /// does not. Each row still adds its trees in the same order.
+    fn score_then_learn_rows(&mut self, rows: &[f64], n_features: usize) -> Vec<f64> {
+        let (size, trees) = (self.tree_size, self.trees.len() as f64);
+        let mut out = vec![0.0; rows.len() / n_features];
+        for tree in self.trees.iter_mut() {
+            for (score, x) in out.iter_mut().zip(rows.chunks_exact(n_features)) {
+                *score += tree.codisp(x);
+                tree.learn(x, size);
+            }
+        }
+        out.iter_mut().for_each(|score| *score /= trees);
+        out
     }
 
     fn reset(&mut self) {

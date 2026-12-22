@@ -77,24 +77,21 @@ impl Component {
         table * p + (mix(cell ^ self.keys[table]) % p as u64) as usize
     }
 
-    fn add(&mut self, x: &[f64], p: usize) {
-        let cell = self.cell(x);
+    fn add(&mut self, cell: u64, p: usize) {
         for t in 0..self.keys.len() {
             let i = self.slot(t, cell, p);
             self.counts[i] += 1;
         }
     }
 
-    fn remove(&mut self, x: &[f64], p: usize) {
-        let cell = self.cell(x);
+    fn remove(&mut self, cell: u64, p: usize) {
         for t in 0..self.keys.len() {
             let i = self.slot(t, cell, p);
             self.counts[i] = self.counts[i].saturating_sub(1);
         }
     }
 
-    fn estimate(&self, x: &[f64], p: usize) -> u32 {
-        let cell = self.cell(x);
+    fn estimate(&self, cell: u64, p: usize) -> u32 {
         (0..self.keys.len()).map(|t| self.counts[self.slot(t, cell, p)]).min().unwrap_or(0)
     }
 }
@@ -125,6 +122,11 @@ pub struct RsHash {
     min: Vec<f64>,
     /// `max - min`, or 1 for a constant feature.
     range: Vec<f64>,
+    /// The cell of each window instance in each component (`m` per
+    /// instance, oldest first), so that taking an instance out of the
+    /// window does not hash it again. Not saved: rebuilt from the window.
+    #[serde(skip)]
+    cells: VecDeque<u64>,
 }
 
 impl RsHash {
@@ -141,7 +143,7 @@ impl RsHash {
         if schema.n_features() == 0 {
             return Err(Error::InvalidConfig("at least one feature is required".into()));
         }
-        Ok(Self { schema, m, s, w, p, seed, components: Vec::new(), window: VecDeque::new(), min: Vec::new(), range: Vec::new() })
+        Ok(Self { schema, m, s, w, p, seed, components: Vec::new(), window: VecDeque::new(), min: Vec::new(), range: Vec::new(), cells: VecDeque::new() })
     }
 
     pub fn is_initialised(&self) -> bool {
@@ -164,10 +166,42 @@ impl RsHash {
         self.min = min;
         self.components =
             (0..self.m).map(|i| Component::new(self.s, d, self.w, self.p, &active, &mut Rng::derive(self.seed, i as u64))).collect();
+        self.cells = self.window_cells();
+        let p = self.p;
+        for row in 0..self.cells.len() / self.m {
+            for (k, c) in self.components.iter_mut().enumerate() {
+                c.add(self.cells[row * self.m + k], p);
+            }
+        }
+    }
+
+    /// The cells of every instance in the window, as `cells` keeps them.
+    fn window_cells(&self) -> VecDeque<u64> {
         let rows: Vec<f64> = self.window.iter().copied().collect();
-        for row in rows.chunks_exact(d) {
+        let mut cells = VecDeque::with_capacity((self.s + 1) * self.m);
+        for row in rows.chunks_exact(self.schema.n_features()) {
             let x = self.normalise(row);
-            self.components.iter_mut().for_each(|c| c.add(&x, self.p));
+            cells.extend(self.components.iter().map(|c| c.cell(&x)));
+        }
+        cells
+    }
+
+    /// Adds `x`, whose cells are `new`, to the window and takes the oldest instance out when it is full.
+    fn slide(&mut self, x: &[f64], new: Vec<u64>) {
+        if self.cells.len() != self.window.len() / x.len() * self.m {
+            self.cells = self.window_cells(); // a model that has just been loaded
+        }
+        self.window.extend(x.iter().copied());
+        let p = self.p;
+        for (c, cell) in self.components.iter_mut().zip(&new) {
+            c.add(*cell, p);
+        }
+        self.cells.extend(new);
+        if self.window.len() > self.s * x.len() {
+            self.window.drain(..x.len());
+            for c in self.components.iter_mut() {
+                c.remove(self.cells.pop_front().expect("one cell per component and instance"), p);
+            }
         }
     }
 }
@@ -178,21 +212,16 @@ impl AnomalyDetector for RsHash {
     }
 
     fn learn(&mut self, x: &[f64]) {
-        self.window.extend(x.iter().copied());
         if self.components.is_empty() {
+            self.window.extend(x.iter().copied());
             if self.window.len() >= self.s * x.len() {
                 self.initialise();
             }
             return;
         }
-        let p = self.p;
-        let new = self.normalise(x);
-        self.components.iter_mut().for_each(|c| c.add(&new, p));
-        if self.window.len() > self.s * x.len() {
-            let old: Vec<f64> = self.window.drain(..x.len()).collect();
-            let old = self.normalise(&old);
-            self.components.iter_mut().for_each(|c| c.remove(&old, p));
-        }
+        let z = self.normalise(x);
+        let new = self.components.iter().map(|c| c.cell(&z)).collect();
+        self.slide(x, new);
     }
 
     fn score(&self, x: &[f64]) -> f64 {
@@ -200,13 +229,27 @@ impl AnomalyDetector for RsHash {
             return 0.0;
         }
         let x = self.normalise(x);
-        let total: f64 = self.components.iter().map(|c| (c.estimate(&x, self.p) as f64 + 1.0).log2()).sum();
+        let total: f64 = self.components.iter().map(|c| (c.estimate(c.cell(&x), self.p) as f64 + 1.0).log2()).sum();
+        -total / self.m as f64
+    }
+
+    /// Each component hashes the instance once, for the score and for the window.
+    fn score_then_learn(&mut self, x: &[f64]) -> f64 {
+        if self.components.is_empty() {
+            self.learn(x);
+            return 0.0;
+        }
+        let z = self.normalise(x);
+        let new: Vec<u64> = self.components.iter().map(|c| c.cell(&z)).collect();
+        let total: f64 = self.components.iter().zip(&new).map(|(c, cell)| (c.estimate(*cell, self.p) as f64 + 1.0).log2()).sum();
+        self.slide(x, new);
         -total / self.m as f64
     }
 
     fn reset(&mut self) {
         self.components = Vec::new();
         self.window.clear();
+        self.cells.clear();
         self.min.clear();
         self.range.clear();
     }

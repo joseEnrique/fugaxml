@@ -85,6 +85,12 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Changed
 
+- `HalfSpaceTrees`, `Loda`, `RSHash` and `RobustRandomCutForest` are
+  faster, with scores that are bit for bit the same as before (report
+  `2026-12-22-anomaly-speed.md`). `score_then_train(instance)` on every
+  anomaly detector scores and learns in one call that shares their common
+  work; `prequential_evaluation_anomaly` already takes that route.
+
 - `DelayedLabels.label` raises `ValueError` for `True`/`False` and for text
   as a class index, which were converted before.
 - `result_windows` of an evaluator built with `max_windows` is a `deque`.

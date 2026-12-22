@@ -59,7 +59,38 @@ fn bin_of(v: f64, lo: f64, hi: f64, bins: usize) -> usize {
 /// `sum_j N_j ln(D N_j / n) - (D - 1 + (ln D)^2.5)` over `1 <= D <= d_max`
 /// (`d_max = floor(n / ln n)` if `None`); the first maximum wins. Returns
 /// the range and the bin counts.
+#[cfg(test)]
 pub(crate) fn optimal_histogram(values: &[f64], d_max: Option<usize>) -> (f64, f64, Vec<u32>) {
+    optimal_histogram_with(values, d_max, &mut LogCache::default())
+}
+
+/// `ln(D N_j / n)` by the integer `D N_j`, for one `n`: the same logarithms
+/// come up again and again across candidates and projections.
+#[derive(Default)]
+pub(crate) struct LogCache {
+    n: usize,
+    logs: Vec<f64>,
+}
+
+impl LogCache {
+    #[inline]
+    fn ln(&mut self, bins: usize, count: u32, n: usize) -> f64 {
+        if self.n != n {
+            self.n = n;
+            self.logs.clear();
+        }
+        let key = bins * count as usize;
+        if key >= self.logs.len() {
+            self.logs.resize(key + 1, f64::NAN);
+        }
+        if self.logs[key].is_nan() {
+            self.logs[key] = (bins as f64 * count as f64 / n as f64).ln();
+        }
+        self.logs[key]
+    }
+}
+
+pub(crate) fn optimal_histogram_with(values: &[f64], d_max: Option<usize>, cache: &mut LogCache) -> (f64, f64, Vec<u32>) {
     let x: Vec<f64> = values.iter().copied().filter(|v| v.is_finite()).collect();
     let n = x.len();
     let lo = x.iter().copied().fold(f64::INFINITY, f64::min);
@@ -71,14 +102,22 @@ pub(crate) fn optimal_histogram(values: &[f64], d_max: Option<usize>) -> (f64, f
     let d_max = d_max.unwrap_or_else(|| ((n as f64 / (n as f64).ln()).floor() as usize).max(1));
     let (mut best, mut best_score) = (vec![n as u32], f64::NEG_INFINITY);
     let mut counts = Vec::new();
+    // Sorted once, the counts of every candidate come from a search per edge
+    // instead of a division per value: the values below the left edge of bin
+    // `i` are those of the bins before it (`bin_of`'s rule).
+    let mut x = x;
+    x.sort_unstable_by(f64::total_cmp);
     for bins in 1..=d_max {
         counts.clear();
-        counts.resize(bins, 0u32);
-        for v in &x {
-            counts[bin_of(*v, lo, hi, bins)] += 1;
+        let mut below = 0;
+        for i in 1..bins {
+            let edge = edge(lo, hi, bins, i);
+            let upto = below + x[below..].partition_point(|v| *v < edge);
+            counts.push((upto - below) as u32);
+            below = upto;
         }
-        let loglik: f64 =
-            counts.iter().filter(|c| **c > 0).map(|c| *c as f64 * (bins as f64 * *c as f64 / n as f64).ln()).sum();
+        counts.push((n - below) as u32);
+        let loglik: f64 = counts.iter().filter(|c| **c > 0).map(|c| *c as f64 * cache.ln(bins, *c, n)).sum();
         let score = loglik - ((bins - 1) as f64 + (bins as f64).ln().powf(2.5));
         if score > best_score {
             best_score = score;
@@ -144,6 +183,24 @@ impl Loda {
         self.weights[k].iter().map(|(f, w)| w * x[*f as usize]).sum()
     }
 
+    /// Counts the instance just stored and, at the end of a window, refits every histogram.
+    fn close_window(&mut self) {
+        self.seen += 1;
+        if self.seen % self.window_size != 0 {
+            return;
+        }
+        let mut cache = LogCache::default();
+        self.histograms = self
+            .windows
+            .chunks_exact(self.window_size)
+            .map(|w| {
+                let (lo, hi, counts) = optimal_histogram_with(w, self.max_bins, &mut cache);
+                let total = counts.iter().sum::<u32>() as f64 + counts.len() as f64;
+                Histogram { lo, hi, log_probs: counts.iter().map(|c| ((*c as f64 + 1.0) / total).ln()).collect() }
+            })
+            .collect();
+    }
+
     /// Number of bins of each histogram (empty during the first window).
     pub fn bins(&self) -> Vec<usize> {
         self.histograms.iter().map(|h| h.log_probs.len()).collect()
@@ -160,21 +217,8 @@ impl AnomalyDetector for Loda {
         for k in 0..self.n_projections {
             self.windows[k * self.window_size + pos] = self.project(k, x);
         }
-        self.seen += 1;
-        if self.seen % self.window_size != 0 {
-            return;
-        }
-        self.histograms = self
-            .windows
-            .chunks_exact(self.window_size)
-            .map(|w| {
-                let (lo, hi, counts) = optimal_histogram(w, self.max_bins);
-                let total = counts.iter().sum::<u32>() as f64 + counts.len() as f64;
-                Histogram { lo, hi, log_probs: counts.iter().map(|c| ((*c as f64 + 1.0) / total).ln()).collect() }
-            })
-            .collect();
+        self.close_window();
     }
-
     fn score(&self, x: &[f64]) -> f64 {
         if self.histograms.is_empty() {
             return 0.0;
@@ -182,6 +226,22 @@ impl AnomalyDetector for Loda {
         let total: f64 =
             self.histograms.iter().enumerate().map(|(k, h)| h.log_probs[bin_of(self.project(k, x), h.lo, h.hi, h.log_probs.len())]).sum();
         -total / self.n_projections as f64
+    }
+
+    /// Each projection is computed once, for the score and for the window.
+    fn score_then_learn(&mut self, x: &[f64]) -> f64 {
+        let pos = self.seen % self.window_size;
+        let mut total = 0.0;
+        for k in 0..self.n_projections {
+            let z = self.project(k, x);
+            if let Some(h) = self.histograms.get(k) {
+                total += h.log_probs[bin_of(z, h.lo, h.hi, h.log_probs.len())];
+            }
+            self.windows[k * self.window_size + pos] = z;
+        }
+        let score = if self.histograms.is_empty() { 0.0 } else { -total / self.n_projections as f64 };
+        self.close_window();
+        score
     }
 
     fn reset(&mut self) {
@@ -277,6 +337,26 @@ mod tests {
     }
 
     /// One feature, one projection, window 8: the histogram is known, so the score is too.
+    /// The counts found by searching the sorted values are those of assigning every value with `bin_of`.
+    #[test]
+    fn histogram_counts_equal_one_by_one_assignment() {
+        let mut rng = Rng::new(5);
+        for round in 0..200 {
+            let n = 2 + rng.below(300) as usize;
+            // ties, values on the edges and a coarse grid, besides plain random values
+            let values: Vec<f64> = (0..n).map(|i| match (round + i) % 4 {
+                0 => (rng.below(8) as f64) / 7.0,
+                1 => rng.gaussian(),
+                2 => (rng.next_f64() * 10.0).round() / 10.0,
+                _ => rng.next_f64(),
+            }).collect();
+            let (lo, hi, counts) = optimal_histogram(&values, None);
+            let mut expected = vec![0u32; counts.len()];
+            values.iter().for_each(|v| expected[bin_of(*v, lo, hi, counts.len())] += 1);
+            assert_eq!(counts, expected, "round {round}");
+        }
+    }
+
     #[test]
     fn score_by_hand() {
         let mut m = Loda::new(schema(1), 1, 8, None, 1).unwrap();

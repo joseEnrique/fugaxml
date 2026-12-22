@@ -60,6 +60,10 @@ mean score of anomalous instances: 1.00
 The first instances are left out of the means: the detector has seen too
 little to judge them.
 
+`detector.score_then_train(instance)` does both steps in one call and
+returns the same score; it is faster, because scoring and learning share
+part of their work.
+
 ## Measuring it
 
 The area under the ROC curve (AUC) is the chance that an anomaly gets a

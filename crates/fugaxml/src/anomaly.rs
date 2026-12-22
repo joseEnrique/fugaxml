@@ -14,6 +14,18 @@ pub trait AnomalyDetector: Send {
     fn learn(&mut self, x: &[f64]);
     /// Anomaly score of `x`.
     fn score(&self, x: &[f64]) -> f64;
+    /// The score of `x`, then learning from it: the same result as `score`
+    /// followed by `learn`. Detectors override it to share work between the two.
+    fn score_then_learn(&mut self, x: &[f64]) -> f64 {
+        let score = self.score(x);
+        self.learn(x);
+        score
+    }
+    /// `score_then_learn` for each row of `rows` (`n_features` values per
+    /// row), in order: the same scores as calling it row by row.
+    fn score_then_learn_rows(&mut self, rows: &[f64], n_features: usize) -> Vec<f64> {
+        rows.chunks_exact(n_features).map(|x| self.score_then_learn(x)).collect()
+    }
     fn reset(&mut self);
     fn model_bytes(&self) -> usize;
 }
@@ -34,6 +46,15 @@ struct HsNode {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct HsTree {
     nodes: Vec<HsNode>,
+    /// The nodes whose `reference` and whose `latest` are not zero, so that
+    /// the end of a window touches those and not the whole tree. Not saved:
+    /// a loaded tree is swept whole once (`tracked` false) to rebuild them.
+    #[serde(skip)]
+    in_reference: Vec<u32>,
+    #[serde(skip)]
+    in_latest: Vec<u32>,
+    #[serde(skip)]
+    tracked: bool,
 }
 
 impl HsTree {
@@ -66,7 +87,7 @@ impl HsTree {
             lo[f] = old;
         }
         fill(&mut nodes, 0, 1, max_depth, &mut lo, &mut hi, rng);
-        Self { nodes }
+        Self { nodes, in_reference: Vec::new(), in_latest: Vec::new(), tracked: true } // all counts are zero
     }
 
     #[inline]
@@ -84,11 +105,12 @@ impl HsTree {
     fn insert(&mut self, x: &[f64], max_depth: u32, into_reference: bool) {
         let mut i = 0;
         for depth in 1..=max_depth {
-            if into_reference {
-                self.nodes[i].reference += 1;
-            } else {
-                self.nodes[i].latest += 1;
+            let n = &mut self.nodes[i];
+            let (count, list) = if into_reference { (&mut n.reference, &mut self.in_reference) } else { (&mut n.latest, &mut self.in_latest) };
+            if *count == 0 {
+                list.push(i as u32);
             }
+            *count += 1;
             if depth < max_depth {
                 i = self.child(i, x);
             }
@@ -109,10 +131,25 @@ impl HsTree {
     }
 
     fn roll(&mut self) {
-        for n in &mut self.nodes {
+        if !self.tracked {
+            for n in &mut self.nodes {
+                n.reference = n.latest;
+                n.latest = 0;
+            }
+            self.in_reference = (0..self.nodes.len() as u32).filter(|i| self.nodes[*i as usize].reference != 0).collect();
+            self.in_latest.clear();
+            self.tracked = true;
+            return;
+        }
+        for i in self.in_reference.drain(..) {
+            self.nodes[i as usize].reference = 0;
+        }
+        for i in &self.in_latest {
+            let n = &mut self.nodes[*i as usize];
             n.reference = n.latest;
             n.latest = 0;
         }
+        std::mem::swap(&mut self.in_reference, &mut self.in_latest);
     }
 }
 
@@ -165,7 +202,7 @@ impl HalfSpaceTrees {
         }
         let mut s = Self {
             schema,
-            trees: vec![HsTree { nodes: Vec::new() }; n_trees],
+            trees: vec![HsTree { nodes: Vec::new(), in_reference: Vec::new(), in_latest: Vec::new(), tracked: true }; n_trees],
             window_size,
             max_depth,
             anomaly_threshold,

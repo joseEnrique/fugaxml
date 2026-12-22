@@ -27,6 +27,12 @@ class AnomalyDetector:
     def score_instance(self, instance: Instance) -> float:
         return self.native.score_one(instance.x)
 
+    def score_then_train(self, instance: Instance) -> float:
+        """The score of `instance`, then learning from it: the same as
+        `score_instance` followed by `train`, in one call that shares the
+        work the two have in common."""
+        return self.native.score_then_learn_one(instance.x)
+
     def predict(self, instance: Instance) -> int:
         """1 (anomaly) when the score exceeds 0.5, else 0."""
         return int(self.score_instance(instance) > 0.5)
