@@ -9,6 +9,14 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Added
 
+- `DelayedLabels(on_metric=...)`: a callback told, as they happen, the
+  time of each prediction and training, the delay of each label, and the
+  counts of predictions, labels, expirations, duplicates, drifts, model
+  changes and checkpoints, never with a key. `gauges()` gives the levels
+  (waiting observations and their memory, label coverage). Example
+  exporter for Prometheus in `python/examples/prometheus_metrics.py`
+  (optional dependency); guide `docs/examples/monitoring.md`. Without a
+  callback the session costs what it did.
 - `ProbabilisticEvaluator` and `ProbabilisticWindowedEvaluator`: ROC AUC
   and PR-AUC of the probabilities, Brier score, log loss, expected
   calibration error and the calibration table, for a binary target;

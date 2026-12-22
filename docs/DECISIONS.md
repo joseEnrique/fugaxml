@@ -1280,6 +1280,18 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   Python.
 - Active learning, semi-supervised evaluation and incremental feature
   importance are left for later, as the roadmap orders them.
+- Monitoring is one callback, `on_metric(name, value)`, on the session,
+  not a dependency on a metrics library: the session is where latency,
+  labels, expirations and checkpoints meet, and a name with a number maps
+  to any backend. Prometheus is an example file. The callback gets no
+  key, so that an exporter cannot turn keys into series by accident.
+  Counters are reported as differences from the last report, computed
+  after each `predict` and `label`, instead of a call at every place a
+  counter grows: one place to keep right. Drifts and model changes are
+  read from what learners already expose (`telemetry`, `n_drifts`); a
+  learner that exposes neither reports none. Levels (`gauges()`) are
+  computed on demand because a scrape asks every few seconds and an
+  observation arrives every few microseconds.
 - The Kafka worker is an example, not an API of the library: the choices
   in it (assignor, checkpoint cadence, what to do with a lost partition)
   belong to the deployment. Its test runs against a real broker and is

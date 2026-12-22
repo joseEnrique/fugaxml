@@ -1138,13 +1138,36 @@ class DelayedLabels:
     observations, metrics, counters, clock) and `from_checkpoint(directory)`
     continues it, in this process or another. The session can also be
     pickled when its learner can.
+
+    `on_metric(name, value)` is called as things happen, to feed a
+    monitoring system (`python/examples/prometheus_metrics.py`). Times are
+    in seconds; the rest are numbers of events since the previous call:
+
+    - `predict_seconds`, `train_seconds`: the time the learner took (not
+      reported for a call that raised);
+    - `label_delay`: what a labelled observation waited (with timestamps);
+    - `predictions`, `labelled`, `expired`, `unknown_labels`, `duplicates`,
+      `duplicate_labels`, `partial_labels`, `train_errors`;
+    - `drifts`, `model_changes`: what the learner reports (the `drifts`
+      and `switches` of its `telemetry`, or the `n_drifts` of a native
+      ensemble; also when it is the last step of a `Pipeline`);
+    - `checkpoint_seconds`, `checkpoint_bytes`, `restore_seconds`.
+
+    No name or value carries a key: keys identify events and would make a
+    monitoring system keep one series per event. `gauges()` gives the
+    levels to read when wanted (waiting observations, their memory, label
+    coverage). The callback is not saved with the session: pass it again
+    to `from_checkpoint`. An error it raises is passed on.
     """
 
     CHECKPOINT_FORMAT = 1
     partial_labels = 0  # a checkpoint written before partial labels existed has no such counter
+    on_metric = None    # nor a callback
+    _COUNTERS = {"labelled": "labelled", "expired": "expired", "unknown": "unknown_labels", "duplicates": "duplicates",
+                 "duplicate_labels": "duplicate_labels", "partial_labels": "partial_labels", "train_errors": "train_errors"}
 
     def __init__(self, learner, schema: Schema, max_pending: int = 10_000, max_age: int | None = None, window_size: int | None = None,
-                 max_delay=None, deduplicate: int = 0, hold_labels: int = 0):
+                 max_delay=None, deduplicate: int = 0, hold_labels: int = 0, on_metric=None):
         if max_pending < 1 or (max_age is not None and max_age < 1):
             raise ValueError("max_pending and max_age must be at least 1")
         if deduplicate < 0 or hold_labels < 0:
@@ -1163,6 +1186,54 @@ class DelayedLabels:
         self._done = OrderedDict()  # key -> prediction, of the last `deduplicate` labelled observations
         self._held = OrderedDict()  # key -> (label, timestamp), labels that came before their observation
         self.position = None  # where the source was at the last checkpoint, if the caller said
+        self.on_metric = on_metric
+
+    # -- monitoring ------------------------------------------------------------
+    def __getstate__(self):
+        return {name: value for name, value in self.__dict__.items() if name not in ("on_metric", "_reported")}
+
+    def _counts(self) -> dict:
+        """The counters of the session and of its learner, by the name they are reported with."""
+        counts = {name: getattr(self, attribute) for attribute, name in self._COUNTERS.items()}
+        counts["predictions"] = self._clock
+        learner = self.learner
+        learner = getattr(learner, "learner", learner)  # the last step of a Pipeline
+        telemetry = getattr(learner, "telemetry", None) or {}
+        drifts = telemetry.get("drifts", getattr(getattr(learner, "native", None), "n_drifts", None))
+        if isinstance(drifts, numbers.Real):
+            counts["drifts"] = drifts
+        if "switches" in telemetry:
+            counts["model_changes"] = telemetry["switches"]
+        return counts
+
+    def _report(self) -> None:
+        """Calls `on_metric` with what each counter has grown since the last report."""
+        counts = self._counts()
+        before = self.__dict__.get("_reported") or dict.fromkeys(counts, 0)
+        self._reported = counts
+        for name, value in counts.items():
+            if value > before.get(name, 0):
+                self.on_metric(name, value - before.get(name, 0))
+
+    def gauges(self) -> dict:
+        """Levels to read when a monitoring system asks: `pending` and
+        `held` (observations and labels waiting), `pending_bytes` (the
+        attribute values of the waiting observations; it visits them all),
+        `label_coverage` (the share of the predictions made that have been
+        labelled; None before the first), `mean_delay_seconds` (None
+        without timestamps) and `model_bytes` when the learner says its
+        size."""
+        delay = self.mean_delay
+        gauges = {
+            "pending": self.pending, "held": self.held,
+            "pending_bytes": sum(entry[0].nbytes for entry in self._waiting.values()),
+            "label_coverage": self.labelled / self._clock if self._clock else None,
+            "mean_delay_seconds": getattr(delay, "total_seconds", lambda: delay)(),
+        }
+        size = getattr(getattr(self.learner, "native", None), "model_bytes", None)
+        if isinstance(size, numbers.Real):
+            gauges["model_bytes"] = size
+        return gauges
 
     @property
     def held(self) -> int:
@@ -1203,6 +1274,14 @@ class DelayedLabels:
 
     def predict(self, key, instance, timestamp=None):
         """The learner's prediction for `instance`, remembered under `key`."""
+        if self.on_metric is None:
+            return self._predict(key, instance, timestamp)
+        try:
+            return self._predict(key, instance, timestamp)
+        finally:
+            self._report()
+
+    def _predict(self, key, instance, timestamp):
         if key in self._waiting:
             if not self.deduplicate:
                 raise ValueError(f"an observation with key {key!r} is already waiting for its label")
@@ -1213,14 +1292,17 @@ class DelayedLabels:
             return self._done[key]
         self._tick(timestamp)
         self._clock += 1
+        start = None if self.on_metric is None else time.perf_counter()
         if hasattr(self.learner, "observe"):  # `observe` also updates the drift signals that need no label
             prediction, context = self.learner.observe(instance), None
         else:
             prediction, context = _context.predict(self.learner, instance)
+        if start is not None:
+            self.on_metric("predict_seconds", time.perf_counter() - start)
         self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock, timestamp, context)
         self._expire()
         if key in self._held:  # its label came first
-            self.label(key, *self._held.pop(key))
+            self._label(key, *self._held.pop(key))
         return prediction
 
     def _checked(self, y):
@@ -1244,6 +1326,14 @@ class DelayedLabels:
         regression or a 0/1 vector for a multi-label schema. False if that observation is not waiting (expired, never
         predicted, or already labelled). An invalid label raises `ValueError`
         before anything changes."""
+        if self.on_metric is None:
+            return self._label(key, y, timestamp)
+        try:
+            return self._label(key, y, timestamp)
+        finally:
+            self._report()
+
+    def _label(self, key, y, timestamp=None) -> bool:
         y = self._checked(y)
         self._tick(timestamp)
         self._expire()
@@ -1288,6 +1378,9 @@ class DelayedLabels:
             del self._waiting[key]
         if timestamp is not None and at is not None:
             self._delay, self._timed = timestamp - at if self._delay is None else self._delay + (timestamp - at), self._timed + 1
+            if self.on_metric is not None:
+                waited = timestamp - at
+                self.on_metric("label_delay", getattr(waited, "total_seconds", lambda: waited)())
         if self.schema.is_multilabel():
             instance = MultiLabelInstance(self.schema, x, y)
             self.evaluator.update(instance.y_labels, prediction)
@@ -1306,11 +1399,14 @@ class DelayedLabels:
         else:
             self.partial_labels += 1
         extra = {"observed": True} if "observed" in self._takes and hasattr(self.learner, "observe") else {}
+        start = None if self.on_metric is None else time.perf_counter()
         try:
             _context.train(self.learner, self._takes, instance, prediction, context, **extra)
         except Exception:
             self.train_errors += 1
             raise
+        if start is not None:
+            self.on_metric("train_seconds", time.perf_counter() - start)
         return complete
 
     def save_checkpoint(self, directory, position=None) -> None:
@@ -1325,25 +1421,35 @@ class DelayedLabels:
 
         The checkpoint replaces the one that was in `directory` in one
         step. The files hold pickled objects: load only checkpoints you trust."""
+        start = time.perf_counter()
         with _checkpoint.replacing(directory) as folder:
             saved = _checkpoint.save_learner(self.learner, os.path.join(folder, "learner.ckpt"))
-            state = {name: value for name, value in self.__dict__.items() if name != "learner"}
+            state = {name: value for name, value in self.__getstate__().items() if name != "learner"}
             _checkpoint.write_state(folder, "session", "DelayedLabels", self.CHECKPOINT_FORMAT,
                                     {"schema": self.schema, "learner": saved, "state": {**state, "position": position}})
+        if self.on_metric is not None:
+            self.on_metric("checkpoint_seconds", time.perf_counter() - start)
+            self.on_metric("checkpoint_bytes", sum(os.path.getsize(os.path.join(root, name)) for root, _, names in os.walk(directory) for name in names))
 
     @classmethod
-    def from_checkpoint(cls, directory, learner=None):
+    def from_checkpoint(cls, directory, learner=None, on_metric=None):
         """The session saved by `save_checkpoint`, ready to continue.
 
         The learner is restored as it was saved. One that needs more than
         its file (a foundation learner needs its model) is restored by you
         and passed as `learner`; its file is `directory/learner.ckpt`.
         A checkpoint written by a newer format, or that is not a session,
-        raises before anything is restored."""
+        raises before anything is restored. `on_metric` is the callback of
+        the new session; it is told `restore_seconds` and only what happens
+        from now on."""
+        start = time.perf_counter()
         saved = _checkpoint.read_state(directory, "session", "DelayedLabels", cls.CHECKPOINT_FORMAT)
         session = cls.__new__(cls)
         session.__dict__.update(saved["state"])
         session.learner = learner if learner is not None else _checkpoint.load_learner(saved["learner"], os.path.join(saved["directory"], "learner.ckpt"))
+        if on_metric is not None:
+            session.on_metric, session._reported = on_metric, session._counts()  # what happened before the checkpoint was reported then
+            on_metric("restore_seconds", time.perf_counter() - start)
         return session
 
 
