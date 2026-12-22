@@ -98,6 +98,23 @@ accuracy 79.1, chosen: bolt-tiny + Hoeffding tree
 seeing the labels, and warmed up only on instances that were already
 labelled. The choice at any moment depends on the past alone.
 
+**Labels that arrive later.** Under `DelayedLabels`, and in blocks, each
+candidate is scored on what it predicted when the observation was seen
+(the selector hands those predictions over as the
+[context](evaluation-protocols.md#what-a-learner-computed-when-it-predicted)
+of the observation). Both candidates are scored on an observation only if
+both predicted it during the comparison that is still running. So:
+
+- a challenger built after the prediction gets no score for it, and neither
+  does the incumbent, which keeps the comparison over the same instances;
+- the prediction of a candidate that was dropped before the label arrived
+  is discarded;
+- every loaded candidate still learns from the labelled instance.
+
+A comparison therefore needs `grace_period` observations that were both
+predicted and labelled while it ran: with labels that take `d` observations
+to arrive, each comparison lasts about `d` observations longer.
+
 ## Budgets
 
 | Parameter | Default | Meaning |
@@ -228,5 +245,8 @@ different moments continues as the uninterrupted run. The measurements:
 - With a time budget a resumed run can differ from an uninterrupted one:
   time is measured, not replayed.
 - `predict_proba` is the incumbent's, if it has one.
+- In a loop of your own with late labels, pass the context
+  (`predict_with_context`, then `train(instance, context=...)`); without it
+  the candidates are scored on what they predict when the label arrives.
 - The memory measure counts pretrained weights, not activations, replay
   buffers or the classical model on top.

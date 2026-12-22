@@ -194,8 +194,8 @@ definitions, names and order, as percentages.
 
 With `optimise=True` (the default), a fugaxml classifier and an in-memory
 stream, `prequential_evaluation` runs the whole loop in Rust. With
-any other object that has `predict`/`train` it uses an equivalent Python
-loop.
+any other object that has `predict`/`train`, and with a subclass that
+redefines one of them, it uses an equivalent Python loop.
 
 Streams are loaded entirely into memory; MOA command-line configuration
 strings and `minibatch_size` are not supported.

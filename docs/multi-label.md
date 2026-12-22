@@ -214,6 +214,13 @@ thresholds: [0.47 0.25]
   has been seen `min_positives` times.
 - `decay` below 1 (for example 0.999) makes older instances count less,
   for streams that change.
+- With late labels or evaluation in blocks the probabilities counted are
+  the ones given when the instance was predicted, not what the learner
+  would say when the label arrives. `DelayedLabels` and
+  `prequential_evaluation` take care of it; in a loop of your own use
+  `prediction, context = tuned.predict_with_context(instance)` and later
+  `tuned.train(instance, context=context)`
+  ([how it works](evaluation-protocols.md#what-a-learner-computed-when-it-predicted)).
 - What it costs: it predicts more labels, so more of them are wrong. In
   the example the rare label goes from 26 to 42 of F1 and exact match from
   89.7 to 84.7. On the datasets we measured, macro-F1 rose in 16 of 20
