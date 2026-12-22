@@ -310,6 +310,9 @@ pub struct RobustRandomCutForest {
     tree_size: usize,
     seed: u64,
     trees: Vec<RcTree>,
+    /// Threads of the block route; not saved (see `AnomalyDetector::set_jobs`).
+    #[serde(skip)]
+    jobs: crate::ensemble::Executor,
 }
 
 impl RobustRandomCutForest {
@@ -322,7 +325,7 @@ impl RobustRandomCutForest {
             return Err(Error::InvalidConfig("at least one feature is required".into()));
         }
         let trees = (0..n_trees).map(|t| RcTree::new(Rng::derive(seed, t as u64))).collect();
-        Ok(Self { schema, tree_size, seed, trees })
+        Ok(Self { schema, tree_size, seed, trees, jobs: Default::default() })
     }
 
     pub fn n_trees(&self) -> usize {
@@ -349,15 +352,22 @@ impl AnomalyDetector for RobustRandomCutForest {
     /// does not. Each row still adds its trees in the same order.
     fn score_then_learn_rows(&mut self, rows: &[f64], n_features: usize) -> Vec<f64> {
         let (size, trees) = (self.tree_size, self.trees.len() as f64);
-        let mut out = vec![0.0; rows.len() / n_features];
-        for tree in self.trees.iter_mut() {
-            for (score, x) in out.iter_mut().zip(rows.chunks_exact(n_features)) {
-                *score += tree.codisp(x);
-                tree.learn(x, size);
-            }
+        let mut out = Vec::with_capacity(rows.len() / n_features);
+        for block in rows.chunks(crate::anomaly::FOREST_ROWS * n_features) {
+            let sums = self.jobs.sum_per_row(&mut self.trees, block.len() / n_features, |tree, buf| {
+                for (value, x) in buf.iter_mut().zip(block.chunks_exact(n_features)) {
+                    *value = tree.codisp(x);
+                    tree.learn(x, size);
+                }
+            });
+            out.extend(sums.into_iter().map(|sum| sum / trees));
         }
-        out.iter_mut().for_each(|score| *score /= trees);
         out
+    }
+
+    fn set_jobs(&mut self, n_jobs: usize) -> Result<()> {
+        self.jobs = crate::ensemble::Executor::new(n_jobs)?;
+        Ok(())
     }
 
     fn reset(&mut self) {

@@ -225,7 +225,12 @@ def test_every_route_gives_the_same_scores_and_a_loaded_model_continues():
     makers = [lambda: anomaly.HalfSpaceTrees(schema, random_seed=3), lambda: anomaly.Loda(schema, random_state=3),
               lambda: anomaly.Loda(schema, max_bins=10, random_state=3), lambda: anomaly.RSHash(schema, m=50, s=300, seed=3),
               lambda: anomaly.RobustRandomCutForest(schema, tree_size=64, n_trees=20, random_state=3),
-              lambda: anomaly.IForestASD(schema, window_size=256, random_state=3)]
+              lambda: anomaly.IForestASD(schema, window_size=256, random_state=3),
+              # With threads: the block route uses them, and a loaded model asks for them again.
+              lambda: anomaly.RobustRandomCutForest(schema, tree_size=64, n_trees=20, random_state=3, number_of_jobs=3),
+              lambda: anomaly.StreamingIsolationForest(schema, n_trees=20, seed=3, number_of_jobs=3),
+              lambda: anomaly.StreamRHF(schema, num_trees=20, random_seed=3, number_of_jobs=3),
+              lambda: anomaly.StreamRHF(schema, num_trees=20, window_size=7, random_seed=3)]
     for make in makers:
         block = make().native.score_then_learn(X)
         separate, together, resumed = make(), make(), make()

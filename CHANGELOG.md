@@ -85,6 +85,13 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Changed
 
+- `RobustRandomCutForest`, `StreamingIsolationForest` and `StreamRHF` take
+  `number_of_jobs` (default: one thread). The block route then runs the
+  trees on several threads, with the same scores: on 4 cores, 194 to 68,
+  65 to 25 and 536 to 169 microseconds per instance.
+- `KNN` and `KNNRegressor` keep the range of each feature of the window
+  instead of scanning it at every prediction; same predictions, 10 to 17 %
+  less time on the measured case.
 - `HalfSpaceTrees`, `Loda`, `RSHash`, `RobustRandomCutForest` and
   `StreamingIsolationForest` are faster, with scores that are bit for bit the same as before (report
   `2026-12-22-anomaly-speed.md`). `score_then_train(instance)` on every

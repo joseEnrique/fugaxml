@@ -42,6 +42,46 @@ the Random Cut Forest has none.
   microseconds per instance before and 20 / 49 / 55 after, for 1 / 4 / 12
   features, with equal scores.
 
+## Threads
+
+`RobustRandomCutForest`, `StreamingIsolationForest` and `StreamRHF` take
+`number_of_jobs`, as the ensembles of classifiers do (None or 1 = one
+thread, the default; -1 = all cores). Only the block route uses it
+(`score_then_learn` on an array, which is what `fugaxml.evaluation` calls):
+each tree scores and learns a run of up to 4,096 rows on its own, and the
+values of the trees are then added in the order of the trees, so the
+scores are bit for bit those of one thread. `StreamRHF` got its block
+route with this change. The threads are not saved with the model: the
+Python object asks for them again when it is unpickled.
+
+Microseconds per instance, block route, 4,000 instances of 10 uniform
+features, defaults of each detector (100 trees), on megatron (4 cores, 8
+threads, one other job running), `bench_threads.py`, two runs that agreed
+within 3 % except where two values are given:
+
+| Detector | main | 1 thread | 2 | 4 | 8 |
+|---|---|---|---|---|---|
+| RobustRandomCutForest | 421 | 194 | 97 | 68 | 45 |
+| StreamingIsolationForest | 105 | 65 | 34 | 25 | 17 |
+| StreamRHF | 568 | 536 | 270 | 169 to 192 | 127 |
+
+Beyond the 4 physical cores the gain is small. One instance at a time
+(`score_instance`, `train`, `score_then_train`) does not use threads: the
+work of one instance per tree is too short to share out.
+
+## KNN
+
+`KNN` and `KNNRegressor` scanned the whole window at every prediction for
+the range of each feature, which scales the distances. `learn` now keeps
+the ranges, and scans a feature again only when the row that leaves the
+window had its lowest or highest value. Predictions are bit for bit the
+same (3,500 instances with missing values, a categorical and a constant
+feature, a range that shrinks, and a pickle half way). The gain is small,
+because the distances to the window are most of the time: with a window of
+300 and 6 features, 13.7 to 12.3 microseconds per instance for `KNN` and
+10.1 to 8.4 for `KNNRegressor` on megatron. `WeightedkNN` and `SAMkNN` do
+not scale by range and were not changed.
+
 The state added (cells, lists of used nodes) is derived from the model, is
 not saved, and is rebuilt after loading: the model format is unchanged.
 
@@ -108,10 +148,14 @@ for each row; PySAD's column above is also instance by instance):
 
 - Three datasets and one machine.
 - The Random Cut Forest is still behind PySAD's engine on two datasets.
-- `StreamRHF`, the slowest detector left, recomputes the kurtosis of the
-  whole window at every insertion. Updating it incrementally would be
-  much faster but would not round the same way, so its scores could
-  change: not done.
+- `StreamRHF` with one thread is as slow as before. It recomputes the
+  kurtosis of a subtree at every insertion; keeping running moments
+  instead would not round the same way, and the moments would have to be
+  saved with the model (a new format version, which makes every model
+  saved by 0.6.0 unreadable) or a restored model would stop giving exactly
+  the scores of the one that was saved. A rewrite of the same computation
+  without copying the rows measured no gain and was dropped. Threads are
+  what makes it faster.
 - The classifiers and regressors were profiled and not changed. Their
   ensembles already process blocks member by member and can use threads
   (`number_of_jobs`), and the time of the trees is spread over routines

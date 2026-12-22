@@ -498,6 +498,9 @@ pub struct StreamingIsolationForest {
     seed: u64,
     buffer: Vec<f64>,
     trees: Vec<SiTree>,
+    /// Threads of the block route; not saved (see `AnomalyDetector::set_jobs`).
+    #[serde(skip)]
+    jobs: crate::ensemble::Executor,
 }
 
 impl StreamingIsolationForest {
@@ -506,7 +509,7 @@ impl StreamingIsolationForest {
     pub fn new(schema: Arc<Schema>, window_size: usize, n_trees: usize, height: Option<u32>, seed: u64) -> Result<Self> {
         check(&schema, window_size, n_trees)?;
         let height = height.unwrap_or_else(|| default_height(window_size));
-        Ok(Self { schema, window_size, n_trees, height, seed, buffer: Vec::new(), trees: Vec::new() })
+        Ok(Self { schema, window_size, n_trees, height, seed, buffer: Vec::new(), trees: Vec::new(), jobs: Default::default() })
     }
 
     pub fn n_trees(&self) -> usize {
@@ -555,16 +558,22 @@ impl AnomalyDetector for StreamingIsolationForest {
             out.push(self.score_then_learn(x));
             rest = tail;
         }
-        let mut paths = vec![0.0; rest.len() / n_features];
         let height = self.height;
-        for tree in self.trees.iter_mut() {
-            for (path, x) in paths.iter_mut().zip(rest.chunks_exact(n_features)) {
-                *path += tree.path_length(x);
-                tree.learn(x, height);
-            }
+        for block in rest.chunks(crate::anomaly::FOREST_ROWS * n_features) {
+            let paths = self.jobs.sum_per_row(&mut self.trees, block.len() / n_features, |tree, buf| {
+                for (path, x) in buf.iter_mut().zip(block.chunks_exact(n_features)) {
+                    *path = tree.path_length(x);
+                    tree.learn(x, height);
+                }
+            });
+            out.extend(paths.into_iter().map(|path| forest_score(path, self.n_trees, self.window_size)));
         }
-        out.extend(paths.into_iter().map(|path| forest_score(path, self.n_trees, self.window_size)));
         out
+    }
+
+    fn set_jobs(&mut self, n_jobs: usize) -> Result<()> {
+        self.jobs = crate::ensemble::Executor::new(n_jobs)?;
+        Ok(())
     }
 
     fn reset(&mut self) {

@@ -6,6 +6,7 @@ they never use the label of an instance.
 from __future__ import annotations
 
 from . import _core
+from .classifier import _jobs
 from .core import Instance
 from .stream import Schema
 
@@ -90,9 +91,16 @@ class _Native(AnomalyDetector):
 
     _predict: str = "unsupported"
 
-    def _build(self, schema, seed, kind: str, **params) -> None:
+    def _build(self, schema, seed, kind: str, number_of_jobs: int | None = None, **params) -> None:
         super().__init__(schema, seed)
         self.native = _core.AnomalyDetector(kind, schema.get_num_attributes(), seed=_seed(seed), **params)
+        self.number_of_jobs = number_of_jobs
+        self.native.set_jobs(_jobs(number_of_jobs))
+
+    def __setstate__(self, state) -> None:
+        # The threads are not saved with the model: ask for them again.
+        self.__dict__.update(state)
+        self.native.set_jobs(_jobs(state.get("number_of_jobs")))
 
     def predict(self, instance: Instance):
         # As in CapyMOA: these detectors only score.
@@ -144,12 +152,22 @@ class OnlineIsolationForest(_Native):
 class StreamingIsolationForest(_Native):
     """Streaming Isolation Forest (`capymoa.anomaly.StreamingIsolationForest`).
     Scores in (0, 1); 0.5 until `window_size` instances have been seen.
-    `seed=None` means seed 1 (CapyMOA then seeds from the system clock)."""
+    `seed=None` means seed 1 (CapyMOA then seeds from the system clock).
 
-    def __init__(self, schema: Schema, window_size: int = 256, n_trees: int = 100, height: int | None = None, seed: int | None = None):
+    `number_of_jobs` (as in the ensembles: None or 1 = one thread, -1 = all
+    cores) is used by the block routes (`fugaxml.evaluation`); the scores
+    do not depend on it."""
+
+    def __init__(
+        self, schema: Schema, window_size: int = 256, n_trees: int = 100, height: int | None = None, seed: int | None = None,
+        number_of_jobs: int | None = None,
+    ):
         self.window_size, self.n_trees = int(window_size), int(n_trees)
         self.height_limit = int(height) if height else None
-        self._build(schema, seed, "streaming_isolation_forest", window_size=self.window_size, n_trees=self.n_trees, height=self.height_limit)
+        self._build(
+            schema, seed, "streaming_isolation_forest", number_of_jobs,
+            window_size=self.window_size, n_trees=self.n_trees, height=self.height_limit,
+        )
 
 
 class RSHash(_Native):
@@ -183,11 +201,18 @@ class RobustRandomCutForest(_Native):
     The score is the average collusive displacement (>= 0, up to
     `tree_size`), and 0.5 before any training. Unlike CapyMOA's, scoring
     does not modify the model (see docs/DECISIONS.md). `predict` returns
-    None, as in CapyMOA."""
+    None, as in CapyMOA.
 
-    def __init__(self, schema: Schema, tree_size: int = 1000, n_trees: int = 100, random_state: int | None = 42):
+    `number_of_jobs` (as in the ensembles: None or 1 = one thread, -1 = all
+    cores) is used by the block routes (`fugaxml.evaluation`); the scores
+    do not depend on it."""
+
+    def __init__(
+        self, schema: Schema, tree_size: int = 1000, n_trees: int = 100, random_state: int | None = 42,
+        number_of_jobs: int | None = None,
+    ):
         self.tree_size, self.n_trees = int(tree_size), int(n_trees)
-        self._build(schema, random_state, "robust_random_cut_forest", tree_size=self.tree_size, n_trees=self.n_trees)
+        self._build(schema, random_state, "robust_random_cut_forest", number_of_jobs, tree_size=self.tree_size, n_trees=self.n_trees)
 
     def predict(self, instance: Instance):
         return None
@@ -201,14 +226,19 @@ class StreamRHF(_Native):
     one), and it inserts twice the instance that completes a window. Also,
     CapyMOA's `predict` is inverted (0 when the score is above 0.5); here
     `predict` returns 1 (anomaly) when the score is above 0.5.
-    """
+
+    `number_of_jobs` (as in the ensembles: None or 1 = one thread, -1 = all
+    cores) is used by the block routes (`fugaxml.evaluation`); the scores
+    do not depend on it."""
 
     def __init__(
         self, schema: Schema, max_height: int = 5, num_trees: int = 100, window_size: int = 20, random_seed: int = 0,
+        number_of_jobs: int | None = None,
     ):
         self.max_height, self.num_trees, self.window_size = int(max_height), int(num_trees), int(window_size)
         self._build(
-            schema, random_seed, "stream_rhf", max_height=self.max_height, num_trees=self.num_trees, window_size=self.window_size,
+            schema, random_seed, "stream_rhf", number_of_jobs,
+            max_height=self.max_height, num_trees=self.num_trees, window_size=self.window_size,
         )
 
     def predict(self, instance: Instance) -> int:

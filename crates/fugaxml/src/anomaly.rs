@@ -26,9 +26,19 @@ pub trait AnomalyDetector: Send {
     fn score_then_learn_rows(&mut self, rows: &[f64], n_features: usize) -> Vec<f64> {
         rows.chunks_exact(n_features).map(|x| self.score_then_learn(x)).collect()
     }
+    /// Threads for `score_then_learn_rows` (1 = sequential, 0 = one per
+    /// core), in the detectors whose trees can work apart; the scores do
+    /// not depend on it. Not saved with the model. The rest ignore it.
+    fn set_jobs(&mut self, _n_jobs: usize) -> Result<()> {
+        Ok(())
+    }
     fn reset(&mut self);
     fn model_bytes(&self) -> usize;
 }
+
+/// Rows a forest gives to one tree before going to the next: long runs keep
+/// the tree in the cache, and bound the buffers of the threads.
+pub(crate) const FOREST_ROWS: usize = 4096;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct HsNode {

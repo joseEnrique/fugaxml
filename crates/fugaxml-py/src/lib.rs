@@ -3197,6 +3197,12 @@ impl PyAnomalyDetector {
         Ok(self.inner.get().score(x))
     }
 
+    /// Threads for the block route of the detectors that can use them
+    /// (1 = sequential, 0 = one per core). Not saved with the model.
+    fn set_jobs(&mut self, n_jobs: usize) -> PyResult<()> {
+        self.inner.get_mut().set_jobs(n_jobs).map_err(to_py_err)
+    }
+
     /// The score of one row, then learning from it.
     fn score_then_learn_one(&mut self, x: PyReadonlyArray1<'_, f64>) -> PyResult<f64> {
         let x = x.as_slice()?;

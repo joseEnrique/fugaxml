@@ -64,6 +64,11 @@ little to judge them.
 returns the same score; it is faster, because scoring and learning share
 part of their work.
 
+`RobustRandomCutForest`, `StreamingIsolationForest` and `StreamRHF`, the
+slowest detectors, accept `number_of_jobs` (`-1` for all cores). It is used
+when a whole stream is evaluated, as in the next section, and the scores
+are the same with any number of threads.
+
 ## Measuring it
 
 The area under the ROC curve (AUC) is the chance that an anomaly gets a

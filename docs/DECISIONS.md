@@ -1239,7 +1239,12 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   cache; each row still adds its trees in the same order. The streaming
   isolation forest does the same with blocks, and rescans a node's range
   after a removal only when the instance removed had its lowest or highest
-  value. The new state
+  value. The same three forests accept
+  `number_of_jobs`: the trees run apart over runs of rows and their values
+  are added afterwards in the order of the trees, so threads cannot change
+  a score; the pool is not part of the saved model. `StreamRHF` keeps
+  recomputing its kurtoses: running moments would change the rounding and
+  either the saved format or the exactness of a restored model. The new state
   (cells, node lists) is derived, is not saved, and is rebuilt after
   loading, so the model format did not change.
 - Not done, because it would change results or resource use: histograms
