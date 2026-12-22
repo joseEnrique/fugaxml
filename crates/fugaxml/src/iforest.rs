@@ -397,8 +397,13 @@ impl SiTree {
             }
             SiNode::Branch { feature, split, lo, hi, slots, left, right } => {
                 drop_slot(slots, slot);
-                let (now_lo, now_hi) = range_of(data, d, slots, *feature);
-                let mut regrow = now_lo > *lo || now_hi < *hi;
+                // `lo` and `hi` are values of instances below the node (a value outside them
+                // regrows it), so the range can only have shrunk if the one removed had one of them.
+                let gone = data[slot as usize * d + *feature as usize];
+                let mut regrow = (gone <= *lo || gone >= *hi) && {
+                    let (now_lo, now_hi) = range_of(data, d, slots, *feature);
+                    now_lo > *lo || now_hi < *hi
+                };
                 if !regrow {
                     let child = if data[slot as usize * d + *feature as usize] < *split { left } else { right };
                     regrow = Self::remove(child, data, d, slot, height - 1, rng);
@@ -538,6 +543,28 @@ impl AnomalyDetector for StreamingIsolationForest {
             return 0.5;
         }
         forest_score(self.trees.iter().map(|t| t.path_length(x)).sum(), self.trees.len(), self.window_size)
+    }
+
+    /// Once the trees exist, tree by tree: they do not depend on each other,
+    /// and each row still adds its trees in the same order.
+    fn score_then_learn_rows(&mut self, rows: &[f64], n_features: usize) -> Vec<f64> {
+        let mut out = Vec::with_capacity(rows.len() / n_features);
+        let mut rest = rows;
+        while self.trees.is_empty() && !rest.is_empty() {
+            let (x, tail) = rest.split_at(n_features);
+            out.push(self.score_then_learn(x));
+            rest = tail;
+        }
+        let mut paths = vec![0.0; rest.len() / n_features];
+        let height = self.height;
+        for tree in self.trees.iter_mut() {
+            for (path, x) in paths.iter_mut().zip(rest.chunks_exact(n_features)) {
+                *path += tree.path_length(x);
+                tree.learn(x, height);
+            }
+        }
+        out.extend(paths.into_iter().map(|path| forest_score(path, self.n_trees, self.window_size)));
+        out
     }
 
     fn reset(&mut self) {
