@@ -9,6 +9,24 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Added
 
+- `ProbabilisticEvaluator` and `ProbabilisticWindowedEvaluator`: ROC AUC
+  and PR-AUC of the probabilities, Brier score, log loss, expected
+  calibration error and the calibration table, for a binary target;
+  cumulative in fixed memory, or exact over a window.
+- `AdaptiveInterval(regressor, coverage=0.9)`: prediction intervals around
+  any regressor from its recent errors, adapted online to keep the
+  coverage through changes; with late labels the interval given at
+  prediction time is the one judged.
+- `FoundationAutoML(..., metric=)` for multi-label schemas: `"hamming"`,
+  `"macro_f1"` or a cost function.
+- Multi-label targets may hold -1 for labels that are not known: the
+  evaluators do not count them and `BinaryRelevance` and
+  `OnlineThresholds` learn from the rest. `DelayedLabels.label` accepts a
+  target in parts, so each label is used when it is confirmed
+  (`partial_labels`).
+- Guide `docs/examples/probabilities-and-intervals.md`, report
+  `2026-12-22-probabilistic-metrics.md`.
+
 - `load_timestral`: Mistral AI's Timestral models as encoders and frozen
   forecasters (report `2026-12-21-foundation-timestral.md`).
 - `statistics=k` in `OnlineTransferLearner`, `OnlineAdapterLearner` and

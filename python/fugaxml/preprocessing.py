@@ -248,6 +248,10 @@ class Pipeline:
         """The instance as the learner would see it now; changes nothing."""
         return _labelled(self.output_schema, self._chain.transform(instance.x), instance)
 
+    @property
+    def accepts_unknown_labels(self) -> bool:
+        return getattr(self.learner, "accepts_unknown_labels", False)
+
     def predict_with_context(self, instance):
         """The prediction, and as the context the representation it was made from."""
         z = self._update(instance)

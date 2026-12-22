@@ -638,3 +638,282 @@ mod tests {
         assert_eq!(percentile(&[], 50.0), 0);
     }
 }
+
+/// Metrics of predicted probabilities for a binary target: ROC AUC, the
+/// area under the precision-recall curve (average precision), the Brier
+/// score, the log loss and the calibration.
+///
+/// Without a window, memory is fixed: probabilities are counted in `bins`
+/// equal intervals of [0, 1], so the two areas are those of the
+/// probabilities rounded down to the grid (exact when they already lie on
+/// it), and the Brier score, the log loss and the calibration are exact.
+/// With a window, the last `window` pairs are kept and everything is exact
+/// over them.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ProbabilityMetrics {
+    bins: usize,
+    calibration_bins: usize,
+    window: Option<usize>,
+    pos: Vec<f64>,
+    neg: Vec<f64>,
+    totals: ProbabilityTotals,
+    recent: std::collections::VecDeque<(f64, bool)>,
+}
+
+/// Exact sums: per calibration bin (sum of probabilities, positives,
+/// instances), and the sums of squared errors and of log losses.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+struct ProbabilityTotals {
+    calibration: Vec<(f64, f64, f64)>,
+    squared: f64,
+    log: f64,
+    n: f64,
+}
+
+impl ProbabilityTotals {
+    fn new(bins: usize) -> Self {
+        Self { calibration: vec![(0.0, 0.0, 0.0); bins], squared: 0.0, log: 0.0, n: 0.0 }
+    }
+
+    fn add(&mut self, p: f64, positive: bool) {
+        let y = positive as u8 as f64;
+        let b = self.calibration.len();
+        let bin = &mut self.calibration[((p * b as f64) as usize).min(b - 1)];
+        *bin = (bin.0 + p, bin.1 + y, bin.2 + 1.0);
+        self.squared += (p - y) * (p - y);
+        self.log -= (if positive { p } else { 1.0 - p }).max(1e-15).ln();
+        self.n += 1.0;
+    }
+}
+
+impl ProbabilityMetrics {
+    pub fn new(bins: usize, calibration_bins: usize, window: Option<usize>) -> Result<Self> {
+        if bins < 2 || calibration_bins < 1 || window == Some(0) {
+            return Err(Error::InvalidConfig("bins must be at least 2, calibration_bins and the window at least 1".into()));
+        }
+        let size = if window.is_some() { 0 } else { bins };
+        Ok(Self { bins, calibration_bins, window, pos: vec![0.0; size], neg: vec![0.0; size], totals: ProbabilityTotals::new(calibration_bins),
+                  recent: Default::default() })
+    }
+
+    /// Adds the probability given to the positive class and whether the instance was positive.
+    pub fn update(&mut self, p: f64, positive: bool) -> Result<()> {
+        if !(0.0..=1.0).contains(&p) {
+            return Err(Error::InvalidConfig(format!("a probability is between 0 and 1, not {p}")));
+        }
+        match self.window {
+            Some(w) => {
+                if self.recent.len() == w {
+                    self.recent.pop_front();
+                }
+                self.recent.push_back((p, positive));
+            }
+            None => {
+                let bin = ((p * self.bins as f64) as usize).min(self.bins - 1);
+                if positive { self.pos[bin] += 1.0 } else { self.neg[bin] += 1.0 }
+                self.totals.add(p, positive);
+            }
+        }
+        Ok(())
+    }
+
+    fn totals(&self) -> ProbabilityTotals {
+        if self.window.is_none() {
+            return self.totals.clone();
+        }
+        let mut totals = ProbabilityTotals::new(self.calibration_bins);
+        self.recent.iter().for_each(|&(p, positive)| totals.add(p, positive));
+        totals
+    }
+
+    /// `(positives, negatives)` of each distinct score, from the lowest score.
+    fn groups(&self) -> Vec<(f64, f64)> {
+        if self.window.is_none() {
+            return self.pos.iter().zip(&self.neg).map(|(&p, &n)| (p, n)).filter(|g| g.0 + g.1 > 0.0).collect();
+        }
+        let mut pairs: Vec<(f64, bool)> = self.recent.iter().copied().collect();
+        pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut out: Vec<(f64, f64)> = Vec::new();
+        let mut last = f64::NAN;
+        for (p, y) in pairs {
+            if p != last {
+                out.push((0.0, 0.0));
+                last = p;
+            }
+            let g = out.last_mut().unwrap();
+            if y { g.0 += 1.0 } else { g.1 += 1.0 }
+        }
+        out
+    }
+
+    /// Instances counted (with a window, at most its size).
+    pub fn n(&self) -> f64 {
+        if self.window.is_some() { self.recent.len() as f64 } else { self.totals.n }
+    }
+
+    /// Probability that a positive instance gets a higher probability than a
+    /// negative one, ties as half. NaN while one of the classes is absent.
+    pub fn roc_auc(&self) -> f64 {
+        let groups = self.groups();
+        let (p, n) = groups.iter().fold((0.0, 0.0), |a, g| (a.0 + g.0, a.1 + g.1));
+        if p == 0.0 || n == 0.0 {
+            return f64::NAN;
+        }
+        let (mut below, mut area) = (0.0, 0.0);
+        for (pos, neg) in groups {
+            area += pos * (below + neg / 2.0);
+            below += neg;
+        }
+        area / (p * n)
+    }
+
+    /// Average precision: the precision at each distinct score, weighted by
+    /// the recall gained there. NaN while there is no positive instance.
+    pub fn pr_auc(&self) -> f64 {
+        let groups = self.groups();
+        let p: f64 = groups.iter().map(|g| g.0).sum();
+        if p == 0.0 {
+            return f64::NAN;
+        }
+        let (mut tp, mut fp, mut area) = (0.0, 0.0, 0.0);
+        for (pos, neg) in groups.into_iter().rev() {
+            tp += pos;
+            fp += neg;
+            area += pos / p * tp / (tp + fp);
+        }
+        area
+    }
+
+    /// Mean squared difference between the probability and the outcome.
+    pub fn brier(&self) -> f64 {
+        let t = self.totals();
+        t.squared / t.n
+    }
+
+    /// Mean negative log-likelihood (probabilities clipped at 1e-15).
+    pub fn log_loss(&self) -> f64 {
+        let t = self.totals();
+        t.log / t.n
+    }
+
+    /// Per calibration bin with instances: (mean probability given, fraction that were positive, instances).
+    pub fn calibration(&self) -> Vec<(f64, f64, f64)> {
+        self.totals().calibration.into_iter().filter(|b| b.2 > 0.0).map(|(p, y, n)| (p / n, y / n, n)).collect()
+    }
+
+    /// Expected calibration error: the mean distance between the probability
+    /// given and the observed frequency, over the calibration bins.
+    pub fn ece(&self) -> f64 {
+        let n = self.n();
+        self.calibration().into_iter().map(|(p, y, count)| count / n * (p - y).abs()).sum::<f64>() / if n > 0.0 { 1.0 } else { f64::NAN }
+    }
+}
+
+/// Width of a prediction interval from the recent absolute errors of a
+/// regressor, by conformal prediction on a sliding window, with the
+/// miscoverage level adapted online (adaptive conformal inference, Gibbs and
+/// Candes, 2021): after an interval that missed, the level is lowered and
+/// the next intervals are wider; after one that covered, it is raised.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct Conformal {
+    target: f64,
+    gamma: f64,
+    level: f64,
+    window: usize,
+    recent: std::collections::VecDeque<f64>,
+    sorted: Vec<f64>,
+}
+
+impl Conformal {
+    /// `coverage`: the fraction of targets the intervals should contain;
+    /// `window`: how many recent errors are kept; `gamma`: the step of the
+    /// adaptation, 0 for none.
+    pub fn new(coverage: f64, window: usize, gamma: f64) -> Result<Self> {
+        if !(coverage > 0.0 && coverage < 1.0) || window == 0 || !(gamma >= 0.0) {
+            return Err(Error::InvalidConfig("coverage must be between 0 and 1, the window at least 1 and gamma 0 or more".into()));
+        }
+        Ok(Self { target: 1.0 - coverage, gamma, level: 1.0 - coverage, window, recent: Default::default(), sorted: Vec::new() })
+    }
+
+    /// The current miscoverage level (the target, moved by the adaptation).
+    pub fn level(&self) -> f64 {
+        self.level
+    }
+
+    /// Half the width of the next interval: the quantile `1 - level` of the
+    /// recent absolute errors, with the finite-sample correction. Infinite
+    /// before the first error, and when the level has been driven to 0 or below.
+    pub fn half_width(&self) -> f64 {
+        let n = self.sorted.len();
+        if n == 0 || self.level <= 0.0 {
+            return f64::INFINITY;
+        }
+        if self.level >= 1.0 {
+            return 0.0;
+        }
+        let rank = ((n as f64 + 1.0) * (1.0 - self.level)).ceil() as usize;
+        self.sorted[rank.clamp(1, n) - 1] // beyond the window: its largest error
+    }
+
+    /// Takes in the absolute error of a prediction and whether its interval contained the target.
+    pub fn update(&mut self, error: f64, covered: bool) {
+        self.level += self.gamma * (self.target - (!covered) as u8 as f64);
+        if !error.is_finite() {
+            return;
+        }
+        if self.recent.len() == self.window {
+            let old = self.recent.pop_front().unwrap();
+            let at = self.sorted.partition_point(|v| *v < old);
+            self.sorted.remove(at);
+        }
+        self.recent.push_back(error);
+        let at = self.sorted.partition_point(|v| *v < error);
+        self.sorted.insert(at, error);
+    }
+}
+
+#[cfg(test)]
+mod probability_tests {
+    use super::*;
+
+    #[test]
+    fn areas_by_hand_and_window() {
+        // scores 0.1(-) 0.4(-) 0.35(+) 0.8(+): the textbook example, AUC 0.75, AP 0.8333
+        let pairs = [(0.1, false), (0.4, false), (0.35, true), (0.8, true)];
+        for window in [None, Some(4)] {
+            let mut m = ProbabilityMetrics::new(1000, 10, window).unwrap();
+            pairs.iter().for_each(|&(p, y)| m.update(p, y).unwrap());
+            assert!((m.roc_auc() - 0.75).abs() < 1e-12);
+            assert!((m.pr_auc() - (0.5 * 1.0 + 0.5 * 2.0 / 3.0)).abs() < 1e-12);
+            assert!((m.brier() - (0.01 + 0.16 + 0.4225 + 0.04) / 4.0).abs() < 1e-12);
+            assert_eq!(m.n(), 4.0);
+        }
+        let mut m = ProbabilityMetrics::new(1000, 10, Some(2)).unwrap();
+        pairs.iter().for_each(|&(p, y)| m.update(p, y).unwrap());
+        assert_eq!((m.n(), m.roc_auc().is_nan()), (2.0, true)); // the last two are both positive
+        assert!(m.update(1.2, true).is_err() && m.update(f64::NAN, true).is_err());
+        let mut ties = ProbabilityMetrics::new(10, 2, None).unwrap();
+        [(0.5, true), (0.5, false)].iter().for_each(|&(p, y)| ties.update(p, y).unwrap());
+        assert_eq!((ties.roc_auc(), ties.ece()), (0.5, 0.0));
+    }
+
+    #[test]
+    fn conformal_quantile_and_adaptation() {
+        let mut c = Conformal::new(0.8, 5, 0.0).unwrap();
+        assert!(c.half_width().is_infinite());
+        for e in [1.0, 2.0, 3.0, 4.0] {
+            c.update(e, true);
+        }
+        assert_eq!(c.half_width(), 4.0); // ceil(5 * 0.8) = 4th of 4
+        c.update(5.0, true);
+        assert_eq!(c.half_width(), 5.0); // ceil(6 * 0.8) = 5th of 5
+        c.update(0.5, true); // the window drops the 1.0
+        assert_eq!(c.half_width(), 5.0);
+        let mut a = Conformal::new(0.9, 100, 0.05).unwrap();
+        a.update(1.0, false);
+        assert!((a.level() - (0.1 + 0.05 * (0.1 - 1.0))).abs() < 1e-12);
+        a.update(1.0, true);
+        assert!((a.level() - (0.055 + 0.05 * 0.1)).abs() < 1e-12);
+        assert!(Conformal::new(1.0, 5, 0.0).is_err());
+    }
+}

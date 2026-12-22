@@ -17,7 +17,7 @@ from collections import deque
 
 import numpy as np
 
-from .. import _checkpoint, _context
+from .. import _checkpoint, _context, _core
 
 __all__ = ["FoundationAutoML"]
 
@@ -55,6 +55,16 @@ class FoundationAutoML:
     multi-label minus the Hamming loss). The loser is released before the
     next one is built, so never more than two are loaded.
 
+    For a multi-label schema `metric` chooses what is compared: `"hamming"`
+    (the default), `"macro_f1"` (the mean F1 of the labels over the
+    comparison, in [0, 1], which does not let a rare label disappear among
+    the frequent ones), or a function `cost(y_true, y_pred)` returning the
+    cost of one prediction, lower being better (a missed failure can cost
+    more than a false alarm). Labels that are -1 in `y_true`, not known,
+    are left out of the first two; a cost function receives them as they
+    are. To save a checkpoint the function must be one pickle can find (a
+    module-level function, not a lambda).
+
     `cycles` is how many times the list of candidates is gone through (1 by
     default). A choice made on one stretch of the stream says nothing about
     what happens after a later change, so with `cycles=None` the candidates
@@ -91,13 +101,17 @@ class FoundationAutoML:
 
     def __init__(self, schema, candidates: dict, grace_period: int = 256, warm_start: int = 256, margin: float = 0.0,
                  max_candidates: int | None = None, time_budget: float | None = None, memory_budget: float | None = None,
-                 cycles: int | None = 1):
+                 cycles: int | None = 1, metric=None):
+        if metric is not None and not getattr(schema, "is_multilabel", lambda: False)():
+            raise ValueError("metric chooses the multi-label score; this schema is not multi-label")
+        if not (metric in (None, "hamming", "macro_f1") or callable(metric)):
+            raise ValueError('metric is "hamming", "macro_f1" or a function cost(y_true, y_pred)')
         if not candidates:
             raise ValueError("at least one candidate is needed")
         if grace_period < 1 or warm_start < 0 or (cycles is not None and cycles < 1):
             raise ValueError("grace_period and cycles must be at least 1 and warm_start at least 0")
         self._configure(schema, candidates, dict(grace_period=grace_period, warm_start=warm_start, margin=margin, max_candidates=max_candidates,
-                                                 time_budget=time_budget, memory_budget=memory_budget, cycles=cycles))
+                                                 time_budget=time_budget, memory_budget=memory_budget, cycles=cycles, metric=metric))
         self._queue, self._cycles_left, self._unfit = list(self._specs), None if cycles is None else cycles - 1, set()
         self.history, self._built, self._ids, self._round = [], 0, 0, 0
         self.telemetry = {"selection_seconds": 0.0, "incumbent_seconds": 0.0, "instances": 0, "switches": 0}
@@ -114,6 +128,7 @@ class FoundationAutoML:
         self._specs = [(name, *(spec if isinstance(spec, tuple) else (spec, None))) for name, spec in candidates.items()]
         self._recent = deque(maxlen=options["warm_start"])
         self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
+        self.metric = options.get("metric")  # absent in checkpoints written before it existed
         self._challenger = self._last = self._incumbent = None
 
     @property
@@ -189,9 +204,24 @@ class FoundationAutoML:
             torch.cuda.empty_cache()
 
     # -- the learner -----------------------------------------------------------
-    def _score(self, prediction, instance) -> float:
+    @property
+    def accepts_unknown_labels(self) -> bool:
+        """Whether every loaded candidate learns from targets with -1 for the labels that are not known."""
+        return all(getattr(c["learner"], "accepts_unknown_labels", False) for c in (self._incumbent, self._challenger) if c is not None)
+
+    def _score(self, prediction, instance, candidate=None) -> float:
         if self._multilabel:
-            return -1.0 if prediction is None else -float(np.mean(np.asarray(prediction) != instance.y_labels))
+            y = np.asarray(instance.y_labels)
+            prediction = np.zeros_like(y) if prediction is None else np.asarray(prediction)
+            if callable(self.metric):
+                return -float(self.metric(y, prediction))
+            if self.metric == "macro_f1":  # not a mean over instances: the counts decide at the end of the comparison
+                if candidate.get("counts") is None:
+                    candidate["counts"] = _core.MultiLabelCounts()
+                candidate["counts"].add(y.astype(np.int64), prediction.astype(np.int64))
+                return 0.0
+            known = y >= 0
+            return -float(np.mean(prediction[known] != y[known])) if known.any() else 0.0
         if self.schema.is_regression():
             return -abs((0.0 if prediction is None else float(prediction)) - instance.y_value)
         return float(prediction == instance.y_index)
@@ -243,7 +273,7 @@ class FoundationAutoML:
         for candidate in live:
             prediction, inner = made.get(candidate["id"], (None, None))
             if scored:
-                candidate["sum"] += self._score(prediction, instance)
+                candidate["sum"] += self._score(prediction, instance, candidate)
                 candidate["n"] += 1
             start = time.perf_counter()
             if candidate["id"] in made:
@@ -266,7 +296,7 @@ class FoundationAutoML:
     def _decide(self) -> None:
         old, new = self._incumbent, self._challenger
         for candidate in (old, new):
-            candidate["entry"]["score"] = candidate["sum"] / candidate["n"]
+            candidate["entry"]["score"] = self._macro_f1(candidate.pop("counts", None)) if self.metric == "macro_f1" else candidate["sum"] / candidate["n"]
         if new["entry"]["score"] > old["entry"]["score"] + self.margin:
             old["entry"]["outcome"], new["entry"]["outcome"] = "replaced", "incumbent"
             self._incumbent, loser = new, old
@@ -277,6 +307,15 @@ class FoundationAutoML:
         self._incumbent["sum"], self._incumbent["n"] = 0.0, 0  # the next comparison is over the same instances for both
         self._round += 1  # predictions made during the comparison that has ended are not scored in the next
         self._challenger = self._next(self._incumbent["memory"])
+
+    @staticmethod
+    def _macro_f1(counts) -> float:
+        """Mean F1 over the labels that occurred or were predicted, in [0, 1]; 0 when none did."""
+        if counts is None:
+            return 0.0
+        tp, fp, fn = counts.tp, counts.fp, getattr(counts, "fn")
+        seen = (2 * tp + fp + fn) > 0
+        return float(np.mean(2 * tp[seen] / (2 * tp + fp + fn)[seen])) if seen.any() else 0.0
 
     # -- stopping and resuming ---------------------------------------------------
     def save_checkpoint(self, directory) -> None:
@@ -297,7 +336,7 @@ class FoundationAutoML:
             learner, path = candidate["learner"], os.path.join(directory, role + ".ckpt")
             saved = _checkpoint.save_learner(learner, path, f"candidate {candidate['name']!r}")
             live[role] = {"name": candidate["name"], "memory": candidate["memory"], "entry": self.history.index(candidate["entry"]),
-                          "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], **saved}
+                          "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], "counts": candidate.get("counts"), **saved}
         state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema, "options": self._options,
                  "candidates": [name for name, _, _ in self._specs], "queue": [name for name, _, _ in self._queue],
                  "cycles_left": self._cycles_left, "unfit": set(self._unfit), "recent": list(self._recent), "history": self.history,
@@ -345,7 +384,7 @@ class FoundationAutoML:
                     raise ValueError(f"candidate {saved['name']!r} needs more than its file to be restored ({error}); pass restore=") from error
             number = saved.get("id", 1 + list(state["live"]).index(role))
             setattr(automl, "_" + role, {"name": saved["name"], "learner": learner, "memory": saved["memory"], "id": number,
-                                         "takes": _context.accepts(learner), "entry": automl.history[saved["entry"]], "sum": saved["sum"], "n": saved["n"]})
+                                         "takes": _context.accepts(learner), "entry": automl.history[saved["entry"]], "sum": saved["sum"], "n": saved["n"], "counts": saved.get("counts")})
         return automl
 
     def __str__(self) -> str:

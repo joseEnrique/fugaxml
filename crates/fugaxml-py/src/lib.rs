@@ -3853,6 +3853,101 @@ impl PyCsvChunks {
 }
 
 // ---------------------------------------------------------------------------
+// Probabilistic metrics and prediction intervals
+// ---------------------------------------------------------------------------
+
+/// Metrics of predicted probabilities for a binary target
+/// (`fugaxml.evaluation.ProbabilisticEvaluator`).
+#[pyclass(name = "ProbabilityMetrics", module = "fugaxml._core")]
+struct PyProbabilityMetrics {
+    inner: rs::eval::ProbabilityMetrics,
+}
+
+#[pymethods]
+impl PyProbabilityMetrics {
+    #[new]
+    #[pyo3(signature = (bins=1000, calibration_bins=10, window=None))]
+    fn new(bins: usize, calibration_bins: usize, window: Option<usize>) -> PyResult<Self> {
+        Ok(Self { inner: rs::eval::ProbabilityMetrics::new(bins, calibration_bins, window).map_err(to_py_err)? })
+    }
+
+    fn update(&mut self, p: f64, positive: bool) -> PyResult<()> {
+        self.inner.update(p, positive).map_err(to_py_err)
+    }
+
+    /// (instances, roc_auc, pr_auc, brier, log_loss, ece)
+    #[getter]
+    fn values(&self) -> (f64, f64, f64, f64, f64, f64) {
+        let m = &self.inner;
+        (m.n(), m.roc_auc(), m.pr_auc(), m.brier(), m.log_loss(), m.ece())
+    }
+
+    /// Per calibration bin with instances: (mean probability, fraction positive, instances).
+    #[getter]
+    fn calibration(&self) -> Vec<(f64, f64, f64)> {
+        self.inner.calibration()
+    }
+
+    fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        Ok(PyBytes::new(py, &rs::persist::encode("probability_metrics", &self.inner).map_err(to_py_err)?))
+    }
+
+    #[staticmethod]
+    fn from_bytes(data: &[u8]) -> PyResult<Self> {
+        Ok(Self { inner: rs::persist::decode("probability_metrics", data).map_err(to_py_err)? })
+    }
+
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyBytes>,))> {
+        let py = slf.py();
+        let f = slf.get_type().getattr("from_bytes")?;
+        Ok((f, (slf.borrow().to_bytes(py)?,)))
+    }
+}
+
+/// The width of adaptive conformal prediction intervals (`fugaxml.regressor.AdaptiveInterval`).
+#[pyclass(name = "Conformal", module = "fugaxml._core")]
+struct PyConformal {
+    inner: rs::eval::Conformal,
+}
+
+#[pymethods]
+impl PyConformal {
+    #[new]
+    fn new(coverage: f64, window: usize, gamma: f64) -> PyResult<Self> {
+        Ok(Self { inner: rs::eval::Conformal::new(coverage, window, gamma).map_err(to_py_err)? })
+    }
+
+    #[getter]
+    fn half_width(&self) -> f64 {
+        self.inner.half_width()
+    }
+
+    #[getter]
+    fn level(&self) -> f64 {
+        self.inner.level()
+    }
+
+    fn update(&mut self, error: f64, covered: bool) {
+        self.inner.update(error, covered)
+    }
+
+    fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        Ok(PyBytes::new(py, &rs::persist::encode("conformal", &self.inner).map_err(to_py_err)?))
+    }
+
+    #[staticmethod]
+    fn from_bytes(data: &[u8]) -> PyResult<Self> {
+        Ok(Self { inner: rs::persist::decode("conformal", data).map_err(to_py_err)? })
+    }
+
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyBytes>,))> {
+        let py = slf.py();
+        let f = slf.get_type().getattr("from_bytes")?;
+        Ok((f, (slf.borrow().to_bytes(py)?,)))
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Synthetic stream generators
 // ---------------------------------------------------------------------------
 
@@ -4400,6 +4495,8 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyOzaBoost>()?;
     m.add_class::<PyDwm>()?;
     m.add_class::<PyTransform>()?;
+    m.add_class::<PyProbabilityMetrics>()?;
+    m.add_class::<PyConformal>()?;
     m.add_class::<PyCsvChunks>()?;
     m.add_class::<PySmoothBoost>()?;
     m.add_class::<PyLinear>()?;
@@ -4592,7 +4689,8 @@ impl PyMultiLabelCounts {
     #[pyo3(signature = (y, p, sign=1))]
     fn add(&mut self, y: PyReadonlyArray1<'_, i64>, p: PyReadonlyArray1<'_, i64>, sign: i64) -> PyResult<()> {
         let (y, p) = (y.as_array(), p.as_array());
-        if y.len() != p.len() || y.iter().chain(p.iter()).any(|&v| v != 0 && v != 1) {
+        // -1 in `y` is a label whose value is not known: that position is not counted
+        if y.len() != p.len() || y.iter().any(|&v| !(-1..=1).contains(&v)) || p.iter().any(|&v| v != 0 && v != 1) {
             return Err(PyValueError::new_err("y_true and y_pred must be 0/1 vectors of the same length"));
         }
         if self.tp.is_empty() {
@@ -4601,16 +4699,23 @@ impl PyMultiLabelCounts {
         if self.tp.len() != y.len() {
             return Err(PyValueError::new_err(format!("{} labels, after instances with {}", y.len(), self.tp.len())));
         }
-        let mut wrong = 0usize;
+        let (mut wrong, mut known) = (0usize, 0usize);
         for (k, (&t, &q)) in y.iter().zip(p.iter()).enumerate() {
+            if t < 0 {
+                continue;
+            }
             self.tp[k] += sign * (t & q);
             self.fp[k] += sign * ((1 - t) & q);
             self.fn_[k] += sign * (t & (1 - q));
             wrong += (t != q) as usize;
+            known += 1;
         }
-        self.wrong += sign as f64 * (wrong as f64 / y.len() as f64);
-        self.exact += sign as f64 * ((wrong == 0) as u8 as f64);
-        self.n += sign;
+        if known > 0 {
+            // per instance, over the labels that are known
+            self.wrong += sign as f64 * (wrong as f64 / known as f64);
+            self.exact += sign as f64 * ((wrong == 0) as u8 as f64);
+            self.n += sign;
+        }
         Ok(())
     }
 
@@ -4813,13 +4918,16 @@ impl PyLabelThresholds {
     fn update(&mut self, proba: PyReadonlyArray1<'_, f64>, y: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
         let p = self.checked(&proba)?;
         let y = y.as_slice()?;
-        if y.len() != self.labels || y.iter().any(|&v| v != 0 && v != 1) {
+        if y.len() != self.labels || y.iter().any(|&v| !(-1..=1).contains(&v)) {
             return Err(PyValueError::new_err(format!("y must be a 0/1 vector of {} labels", self.labels)));
         }
         if self.decay < 1.0 {
             self.pos.iter_mut().chain(self.neg.iter_mut()).for_each(|v| *v *= self.decay);
         }
         for (label, (&p, &y)) in p.iter().zip(y).enumerate() {
+            if y < 0 {
+                continue; // not known: nothing to count for this label
+            }
             let bin = ((p * self.bins as f64) as usize).min(self.bins - 1);
             let counts = if y == 1 { &mut self.pos } else { &mut self.neg };
             counts[label * self.bins + bin] += 1.0;
