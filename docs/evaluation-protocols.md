@@ -415,6 +415,18 @@ another process, event by event.
 A complete worker on top of this, with two Kafka topics, is in
 [Readings and labels from Kafka](streaming-kafka.md).
 
+### Labels of one observation at different times
+
+With a multi-label schema, `label(key, y)` takes -1 for the labels that
+are not known yet. The known ones are scored and learned at once, each
+once; the observation waits for the others and `label` returns `True`
+when the last one arrives (`partial_labels` counts the deliveries before
+that). The learner must learn from partial targets: `BinaryRelevance`
+does, alone, inside `OnlineThresholds` or behind a `Pipeline`; with
+another learner a partial label raises before anything changes. An
+example is in
+[Probabilities, failure types with their own delay, and intervals](examples/probabilities-and-intervals.md#each-failure-type-when-it-is-confirmed).
+
 ### Observations without labels and drift
 
 A drift signal that needs no label can move as soon as an observation is
@@ -425,6 +437,19 @@ is told that the observation was already counted (`observed=True`), so the
 detector does not see it twice. With `signal="error"` nothing can be known
 before the label, and the detector is fed when it arrives, with the original
 prediction. See [foundation models](foundation.md#drift-aware-adaptation).
+
+## Metrics of probabilities
+
+`ClassificationEvaluator` scores the classes predicted. Its `roc_auc` is
+that of those classes, (sensitivity + specificity) / 2. To score the
+probabilities use `ProbabilisticEvaluator` (cumulative, fixed memory) or
+`ProbabilisticWindowedEvaluator` (the last `window_size` instances,
+exact): `update(y, proba)` with what `predict_proba` returned, then
+`roc_auc`, `pr_auc` (average precision), `brier`, `log_loss`, `ece` and
+`calibration()`. They are for a binary target; `positive=` chooses the
+class. The cumulative areas are those of the probabilities rounded to
+1/`bins` (1,000 by default). Guide and example:
+[Probabilities, failure types with their own delay, and intervals](examples/probabilities-and-intervals.md).
 
 ## Memory of the anomaly evaluators
 
@@ -472,6 +497,14 @@ named, out-of-order labels, identical rows, expiry by count and by age,
 unknown and repeated labels, regression, timestamps (expiry by time,
 late labels, datetimes). Run them with
 `pytest python/tests/test_evaluation_protocols.py`.
+
+`python/tests/test_probabilistic_metrics.py`: the metrics of
+probabilities against scikit-learn, exactly on the grid and in a window;
+unknown labels left out of counts and of learning; the labels of an
+observation arriving in parts, twice, before the observation and after
+its expiry; selection by Hamming loss, macro-F1 and cost; the width of an
+interval as the quantile it should be, its adaptation after a change, and
+late labels.
 
 `python/tests/test_recoverable_session.py`: an uninterrupted run against
 one stopped after 137 and after 500 events and finished in another process

@@ -702,3 +702,79 @@ class ShrubsRegressor(Regressor):
 
 
 __all__ += ["ShrubsRegressor"]
+
+
+class AdaptiveInterval:
+    """Prediction intervals around any regressor, kept at a target coverage
+    while the stream changes.
+
+        model = AdaptiveInterval(FIMTDD(schema), coverage=0.9)
+        low, high = model.predict_interval(instance)
+        model.train(instance)
+
+    The interval is the prediction plus and minus a quantile of the
+    regressor's last `window` absolute errors (conformal prediction on a
+    sliding window), each error measured before the regressor learned from
+    that instance. The quantile itself is adapted (adaptive conformal
+    inference, Gibbs and Candes, 2021): after a target that fell outside,
+    the next intervals are wider, and after one inside, slightly narrower,
+    by steps of `gamma`. Over a long run the fraction covered then tends to
+    `coverage` whatever happens to the data; `gamma=0` keeps the quantile
+    fixed. Until the first error is known the interval is infinite.
+
+    `predict` gives the regressor's prediction. With labels that arrive
+    late, `predict_with_context` and `train(instance, context=...)` (what
+    `DelayedLabels` uses) score the interval that was given at the time of
+    the prediction, not a new one. `coverage_seen` and `mean_width` are
+    over the intervals scored so far (infinite ones count as covered and
+    are left out of the width).
+    """
+
+    def __init__(self, regressor, coverage: float = 0.9, window: int = 500, gamma: float = 0.005):
+        self.regressor, self.schema = regressor, getattr(regressor, "schema", None)
+        self.coverage, self.window, self.gamma = coverage, window, gamma
+        self._conformal = _core.Conformal(coverage, window, gamma)
+        self.intervals, self._covered, self._width, self._finite = 0, 0, 0.0, 0
+
+    @property
+    def half_width(self) -> float:
+        return self._conformal.half_width
+
+    def predict(self, instance) -> float:
+        return self.regressor.predict(instance)
+
+    def predict_interval(self, instance) -> tuple[float, float]:
+        prediction, half = self._point(instance), self.half_width
+        return prediction - half, prediction + half
+
+    def predict_with_context(self, instance):
+        prediction = self.regressor.predict(instance)
+        return prediction, (prediction, self.half_width)
+
+    def _point(self, instance) -> float:
+        prediction = self.regressor.predict(instance)
+        return 0.0 if prediction is None else float(prediction)
+
+    def train(self, instance, context=None) -> None:
+        prediction, half = (self._point(instance), self.half_width) if context is None else context
+        error = abs(instance.y_value - (0.0 if prediction is None else float(prediction)))
+        covered = error <= half
+        self.intervals, self._covered = self.intervals + 1, self._covered + covered
+        if half != float("inf"):
+            self._width, self._finite = self._width + 2 * half, self._finite + 1
+        self._conformal.update(error, covered)
+        self.regressor.train(instance)
+
+    @property
+    def coverage_seen(self) -> float:
+        return self._covered / self.intervals if self.intervals else float("nan")
+
+    @property
+    def mean_width(self) -> float:
+        return self._width / self._finite if self._finite else float("nan")
+
+    def __str__(self) -> str:
+        return f"AdaptiveInterval({self.regressor}, coverage={self.coverage})"
+
+
+__all__ += ["AdaptiveInterval"]

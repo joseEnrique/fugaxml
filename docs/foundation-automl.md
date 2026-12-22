@@ -115,6 +115,17 @@ A comparison therefore needs `grace_period` observations that were both
 predicted and labelled while it ran: with labels that take `d` observations
 to arrive, each comparison lasts about `d` observations longer.
 
+### Multi-label: what is compared
+
+With a multi-label schema the default score is minus the Hamming loss, in
+which a rare label hardly weighs. `metric="macro_f1"` compares the mean F1
+of the labels over the comparison (0 to 1; `margin` is then in those
+units), and `metric=cost`, a function `cost(y_true, y_pred)` returning
+the cost of one prediction, compares mean costs. Labels that are -1 in
+`y_true` are left out of the first two. A cost function must be defined
+at module level for `save_checkpoint` to work. Example:
+[choosing a multi-label model by what matters](examples/probabilities-and-intervals.md#choosing-a-multi-label-model-by-what-matters).
+
 ## Budgets
 
 | Parameter | Default | Meaning |

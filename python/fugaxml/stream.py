@@ -203,10 +203,11 @@ class MultiLabelSchema(Schema):
     def is_compatible_with(self, other: "Schema") -> bool:
         return isinstance(other, MultiLabelSchema) and self._label_names == other._label_names and super().is_compatible_with(other)
 
-    def check_labels(self, y_labels) -> np.ndarray:
-        """`y_labels` as an int64 vector, after checking its length and that it holds only 0 and 1."""
+    def check_labels(self, y_labels, allow_unknown: bool = False) -> np.ndarray:
+        """`y_labels` as an int64 vector, after checking its length and that it holds only 0 and 1
+        (and -1, a label whose value is not known, with `allow_unknown`)."""
         y = np.asarray(y_labels)
-        if y.shape != (len(self._label_names),) or not np.isin(y, (0, 1)).all():
+        if y.shape != (len(self._label_names),) or not np.isin(y, (0, 1, -1) if allow_unknown else (0, 1)).all():
             raise ValueError(f"a multi-label target is a vector of {len(self._label_names)} values, each 0 or 1")
         return y.astype(np.int64)
 
