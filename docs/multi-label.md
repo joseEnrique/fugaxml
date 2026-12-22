@@ -337,6 +337,21 @@ What changes with a multi-label schema:
 - Judging by `exact_match` alone: it is 0 for an instance with nine labels
   right out of ten.
 
+## Labels that are not known
+
+A target can hold -1 for a label whose value is not known (the inspection
+that would tell has not been done). The evaluators leave those positions
+out of every count; an instance with no known label is not counted.
+`BinaryRelevance` and `OnlineThresholds` learn from the known ones and
+leave the classifiers of the others alone. A `ClassifierChain` raises:
+each of its classifiers reads the labels before it. `Instance.from_array`
+and the file readers still require 0 and 1; build a partial target with
+`MultiLabelInstance(schema, x, y)`. `DelayedLabels` refuses a partial
+label for a learner that does not declare `accepts_unknown_labels`; the
+foundation learners do not, and calling their `train` directly with a -1
+is not checked. With `DelayedLabels` the missing labels can come later:
+[labels of one observation at different times](evaluation-protocols.md#labels-of-one-observation-at-different-times).
+
 ## Tests
 
 `python/tests/test_multilabel.py`: the contract and its refusals, the metrics

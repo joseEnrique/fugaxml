@@ -1248,8 +1248,38 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   (cells, node lists) is derived, is not saved, and is rebuilt after
   loading, so the model format did not change.
 - Not done, because it would change results or resource use: histograms
-  of fixed bins in LODA, a decay instead of a window in RS-Hash, another
-  hash, and threads over the trees of a forest.
+  of fixed bins in LODA, a decay instead of a window in RS-Hash, and
+  another hash.
+- Probabilities get their own evaluators instead of new columns in
+  `ClassificationEvaluator`: that one receives classes, not
+  probabilities, and its `roc_auc` keeps its meaning (the AUC of the
+  classes predicted) for whoever compares with earlier results. The two
+  numbers are documented side by side.
+- The cumulative probability metrics count on a grid of 1,000 intervals:
+  an exact AUC needs every score, which a stream without end cannot
+  keep. The error is bounded by the grid (measured: 0.00002 in ROC AUC,
+  0.0009 in PR-AUC) and the window variant is exact. Brier, log loss and
+  calibration are sums and are exact in both.
+- Unknown labels are -1 inside the 0/1 vector, not a separate mask
+  argument: one value travels through `label`, checkpoints, held labels
+  and evaluators without changing any signature. A learner says that it
+  learns from such targets with `accepts_unknown_labels`, and
+  `DelayedLabels` refuses a partial label for one that does not.
+- Partial labels are scored per delivery, each label once. Exact match
+  over an observation labelled in parts is therefore that of its parts;
+  it is documented rather than delaying every score to the last label.
+- A classifier chain refuses partial targets instead of guessing the
+  missing links.
+- Macro-F1 in model selection is computed from the counts of the whole
+  comparison, not as a mean of per-instance F1, which is another metric.
+- Intervals: adaptive conformal inference (Gibbs and Candes, 2021) over a
+  sliding window of the regressor's own prequential errors. It needs
+  nothing from the regressor but `predict` and `train`, so it wraps all of
+  them, and its guarantee (long-run coverage) does not depend on the
+  data staying the same. The state is in the Rust core; the wrapper is
+  Python.
+- Active learning, semi-supervised evaluation and incremental feature
+  importance are left for later, as the roadmap orders them.
 - The Kafka worker is an example, not an API of the library: the choices
   in it (assignor, checkpoint cadence, what to do with a lost partition)
   belong to the deployment. Its test runs against a real broker and is

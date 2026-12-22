@@ -1124,6 +1124,16 @@ class DelayedLabels:
       is dropped and counted in `unknown`. A second label for a key that is
       held replaces the first and is counted in `duplicate_labels`.
 
+    Multi-label targets may arrive label by label (one kind of failure is
+    confirmed in an hour, another in a week): give `label(key, y)` a
+    vector with -1 for the labels that are not known yet. The known ones
+    are scored and learned at once, each once, and the observation keeps
+    waiting for the others; a later call brings them. `label` returns True
+    when the last one arrives. An observation that expires before that
+    has had its known labels used. The learner must learn from partial
+    targets (`BinaryRelevance` does, alone, inside `OnlineThresholds` or
+    behind a `Pipeline`); with another learner a partial label raises.
+
     `save_checkpoint(directory)` writes the whole session (learner, waiting
     observations, metrics, counters, clock) and `from_checkpoint(directory)`
     continues it, in this process or another. The session can also be
@@ -1131,6 +1141,7 @@ class DelayedLabels:
     """
 
     CHECKPOINT_FORMAT = 1
+    partial_labels = 0  # a checkpoint written before partial labels existed has no such counter
 
     def __init__(self, learner, schema: Schema, max_pending: int = 10_000, max_age: int | None = None, window_size: int | None = None,
                  max_delay=None, deduplicate: int = 0, hold_labels: int = 0):
@@ -1148,6 +1159,7 @@ class DelayedLabels:
         self._takes = _context.accepts(learner)
         self.expired, self.unknown, self.labelled, self.train_errors = 0, 0, 0, 0
         self.deduplicate, self.hold_labels, self.duplicates, self.duplicate_labels = deduplicate, hold_labels, 0, 0
+        self.partial_labels = 0  # deliveries that left some labels of their observation still unknown
         self._done = OrderedDict()  # key -> prediction, of the last `deduplicate` labelled observations
         self._held = OrderedDict()  # key -> (label, timestamp), labels that came before their observation
         self.position = None  # where the source was at the last checkpoint, if the caller said
@@ -1167,7 +1179,8 @@ class DelayedLabels:
 
     def _expire(self) -> None:
         while self._waiting:
-            _, (_, _, born, at, _) = next(iter(self._waiting.items()))
+            entry = next(iter(self._waiting.values()))
+            born, at = entry[2], entry[3]
             if len(self._waiting) <= self.max_pending and (self.max_age is None or self._clock - born <= self.max_age) and not self._late(at):
                 return
             self._waiting.popitem(last=False)
@@ -1213,7 +1226,10 @@ class DelayedLabels:
     def _checked(self, y):
         """The label in the form the schema expects; raises `ValueError` for one it cannot be."""
         if self.schema.is_multilabel():
-            return self.schema.check_labels(y)
+            y = self.schema.check_labels(y, allow_unknown=True)
+            if (y < 0).any() and not getattr(self.learner, "accepts_unknown_labels", False):
+                raise ValueError("this learner needs every label of an observation at once; partial labels (-1) are learned by BinaryRelevance")
+            return y
         if self.schema.is_regression():
             if isinstance(y, (bool, np.bool_)) or not isinstance(y, numbers.Real) or not math.isfinite(y):
                 raise ValueError(f"a regression target is a finite number, not {y!r}")
@@ -1231,8 +1247,9 @@ class DelayedLabels:
         y = self._checked(y)
         self._tick(timestamp)
         self._expire()
-        entry = self._waiting.pop(key, None)
+        entry = self._waiting.get(key)
         if entry is not None and self.max_delay is not None and timestamp - entry[3] > self.max_delay:
+            del self._waiting[key]
             self.expired += 1  # labelled out of time order: later ones were seen first
             self.unknown += 1
             return False
@@ -1240,7 +1257,13 @@ class DelayedLabels:
             if key in self._done:
                 self.duplicate_labels += 1
             elif self.hold_labels:
-                self.duplicate_labels += key in self._held  # delivered again while held: the newest is kept
+                if key in self._held and self.schema.is_multilabel():  # another part of the same target
+                    old = self._held[key][0]
+                    merged = np.where(y >= 0, y, old)
+                    self.duplicate_labels += bool((merged == old).all())
+                    y = merged
+                else:
+                    self.duplicate_labels += key in self._held  # delivered again while held: the newest is kept
                 self._held[key] = (y, timestamp)
                 self._held.move_to_end(key)
                 if len(self._held) > self.hold_labels:
@@ -1249,7 +1272,20 @@ class DelayedLabels:
             else:
                 self.unknown += 1
             return False
-        x, prediction, _, at, context = entry
+        x, prediction, born, at, context = entry[:5]
+        complete = True
+        if self.schema.is_multilabel():
+            given = entry[5] if len(entry) > 5 else np.zeros(len(y), dtype=bool)
+            y = np.where(given, -1, y)  # a label already given is not counted again
+            given = given | (y >= 0)
+            complete = bool(given.all())
+            if not complete:  # it keeps its place in the queue and waits for the rest
+                self._waiting[key] = (x, prediction, born, at, context, given)
+            if not (y >= 0).any():
+                self.duplicate_labels += 1  # nothing new in this delivery
+                return False
+        if complete:
+            del self._waiting[key]
         if timestamp is not None and at is not None:
             self._delay, self._timed = timestamp - at if self._delay is None else self._delay + (timestamp - at), self._timed + 1
         if self.schema.is_multilabel():
@@ -1261,18 +1297,21 @@ class DelayedLabels:
         else:
             instance = LabeledInstance(self.schema, x, y)
             self.evaluator.update(y, prediction)
-        self.labelled += 1  # scored: the prediction was made and its label is known, whatever training does
-        if self.deduplicate:
-            self._done[key] = prediction
-            if len(self._done) > self.deduplicate:
-                self._done.popitem(last=False)
+        if complete:
+            self.labelled += 1  # scored: the prediction was made and its label is known, whatever training does
+            if self.deduplicate:
+                self._done[key] = prediction
+                if len(self._done) > self.deduplicate:
+                    self._done.popitem(last=False)
+        else:
+            self.partial_labels += 1
         extra = {"observed": True} if "observed" in self._takes and hasattr(self.learner, "observe") else {}
         try:
             _context.train(self.learner, self._takes, instance, prediction, context, **extra)
         except Exception:
             self.train_errors += 1
             raise
-        return True
+        return complete
 
     def save_checkpoint(self, directory, position=None) -> None:
         """Writes the session into `directory`: the learner (with its own
@@ -1359,7 +1398,116 @@ class ClusteringEvaluator:
         return self.measurements
 
 
+class ProbabilisticEvaluator:
+    """Metrics of the probabilities a classifier gives, for a binary target.
+
+        evaluator = ProbabilisticEvaluator()
+        evaluator.update(instance.y_index, learner.predict_proba(instance))
+        evaluator.metrics_dict()   # roc_auc, pr_auc, brier, log_loss, ece
+
+    `update(y, proba)` takes the true class and either the probability of
+    the positive class or the vector of class probabilities (normalised if
+    it does not add to 1). The positive class is `positive` (1 by default);
+    with more classes the metrics are those of `positive` against the rest.
+    A learner that had no answer (`None`, or all zeros) counts as 0.5 and in
+    `unanswered`.
+
+    - `roc_auc`: how often a positive instance gets a higher probability
+      than a negative one. The `roc_auc` of `ClassificationEvaluator` is
+      another quantity: that of the classes predicted, (sensitivity +
+      specificity) / 2, which is what the ranking gives at one threshold.
+    - `pr_auc`: average precision; the one to read when positives are rare.
+    - `brier` and `log_loss`: lower is better; both punish confident errors.
+    - `ece`: the mean distance between the probability given and the
+      frequency observed, over `calibration_bins` intervals;
+      `calibration()` has the table behind it.
+
+    Memory is fixed: probabilities are counted on a grid of `bins`
+    intervals, so `roc_auc` and `pr_auc` are those of the probabilities
+    rounded to 1/`bins` (the other metrics are exact). Everything is
+    cumulative; `window_size` adds a row to `result_windows` every that
+    many instances. `ProbabilisticWindowedEvaluator` gives the same
+    metrics, exact, over the last `window_size` instances.
+    """
+
+    HEADER = ["instances", "roc_auc", "pr_auc", "brier", "log_loss", "ece"]
+    _WINDOWED = False
+
+    def __init__(self, schema: Schema = None, window_size: int | None = None, positive: int = 1, bins: int = 1000,
+                 calibration_bins: int = 10, max_windows: int | None = None):
+        if self._WINDOWED and window_size is None:
+            raise ValueError("a windowed evaluator needs window_size")
+        self.schema, self.window_size, self.positive = schema, window_size, positive
+        self.instances_seen, self.unanswered = 0, 0
+        self.result_windows = _rows(max_windows)
+        self._metrics = _core.ProbabilityMetrics(bins, calibration_bins, window_size if self._WINDOWED else None)
+
+    def _probability(self, proba) -> float:
+        if proba is not None and np.ndim(proba) == 0:
+            return float(proba)
+        total = 0.0 if proba is None else float(np.sum(proba))
+        if total <= 0.0 or len(proba) <= self.positive:
+            self.unanswered += total <= 0.0
+            return 0.5 if total <= 0.0 else 0.0  # a class the vector does not reach has had no probability
+        return float(proba[self.positive]) / total
+
+    def update(self, y, proba) -> None:
+        self._metrics.update(self._probability(proba), int(y) == self.positive)
+        self.instances_seen += 1
+        if self.window_size is not None and self.instances_seen % self.window_size == 0:
+            self.result_windows.append(self.metrics())
+
+    def get_instances_seen(self) -> int:
+        return self.instances_seen
+
+    def metrics_header(self) -> list[str]:
+        return list(self.HEADER)
+
+    def metrics(self) -> list[float]:
+        return [float(self.instances_seen), *self._metrics.values[1:]]
+
+    def metrics_dict(self) -> dict:
+        return dict(zip(self.metrics_header(), self.metrics()))
+
+    def metrics_per_window(self):
+        return _data_frame(self.result_windows, self.metrics_header())
+
+    def calibration(self):
+        """One row per interval of probability that had instances: the mean
+        probability given, the fraction that were positive, and how many."""
+        return _data_frame([list(row) for row in self._metrics.calibration], ["mean_probability", "fraction_positive", "instances"])
+
+    def __getitem__(self, key):
+        return self.metrics_dict()[key]
+
+    def roc_auc(self):
+        return self.metrics()[1]
+
+    def pr_auc(self):
+        return self.metrics()[2]
+
+    def brier(self):
+        return self.metrics()[3]
+
+    def log_loss(self):
+        return self.metrics()[4]
+
+    def ece(self):
+        return self.metrics()[5]
+
+    def __str__(self) -> str:
+        return str(self.metrics_dict())
+
+
+class ProbabilisticWindowedEvaluator(ProbabilisticEvaluator):
+    """`ProbabilisticEvaluator` over the last `window_size` instances, exact."""
+
+    _WINDOWED = True
+
+
 __all__ = [
+    "ProbabilisticEvaluator",
+    "ProbabilisticWindowedEvaluator",
     "ClassificationEvaluator",
     "ClassificationWindowedEvaluator",
     "RegressionEvaluator",

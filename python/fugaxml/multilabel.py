@@ -78,12 +78,23 @@ class BinaryRelevance:
     def predict(self, instance) -> np.ndarray:
         return (self.predict_proba(instance) >= 0.5).astype(np.int64)
 
+    @property
+    def accepts_unknown_labels(self) -> bool:
+        """Whether `train` takes targets with -1 for labels that are not known (their classifiers are left alone).
+        A chain does not: each of its classifiers reads the labels before it."""
+        return not self._chain
+
     def train(self, instance) -> None:
         x = np.asarray(instance.x, dtype=np.float64)
-        if self._native is not None:
+        unknown = np.asarray(instance.y_labels) < 0
+        if unknown.any() and self._chain:
+            raise ValueError("a classifier chain needs every label of an instance; BinaryRelevance learns from the ones that are known")
+        if self._native is not None and not unknown.any():
             return self._native.learn(x, np.ascontiguousarray(instance.y_labels, dtype=np.int64))
         for position, label in enumerate(self._order):
             y = int(instance.y_labels[label])
+            if y < 0:
+                continue
             self.learners[position].train(LabeledInstance(self._schemas[position], x, y))
             if self._chain:  # trained on the true labels before it
                 x = np.append(x, float(y))
@@ -220,6 +231,10 @@ class OnlineThresholds:
 
     def predict(self, instance) -> np.ndarray:
         return self._native.predict(self.predict_proba(instance))
+
+    @property
+    def accepts_unknown_labels(self) -> bool:
+        return getattr(self.learner, "accepts_unknown_labels", False)
 
     def predict_with_context(self, instance):
         """The prediction, and the probabilities behind it as the context to give back to `train`."""
