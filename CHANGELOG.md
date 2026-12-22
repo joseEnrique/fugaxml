@@ -17,6 +17,40 @@ entry says what a user can now do; the measurements behind it are in
   tasks where the level of the values matters and the models' scaling
   removes it (guide `foundation.md`, report
   `2026-12-21-foundation-statistics.md`).
+- `predict_with_context(instance)` and `train(instance, context=...)`, an
+  optional way for a learner to get back, with the label, what it computed
+  when it predicted. `DelayedLabels` and `prequential_evaluation` use it;
+  `OnlineThresholds` and `FoundationAutoML` implement it (guide
+  `evaluation-protocols.md`).
+- `max_windows` in the anomaly evaluators limits the rows kept in
+  `result_windows`; `DelayedLabels.train_errors`.
+
+### Fixed
+
+- `prequential_evaluation` and `prequential_evaluation_anomaly` with
+  `optimise=True` ignored `predict`, `train` or `score_instance` redefined
+  in a subclass of a library learner. They now call them, and both routes
+  give the same result. The library's learners keep the fast loop.
+- `DelayedLabels.label` consumed the waiting observation when the label was
+  invalid (a class outside the schema), so the correction was lost, and
+  truncated `0.9` to class 0. Labels are now validated first and an
+  invalid one raises `ValueError` and changes nothing. Non-finite
+  regression targets are rejected.
+- `OnlineThresholds` under `DelayedLabels`, or evaluated in blocks, counted
+  the probabilities of the model at the time of the label instead of those
+  given at the prediction.
+- `FoundationAutoML` under `DelayedLabels`, or evaluated in blocks, scored
+  its candidates on predictions made after learning other labels, and
+  could credit a new candidate with a prediction it never made.
+- `AnomalyDetectionWindowedEvaluator` kept every label and score of the
+  stream. It now keeps the last `window_size`.
+
+### Changed
+
+- `DelayedLabels.label` raises `ValueError` for `True`/`False` and for text
+  as a class index, which were converted before.
+- `result_windows` of an anomaly evaluator built with `max_windows` is a
+  `deque`.
 
 ## 0.6.0 - 2026-12-21
 

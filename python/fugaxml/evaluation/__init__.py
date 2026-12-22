@@ -7,13 +7,18 @@ Metric values follow MOA's `BasicClassificationPerformanceEvaluator`
 from __future__ import annotations
 
 import csv
+import math
+import numbers
 import os
 import time
+from array import array
+from collections import deque
 from itertools import islice
 
 import numpy as np
 
-from .. import _core
+from .. import _context, _core
+from ..anomaly import AnomalyDetector
 from ..classifier import Classifier
 from ..regressor import Regressor
 from ..core import MultiLabelInstance
@@ -361,17 +366,28 @@ class AnomalyDetectionEvaluator:
     `update(y_target_index, score)` takes the true label index (1 = anomaly)
     and the detector's score. Only `instances` and `auc` are computed (the
     same AUC value as CapyMOA's, ties counted as half); CapyMOA's other
-    columns (s_auc, Accuracy, Kappa, G-Mean, ...) are not implemented."""
+    columns (s_auc, Accuracy, Kappa, G-Mean, ...) are not implemented.
 
-    def __init__(self, schema: Schema = None, window_size=None):
+    Memory: the AUC of the whole stream is exact, so every label and score
+    is kept, 9 bytes per instance (a 64-bit score and a one-byte label).
+    Use `AnomalyDetectionWindowedEvaluator` for a bounded evaluator. Every
+    `window_size` instances a row of metrics is added to `result_windows`;
+    `max_windows` keeps only the last that many rows (default: all, two
+    numbers per row)."""
+
+    def __init__(self, schema: Schema = None, window_size=None, max_windows: int | None = None):
         if schema is None:
             raise ValueError("Schema is None, please define a proper Schema.")
+        if max_windows is not None and max_windows < 1:
+            raise ValueError("max_windows must be at least 1, or None to keep every row")
         self.schema = schema
         self.window_size = window_size
         self.instances_seen = 0
-        self.result_windows: list[list[float]] = []
-        self._scores: list[float] = []
-        self._labels: list[int] = []
+        self.result_windows = [] if max_windows is None else deque(maxlen=max_windows)
+        self._scores, self._labels = self._storage()
+
+    def _storage(self):
+        return array("d"), array("b")
 
     def update(self, y_target_index: int, score: float) -> None:
         if not isinstance(y_target_index, (int, np.integer)) or not self.schema.is_y_index_in_range(int(y_target_index)):
@@ -393,9 +409,9 @@ class AnomalyDetectionEvaluator:
 
     def metrics(self) -> list[float]:
         scores, labels = self._window()
-        if not scores:
+        if not len(scores):
             return [float(self.instances_seen), float("nan")]
-        a = _core.auc(np.asarray(scores, dtype=np.float64), np.asarray(labels, dtype=np.uint32))
+        a = _core.auc(np.fromiter(scores, dtype=np.float64, count=len(scores)), np.fromiter(labels, dtype=np.uint32, count=len(labels)))
         return [float(self.instances_seen), a]
 
     def metrics_dict(self) -> dict:
@@ -412,13 +428,19 @@ class AnomalyDetectionEvaluator:
 
 
 class AnomalyDetectionWindowedEvaluator(AnomalyDetectionEvaluator):
-    """AUC over the last `window_size` instances, recorded every `window_size`."""
+    """AUC over the last `window_size` instances, recorded every `window_size`.
 
-    def __init__(self, schema: Schema = None, window_size=1000):
-        super().__init__(schema, window_size)
+    Memory is bounded: only the last `window_size` labels and scores are
+    kept. `result_windows` grows by one row per window unless `max_windows`
+    limits it."""
 
-    def _window(self):
-        return self._scores[-self.window_size:], self._labels[-self.window_size:]
+    def __init__(self, schema: Schema = None, window_size=1000, max_windows: int | None = None):
+        if window_size is None or window_size < 1:
+            raise ValueError("window_size must be at least 1")
+        super().__init__(schema, int(window_size), max_windows)
+
+    def _storage(self):
+        return deque(maxlen=self.window_size), deque(maxlen=self.window_size)
 
     def auc(self):
         return [row[1] for row in self.result_windows]
@@ -444,7 +466,8 @@ def prequential_evaluation_anomaly(
     windowed = AnomalyDetectionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
     start_wall, start_cpu = time.perf_counter(), time.process_time()
     native = getattr(learner, "native", None)
-    if optimise and native is not None and hasattr(native, "score_then_learn") and hasattr(stream, "_take"):
+    own = _native_loop(learner, AnomalyDetector, ("train", "score_instance"))
+    if optimise and own and hasattr(native, "score_then_learn") and hasattr(stream, "_take"):
         X, y = stream._take(max_instances)
         scores = native.score_then_learn(X).tolist() if len(y) else []
         labels = y.astype(np.int64).tolist()
@@ -735,8 +758,8 @@ def _prequential_multilabel(stream, learner, max_instances, window_size, store_p
     start_wall, start_cpu = time.perf_counter(), time.process_time()
     train = _train(learner)
     for block in _blocks(stream, max_instances, batch_size):
-        for instance, y_pred in zip(block, _predict_block(learner, block)):
-            train(instance, y_pred)
+        for instance, (y_pred, context) in zip(block, _predict_block(learner, block)):
+            train(instance, y_pred, context)
             cumulative.update(instance.y_labels, y_pred)
             if windowed is not None:
                 windowed.update(instance.y_labels, y_pred)
@@ -755,6 +778,22 @@ def _prequential_multilabel(stream, learner, max_instances, window_size, store_p
     )
 
 
+def _native_loop(learner, base, methods, batch_size: int = 1) -> bool:
+    """Whether the loop in the Rust core gives what calling the learner's Python
+    methods would: the learner is one of the library's and none of `methods`
+    has been redefined outside the library, in a subclass or on the object.
+    Such a method is Python code that the core knows nothing about. (The
+    library's own classes that redefine one, `AutoClass` for example, only
+    add reporting around the same native call.)"""
+    if not isinstance(learner, base) or getattr(learner, "native", None) is None:
+        return False
+    for name in methods:
+        module = getattr(getattr(type(learner), name, None), "__module__", None) or ""
+        if name in vars(learner) or not (module == "fugaxml" or module.startswith("fugaxml.")):
+            return False
+    return batch_size == 1 or not hasattr(learner, "predict_batch")
+
+
 def _blocks(stream, max_instances, batch_size):
     """The instances of the stream in lists of `batch_size` (the last may be shorter)."""
     block = []
@@ -768,22 +807,24 @@ def _blocks(stream, max_instances, batch_size):
 
 
 def _predict_block(learner, block):
-    """Predictions for every instance of the block, before any is learned."""
+    """`(prediction, context)` for every instance of the block, before any is
+    learned. The context is what the learner wants back with the label
+    (`fugaxml._context`); None for most learners."""
+    if hasattr(learner, "predict_with_context"):
+        return [learner.predict_with_context(instance) for instance in block]
     if len(block) > 1 and hasattr(learner, "predict_batch"):
-        return list(learner.predict_batch(np.stack([instance.x for instance in block])))
-    return [learner.predict(instance) for instance in block]
+        return [(prediction, None) for prediction in learner.predict_batch(np.stack([instance.x for instance in block]))]
+    return [(learner.predict(instance), None) for instance in block]
 
 
 def _train(learner):
-    """`learner.train`, handing over the prediction just made to learners
-    that take one (their drift signal then uses it instead of predicting again)."""
-    import inspect
-
-    try:
-        takes = "prediction" in inspect.signature(learner.train).parameters
-    except (TypeError, ValueError):
-        takes = False
-    return (lambda instance, y_pred: learner.train(instance, prediction=y_pred)) if takes else (lambda instance, y_pred: learner.train(instance))
+    """`train(instance, prediction, context)`: `learner.train`, handing over the
+    prediction made for that instance and its context to learners that take
+    them (a drift signal then uses the prediction instead of predicting again)."""
+    takes = _context.accepts(learner)
+    if not takes:
+        return lambda instance, y_pred, context: learner.train(instance)
+    return lambda instance, y_pred, context: _context.train(learner, takes, instance, y_pred, context)
 
 
 def _protocol(batch_size: int) -> str:
@@ -795,8 +836,7 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
     cumulative = RegressionEvaluator(schema=schema, window_size=window_size)
     windowed = RegressionWindowedEvaluator(schema=schema, window_size=window_size) if window_size is not None else None
     start_wall, start_cpu = time.perf_counter(), time.process_time()
-    own = isinstance(learner, Regressor) and (batch_size == 1 or (type(learner).train is Regressor.train and type(learner).predict is Regressor.predict
-                                                                  and not hasattr(learner, "predict_batch")))
+    own = _native_loop(learner, Regressor, ("train", "predict"), batch_size)
     if optimise and own and hasattr(stream, "_take"):  # the whole loop runs in the Rust core
         if not schema.is_compatible_with(learner.schema):
             raise ValueError("the learner's schema is not compatible with the stream's schema")
@@ -808,8 +848,8 @@ def _prequential_regression(stream, learner, max_instances, window_size, store_p
         pl, tl = [], []
         train = _train(learner)
         for block in _blocks(stream, max_instances, batch_size):
-            for instance, y_pred in zip(block, _predict_block(learner, block)):
-                train(instance, y_pred)
+            for instance, (y_pred, context) in zip(block, _predict_block(learner, block)):
+                train(instance, y_pred, context)
                 pl.append(0.0 if y_pred is None else float(y_pred))
                 tl.append(instance.y_value)
         wall, cpu = time.perf_counter() - start_wall, time.process_time() - start_cpu
@@ -874,8 +914,7 @@ def prequential_evaluation(
     if schema.is_regression():
         return _prequential_regression(stream, learner, max_instances, window_size, store_predictions, store_y, optimise, batch_size)
     # the whole loop runs in the Rust core for the library's own classifiers, instance by instance or in blocks
-    own = isinstance(learner, Classifier) and (batch_size == 1 or (type(learner).train is Classifier.train and type(learner).predict is Classifier.predict
-                                                                   and not hasattr(learner, "predict_batch")))
+    own = _native_loop(learner, Classifier, ("train", "predict"), batch_size)
     fast = optimise and own and hasattr(stream, "_take")
     if fast and not schema.is_compatible_with(learner.schema):
         raise ValueError("the learner's schema is not compatible with the stream's schema")
@@ -898,8 +937,8 @@ def prequential_evaluation(
         preds, truth = ([] if store_predictions else None), ([] if store_y else None)
         train = _train(learner)
         for block in _blocks(stream, max_instances, batch_size):
-            for instance, y_pred in zip(block, _predict_block(learner, block)):
-                train(instance, y_pred)
+            for instance, (y_pred, context) in zip(block, _predict_block(learner, block)):
+                train(instance, y_pred, context)
                 cumulative.update(instance.y_index, y_pred)
                 if windowed is not None:
                     windowed.update(instance.y_index, y_pred)
@@ -972,6 +1011,22 @@ class DelayedLabels:
     `unknown`, as it does for a key never seen or already labelled. Nothing
     is scored or learned twice.
 
+    A label is checked before anything else happens: a class index must be
+    a whole number within the classes of the schema, a regression target a
+    finite number, a multi-label target a 0/1 vector with one position per
+    label. An invalid one raises `ValueError` and changes nothing: the
+    observation keeps waiting and can be labelled again. If the learner's
+    `train` raises, the error is passed on; the observation was already
+    scored, is not put back (training it again on a learner left half
+    trained would count it twice) and is counted in `train_errors`.
+
+    A learner with `predict_with_context` (see `fugaxml._context`) has its
+    context kept with the observation and handed back to `train`:
+    `OnlineThresholds` then counts the probabilities it gave at the time,
+    and `FoundationAutoML` scores what each candidate predicted then. Each
+    waiting observation costs its attribute values (8 bytes each), its
+    prediction and that context.
+
     With timestamps (`predict(key, instance, timestamp=t)` and
     `label(key, y, timestamp=t)`; numbers or datetimes) delays are measured
     in time: `max_delay` drops an observation whose label has not arrived
@@ -988,17 +1043,15 @@ class DelayedLabels:
                  max_delay=None):
         if max_pending < 1 or (max_age is not None and max_age < 1):
             raise ValueError("max_pending and max_age must be at least 1")
-        import inspect
         from collections import OrderedDict
 
         self.learner, self.schema, self.max_pending, self.max_age = learner, schema, max_pending, max_age
         kind = MultiLabelEvaluator if schema.is_multilabel() else RegressionEvaluator if schema.is_regression() else ClassificationEvaluator
         self.evaluator = kind(schema=schema, window_size=window_size)
-        self._waiting = OrderedDict()  # key -> (x, prediction, clock, timestamp); oldest first
+        self._waiting = OrderedDict()  # key -> (x, prediction, clock, timestamp, context); oldest first
         self._clock, self.max_delay, self._now, self._delay, self._timed = 0, max_delay, None, None, 0
-        parameters = inspect.signature(learner.train).parameters
-        self._passes_prediction, self._passes_observed = "prediction" in parameters, "observed" in parameters
-        self.expired, self.unknown, self.labelled = 0, 0, 0
+        self._takes = _context.accepts(learner)
+        self.expired, self.unknown, self.labelled, self.train_errors = 0, 0, 0, 0
 
     @property
     def pending(self) -> int:
@@ -1006,7 +1059,7 @@ class DelayedLabels:
 
     def _expire(self) -> None:
         while self._waiting:
-            _, (_, _, born, at) = next(iter(self._waiting.items()))
+            _, (_, _, born, at, _) = next(iter(self._waiting.items()))
             if len(self._waiting) <= self.max_pending and (self.max_age is None or self._clock - born <= self.max_age) and not self._late(at):
                 return
             self._waiting.popitem(last=False)
@@ -1033,16 +1086,33 @@ class DelayedLabels:
             raise ValueError(f"an observation with key {key!r} is already waiting for its label")
         self._tick(timestamp)
         self._clock += 1
-        # `observe` also updates the drift signals that need no label.
-        prediction = self.learner.observe(instance) if hasattr(self.learner, "observe") else self.learner.predict(instance)
-        self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock, timestamp)
+        if hasattr(self.learner, "observe"):  # `observe` also updates the drift signals that need no label
+            prediction, context = self.learner.observe(instance), None
+        else:
+            prediction, context = _context.predict(self.learner, instance)
+        self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock, timestamp, context)
         self._expire()
         return prediction
+
+    def _checked(self, y):
+        """The label in the form the schema expects; raises `ValueError` for one it cannot be."""
+        if self.schema.is_multilabel():
+            return self.schema.check_labels(y)
+        if self.schema.is_regression():
+            if isinstance(y, (bool, np.bool_)) or not isinstance(y, numbers.Real) or not math.isfinite(y):
+                raise ValueError(f"a regression target is a finite number, not {y!r}")
+            return float(y)
+        whole = isinstance(y, numbers.Integral) or (isinstance(y, numbers.Real) and math.isfinite(y) and float(y).is_integer())
+        if isinstance(y, (bool, np.bool_)) or not whole or not self.schema.is_y_index_in_range(int(y)):
+            raise ValueError(f"a label is a class index from 0 to {self.schema.get_num_classes() - 1}, not {y!r}")
+        return int(y)
 
     def label(self, key, y, timestamp=None) -> bool:
         """The label of the observation `key`: a class index, a number for
         regression or a 0/1 vector for a multi-label schema. False if that observation is not waiting (expired, never
-        predicted, or already labelled)."""
+        predicted, or already labelled). An invalid label raises `ValueError`
+        before anything changes."""
+        y = self._checked(y)
         self._tick(timestamp)
         self._expire()
         entry = self._waiting.pop(key, None)
@@ -1052,23 +1122,25 @@ class DelayedLabels:
         if entry is None:
             self.unknown += 1
             return False
-        x, prediction, _, at = entry
+        x, prediction, _, at, context = entry
         if timestamp is not None and at is not None:
             self._delay, self._timed = timestamp - at if self._delay is None else self._delay + (timestamp - at), self._timed + 1
         if self.schema.is_multilabel():
-            instance = MultiLabelInstance(self.schema, x, self.schema.check_labels(y))
+            instance = MultiLabelInstance(self.schema, x, y)
             self.evaluator.update(instance.y_labels, prediction)
         elif self.schema.is_regression():
-            instance = RegressionInstance(self.schema, x, float(y))
-            self.evaluator.update(float(y), 0.0 if prediction is None else float(prediction))
+            instance = RegressionInstance(self.schema, x, y)
+            self.evaluator.update(y, 0.0 if prediction is None else float(prediction))
         else:
-            instance = LabeledInstance(self.schema, x, int(y))
-            self.evaluator.update(int(y), prediction)
-        extra = {"prediction": prediction} if self._passes_prediction else {}
-        if self._passes_observed and hasattr(self.learner, "observe"):
-            extra["observed"] = True
-        self.learner.train(instance, **extra)
-        self.labelled += 1
+            instance = LabeledInstance(self.schema, x, y)
+            self.evaluator.update(y, prediction)
+        self.labelled += 1  # scored: the prediction was made and its label is known, whatever training does
+        extra = {"observed": True} if "observed" in self._takes and hasattr(self.learner, "observe") else {}
+        try:
+            _context.train(self.learner, self._takes, instance, prediction, context, **extra)
+        except Exception:
+            self.train_errors += 1
+            raise
         return True
 
 

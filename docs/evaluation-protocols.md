@@ -62,6 +62,53 @@ protocol to every learner, so that they can be compared with each other.
 
 Regression and multi-label streams accept `batch_size` in the same way.
 
+### A learner of your own gives the same result on both routes
+
+With `optimise=True` (the default) the library's classifiers, regressors and
+anomaly detectors are evaluated by a loop in the Rust core, which calls the
+native model and not the Python methods. That loop is used only when it
+gives what the Python methods would give. If you subclass a learner and
+redefine `predict` or `train` (`score_instance` for an anomaly detector), or
+set one of them on the object, the evaluation calls your methods, with
+`optimise=True` too. The library's learners keep the fast loop.
+
+```python
+import numpy as np
+
+from fugaxml.classifier import HoeffdingTree
+from fugaxml.evaluation import prequential_evaluation
+from fugaxml.stream import NumpyStream
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(5_000, 3))
+stream = NumpyStream(X, (X[:, 0] + X[:, 1] > 0).astype(int))
+
+
+class Cautious(HoeffdingTree):
+    """Says class 0 unless the tree gives class 1 at least 0.9."""
+
+    def predict(self, instance):
+        votes = self.predict_proba(instance)
+        return int(votes is not None and votes.sum() > 0 and votes[1] / votes.sum() >= 0.9)
+
+
+for optimise in (True, False):
+    results = prequential_evaluation(stream, Cautious(stream.get_schema()), optimise=optimise)
+    print(f"optimise={optimise}: accuracy {results.cumulative.accuracy():.2f}")
+print(f"plain tree: accuracy {prequential_evaluation(stream, HoeffdingTree(stream.get_schema())).cumulative.accuracy():.2f}")
+```
+
+<!-- output -->
+```text
+optimise=True: accuracy 84.72
+optimise=False: accuracy 84.72
+plain tree: accuracy 95.86
+```
+
+Up to version 0.6.0 the first line was the plain tree's accuracy: the
+redefined `predict` was ignored. A redefined `predict_proba` alone changes
+nothing in either route, because the evaluation calls `predict`.
+
 ## Labels that arrive later
 
 In production the label of an instance is often known minutes or days after
@@ -118,6 +165,40 @@ What it guarantees:
 - **No double counting.** A label for an observation that expired, was never
   predicted or was already labelled is ignored: `label` returns `False` and
   adds one to `unknown`. Nothing is scored or learned twice.
+- **Labels are checked first.** A class index must be a whole number within
+  the classes of the schema (`1` and `1.0` are accepted, `0.9`, `True` and
+  `"1"` are not), a regression target a finite number, a multi-label
+  target a vector of 0 and 1 with one position per label. An invalid label
+  raises `ValueError` before anything changes: the observation keeps
+  waiting, no metric moves, and the corrected label is accepted and learned
+  once.
+
+```python
+from fugaxml.classifier import NaiveBayes
+from fugaxml.core import Instance
+from fugaxml.stream import Schema
+
+readings = Schema(["temperature"], ["ok", "fail"])
+checked = DelayedLabels(NaiveBayes(readings), readings)
+checked.predict("reading-1", Instance.from_array(readings, [71.0]))
+for label in (2, 0.9, 1):
+    try:
+        print(label, "->", checked.label("reading-1", label), "| waiting", checked.pending)
+    except ValueError as error:
+        print(label, "->", error, "| waiting", checked.pending)
+```
+
+<!-- output -->
+```text
+2 -> a label is a class index from 0 to 1, not 2 | waiting 1
+0.9 -> a label is a class index from 0 to 1, not 0.9 | waiting 1
+1 -> True | waiting 0
+```
+
+- **An error while learning.** If the learner's `train` raises, the error
+  reaches you. The observation had a valid label and was already scored: it
+  is not put back, because a learner left half trained would learn it
+  twice. It counts in `labelled` and in `train_errors`.
 
 - **Delays in time.** Give `predict` and `label` a `timestamp` (numbers, or
   datetimes) and delays are measured in time. `max_delay` drops an
@@ -152,10 +233,78 @@ False
 | `label(key, y, timestamp=None)` | | `y`: class index, number (regression) or 0/1 vector (multi-label); returns whether it was used |
 | `mean_delay` | | average time between prediction and label; `None` without timestamps |
 | `evaluator` | | a `ClassificationEvaluator`, `RegressionEvaluator` or `MultiLabelEvaluator`, by the schema |
-| `pending`, `expired`, `unknown`, `labelled` | | counters |
+| `pending`, `expired`, `unknown`, `labelled`, `train_errors` | | counters |
 
-Memory: one copy of the attribute values and the prediction per waiting
-observation, so `max_pending` times the size of an instance.
+Memory per waiting observation: one copy of the attribute values (8 bytes
+each), the prediction, and the context described below if the learner has
+one (for `OnlineThresholds` 8 bytes per label; for `FoundationAutoML` one
+prediction per loaded candidate, at most two). The total is at most
+`max_pending` times that. All of it is freed when the label arrives or the
+observation expires.
+
+### What a learner computed when it predicted
+
+Some learners need at training time something they produced at prediction
+time. `OnlineThresholds` counts the probabilities it gave, and
+`FoundationAutoML` compares what each candidate predicted. With late labels
+or blocks, other predictions happen in between, so asking the learner
+again would give the answer of a model that has learned since.
+
+The protocol is optional, two methods:
+
+- `predict_with_context(instance)` returns `(prediction, context)`. The
+  context is whatever the learner wants back; nobody else reads it.
+- `train(instance, context=...)` receives it with the label.
+
+`DelayedLabels` keeps the context with the observation, under its key, and
+`prequential_evaluation` keeps it for each instance of a block. A learner
+with only `predict` and `train` works as before. The two learners of the
+library that use it:
+
+```python
+from fugaxml.multilabel import BinaryRelevance, OnlineThresholds
+from fugaxml.stream import MultiLabelNumpyStream
+
+Y = np.stack([X[:, 0] > 0, X[:, 1] > 1.5], axis=1).astype(int)        # the second label is rare
+labels = MultiLabelNumpyStream(X, Y)
+model = OnlineThresholds(BinaryRelevance(labels.get_schema(), NaiveBayes))
+late = DelayedLabels(model, labels.get_schema(), max_pending=500)
+waiting = []
+for number, instance in enumerate(labels):
+    late.predict(number, instance)                                    # the probabilities given now are kept with the observation
+    waiting.append((number, instance.y_labels))
+    if len(waiting) == 200:                                           # labels come 200 at a time, newest first
+        for key, y in reversed(waiting):
+            late.label(key, y)
+        waiting = []
+print("thresholds:", np.round(model.thresholds, 2), "macro F1:", round(late.evaluator.macro_f1(), 1))
+```
+
+<!-- output -->
+```text
+thresholds: [0.49 0.28] macro F1: 94.6
+```
+
+To use it in a learner of your own:
+
+```python
+class Mine:
+    def predict(self, instance):
+        return self.predict_with_context(instance)[0]
+
+    def predict_with_context(self, instance):
+        scores = self.model.scores(instance.x)        # your own code
+        return int(scores.argmax()), scores           # the scores come back with the label
+
+    def train(self, instance, context=None):
+        scores = context if context is not None else self.model.scores(instance.x)
+        ...
+```
+
+If your own loop calls `predict` and `train` directly, pass the context
+yourself. Without it these learners use what they compute at the moment of
+training, which is right only when the label comes right after the
+prediction.
 
 ### Observations without labels and drift
 
@@ -167,6 +316,33 @@ is told that the observation was already counted (`observed=True`), so the
 detector does not see it twice. With `signal="error"` nothing can be known
 before the label, and the detector is fed when it arrives, with the original
 prediction. See [foundation models](foundation.md#drift-aware-adaptation).
+
+## Memory of the anomaly evaluators
+
+`AnomalyDetectionWindowedEvaluator(schema, window_size)` keeps the last
+`window_size` labels and scores and nothing older, whatever the length of
+the stream. Every `window_size` instances it adds one row (instances, AUC)
+to `result_windows`; `max_windows=n` keeps only the last `n` rows.
+
+`AnomalyDetectionEvaluator` reports the AUC of the whole stream, which is
+exact and therefore needs every label and score: 9 bytes per instance. Use
+the windowed evaluator when the stream has no end.
+
+```python
+from fugaxml.evaluation import AnomalyDetectionWindowedEvaluator
+
+evaluator = AnomalyDetectionWindowedEvaluator(readings, window_size=1_000, max_windows=10)
+scores = rng.normal(size=100_000)
+truth = (scores + rng.normal(size=100_000) > 2).astype(int)
+for y, score in zip(truth, scores):
+    evaluator.update(int(y), float(score))
+print(len(evaluator.result_windows), "rows of metrics, last AUC", round(evaluator.auc()[-1], 3))
+```
+
+<!-- output -->
+```text
+10 rows of metrics, last AUC 0.881
+```
 
 ## Common mistakes
 
@@ -188,6 +364,17 @@ unknown and repeated labels, regression, timestamps (expiry by time,
 late labels, datetimes). Run them with
 `pytest python/tests/test_evaluation_protocols.py`.
 
+`python/tests/test_evaluation_reliability.py`: a redefined method gives the
+same result on both routes (classification, regression, anomaly detection,
+per instance and in blocks) and the library's learners keep the fast loop;
+invalid labels of each kind change nothing and can be corrected; thresholds
+count the original probabilities with labels in either order, after an
+expiry and in blocks with a shorter last block; a candidate of
+`FoundationAutoML` is never scored on a prediction it did not make, also
+when the incumbent changes with observations waiting; the windowed anomaly
+evaluator keeps at most its window over 100,000 instances and each of its
+100 AUC values equals a reference computed on the last window.
+
 ## Limits
 
 - Block evaluation runs in Python even for models with a fast path.
@@ -195,3 +382,9 @@ late labels, datetimes). Run them with
   observations are dropped as time advances in the calls: nothing happens
   between calls.
 - The anomaly and clustering evaluators have no block or delayed mode.
+- A learner with `observe` (the drift-aware foundation learner) is asked
+  through `observe`, which has no context.
+- The pending observations and the metrics of a `DelayedLabels` session
+  cannot be saved and restored yet.
+- The exact AUC of a whole stream needs memory that grows with it; there is
+  no approximate one.

@@ -17,6 +17,8 @@ from collections import deque
 
 import numpy as np
 
+from .. import _context
+
 __all__ = ["FoundationAutoML"]
 
 CHECKPOINT_FORMAT = 1
@@ -72,6 +74,19 @@ class FoundationAutoML:
 
     `history` has one entry per candidate (outcome, instances, score,
     seconds); `telemetry` the totals; `incumbent` the current name.
+
+    Labels that arrive later: `predict_with_context(instance)` returns, as
+    the context, what every loaded candidate predicted, with the number of
+    the comparison under way; `train(instance, context=...)` scores those
+    predictions (`DelayedLabels` and `prequential_evaluation` do this).
+    Both candidates are scored on an instance only if both predicted it in
+    the comparison that is still running, so a comparison is always over
+    the same instances for both. A candidate that was loaded after the
+    prediction gets no score for it, and the prediction of a candidate
+    that has been dropped since is discarded; every loaded candidate still
+    learns from the instance. Without a context `train` scores what the
+    candidates predict at that moment, which is right when the label comes
+    right after the prediction.
     """
 
     def __init__(self, schema, candidates: dict, grace_period: int = 256, warm_start: int = 256, margin: float = 0.0,
@@ -84,7 +99,7 @@ class FoundationAutoML:
         self._configure(schema, candidates, dict(grace_period=grace_period, warm_start=warm_start, margin=margin, max_candidates=max_candidates,
                                                  time_budget=time_budget, memory_budget=memory_budget, cycles=cycles))
         self._queue, self._cycles_left, self._unfit = list(self._specs), None if cycles is None else cycles - 1, set()
-        self.history, self._built = [], 0
+        self.history, self._built, self._ids, self._round = [], 0, 0, 0
         self.telemetry = {"selection_seconds": 0.0, "incumbent_seconds": 0.0, "instances": 0, "switches": 0}
         self._incumbent = self._next(0, challenger=False)
         if self._incumbent is None:
@@ -136,7 +151,9 @@ class FoundationAutoML:
                 learner.train(instance)
             self._spend(entry, start, challenger)
             entry["outcome"] = "being compared"  # until the comparison ends, if the stream lasts that long
-            return {"name": name, "learner": learner, "memory": memory, "entry": entry, "sum": 0.0, "n": 0}
+            self._ids += 1  # one per candidate built: a candidate rebuilt in a later cycle is another one
+            return {"name": name, "learner": learner, "memory": memory, "entry": entry, "sum": 0.0, "n": 0, "id": self._ids,
+                    "takes": _context.accepts(learner)}
         return None
 
     def _refill(self) -> bool:
@@ -196,20 +213,43 @@ class FoundationAutoML:
     def predict(self, instance):
         return self._predictions(instance)[0]
 
+    def predict_with_context(self, instance):
+        """The incumbent's prediction, and as the context what each loaded
+        candidate predicted (with its own context, if it has one) and the
+        comparison it was predicted in."""
+        made = {}
+        for candidate in (self._incumbent, self._challenger):
+            if candidate is not None:
+                start = time.perf_counter()
+                made[candidate["id"]] = _context.predict(candidate["learner"], instance)
+                self._spend(candidate["entry"], start, candidate is self._challenger)
+        return made[self._incumbent["id"]][0], (self._round, made)
+
     def predict_proba(self, instance):
         return self._incumbent["learner"].predict_proba(instance)
 
-    def train(self, instance) -> None:
-        predictions = self._predictions(instance)
+    def train(self, instance, context=None) -> None:
+        live = [candidate for candidate in (self._incumbent, self._challenger) if candidate is not None]
+        if context is None:  # the label comes right after the prediction
+            made = {candidate["id"]: (prediction, None) for candidate, prediction in zip((self._incumbent, self._challenger), self._predictions(instance))
+                    if candidate is not None}
+            scored = True
+        else:
+            compared, made = context
+            # Scored only if every loaded candidate predicted this instance in the comparison that is running.
+            scored = compared == self._round and all(candidate["id"] in made for candidate in live)
         self._last = None
         self.telemetry["instances"] += 1
-        for candidate, prediction in zip((self._incumbent, self._challenger), predictions):
-            if candidate is None:
-                continue
-            candidate["sum"] += self._score(prediction, instance)
-            candidate["n"] += 1
+        for candidate in live:
+            prediction, inner = made.get(candidate["id"], (None, None))
+            if scored:
+                candidate["sum"] += self._score(prediction, instance)
+                candidate["n"] += 1
             start = time.perf_counter()
-            candidate["learner"].train(instance)
+            if candidate["id"] in made:
+                _context.train(candidate["learner"], candidate["takes"], instance, prediction, inner)
+            else:  # loaded after the prediction: it learns, with nothing from before
+                candidate["learner"].train(instance)
             self._spend(candidate["entry"], start, candidate is self._challenger)
             candidate["entry"]["instances"] += 1
         self._recent.append(instance)
@@ -219,6 +259,7 @@ class FoundationAutoML:
             self._challenger["entry"]["outcome"] = "stopped: time budget"
             self._release(self._challenger.pop("learner"))
             self._challenger = self._close("not tried: time budget")
+            self._round += 1  # predictions made during the comparison that was stopped are not scored
         elif self._challenger["n"] >= self.grace_period:
             self._decide()
 
@@ -234,6 +275,7 @@ class FoundationAutoML:
             new["entry"]["outcome"], loser = "lost", new
         self._release(loser.pop("learner"))
         self._incumbent["sum"], self._incumbent["n"] = 0.0, 0  # the next comparison is over the same instances for both
+        self._round += 1  # predictions made during the comparison that has ended are not scored in the next
         self._challenger = self._next(self._incumbent["memory"])
 
     # -- stopping and resuming ---------------------------------------------------
@@ -263,11 +305,11 @@ class FoundationAutoML:
             except Exception as error:
                 raise ValueError(f"candidate {candidate['name']!r} cannot be saved ({error!r}); give it save_checkpoint(path) or make it picklable") from error
             live[role] = {"name": candidate["name"], "memory": candidate["memory"], "entry": self.history.index(candidate["entry"]),
-                          "sum": candidate["sum"], "n": candidate["n"], "how": how, "class": type(learner)}
+                          "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], "how": how, "class": type(learner)}
         state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema, "options": self._options,
                  "candidates": [name for name, _, _ in self._specs], "queue": [name for name, _, _ in self._queue],
                  "cycles_left": self._cycles_left, "unfit": set(self._unfit), "recent": list(self._recent), "history": self.history,
-                 "built": self._built, "telemetry": dict(self.telemetry), "live": live}
+                 "built": self._built, "ids": self._ids, "round": self._round, "telemetry": dict(self.telemetry), "live": live}
         with open(os.path.join(directory, "automl.pkl"), "wb") as f:
             pickle.dump(state, f)
 
@@ -296,6 +338,7 @@ class FoundationAutoML:
         automl._queue, automl._cycles_left, automl._unfit = [specs[name] for name in state["queue"]], state["cycles_left"], set(state["unfit"])
         automl._recent.extend(state["recent"])
         automl.history, automl._built, automl.telemetry = state["history"], state["built"], dict(state["telemetry"])
+        automl._ids, automl._round = state.get("ids", len(state["live"])), state.get("round", 0)  # absent in checkpoints of 0.6.0 and before
         for role, saved in state["live"].items():
             path = os.path.join(directory, role + ".ckpt")
             learner = restore(saved["name"], path) if restore is not None else None
@@ -308,8 +351,9 @@ class FoundationAutoML:
                         learner = getattr(saved["class"], "from_checkpoint" if saved["how"] == "save_checkpoint" else "load")(path)
                 except TypeError as error:
                     raise ValueError(f"candidate {saved['name']!r} needs more than its file to be restored ({error}); pass restore=") from error
-            setattr(automl, "_" + role, {"name": saved["name"], "learner": learner, "memory": saved["memory"],
-                                         "entry": automl.history[saved["entry"]], "sum": saved["sum"], "n": saved["n"]})
+            number = saved.get("id", 1 + list(state["live"]).index(role))
+            setattr(automl, "_" + role, {"name": saved["name"], "learner": learner, "memory": saved["memory"], "id": number,
+                                         "takes": _context.accepts(learner), "entry": automl.history[saved["entry"]], "sum": saved["sum"], "n": saved["n"]})
         return automl
 
     def __str__(self) -> str:

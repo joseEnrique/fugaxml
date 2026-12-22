@@ -189,6 +189,15 @@ class OnlineThresholds:
     every instance, the count of times a label was seen too), for streams
     that change.
 
+    When the label does not come right after the prediction (delayed
+    labels, evaluation in blocks), the probabilities must be the ones given
+    at the time: `predict_with_context(instance)` returns them as the
+    context, and `train(instance, context=...)` counts them.
+    `DelayedLabels` and `prequential_evaluation` do this. Called without a
+    context, `train` uses the probabilities the learner gives at that
+    moment (those of the `predict` just before, if it was for this
+    instance).
+
     Rare labels are what it is for: a learner seldom gives them a
     probability of 0.5, so with one threshold for all they are never
     predicted. It raises their recall and lowers their precision."""
@@ -212,9 +221,18 @@ class OnlineThresholds:
     def predict(self, instance) -> np.ndarray:
         return self._native.predict(self.predict_proba(instance))
 
-    def train(self, instance) -> None:
-        # the probabilities given before learning this instance; those just computed by predict are reused
-        proba = self._last[1] if self._last is not None and self._last[0] is instance else self.predict_proba(instance)
+    def predict_with_context(self, instance):
+        """The prediction, and the probabilities behind it as the context to give back to `train`."""
+        proba = np.ascontiguousarray(self.learner.predict_proba(instance), dtype=np.float64)
+        return self._native.predict(proba), proba
+
+    def train(self, instance, context=None) -> None:
+        # The probabilities given before learning this instance: the context if the caller kept it,
+        # else those just computed by predict for this instance, else what the learner says now.
+        if context is not None:
+            proba = context
+        else:
+            proba = self._last[1] if self._last is not None and self._last[0] is instance else self.predict_proba(instance)
         self._last = None
         self._native.update(proba, np.ascontiguousarray(instance.y_labels, dtype=np.int64))
         self.learner.train(instance)

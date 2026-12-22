@@ -1110,6 +1110,57 @@ The original prediction is what is scored and what a drift detector is
 given (`train(instance, prediction=...)`); expired and unknown labels are
 counted and ignored, never learned.
 
+Reliability of the evaluation (after 0.6.0):
+
+- The native loop is taken only when `train` and `predict`
+  (`score_instance` for anomaly detectors) are the library's own: defined
+  in a module of `fugaxml` and not set on the object. Before, a subclass
+  that redefined `predict` was evaluated with the native model and its
+  method was never called, so the two routes disagreed. The library's
+  classes that wrap the native call (`AutoClass`,
+  `SuccessiveHalvingClassifier`) keep the fast loop, as before.
+- `DelayedLabels.label` validates the label before it touches the pending
+  entry, the clock or the metrics. Whole numbers in a float type are
+  accepted as class indices (NumPy arrays of floats are common); booleans
+  and fractions are not. If `train` raises, the observation is not put
+  back: it was scored with a valid label, and a second training on a
+  learner in an unknown state would count it twice. The error is passed on
+  and counted (`train_errors`).
+- What a learner computed at prediction time travels as an opaque context
+  (`fugaxml/_context.py`): `predict_with_context` returns it and `train`
+  takes it back. The owner of the event (the session, the evaluation loop)
+  stores it and frees it with the event. The alternative, a cache inside
+  the learner keyed by the instance object or by its values, fails with
+  two equal instances and has no owner to bound it. The caches for the
+  immediate case stay (`OnlineThresholds._last`), so a plain
+  predict-then-train loop costs what it did.
+- `FoundationAutoML` identifies each built candidate with a number and each
+  comparison with another. A delayed prediction is scored only if every
+  loaded candidate made one for it in the comparison that is running:
+  scoring the incumbent alone would compare the two over different
+  instances. A candidate retired before the label arrives loses its
+  prediction; nobody inherits it.
+- The windowed anomaly evaluator stores its window in two bounded deques.
+  The cumulative evaluator keeps the exact AUC of the stream, which needs
+  every pair; they are now held in typed arrays (9 bytes per instance
+  instead of two Python lists). The history of windows is a separate limit
+  (`max_windows`).
+
+Cost, measured on the development machine (16 virtual cores, no GPU; best
+of 3 to 5 runs, commit `4a231ea` against this change):
+
+| | Before | After |
+|---|---|---|
+| `HoeffdingTree`, native loop, 200,000 instances of 10 attributes | 0.053 s | 0.053 s |
+| `HoeffdingTree`, Python loop, 20,000 instances | 0.090 s | 0.094 s |
+| `DelayedLabels` with `NaiveBayes`, 20,000 observations | 0.095 s | 0.114 s |
+| `OnlineThresholds` over `BinaryRelevance`, 20,000 instances | 0.131 s | 0.137 s |
+| Windowed anomaly evaluator, 1,000,000 updates, window 1,000 | 0.402 s | 0.403 s |
+| the same: pairs kept | 1,000,000 | 1,000 |
+| the same: memory traced by `tracemalloc` | 17.0 MB | 0.14 MB |
+
+The label validation costs `DelayedLabels` about one microsecond per label.
+
 ### 11.9 Chronos-3 instability after a drift
 
 Reproduced before changing anything (`bench_chronos3.py`). Cause: after a
