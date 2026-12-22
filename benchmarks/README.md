@@ -81,6 +81,21 @@ ARFF yields bit-for-bit the same `f64` values.
   fugaxml uses its batch calls; CapyMOA and River are called
   instance by instance from Python (CapyMOA offers no optimised loop
   for this, so those figures include the per-call JPype overhead).
+* **Blocks with immediate learning** (`--mode blocks`): the rows are cut
+  into blocks of 256 (`--block`); each block is predicted and then
+  learned. **Blocks with delayed feedback** (`--mode delayed`): each block
+  is predicted, and the block predicted 4 blocks earlier (`--delay-blocks`,
+  1,024 rows) is learned; the last 4 blocks are never learned. They are
+  separate tables in the summary: the second measures a model that is
+  always 1,024 to 1,280 labels behind. fugaxml uses its batch calls;
+  CapyMOA and River have none for these models and are called row by row
+  from Python inside each block, after a JIT warm-up of 2,000 rows on a
+  throwaway model for CapyMOA.
+* **Repetitions and spread:** fugaxml 5, CapyMOA 3 (after one discarded
+  warm-up evaluation), River 3. The summary has a table with the median,
+  lowest and highest seconds of every run. Ensembles use seed 1, 2, ...
+  in successive repetitions; one BLAS thread; `threads` is the model's
+  thread budget.
 * **p50/p95/p99 latency** (`--mode latency`): for each instance,
   `perf_counter_ns()` before predicting and after training, using each
   library's single-sample API **from Python** (it includes the cost of the

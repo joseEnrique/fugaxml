@@ -86,6 +86,28 @@ def metrics_from_predictions(y: np.ndarray, pred: np.ndarray, n_classes: int, n_
     }
 
 
+def block_protocol(n: int, block: int, delay: int, predict, learn) -> np.ndarray:
+    """Predicts the rows block by block and learns each block `delay` blocks after predicting it
+    (0: right after). `predict(lo, hi)` returns the classes of rows lo..hi; `learn(lo, hi)` learns them.
+    The labels of the last `delay` blocks never arrive."""
+    pred = np.zeros(n, dtype=np.int64)
+    bounds = [(lo, min(lo + block, n)) for lo in range(0, n, block)]
+    for b, (lo, hi) in enumerate(bounds):
+        pred[lo:hi] = predict(lo, hi)
+        if b >= delay:
+            learn(*bounds[b - delay])
+    return pred
+
+
+def timed_blocks(a, r: dict, y: np.ndarray, k: int, predict, learn) -> None:
+    """Runs `block_protocol` for the mode of `a` and stores time, CPU and metrics in `r`."""
+    delay = a.delay_blocks if a.mode == "delayed" else 0
+    t, cpu0 = time.perf_counter(), time.process_time()
+    pred = block_protocol(len(y), a.block, delay, predict, learn)
+    r["seconds"], r["cpu_seconds"] = time.perf_counter() - t, time.process_time() - cpu0
+    r.update(block=a.block, delay_blocks=delay, **metrics_from_predictions(y, pred, k))
+
+
 def percentiles(ns: np.ndarray) -> dict:
     s = np.sort(ns)
     rank = lambda q: int(s[min(len(s) - 1, max(0, int(np.ceil(q / 100 * len(s))) - 1))])  # noqa: E731
@@ -160,6 +182,8 @@ def run_fugaxml(a) -> list[dict]:
             r["seconds"] = time.perf_counter() - t
             r["cpu_seconds"] = time.process_time() - cpu0
             r["latency_ns"] = percentiles(lat)
+        else:  # blocks, delayed: the batch calls of the native model
+            timed_blocks(a, r, y, k, lambda lo, hi: m.predict(X[lo:hi]), lambda lo, hi: m.learn(X[lo:hi], y[lo:hi]))
         r["model_bytes"] = m.model_bytes
         r["rss_delta_bytes"] = current_rss_bytes() - rss0
         if a.model == "arf":
@@ -289,6 +313,19 @@ def run_capymoa(a) -> list[dict]:
                 r["seconds"] = time.perf_counter() - t
                 r["cpu_seconds"] = time.process_time() - cpu0
                 r["latency_ns"] = percentiles(lat)
+            else:  # blocks, delayed
+                def predict(lo, hi):
+                    return [0 if p is None else p for p in (m.predict(inst) for inst in instances[lo:hi])]  # no vote -> class 0
+
+                def learn(lo, hi):
+                    for inst in instances[lo:hi]:
+                        m.train(inst)
+
+                w = make(0)  # JIT warm-up on a throwaway model
+                for inst in instances[: min(2000, len(instances))]:
+                    w.predict(inst)
+                    w.train(inst)
+                timed_blocks(a, r, np.array([inst.y_index for inst in instances], dtype=np.int64), k, predict, learn)
             r["note"] = "per-instance Python->JVM calls (JPype); not CapyMOA's optimised loop"
         try:
             b = int(m.moa_learner.measureByteSize())
@@ -384,6 +421,15 @@ def run_river(a) -> list[dict]:
             r["seconds"] = time.perf_counter() - t
             r["cpu_seconds"] = time.process_time() - cpu0
             r["accuracy"] = correct / len(yl)
+        else:  # blocks, delayed
+            def predict(lo, hi):
+                return [0 if p is None else p for p in (m.predict_one(x) for x in rows[lo:hi])]  # no information yet -> class 0
+
+            def learn(lo, hi):
+                for x, c in zip(rows[lo:hi], yl[lo:hi]):
+                    m.learn_one(x, c)
+
+            timed_blocks(a, r, y, k, predict, learn)
         try:
             r["model_bytes"] = int(m._raw_memory_usage)
         except Exception:  # noqa: BLE001
@@ -400,12 +446,14 @@ def main() -> None:
     p.add_argument("--lib", required=True, choices=["fugaxml", "capymoa", "river"])
     p.add_argument("--model", required=True, choices=["nb", "ht", "ozabag", "arf"])
     p.add_argument("--data", required=True)
-    p.add_argument("--mode", default="prequential", choices=["prequential", "train", "predict", "latency"])
+    p.add_argument("--mode", default="prequential", choices=["prequential", "train", "predict", "latency", "blocks", "delayed"])
     p.add_argument("--max-instances", type=int, default=10**12)
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--warmup", type=int, default=1, help="discarded JVM warm-up runs (CapyMOA prequential only)")
     p.add_argument("--trees", type=int, default=100, help="ARF ensemble size")
     p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--block", type=int, default=256, help="rows per block (modes blocks and delayed)")
+    p.add_argument("--delay-blocks", type=int, default=4, help="mode delayed: a block is learned this many blocks after it is predicted")
     a = p.parse_args()
 
     runs = {"fugaxml": run_fugaxml, "capymoa": run_capymoa, "river": run_river}[a.lib](a)

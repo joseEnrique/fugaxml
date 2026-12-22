@@ -365,6 +365,14 @@ on the same ARFF files and with the same configuration. Full table,
 accuracy windows and raw data in
 [`benchmarks/results/2026-11-27-cpu/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-11-27-cpu/summary.md).
 
+The comparison was repeated on 2026-12-22 on the same machine with fugaxml
+0.6.0 and the same versions of the other two, with two protocols more
+(blocks of 256 rows learned right after they are predicted, and learned
+1,024 rows later, in separate tables), three repetitions of River and the
+spread of every run:
+[`benchmarks/results/2026-12-22/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-12-22/summary.md).
+The figures and the chart below are those of 2026-11-27.
+
 Prequential evaluation, medians. CapyMOA's time includes parsing the
 ARFF (MOA reads it inside the loop), so the fair comparison is the
 **end-to-end** one: fugaxml's reading + evaluation against CapyMOA's

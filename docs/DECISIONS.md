@@ -1292,6 +1292,16 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   learner that exposes neither reports none. Levels (`gauges()`) are
   computed on demand because a scrape asks every few seconds and an
   observation arrives every few microseconds.
+- The final experiment scores every reading against the truth of the
+  simulation, also those whose label never arrived: scoring only what was
+  labelled would leave out 15 % by construction. The restart is checked
+  by comparing every prediction with the run that was not interrupted.
+  Recovery after the drift is the PR-AUC of every 3 days against the 9
+  days before it: with 2.5 % of positives a shorter piece has too few.
+- In the comparison with other libraries, blocks with immediate learning
+  and blocks with delayed feedback are separate tables: the second
+  measures a model that is behind its labels, and mixing them would make
+  either look like the other.
 - The capability matrix is generated, not written: a script runs every
   learner through each case and a test compares its output with the page.
   Writing it by hand would have said that every regressor takes missing

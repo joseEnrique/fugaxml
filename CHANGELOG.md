@@ -9,6 +9,15 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Added
 
+- Final experiment (`docs/reports/final/experiment.py`): 20 simulated
+  machines with rare failures, a drift at a known time, late, missing and
+  repeated labels and one restart, through a pipeline inside a
+  `DelayedLabels` session; a small version runs with the tests. Report:
+  `docs/reports/2026-12-22-final-experiment.md`.
+- The comparison with CapyMOA and River (`benchmarks/compare.py`) gained
+  two block protocols, kept apart: blocks learned right after they are
+  predicted, and blocks learned 4 blocks later. River now runs 3
+  repetitions, and the summary has a table of the spread of every run.
 - `docs/capabilities.md`: what each learner supports (missing values, new
   categories, weights, blocks, late labels, persistence) and what each
   optional family needs, printed by a script that runs every learner and
