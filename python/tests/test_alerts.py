@@ -18,7 +18,7 @@ from fugaxml.evaluation import prequential_evaluation_anomaly
 from fugaxml.preprocessing import StandardScaler
 from fugaxml.stream import NumpyStream
 
-REFERENCE = os.path.join(os.path.dirname(__file__), "data", "pysad_alerts_reference.npz")
+REFERENCE = os.path.join(os.path.dirname(__file__), "data", "alerts_reference.npz")
 
 
 def stream(n=3000, seed=0, burst=None):
@@ -31,11 +31,11 @@ def stream(n=3000, seed=0, burst=None):
     return NumpyStream(X, y), X, y
 
 
-def test_calibrators_and_the_dynamic_threshold_match_pysad():
-    """Against outputs recorded from PySAD 0.10.1 (docs/reports/alerts/pysad_reference.py)."""
+def test_calibrators_and_the_dynamic_threshold_match_the_reference():
+    """Against outputs recorded from an independent implementation (section 1 of the report)."""
     ref = np.load(REFERENCE)
     xs = ref["scores"]
-    # PySAD divides the rank by n; the conformal p-value divides by n + 1
+    # the reference divides the rank by n; the conformal p-value divides by n + 1
     n = np.minimum(np.arange(len(xs)), 300)
     ours = ConformalScoreCalibrator(300).update_many(xs)
     assert np.allclose(ours * (n + 1) / np.maximum(n, 1), ref["conformal_300"], atol=1e-12)
