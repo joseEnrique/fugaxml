@@ -4,15 +4,13 @@ Date: 2026-12-23. Scope: `fugaxml.alerts` (core in
 `crates/fugaxml/src/alerts.rs`). Guide:
 [From anomaly scores to alerts](../examples/anomaly-alerts.md). Scripts and
 raw results in `docs/reports/alerts/`: `experiment.py` (results in
-`results.jsonl`), `pysad_reference.py` and `pysad_spot.py` (run with
-PySAD; outputs in `python/tests/data/pysad_alerts_reference.npz` and
-`pysad_spot.jsonl`). Tests: `python/tests/test_alerts.py` (34) and 13 unit
+`results.jsonl`). Tests: `python/tests/test_alerts.py` (34) and 13 unit
 tests in the core.
 
 Machine for `experiment.py`: 16 virtual cores (QEMU), 7.7 GB, no GPU;
 Python 3.11.2, NumPy 2.4.6, SciPy 1.17.1, scikit-learn 1.9.1; one thread.
-The PySAD runs: Core i7-6700K, Python 3.12.13, NumPy 2.5.5, SciPy 1.18.1,
-PySAD 0.10.1.
+The reference runs: Core i7-6700K, Python 3.12.13, NumPy 2.5.5, SciPy
+1.18.1.
 
 ## Summary
 
@@ -48,11 +46,14 @@ PySAD 0.10.1.
 
 ## 1. Internal check against reference implementations
 
-`pysad_reference.py` runs PySAD's calibrators over 2,000 scores (gamma
-noise with three bursts), each answering for a score before learning it;
-`test_calibrators_and_the_dynamic_threshold_match_pysad` compares.
+An independent implementation of the same methods (PySAD 0.10.1) was run
+over 2,000 scores (gamma noise with three bursts), each stage answering
+for a score before learning it. Its outputs are recorded in
+`python/tests/data/alerts_reference.npz`, and
+`test_calibrators_and_the_dynamic_threshold_match_the_reference`
+compares ours with them.
 
-| Stage | PySAD class | Largest difference |
+| Stage | Reference class | Largest difference |
 |---|---|---|
 | `ConformalScoreCalibrator(300)` | `ConformalProbabilityCalibrator` | 1e-16, after multiplying ours by `(n + 1) / n` |
 | `GaussianTailCalibrator(500, 1)` and `(None, 10)` | `GaussianTailProbabilityCalibrator` | 1e-15 |
@@ -61,7 +62,7 @@ noise with three bursts), each answering for a score before learning it;
 | the same with `depth=10` (DSPOT) | `SPOTProbabilityCalibrator` | 5e-10 |
 | `DynamicThreshold(300, 10)` and `(500, 30)` | `NonparametricDynamicThresholdPostprocessor` | none: 52 of 52 and 37 of 37 alerts on the same scores |
 
-The conformal calibrators differ by design: PySAD divides the rank by
+The conformal calibrators differ by design: the reference divides the rank by
 `n`, ours by `n + 1` (the conformal p-value; see `docs/DECISIONS.md`
 12.2).
 
@@ -265,7 +266,7 @@ risk `q` it was asked for. Ten seeds.
 SPOT alarmed several times more often than asked in every run, and a
 longer calibration narrowed the spread without removing the excess.
 The reference implementation on the same scores (`q=0.0001`,
-`num_init=1,000`, `pysad_spot.jsonl`) gives the same rate and the same
+`num_init=1,000`) gives the same rate and the same
 final threshold to six decimals in nine seeds of ten, and 2.70 against
 our 2.65 in the other, so this is the algorithm and not this
 implementation. Our reading, not tested: SPOT does not learn the scores
