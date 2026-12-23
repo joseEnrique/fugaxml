@@ -7,6 +7,8 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-23
+
 ### Added
 
 - `fugaxml.alerts`: from anomaly scores to alerts. Calibrators that put
@@ -34,6 +36,8 @@ entry says what a user can now do; the measurements behind it are in
 - `fugaxml.deep.AdaptiveFocalLoss`, added in 0.7.0. `FocalLoss` stays.
 
 ## 0.7.1 - 2026-12-23
+
+Not published on its own: these changes were first released in 0.8.0.
 
 ### Fixed
 
