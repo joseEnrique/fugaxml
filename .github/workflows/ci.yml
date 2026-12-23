@@ -47,7 +47,7 @@ jobs:
           done
       # Models saved by the releases whose format this version still reads give the same answers.
       - run: |
-          for version in 0.6.0; do
+          for version in 0.6.0 0.7.0; do
             rm -rf /tmp/old && python -m venv /tmp/old
             /tmp/old/bin/pip install -q "fugaxml==$version"
             (cd /tmp && /tmp/old/bin/python "$GITHUB_WORKSPACE/docs/reports/stability/compat.py" write /tmp/models-$version)
