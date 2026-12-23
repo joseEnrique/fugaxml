@@ -25,7 +25,7 @@ jobs:
       - run: |
           python -m venv .venv
           . .venv/bin/activate
-          pip install maturin numpy pytest pandas matplotlib scikit-learn
+          pip install maturin numpy pytest pandas matplotlib scikit-learn prometheus-client
           # PyTorch backend of fugaxml.foundation (CPU build, to keep the download small)
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install chronos-forecasting

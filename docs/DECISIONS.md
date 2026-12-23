@@ -1280,6 +1280,32 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   Python.
 - Active learning, semi-supervised evaluation and incremental feature
   importance are left for later, as the roadmap orders them.
+- Monitoring is one callback, `on_metric(name, value)`, on the session,
+  not a dependency on a metrics library: the session is where latency,
+  labels, expirations and checkpoints meet, and a name with a number maps
+  to any backend. Prometheus is an example file. The callback gets no
+  key, so that an exporter cannot turn keys into series by accident.
+  Counters are reported as differences from the last report, computed
+  after each `predict` and `label`, instead of a call at every place a
+  counter grows: one place to keep right. Drifts and model changes are
+  read from what learners already expose (`telemetry`, `n_drifts`); a
+  learner that exposes neither reports none. Levels (`gauges()`) are
+  computed on demand because a scrape asks every few seconds and an
+  observation arrives every few microseconds.
+- The final experiment scores every reading against the truth of the
+  simulation, also those whose label never arrived: scoring only what was
+  labelled would leave out 15 % by construction. The restart is checked
+  by comparing every prediction with the run that was not interrupted.
+  Recovery after the drift is the PR-AUC of every 3 days against the 9
+  days before it: with 2.5 % of positives a shorter piece has too few.
+- In the comparison with other libraries, blocks with immediate learning
+  and blocks with delayed feedback are separate tables: the second
+  measures a model that is behind its labels, and mixing them would make
+  either look like the other.
+- The capability matrix is generated, not written: a script runs every
+  learner through each case and a test compares its output with the page.
+  Writing it by hand would have said that every regressor takes missing
+  values; running it found one that ended the process.
 - `fugaxml.deep.TorchLearner` is Python over PyTorch and adds no neural
   code to the Rust core. It follows the conventions of
   `OnlineAdapterLearner` (store in `train`, step every `update_every`,

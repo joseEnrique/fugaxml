@@ -299,7 +299,9 @@ fn best_split(x: &[f64], nf: usize, t: &Target, cfg: &CartConfig, idx: &[usize],
             left.add(t, order[p - 1], 1.0);
             right.add(t, order[p - 1], -1.0);
             let (a, b) = (v(order[p - 1]), v(order[p]));
-            if b <= a + FEATURE_THRESHOLD || p < min_leaf || n - p < min_leaf {
+            // A cut needs a number on its left: after a NaN (they sort last) the threshold would be
+            // NaN, nothing would go left and the node would be grown again without end.
+            if a.is_nan() || b <= a + FEATURE_THRESHOLD || p < min_leaf || n - p < min_leaf {
                 continue;
             }
             let proxy = left.proxy(t) + right.proxy(t);
@@ -338,6 +340,19 @@ mod tests {
         for (r, &yi) in x.chunks(2).zip(&y) {
             assert_eq!(t.predict(r), yi);
         }
+    }
+
+    #[test]
+    fn missing_values_go_right_and_growth_ends() {
+        // Two NaN in a row used to give a NaN threshold and an endless recursion.
+        let nan = f64::NAN;
+        let x = [1.0, nan, 2.0, nan, nan, 0.0, nan, 1.0, 3.0, nan, nan, nan];
+        let y = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+        let tree = CartTree::fit_regression(&x, 2, &y, &CartConfig::default(), Some(1));
+        assert!(tree.nodes.iter().all(|n| !n.threshold.is_nan()));
+        assert!(tree.predict(&[nan, nan]).is_finite());
+        let all_missing = CartTree::fit_regression(&[nan; 6], 2, &[1.0, 2.0, 3.0], &CartConfig::default(), None);
+        assert_eq!(all_missing.node_count(), 1);
     }
 
     #[test]

@@ -244,6 +244,8 @@ More guides, each with a complete example that was run as written:
 | Let the stream choose among model configurations, within a budget | [AutoML for foundation models](https://github.com/joseEnrique/fugaxml/blob/main/docs/foundation-automl.md) |
 | Impute, scale and encode as the data arrives, add features from the past of each machine, read a CSV file in chunks or any source once | [Pipelines and data read as it arrives](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/pipelines.md) |
 | Score probabilities (ROC AUC, PR-AUC, Brier, calibration), learn each failure type when it is confirmed, choose multi-label models by macro-F1 or cost, put intervals around a regressor | [Probabilities, failure types with their own delay, and intervals](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/probabilities-and-intervals.md) |
+| Watch a running model: latencies, label coverage and delay, expirations, drift, model changes, checkpoints; optional Prometheus exporter | [Watching a model in production](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/monitoring.md) |
+| See what every learner supports: missing values, new categories, weights, blocks, late labels, persistence, optional dependencies | [What each learner supports](https://github.com/joseEnrique/fugaxml/blob/main/docs/capabilities.md) |
 | Train a PyTorch network of your own (an LSTM, for example) online, in micro-batches with replay and checkpoints | [A PyTorch network that learns from a stream](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/deep-learning.md) |
 | Consume readings and labels from two Kafka topics, with recovery after a crash and rebalancing | [Readings and labels from Kafka](https://github.com/joseEnrique/fugaxml/blob/main/docs/streaming-kafka.md) |
 | Evaluate in blocks, or with labels that arrive late, out of order or never | [Evaluation protocols](https://github.com/joseEnrique/fugaxml/blob/main/docs/evaluation-protocols.md) |
@@ -363,6 +365,14 @@ with fugaxml 0.1.0, CapyMOA 0.15.1 (OpenJDK 21) and River 0.27.0, all three
 on the same ARFF files and with the same configuration. Full table,
 accuracy windows and raw data in
 [`benchmarks/results/2026-11-27-cpu/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-11-27-cpu/summary.md).
+
+The comparison was repeated on 2026-12-22 on the same machine with fugaxml
+0.6.0 and the same versions of the other two, with two protocols more
+(blocks of 256 rows learned right after they are predicted, and learned
+1,024 rows later, in separate tables), three repetitions of River and the
+spread of every run:
+[`benchmarks/results/2026-12-22/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-12-22/summary.md).
+The figures and the chart below are those of 2026-11-27.
 
 Prequential evaluation, medians. CapyMOA's time includes parsing the
 ARFF (MOA reads it inside the loop), so the fair comparison is the

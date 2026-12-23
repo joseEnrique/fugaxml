@@ -9,6 +9,27 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Added
 
+- Final experiment (`docs/reports/final/experiment.py`): 20 simulated
+  machines with rare failures, a drift at a known time, late, missing and
+  repeated labels and one restart, through a pipeline inside a
+  `DelayedLabels` session; a small version runs with the tests. Report:
+  `docs/reports/2026-12-22-final-experiment.md`.
+- The comparison with CapyMOA and River (`benchmarks/compare.py`) gained
+  two block protocols, kept apart: blocks learned right after they are
+  predicted, and blocks learned 4 blocks later. River now runs 3
+  repetitions, and the summary has a table of the spread of every run.
+- `docs/capabilities.md`: what each learner supports (missing values, new
+  categories, weights, blocks, late labels, persistence) and what each
+  optional family needs, printed by a script that runs every learner and
+  kept true by a test.
+- `DelayedLabels(on_metric=...)`: a callback told, as they happen, the
+  time of each prediction and training, the delay of each label, and the
+  counts of predictions, labels, expirations, duplicates, drifts, model
+  changes and checkpoints, never with a key. `gauges()` gives the levels
+  (waiting observations and their memory, label coverage). Example
+  exporter for Prometheus in `python/examples/prometheus_metrics.py`
+  (optional dependency); guide `docs/examples/monitoring.md`. Without a
+  callback the session costs what it did.
 - `fugaxml.deep.TorchLearner`: any `torch.nn.Module` as an online learner,
   with the optimiser and the loss of your choice, micro-batches
   (`update_every`), optional replay, `input_shape` for recurrent and
@@ -87,6 +108,10 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Fixed
 
+- `ShrubsRegressor` (and the batch tree it is made of) ended the process
+  on some inputs with missing values: two NaN next to each other in the
+  sorted values gave a NaN threshold and a recursion without end. A cut
+  now needs a number on its left; a missing value still goes right.
 - `prequential_evaluation` and `prequential_evaluation_anomaly` with
   `optimise=True` ignored `predict`, `train` or `score_instance` redefined
   in a subclass of a library learner. They now call them, and both routes

@@ -36,7 +36,7 @@ DATASETS = {
     "mixed": ["mixed", "--n", "200000", "--missing", "0.05", "--seed", "3"],
 }
 
-REPS = {"fugaxml": 5, "capymoa": 3, "river": 1}
+REPS = {"fugaxml": 5, "capymoa": 3, "river": 3}
 ALL = ("fugaxml", "capymoa", "river")
 ORDER = ("fugaxml", "capymoa", "river")
 
@@ -65,6 +65,11 @@ def suite(quick: bool) -> list[dict]:
     for mode, n in (("train", 50_000), ("predict", 50_000), ("latency", 20_000)):
         add("ht", "rbf20", n, mode=mode)
     add("arf", "rbf20", 5_000, mode="latency", trees=100)
+    # 4) Blocks of 256 rows: predicted and then learned at once, or learned 4 blocks (1,024 rows) later.
+    for mode in ("blocks", "delayed"):
+        for data in ("rbf20", "sea"):
+            add("ht", data, 100_000, mode=mode)
+        add("arf", "rbf20", 20_000, mode=mode)
     return runs
 
 
@@ -192,7 +197,7 @@ def summarise(raw: list[dict], env: dict) -> str:
     out.append(f"Versions: fugaxml {env['fugaxml']}, CapyMOA {env['capymoa']} ({env['java']}), River {env['river']}, "
                f"Python {env['python']}, NumPy {env['numpy']}, {env['rustc']}.")
     out.append("")
-    out.append("Times are medians over the repetitions of a run (fugaxml 5, CapyMOA 3 after 1 discarded JVM warm-up run, River 1). "
+    out.append("Times are medians over the repetitions of a run (fugaxml 5, CapyMOA 3 after 1 discarded JVM warm-up run, River 3). "
                "`inst/s` = instances / seconds. The `×` columns say how many times faster fugaxml is. "
                "CapyMOA's seconds include parsing the ARFF file (MOA reads it lazily inside the loop) while fugaxml's "
                "`seconds` do not, so the fair comparison is `× CapyMOA (end-to-end)`: fugaxml's file reading plus "
@@ -205,8 +210,10 @@ def summarise(raw: list[dict], env: dict) -> str:
         "train": "Training only",
         "predict": "Prediction only (model trained on the same rows first)",
         "latency": "Per-sample latency, predict + learn through each library's single-sample Python API",
+        "blocks": "Blocks with immediate learning (predict 256 rows, then learn those 256)",
+        "delayed": "Blocks with delayed feedback (predict 256 rows; learn the block predicted 4 blocks, 1,024 rows, earlier)",
     }
-    for mode in ("prequential", "train", "predict", "latency"):
+    for mode in ("prequential", "train", "predict", "latency", "blocks", "delayed"):
         keys = sorted(k for k in groups if k[0] == mode)
         if not keys:
             continue
@@ -217,6 +224,13 @@ def summarise(raw: list[dict], env: dict) -> str:
         elif mode == "latency":
             out.append("| dataset | model | library | instances | p50 µs | p95 µs | p99 µs | max µs |")
             out.append("|---|---|---|---:|---:|---:|---:|---:|")
+        elif mode in ("blocks", "delayed"):
+            out.append("fugaxml uses its batch calls (`predict(X)`, `learn(X, y)`); CapyMOA and River have none for these models and are "
+                       "called row by row from Python inside each block, so their figures include the cost of those calls. "
+                       "The last 4 blocks of a delayed run are never learned.")
+            out.append("")
+            out.append("| dataset | model | library | instances | seconds | inst/s | × CapyMOA | × River | accuracy | macro-F1 |")
+            out.append("|---|---|---|---:|---:|---:|---:|---:|---:|---:|")
         else:
             out.append("| dataset | model | library | instances | seconds | inst/s | × CapyMOA | × River |")
             out.append("|---|---|---|---:|---:|---:|---:|---:|")
@@ -243,9 +257,29 @@ def summarise(raw: list[dict], env: dict) -> str:
                 elif mode == "latency":
                     l = rs[len(rs) // 2]["latency_ns"]
                     out.append(f"| {data} | {label} | {lib} | {n:,} | {l['p50'] / 1e3:,.2f} | {l['p95'] / 1e3:,.2f} | {l['p99'] / 1e3:,.2f} | {l['max'] / 1e3:,.0f} |")
+                elif mode in ("blocks", "delayed"):
+                    out.append(f"| {data} | {label} | {lib} | {n:,} | {fmt(sec)} | {fmt(n / sec, 0)} | {ratio('capymoa')} | {ratio('river')} | "
+                               f"{statistics.mean(r['accuracy'] for r in rs):.4f} | {statistics.mean(r['macro_f1'] for r in rs):.4f} |")
                 else:
                     out.append(f"| {data} | {label} | {lib} | {n:,} | {fmt(sec)} | {fmt(n / sec, 0)} | {ratio('capymoa')} | {ratio('river')} |")
         out.append("")
+    # Dispersion of every run.
+    out += ["## Spread of the repetitions", ""]
+    out.append("Seconds of each run over its repetitions: median, lowest, highest, and (highest - lowest) / median. "
+               "Ensembles use seed 1, 2, ... in successive repetitions; the other models have no random numbers. "
+               "Every run is a fresh process with one BLAS thread; `threads` is the thread budget given to the model.")
+    out.append("")
+    out.append("| mode | dataset | model | threads | library | repetitions | median s | min s | max s | spread |")
+    out.append("|---|---|---|---:|---|---:|---:|---:|---:|---:|")
+    for key in sorted(groups):
+        mode, data, model, jobs, trees, n = key
+        for lib in ORDER:
+            if lib in groups[key]:
+                secs = [r["seconds"] for r in groups[key][lib]]
+                middle = statistics.median(secs)
+                out.append(f"| {mode} | {data} | {model if model in ('nb', 'ht') else f'{model} ({trees})'} | {jobs} | {lib} | {len(secs)} | "
+                           f"{fmt(middle)} | {fmt(min(secs))} | {fmt(max(secs))} | {100 * (max(secs) - min(secs)) / middle:.0f} % |")
+    out.append("")
     # CPU and memory of the prequential runs.
     keys = sorted(k for k in groups if k[0] == "prequential" and any("end_to_end_cpu_seconds" in r for rs in groups[k].values() for r in rs))
     if keys:

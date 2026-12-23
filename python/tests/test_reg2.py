@@ -221,3 +221,23 @@ def test_pickle_round_trip(make, tmp_path):
         learner.train(i)
         other.train(i)
     assert pickle.dumps(learner) is not None
+
+
+def test_shrubs_with_missing_values_and_a_nominal_feature():
+    """Two missing values in a row gave a tree a NaN threshold and a recursion without end (the process died)."""
+    from fugaxml.core import RegressionInstance
+    from fugaxml.regressor import ShrubsRegressor
+    from fugaxml.stream import Schema
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 5))
+    y = X[:, 0] * 2 + X[:, 1]
+    X[:, 4] = rng.integers(0, 3, 300)
+    X[rng.random((300, 5)) < 0.1] = np.nan
+    schema = Schema(["a", "b", "c", "d", "kind"], None, {"kind": ["x", "y", "z"]}, target_name="t")
+    model = ShrubsRegressor(schema)
+    for row, target in zip(X, y):
+        instance = RegressionInstance.from_array(schema, row, float(target))
+        prediction = model.predict(instance)
+        model.train(instance)
+    assert np.isfinite(prediction)
