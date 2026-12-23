@@ -102,6 +102,7 @@ because they need a model or a package that the probe does not download.
 |---|---|---|
 | `fugaxml.foundation` with the built-in backend (Chronos embeddings, forecasting) | the model files, downloaded on first use | the encoder is frozen: only the model on top learns |
 | `OnlineAdapterLearner`, `DriftAwareFoundationLearner`, forecast adaptation | `pip install torch` and `chronos-forecasting` (the `foundation` extra) | checkpoints are pickles; one thread per learner |
+| `fugaxml.deep.TorchLearner` (a PyTorch module of your own, see [the guide](examples/deep-learning.md)) | `pip install torch` | a module that cannot be pickled is passed again to `from_checkpoint`; labels known only in part are not accepted; not tested on a GPU |
 | `OnlineInContextLearner` | `pip install tabicl` (the `tabular` extra) | it refits on a window of recent instances |
 | TimesFM, MOMENT, Timestral and text encoder loaders | each model's own package, see [custom models](foundation-custom-models.md) | licences are accepted by you |
 | Comparisons with CapyMOA and River (tests and benchmarks) | `capymoa` (a JDK), `river` | not needed to use FugaxML |

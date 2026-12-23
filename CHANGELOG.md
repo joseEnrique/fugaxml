@@ -30,6 +30,14 @@ entry says what a user can now do; the measurements behind it are in
   exporter for Prometheus in `python/examples/prometheus_metrics.py`
   (optional dependency); guide `docs/examples/monitoring.md`. Without a
   callback the session costs what it did.
+- `fugaxml.deep.TorchLearner`: any `torch.nn.Module` as an online learner,
+  with the optimiser and the loss of your choice, micro-batches
+  (`update_every`), optional replay, `input_shape` for recurrent and
+  convolutional modules, and checkpoints that resume in the middle of a
+  micro-batch. `FocalLoss` and `AdaptiveFocalLoss` for rare labels.
+  Example `python/examples/lstm_per_machine.py`; guide
+  `docs/examples/deep-learning.md`; comparison of the losses in
+  `docs/reports/2026-12-22-deep-learning.md`. PyTorch stays optional.
 - `ProbabilisticEvaluator` and `ProbabilisticWindowedEvaluator`: ROC AUC
   and PR-AUC of the probabilities, Brier score, log loss, expected
   calibration error and the calibration table, for a binary target;
