@@ -42,7 +42,14 @@ def _row(x) -> np.ndarray:
     return np.ascontiguousarray(x, dtype=np.float64)
 
 
-class _Native:
+class _Composable:
+    def __or__(self, other):
+        """`transform | detector | calibrator | threshold`: an anomaly pipeline (`fugaxml.alerts`)."""
+        from .alerts import AnomalyPipeline
+        return AnomalyPipeline(self, other)
+
+
+class _Native(_Composable):
     """A transform whose state lives in the Rust core."""
 
     def update(self, x) -> np.ndarray:
@@ -131,7 +138,7 @@ class EntityFeatures(_Native):
     entities, late_readings, evicted, expired = (property(lambda self, i=i: self._native.counters[i]) for i in range(4))
 
 
-class Select:
+class Select(_Composable):
     """Keeps the named columns, in the order given."""
 
     def __init__(self, schema: Schema, columns: Sequence[str]):
@@ -151,7 +158,7 @@ class Select:
         return "Select"
 
 
-class Chain:
+class Chain(_Composable):
     """Transforms one after another, as one transform: each of `steps` is a
     transform class or a function that takes the schema it will receive."""
 
@@ -175,7 +182,7 @@ class Chain:
         return ", ".join(map(str, self.transforms))
 
 
-class Union:
+class Union(_Composable):
     """The outputs of several transforms of the same input, side by side.
     Each of `steps` is a transform class or a function that takes the input
     schema and returns a transform. Their column names must not repeat."""

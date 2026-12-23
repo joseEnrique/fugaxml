@@ -1520,3 +1520,123 @@ real datasets, and 82 % against 92 % with LoRA in that task. Repeating is
 also the usual practice. Adapters in the mixing layers are an option, off
 by default: 0.1 to 2.1 points, and on by default would change results of
 learners in use.
+
+## 12. From anomaly scores to alerts (`fugaxml.alerts`)
+
+Measurements: `docs/reports/2026-12-23-anomaly-alerts.md`.
+
+### 12.1 One contract for every stage
+
+A stage reads one number per instance and gives one back. It answers for
+a score from the scores before it and learns it afterwards (`update`), so
+a score never takes part in its own calibration. A
+threshold or a rule gives 1.0 or 0.0, which lets rules follow thresholds
+in the same chain. `transform` answers without learning; for a rule with
+memory it is the answer the rule would give next.
+
+The state of all stages is one enum in the Rust core
+(`crates/fugaxml/src/alerts.rs`) behind one Python class, as the rule on
+loops asks (11.25): a pipeline over an array runs each stage in Rust. A
+stage is saved with the format of the models, under a kind of its own, so
+`FORMAT_VERSION` did not change and files of 0.7 are read as before.
+
+A NaN score gives 0 and is not learned; an infinite score is answered and
+not learned. Either would otherwise stay in a window or in a mean for
+good.
+
+### 12.2 Where each stage comes from, and where it departs
+
+The outputs were checked against an independent implementation where one
+exists; section 1 of the report has the figures.
+
+- **`ConformalScoreCalibrator`**: one minus the conformal p-value
+  (Laxhammar and Falkman, 2013), `below / (n + 1)`, not the plain rank
+  `below / n`. With
+  `n + 1` the guarantee holds as stated: on exchangeable scores, at most a
+  share `a` of the outputs is `1 - a` or more.
+- **`RollingQuantileCalibrator`**: ours. The same window read as an
+  empirical distribution with ties counted by half; it reaches 1 and
+  gives 0.5 on a run of equal scores. It has no guarantee of its own.
+- **`GaussianTailCalibrator`**: the one-sided Gaussian tail of Ahmad et
+  al. (2017). Our default `short_window_size` is 1, not 10: with 10
+  the output is the tail of an average of ten scores, not the probability
+  of one, and a threshold on it no longer means an alert rate.
+- **`AnomalyLikelihood`**: NuPIC's `anomaly_likelihood.py`, read from the
+  source: defaults, the skipped learning period, the floors of the mean
+  (0.03) and the variance (0.0003), the two-sided tail, and the rule that
+  holds the scores after the first of a run at 0.999. The code is followed
+  where its docstring disagrees (re-estimation every 100 scores, not 10).
+  Not included: NuPIC's null distribution for a flat input signal (the
+  stage sees scores, not the signal), and NAB's log transform and spatial
+  anomaly.
+- **`SPOTProbabilityCalibrator`**: written from the paper (Siffer et al.,
+  2017, algorithms 2 and 3). The authors' code is GPLv3 and was read for
+  reference, not translated. Differences from it: the initial threshold is
+  the interpolated quantile (the authors take one sorted
+  element, which leaves one peak fewer); the roots of Grimshaw's equation
+  are found on a grid with bisection instead of by minimising a sum of
+  squares; the exponential candidate is compared with its true
+  log-likelihood; and at most `max_peaks` peaks are kept, for bounded
+  memory. The probability is the quantile formula of the paper inverted,
+  which the paper does not write down: the output passes `1 - q` exactly
+  when the score passes SPOT's threshold (tested). The fit equals SciPy's
+  `genpareto.fit` to 2e-3.
+- **`DynamicThreshold`**: the threshold of Hundman et al. (2018) applied
+  to the last score of a sliding window. Not included from
+  Telemanom's code: the error buffer around each anomaly, the second pass
+  on inverted errors and its minimum-size guards. `z` runs from 2.5 to
+  10 as in the paper.
+- **`QuantileThreshold`**: River's `QuantileFilter` idea with two changes:
+  the quantile is exact over a window (River estimates it with P² over the
+  whole stream, which never forgets), with the conformal rank, and the
+  comparison is strict, so a run of equal scores does not alert.
+- **`StaticThreshold`**: at least the threshold, as River's
+  `ThresholdFilter`.
+- **`AdaptiveThreshold`, `Hysteresis`, `ConsecutiveAnomalies`,
+  `AlertCooldown`, `AnomalyEnsemble`**: standard practice, written here.
+- **`DriftAdaptiveDetector`**: ours, see 12.5.
+
+### 12.3 `|` joins built objects, and the schema stays
+
+`StandardScaler(schema) | RobustRandomCutForest(schema) |
+ConformalScoreCalibrator() | QuantileThreshold(0.995)`. Calibrators and
+thresholds take no schema because they read scores. Transforms and
+detectors keep theirs: they are built with it today, and making every one
+of them build itself on its first instance would change classes in use
+for a shorter line. The existing `preprocessing.Pipeline(schema, ...)`
+for classifiers is unchanged.
+
+A pipeline is a detector too (`score_instance`, `train`), with the value
+after its last calibrator as its score, which is what lets an ensemble
+take pipelines and the evaluation functions take a pipeline.
+
+### 12.4 Anomalies enter the calibration windows
+
+Except in SPOT, which is defined that way, a score that alerts is learned
+like any other. River's filters have an option to keep alerts out of the
+detector. We did not add one to the calibrators: it makes an alert
+self-sustaining after a change of level (nothing above the threshold is
+ever learned, so everything stays above it). The price was measured: the
+readings of an incident fill the top of the window, and after a few of
+them the next ones no longer rank in the top 1 %. `Hysteresis` after the
+calibrator is the answer the guide gives.
+
+### 12.5 `DriftAdaptiveDetector` is offered, not recommended by default
+
+It replaces a detector when ADWIN sees its scores change. On the
+synthetic stream with a change of level it replaced detectors 10 to 39
+times in 60,000 instances (incidents and the seasonal cycle move the
+scores too) and changed neither the AUC nor the incidents detected by
+more than the spread between seeds, for four detectors. The detectors of
+FugaxML forget by themselves. It stays for detectors that do not, with
+this said in its documentation.
+
+### 12.6 Incident metrics
+
+An incident is a run of positive labels and is detected by any alert
+inside it. This is the existence reward of Tatbul et al. (2018) with
+`alpha = 1`, and the criterion of point-adjust (Xu et al., 2018) without
+rewriting the labels, which is what inflates point-adjusted F1 (Kim et
+al., 2022). Since "any alert" is satisfied by alerting always, the
+function reports false alarms next to it, as runs of alerts that touch no
+incident. No single figure of merit is computed.

@@ -7,6 +7,28 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Added
+
+- `fugaxml.alerts`: from anomaly scores to alerts. Calibrators that put
+  the score of any detector between 0 and 1 (`ConformalScoreCalibrator`,
+  `RollingQuantileCalibrator`, `GaussianTailCalibrator`,
+  `AnomalyLikelihood`, `SPOTProbabilityCalibrator`), thresholds
+  (`StaticThreshold`, `QuantileThreshold`, `AdaptiveThreshold`,
+  `DynamicThreshold`) and rules on runs of alerts (`Hysteresis`,
+  `ConsecutiveAnomalies`, `AlertCooldown`). The state of every stage is in
+  the Rust core and is saved with `pickle`.
+- Anomaly pipelines with `|`: `StandardScaler(schema) |
+  RobustRandomCutForest(schema) | ConformalScoreCalibrator() |
+  QuantileThreshold(0.995)` is one model whose `update(instance)` returns
+  the score, the calibrated value and whether it is an alert. A pipeline
+  is also a detector, so it can be evaluated and saved as one.
+- `AnomalyEnsemble` (mean, maximum or median of calibrated detectors) and
+  `DriftAdaptiveDetector` (a detector replaced when its scores change).
+- `incident_metrics`: incidents detected, detection delay and false
+  alarms of a run of alerts against a labelled stream.
+- Guide `docs/examples/anomaly-alerts.md`; measurements and what did not
+  work in `docs/reports/2026-12-23-anomaly-alerts.md`.
+
 ### Removed
 
 - `fugaxml.deep.AdaptiveFocalLoss`, added in 0.7.0. `FocalLoss` stays.

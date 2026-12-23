@@ -3917,6 +3917,80 @@ impl PyProbabilityMetrics {
     }
 }
 
+/// One stage between an anomaly score and an alert (`fugaxml.alerts`).
+#[pyclass(name = "ScoreStage", module = "fugaxml._core")]
+struct PyScoreStage {
+    inner: rs::alerts::Stage,
+}
+
+#[pymethods]
+impl PyScoreStage {
+    #[new]
+    fn new(kind: &str, params: Vec<f64>) -> PyResult<Self> {
+        Ok(Self { inner: rs::alerts::Stage::new(kind, &params).map_err(to_py_err)? })
+    }
+
+    fn update(&mut self, score: f64) -> f64 {
+        self.inner.update(score)
+    }
+
+    fn transform(&self, score: f64) -> f64 {
+        self.inner.transform(score)
+    }
+
+    fn learn(&mut self, score: f64) {
+        self.inner.learn(score)
+    }
+
+    fn update_many<'py>(&mut self, py: Python<'py>, scores: PyReadonlyArray1<'py, f64>) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        let out: Vec<f64> = scores.as_array().iter().map(|x| self.inner.update(*x)).collect();
+        Ok(out.into_pyarray(py))
+    }
+
+    #[getter]
+    fn threshold(&self) -> Option<f64> {
+        self.inner.threshold()
+    }
+
+    fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        Ok(PyBytes::new(py, &rs::persist::encode("score_stage", &self.inner).map_err(to_py_err)?))
+    }
+
+    #[staticmethod]
+    fn from_bytes(data: &[u8]) -> PyResult<Self> {
+        Ok(Self { inner: rs::persist::decode("score_stage", data).map_err(to_py_err)? })
+    }
+
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyBytes>,))> {
+        let py = slf.py();
+        let f = slf.get_type().getattr("from_bytes")?;
+        Ok((f, (slf.borrow().to_bytes(py)?,)))
+    }
+}
+
+/// Shape and scale of a generalised Pareto distribution fitted to positive excesses.
+#[pyfunction]
+fn gpd_fit(peaks: PyReadonlyArray1<'_, f64>) -> PyResult<(f64, f64)> {
+    let peaks = peaks.as_slice()?;
+    if peaks.is_empty() || peaks.iter().any(|v| !(*v > 0.0 && v.is_finite())) {
+        return Err(PyValueError::new_err("the excesses must be positive and finite, and at least one"));
+    }
+    Ok(rs::alerts::grimshaw(peaks))
+}
+
+/// Alerts against the incidents of a labelled stream (`fugaxml.alerts.incident_metrics`).
+#[pyfunction]
+#[allow(clippy::type_complexity)]
+fn incident_report(
+    alerts: PyReadonlyArray1<'_, bool>,
+    labels: PyReadonlyArray1<'_, bool>,
+    early: usize,
+    late: usize,
+) -> PyResult<(usize, usize, Vec<i64>, usize, usize, usize, usize)> {
+    let r = rs::alerts::incident_report(alerts.as_slice()?, labels.as_slice()?, early, late).map_err(to_py_err)?;
+    Ok((r.incidents, r.detected, r.delays, r.alert_instances, r.alert_episodes, r.false_alarm_episodes, r.false_alarm_instances))
+}
+
 /// The width of adaptive conformal prediction intervals (`fugaxml.regressor.AdaptiveInterval`).
 #[pyclass(name = "Conformal", module = "fugaxml._core")]
 struct PyConformal {
@@ -4510,6 +4584,9 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyTransform>()?;
     m.add_class::<PyProbabilityMetrics>()?;
     m.add_class::<PyConformal>()?;
+    m.add_class::<PyScoreStage>()?;
+    m.add_function(wrap_pyfunction!(gpd_fit, m)?)?;
+    m.add_function(wrap_pyfunction!(incident_report, m)?)?;
     m.add_class::<PyCsvChunks>()?;
     m.add_class::<PySmoothBoost>()?;
     m.add_class::<PyLinear>()?;
