@@ -67,23 +67,28 @@ jobs:
           path: dist
 
   macos:
+    # Both wheels in one job: macOS machines are scarce, and a job that waits 15 minutes for one is
+    # cancelled, which stops the release.
     needs: test
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      matrix:
-        include:
-          - { runner: macos-latest, target: x86_64 }
-          - { runner: macos-latest, target: aarch64 }
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
         with:
-          target: ${{ matrix.target }}
-          args: --release --out dist
+          target: aarch64
+          args: --release --out dist-aarch64
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: x86_64
+          args: --release --out dist-x86_64
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-macos-${{ matrix.target }}
-          path: dist
+          name: wheels-macos-aarch64
+          path: dist-aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-macos-x86_64
+          path: dist-x86_64
 
   windows:
     needs: test
