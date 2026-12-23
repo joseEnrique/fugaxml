@@ -1333,11 +1333,6 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
 - A checkpoint pickles the module, the loss and the optimiser builder
   when Python can, and otherwise asks for them at restore, by name. The
   weights are always saved apart, so a module built again receives them.
-- `AdaptiveFocalLoss` is our own weighting (inverse running frequency per
-  label on a focal loss), named as such in its documentation. Measured,
-  it did not beat the plain focal loss at a threshold of 0.5; it stays as
-  an option, not a default. The default loss for several labels remains
-  binary cross-entropy, the one with no parameter to explain.
 - The Kafka worker is an example, not an API of the library: the choices
   in it (assignor, checkpoint cadence, what to do with a lost partition)
   belong to the deployment. Its test runs against a real broker and is
