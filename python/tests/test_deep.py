@@ -12,7 +12,7 @@ from fugaxml.stream import MultiLabelNumpyStream, NumpyStream
 
 torch = pytest.importorskip("torch")
 
-from fugaxml.deep import AdaptiveFocalLoss, FocalLoss, TorchLearner  # noqa: E402
+from fugaxml.deep import FocalLoss, TorchLearner  # noqa: E402
 from fugaxml.foundation.replay import ClassBalancedReplay, PrioritizedReplay, ReservoirReplay  # noqa: E402
 
 
@@ -84,7 +84,7 @@ def windows(n=420, steps=6, sensors=3):
 
 def recurrent_learner(schema, shape):
     torch.manual_seed(3)
-    return TorchLearner(schema, Recurrent(shape[1], 3), loss=AdaptiveFocalLoss(), optimizer=functools.partial(torch.optim.Adam, lr=0.01),
+    return TorchLearner(schema, Recurrent(shape[1], 3), loss=FocalLoss(), optimizer=functools.partial(torch.optim.Adam, lr=0.01),
                         update_every=16, replay=PrioritizedReplay(64), input_shape=shape)
 
 
@@ -113,7 +113,6 @@ def test_a_learner_stopped_in_the_middle_of_a_batch_continues_the_same(tmp_path)
         got.append(resumed.predict_proba(instance))
         resumed.train(instance)
     assert np.array_equal(np.array(got), np.array(expected)), "bit for bit the predictions of the run that was not stopped"
-    assert torch.equal(resumed.loss.rate, whole.loss.rate), "the loss kept its state"
 
     saved = save_learner(resumed, str(tmp_path / "inside-a-session"))  # what DelayedLabels.save_checkpoint does with its learner
     assert saved["how"] == "save_checkpoint"
@@ -144,7 +143,7 @@ def test_what_cannot_be_pickled_is_asked_for():
             TorchLearner.from_checkpoint(path)
 
 
-def test_focal_losses():
+def test_focal_loss():
     rng = torch.Generator().manual_seed(0)
     out, y = torch.randn(40, 3, generator=rng), (torch.rand(40, 3, generator=rng) < 0.3).float()
     bce = torch.nn.functional.binary_cross_entropy_with_logits(out, y, reduction="none")
@@ -153,16 +152,6 @@ def test_focal_losses():
     p_true = torch.where(y == 1, p, 1 - p)
     by_hand = -torch.where(y == 1, 0.25, 0.75) * (1 - p_true) ** 2 * torch.log(p_true)  # the formula of the paper
     assert torch.allclose(FocalLoss(gamma=2, alpha=0.25)(out, y), by_hand, atol=1e-6)
-
-    loss = AdaptiveFocalLoss(gamma=0, decay=0.5, floor=0.05)
-    rare = torch.zeros(100, 2)
-    rare[:10, 0] = 1  # label 0 is positive one time in ten; label 1 never
-    values = loss(torch.zeros(100, 2), rare)
-    assert torch.allclose(loss.rate, torch.tensor([0.1, 0.0]))
-    assert torch.allclose(values[0, 0] / values[99, 0], torch.tensor(9.0)), "positives of a label seen 1 in 10 weigh 9 times its negatives"
-    assert torch.allclose(values[0, 1], 0.05 * bce.new_tensor(2.0).log()), "a label never positive keeps the floor, not zero"
-    loss(torch.zeros(100, 2), torch.ones(100, 2))
-    assert torch.allclose(loss.rate, torch.tensor([0.55, 0.5])), "the rate follows the stream"
 
 
 def test_fugaxml_works_without_pytorch():

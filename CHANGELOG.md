@@ -7,6 +7,10 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Removed
+
+- `fugaxml.deep.AdaptiveFocalLoss`, added in 0.7.0. `FocalLoss` stays.
+
 ## 0.7.1 - 2026-12-23
 
 ### Fixed

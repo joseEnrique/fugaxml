@@ -1,12 +1,11 @@
-# PyTorch modules as online learners; binary cross-entropy, focal and adaptive focal loss
+# PyTorch modules as online learners; binary cross-entropy and focal loss
 
-Date: 2026-12-22. Scope: `fugaxml.deep` (`TorchLearner`, `FocalLoss`,
-`AdaptiveFocalLoss`) and the example `python/examples/lstm_per_machine.py`.
+Date: 2026-12-22. Scope: `fugaxml.deep` (`TorchLearner`, `FocalLoss`) and the example `python/examples/lstm_per_machine.py`.
 Guide: [A PyTorch network that learns from a stream](../examples/deep-learning.md).
 
 Machine: 16 virtual cores (QEMU), 7 GB, no GPU. Python 3.11.2, PyTorch
 2.15.0 (CPU), NumPy 2.4.6. Script: `docs/reports/deep/bench_losses.py`;
-raw results: `docs/reports/deep/results.jsonl` (15 runs). One PyTorch
+raw results: `docs/reports/deep/results.jsonl` (10 runs). One PyTorch
 thread per run, five runs at a time.
 
 ## Summary
@@ -15,16 +14,10 @@ thread per run, five runs at a time.
   learns from a stream in micro-batches, with optional replay, and a
   learner saved in the middle of a micro-batch continues with predictions
   bit for bit equal to those of the run that was not stopped (tested with
-  an LSTM with dropout, a prioritised replay buffer and a loss with
-  state).
+  an LSTM with dropout and a prioritised replay buffer).
 - On the stream of the example (three failure modes, positive in 10.8 %,
   4.5 % and 2.5 % of the readings), the focal loss gave a macro-F1 of 66.3
   against 53.6 for binary cross-entropy, ahead in each of the five seeds.
-- The adaptive focal loss ranked the readings about as well as the focal
-  loss (PR-AUC) but, at the threshold of 0.5, called 1.6 to 2.4 times as
-  many positives as there were and ended with a macro-F1 of 56.7 and twice the
-  Hamming loss. As measured here it is not a better default than the
-  focal loss.
 - FugaxML imports and runs without PyTorch (tested with the import
   blocked).
 
@@ -39,23 +32,18 @@ happens. Each machine has its own learner: an LSTM (16 units, 1,395
 parameters) over the last 12 readings of that machine, with one output
 per mode.
 
-The three runs of a seed differ in the loss and in nothing else: the same
+The two runs of a seed differ in the loss and in nothing else: the same
 readings in the same order, the same first weights, Adam with a learning
 rate of 0.005, micro-batches of 16, a reservoir of 256 replayed instances
 with one replayed per new one, and the same number of steps (2,498 or
 2,499 over the four machines). Every reading is predicted before its
 labels are learned. The first 4,000 readings are not scored. No loss was
-tuned: `FocalLoss()` is `gamma=2` without `alpha`, and
-`AdaptiveFocalLoss()` is `gamma=2`, `decay=0.99`, `floor=0.05`.
+tuned: `FocalLoss()` is `gamma=2` without `alpha`.
 
 - **Binary cross-entropy:** the default of `TorchLearner` for several
   labels.
 - **Focal loss** (Lin et al., 2017): cross-entropy times
   `(1 - p) ** gamma`, with `p` the probability given to the true value.
-- **Adaptive focal loss:** the focal loss with the positives of each
-  label weighted by `1 - rate` and its negatives by `rate`, where `rate`
-  is a running share of positives of that label. This weighting is our
-  own; it is not a published method.
 
 ## Results
 
@@ -66,15 +54,12 @@ threshold of 0.5, as percentages; PR-AUC times 100.
 |---|---|---|---|---|
 | Binary cross-entropy | 53.6 ± 2.1 | 3.3 ± 0.2 | 79.3 / 41.0 / 40.5 | 86.1 / 57.4 / 52.0 |
 | Focal | 66.3 ± 0.9 | 2.8 ± 0.2 | 82.2 / 59.5 / 57.3 | 87.9 / 69.2 / 63.7 |
-| Adaptive focal | 56.7 ± 0.9 | 6.4 ± 0.5 | 71.2 / 57.8 / 41.3 | 88.5 / 66.1 / 63.0 |
 
-Macro-F1 by seed (binary cross-entropy / focal / adaptive focal): 50.1 /
-67.1 / 57.4; 53.1 / 65.9 / 55.2; 54.8 / 66.2 / 57.2; 54.3 / 65.2 / 57.2;
-55.5 / 67.2 / 56.7.
+Macro-F1 by seed (binary cross-entropy / focal): 50.1 / 67.1; 53.1 /
+65.9; 54.8 / 66.2; 54.3 / 65.2; 55.5 / 67.2.
 
 Share of readings called positive, against the true share of 10.8 / 4.5 /
-2.5 %: binary cross-entropy 8.9 / 1.7 / 0.7 %; focal 9.6 / 3.1 / 1.2 %;
-adaptive focal 17.0 / 9.6 / 6.1 %.
+2.5 %: binary cross-entropy 8.9 / 1.7 / 0.7 %; focal 9.6 / 3.1 / 1.2 %.
 
 Reading:
 
@@ -83,11 +68,6 @@ Reading:
 - The focal loss calls more of them and also ranks them better (PR-AUC 12
   points higher on the two rare modes), so its gain is not only a matter
   of threshold.
-- The adaptive loss weights the positives of a label 8 to 19 times its
-  negatives (19 is the floor), which moves its probabilities up: the ranking
-  stays as good as with the focal loss, but 0.5 is no longer the right
-  threshold. A threshold learned per label (`OnlineThresholds`) may recover
-  it; that was not measured.
 
 ## Cost
 
@@ -102,18 +82,17 @@ restore, 204 kB.
 `python/tests/test_deep.py` (5 tests): it learns classes, values and
 several labels; a learner stopped with 11 instances waiting, restored
 after the random generator was changed, gives the same probabilities bit
-for bit for the rest of the stream, keeps its thresholds, counters and the
-state of the loss, and is saved and restored by the function
+for bit for the rest of the stream, keeps its thresholds and counters, and is saved and restored by the function
 `DelayedLabels` uses; what cannot be pickled is asked for by name; the
 focal loss equals the formula of the paper and cross-entropy at
 `gamma=0`; FugaxML and a Hoeffding tree run with PyTorch blocked, and
-`TorchLearner` then says how to install it. The 15 runs of the comparison
+`TorchLearner` then says how to install it. The 10 runs of the comparison
 were repeated and gave the same results.
 
 ## Limits
 
 - One synthetic stream, five seeds, one architecture and one setting of
-  each loss; the order of the three losses may differ elsewhere.
+  each loss; the order of the two losses may differ elsewhere.
 - No GPU was available: the device option moves the module and the
   tensors, and was only run on CPU.
 - Predictions are made one instance at a time; there is no block route
