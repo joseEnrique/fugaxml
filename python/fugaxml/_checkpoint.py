@@ -41,8 +41,26 @@ def load_learner(saved: dict, path: str, name: str = "the learner"):
             with open(path, "rb") as f:
                 return pickle.load(f)
         return getattr(saved["class"], "from_checkpoint" if saved["how"] == "save_checkpoint" else "load")(path)
+    except (pickle.UnpicklingError, EOFError) as error:
+        raise ValueError(f"{path} is damaged or incomplete ({error})") from error
     except TypeError as error:
         raise ValueError(f"{name} needs more than its file to be restored ({error}); pass it, or a function that restores it") from error
+
+
+def check_schema(learner, schema, name: str = "the learner") -> None:
+    """Raises `ValueError` when `learner` was built for other data than `schema` describes: restoring a
+    session around it would fail later, at the first label, with the observations in hand lost."""
+    own = getattr(learner, "schema", None)
+    try:
+        ours, theirs = (
+            (s.get_num_attributes(), s.is_regression(), s.is_multilabel(),
+             s.get_num_labels() if s.is_multilabel() else 0 if s.is_regression() else s.get_num_classes())
+            for s in (schema, own))
+    except AttributeError:  # a learner of your own without a schema: nothing to compare
+        return
+    if ours != theirs:
+        what = lambda s: f"{s[0]} features, " + ("a number" if s[1] else f"{s[3]} {'labels' if s[2] else 'classes'}")  # noqa: E731
+        raise ValueError(f"{name} was built for {what(theirs)}; the session is of {what(ours)}")
 
 
 @contextmanager
@@ -79,9 +97,12 @@ def read_state(directory, name: str, kind: str, format: int) -> dict:
     if not os.path.exists(path) and os.path.isdir(os.fspath(directory).rstrip("/\\") + ".old"):
         directory = os.fspath(directory).rstrip("/\\") + ".old"  # stopped between the two renames of `replacing`
         path = os.path.join(directory, name + ".pkl")
-    with open(path, "rb") as f:
-        state = pickle.load(f)
-    if not isinstance(state, dict) or state.get("kind") != kind:
+    try:
+        with open(path, "rb") as f:
+            state = pickle.load(f)
+    except (pickle.UnpicklingError, EOFError) as error:
+        raise ValueError(f"{path} is damaged or incomplete ({error})") from error
+    if not isinstance(state, dict) or state.get("kind") != kind or not isinstance(state.get("format"), int):
         raise ValueError(f"not a {kind} checkpoint")
     if state["format"] > format:
         raise ValueError(f"checkpoint format {state['format']} (written by fugaxml {state.get('fugaxml')}) is newer than this version reads ({format})")

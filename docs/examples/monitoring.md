@@ -7,7 +7,9 @@ happen.
 
 ## 1. A function that receives the events
 
-`on_metric(name, value)` is called with a name and a number. Here it
+`on_metric(name, value)` is called with a name and a number. If it
+raises, the session goes on: the error is counted in
+`session.metric_errors` and the first one is shown as a warning. Here it
 keeps totals in a dictionary.
 
 ```python

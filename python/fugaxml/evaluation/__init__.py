@@ -11,6 +11,7 @@ import math
 import numbers
 import os
 import time
+import warnings
 from array import array
 from collections import deque
 from itertools import islice
@@ -1157,12 +1158,15 @@ class DelayedLabels:
     monitoring system keep one series per event. `gauges()` gives the
     levels to read when wanted (waiting observations, their memory, label
     coverage). The callback is not saved with the session: pass it again
-    to `from_checkpoint`. An error it raises is passed on.
+    to `from_checkpoint`. An error it raises does not reach the caller nor
+    stop the session, which would lose the observation in hand: it is
+    counted in `metric_errors`, and the first one is shown as a warning.
     """
 
     CHECKPOINT_FORMAT = 1
     partial_labels = 0  # a checkpoint written before partial labels existed has no such counter
     on_metric = None    # nor a callback
+    metric_errors = 0   # nor a count of the errors it raised
     _COUNTERS = {"labelled": "labelled", "expired": "expired", "unknown": "unknown_labels", "duplicates": "duplicates",
                  "duplicate_labels": "duplicate_labels", "partial_labels": "partial_labels", "train_errors": "train_errors"}
 
@@ -1190,7 +1194,7 @@ class DelayedLabels:
 
     # -- monitoring ------------------------------------------------------------
     def __getstate__(self):
-        return {name: value for name, value in self.__dict__.items() if name not in ("on_metric", "_reported")}
+        return {name: value for name, value in self.__dict__.items() if name not in ("on_metric", "_reported", "metric_errors")}
 
     def _counts(self) -> dict:
         """The counters of the session and of its learner, by the name they are reported with."""
@@ -1206,6 +1210,16 @@ class DelayedLabels:
             counts["model_changes"] = telemetry["switches"]
         return counts
 
+    def _emit(self, name, value) -> None:
+        """Calls `on_metric`; an error in it is counted, not raised (the observation in hand would be lost half way)."""
+        try:
+            self.on_metric(name, value)
+        except Exception as error:  # KeyboardInterrupt and SystemExit go on up
+            self.metric_errors += 1
+            if self.metric_errors == 1:
+                warnings.warn(f"on_metric({name!r}, ...) raised {type(error).__name__}: {error}; the session goes on and counts "
+                              "these errors in metric_errors", RuntimeWarning, stacklevel=3)
+
     def _report(self) -> None:
         """Calls `on_metric` with what each counter has grown since the last report."""
         counts = self._counts()
@@ -1213,7 +1227,7 @@ class DelayedLabels:
         self._reported = counts
         for name, value in counts.items():
             if value > before.get(name, 0):
-                self.on_metric(name, value - before.get(name, 0))
+                self._emit(name, value - before.get(name, 0))
 
     def gauges(self) -> dict:
         """Levels to read when a monitoring system asks: `pending` and
@@ -1298,7 +1312,7 @@ class DelayedLabels:
         else:
             prediction, context = _context.predict(self.learner, instance)
         if start is not None:
-            self.on_metric("predict_seconds", time.perf_counter() - start)
+            self._emit("predict_seconds", time.perf_counter() - start)
         self._waiting[key] = (np.array(instance.x, copy=True), prediction, self._clock, timestamp, context)
         self._expire()
         if key in self._held:  # its label came first
@@ -1380,7 +1394,7 @@ class DelayedLabels:
             self._delay, self._timed = timestamp - at if self._delay is None else self._delay + (timestamp - at), self._timed + 1
             if self.on_metric is not None:
                 waited = timestamp - at
-                self.on_metric("label_delay", getattr(waited, "total_seconds", lambda: waited)())
+                self._emit("label_delay", getattr(waited, "total_seconds", lambda: waited)())
         if self.schema.is_multilabel():
             instance = MultiLabelInstance(self.schema, x, y)
             self.evaluator.update(instance.y_labels, prediction)
@@ -1406,7 +1420,7 @@ class DelayedLabels:
             self.train_errors += 1
             raise
         if start is not None:
-            self.on_metric("train_seconds", time.perf_counter() - start)
+            self._emit("train_seconds", time.perf_counter() - start)
         return complete
 
     def save_checkpoint(self, directory, position=None) -> None:
@@ -1428,8 +1442,8 @@ class DelayedLabels:
             _checkpoint.write_state(folder, "session", "DelayedLabels", self.CHECKPOINT_FORMAT,
                                     {"schema": self.schema, "learner": saved, "state": {**state, "position": position}})
         if self.on_metric is not None:
-            self.on_metric("checkpoint_seconds", time.perf_counter() - start)
-            self.on_metric("checkpoint_bytes", sum(os.path.getsize(os.path.join(root, name)) for root, _, names in os.walk(directory) for name in names))
+            self._emit("checkpoint_seconds", time.perf_counter() - start)
+            self._emit("checkpoint_bytes", sum(os.path.getsize(os.path.join(root, name)) for root, _, names in os.walk(directory) for name in names))
 
     @classmethod
     def from_checkpoint(cls, directory, learner=None, on_metric=None):
@@ -1446,10 +1460,12 @@ class DelayedLabels:
         saved = _checkpoint.read_state(directory, "session", "DelayedLabels", cls.CHECKPOINT_FORMAT)
         session = cls.__new__(cls)
         session.__dict__.update(saved["state"])
-        session.learner = learner if learner is not None else _checkpoint.load_learner(saved["learner"], os.path.join(saved["directory"], "learner.ckpt"))
+        learner = learner if learner is not None else _checkpoint.load_learner(saved["learner"], os.path.join(saved["directory"], "learner.ckpt"))
+        _checkpoint.check_schema(learner, session.schema)
+        session.learner = learner
         if on_metric is not None:
             session.on_metric, session._reported = on_metric, session._counts()  # what happened before the checkpoint was reported then
-            on_metric("restore_seconds", time.perf_counter() - start)
+            session._emit("restore_seconds", time.perf_counter() - start)
         return session
 
 

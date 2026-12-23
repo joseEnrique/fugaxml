@@ -145,3 +145,25 @@ def test_the_prometheus_example():
     assert values['fugaxml_label_delay_seconds_sum{partition="0"}'] == 20.0 * session.labelled
     labels = {part for line in values for part in line.partition("{")[2].rstrip("}").split(",") if part and not part.startswith("le=")}
     assert labels == {'partition="0"'}, "the only label is the one fixed for the session"
+
+
+def test_a_callback_that_raises_changes_nothing_in_the_session(tmp_path):
+    X, y = stream(600)
+
+    def broken(name, value):
+        raise RuntimeError("the monitoring system is down")
+
+    plain = DelayedLabels(NaiveBayes(SCHEMA), SCHEMA, max_pending=100, deduplicate=50)
+    watched = DelayedLabels(NaiveBayes(SCHEMA), SCHEMA, max_pending=100, deduplicate=50, on_metric=broken)
+    drive(plain, X, y)
+    with pytest.warns(RuntimeWarning, match="the monitoring system is down") as warned:
+        drive(watched, X, y)
+        watched.save_checkpoint(tmp_path / "session")
+        restored = DelayedLabels.from_checkpoint(tmp_path / "session", on_metric=broken)
+    assert len(warned) == 2, "one warning for each session, not one for each error"
+    assert watched.metric_errors > 600 and plain.metric_errors == 0 and restored.metric_errors == 1
+    for name in ("labelled", "expired", "unknown", "duplicates", "duplicate_labels", "pending", "train_errors"):
+        assert getattr(watched, name) == getattr(plain, name) == getattr(restored, name), name
+    assert watched.evaluator.accuracy() == plain.evaluator.accuracy()
+    probe = Instance.from_array(SCHEMA, X[0])
+    assert np.array_equal(watched.learner.predict_proba(probe), plain.learner.predict_proba(probe))
