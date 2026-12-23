@@ -31,3 +31,25 @@ jobs:
           pip install chronos-forecasting
           maturin develop --release
           pytest python/tests -q
+      # A clean installation: the wheel alone, with the oldest Python and NumPy the package
+      # declares and with the newest, used from outside the source tree.
+      - run: |
+          . .venv/bin/activate
+          maturin build --release --out dist
+          root="$PWD"
+          pip install uv   # brings a Python the runner's image no longer has (3.9)
+          for combo in "3.9 numpy==1.22.*" "3.12 numpy"; do
+            set -- $combo
+            rm -rf /tmp/clean && uv venv -q --python $1 /tmp/clean
+            uv pip install -q --python /tmp/clean/bin/python "$2" dist/*.whl
+            uv pip list --python /tmp/clean/bin/python
+            (cd /tmp && /tmp/clean/bin/python "$root/python/tests/smoke_wheel.py" "$root")
+          done
+      # Models saved by the releases whose format this version still reads give the same answers.
+      - run: |
+          for version in 0.6.0; do
+            rm -rf /tmp/old && python -m venv /tmp/old
+            /tmp/old/bin/pip install -q "fugaxml==$version"
+            (cd /tmp && /tmp/old/bin/python "$GITHUB_WORKSPACE/docs/reports/stability/compat.py" write /tmp/models-$version)
+            .venv/bin/python docs/reports/stability/compat.py check /tmp/models-$version
+          done

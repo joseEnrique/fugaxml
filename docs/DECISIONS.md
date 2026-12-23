@@ -1302,6 +1302,20 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   and blocks with delayed feedback are separate tables: the second
   measures a model that is behind its labels, and mixing them would make
   either look like the other.
+- Infinite values are refused, not cleaned: `Schema::validate_features`
+  in the Rust core, the one place every call with features goes through,
+  returns an error. Turning them into missing values silently would hide
+  a fault of the source; computing with them (what was done) destroyed
+  linear models for good. The scan costs within the noise of the fastest
+  model (`docs/reports/2026-12-23-stability.md`).
+- An error of the monitoring callback is counted and warned once, not
+  raised: monitoring is not a reason to lose an observation, and the
+  callback runs in the middle of `predict` and `label`, where raising
+  leaves the session half way.
+- Models of earlier releases are checked by saving them with the release
+  itself, installed from PyPI in CI, not from files kept in the
+  repository: 50 models are 18 MB, and files written once say nothing of
+  the releases to come.
 - The capability matrix is generated, not written: a script runs every
   learner through each case and a test compares its output with the page.
   Writing it by hand would have said that every regressor takes missing

@@ -3,11 +3,14 @@ platform it can execute, from outside the source tree:
 
     pip install <the wheel> && python smoke_wheel.py <repository root>
 
-Checks that the native module loads and that the main paths work: a model on
+Checks that every module imports with NumPy as the only other package,
+that the native module loads and that the main paths work: a model on
 a stream, the evaluation loop in Rust, the array API, saving and loading, and
 the built-in foundation backend on the tiny model stored in the repository
 (no download)."""
+import importlib
 import os
+import pkgutil
 import sys
 import tempfile
 
@@ -23,6 +26,9 @@ from fugaxml.stream.generator import SEA
 
 root = sys.argv[1]
 assert os.path.abspath(root) not in os.path.abspath(fugaxml.__file__), "this must test the installed wheel, not the source tree"
+
+for module in pkgutil.walk_packages(fugaxml.__path__, "fugaxml."):
+    importlib.import_module(module.name)  # an optional package is asked for when it is used, not when its module is imported
 
 stream = SEA()
 results = prequential_evaluation(stream, AdaptiveRandomForestClassifier(stream.get_schema(), ensemble_size=5), max_instances=5_000)

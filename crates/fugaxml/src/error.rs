@@ -13,6 +13,8 @@ pub enum Error {
     InvalidLabel { index: usize, label: u64, n_classes: usize },
     /// A categorical value is not an integer in `0..cardinality` (NaN = missing is allowed).
     InvalidCategory { row: usize, feature: usize, value: f64, cardinality: u32 },
+    /// A feature value is infinite (NaN = missing is allowed).
+    InfiniteValue { row: usize, feature: usize },
     /// A sample weight is negative or not finite.
     InvalidWeight { index: usize, weight: f64 },
     /// I/O failure while reading or writing a dataset.
@@ -37,6 +39,10 @@ impl fmt::Display for Error {
             Error::InvalidCategory { row, feature, value, cardinality } => write!(
                 f,
                 "categorical feature {feature} at row {row} has value {value}, expected an integer in 0..{cardinality} or NaN (missing)"
+            ),
+            Error::InfiniteValue { row, feature } => write!(
+                f,
+                "feature {feature} at row {row} is infinite; use NaN for a missing value"
             ),
             Error::InvalidWeight { index, weight } => {
                 write!(f, "weight {weight} at index {index} must be finite and >= 0")

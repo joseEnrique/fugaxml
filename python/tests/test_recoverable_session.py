@@ -337,3 +337,45 @@ def test_streams_say_where_they_are_and_go_back_there(tmp_path):
     stream.seek(first.cumulative.get_instances_seen())
     rest = prequential_evaluation(stream, model, restart_stream=False)
     assert rest.cumulative.get_instances_seen() == 180
+
+
+def test_a_damaged_checkpoint_or_a_learner_for_other_data_is_refused(tmp_path):
+    from fugaxml.regressor import FIMTDD
+
+    schema = Schema(["a", "b"], ["ok", "fail"])
+    session = DelayedLabels(NaiveBayes(schema), schema, max_pending=50)
+    rng = np.random.default_rng(0)
+    for i in range(60):
+        session.predict(i, Instance.from_array(schema, rng.normal(size=2)))
+    good = tmp_path / "good"
+    session.save_checkpoint(good)
+
+    def copy(name, file, change):
+        import shutil
+        folder = tmp_path / name
+        shutil.copytree(good, folder)
+        change(folder / file)
+        return folder
+
+    def cut(path):
+        with open(path, "r+b") as f:
+            f.truncate(30)
+
+    def without_format(path):
+        state = pickle.loads(path.read_bytes())
+        del state["format"]
+        path.write_bytes(pickle.dumps(state))
+
+    with pytest.raises(ValueError, match="damaged or incomplete"):
+        DelayedLabels.from_checkpoint(copy("cut-session", "session.pkl", cut))
+    with pytest.raises(ValueError, match="damaged or incomplete"):
+        DelayedLabels.from_checkpoint(copy("cut-learner", "learner.ckpt", cut))
+    with pytest.raises(ValueError, match="not a DelayedLabels checkpoint"):
+        DelayedLabels.from_checkpoint(copy("no-format", "session.pkl", without_format))
+    regression = Schema(["a", "b"], None, target_name="t")
+    with pytest.raises(ValueError, match="built for 2 features, a number; the session is of 2 features, 2 classes"):
+        DelayedLabels.from_checkpoint(copy("other-learner", "learner.ckpt", lambda path: path.write_bytes(pickle.dumps(FIMTDD(regression)))))
+    with pytest.raises(ValueError, match="built for 3 features, 3 classes"):
+        DelayedLabels.from_checkpoint(good, learner=NaiveBayes(Schema(["a", "b", "c"], ["x", "y", "z"])))
+    assert DelayedLabels.from_checkpoint(good, learner=NaiveBayes(schema)).pending == 50
+    assert DelayedLabels.from_checkpoint(good, learner=Threshold(70.0)).pending == 50, "a learner of your own, without a schema, is taken as it is"

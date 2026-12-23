@@ -7,6 +7,37 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Fixed
+
+- An infinite feature value is refused by every classifier, regressor and
+  multi-label wrapper, in every call that takes features (`ValueError`
+  naming the row and the feature; the model is left as it was). Before, it
+  was computed with: one such value left `SGDRegressor` and
+  `PassiveAggressiveRegressor` answering NaN for good, took the linear
+  classifiers to chance and spoiled the distances of the nearest-neighbour
+  learners. NaN is still a missing value.
+- An error raised by the `on_metric` callback of `DelayedLabels` no longer
+  reaches `predict` or `label`, where it lost the observation in hand
+  (predicted and never remembered, or taken out of the queue and never
+  learned). It is counted in `metric_errors` and the first one is shown
+  as a warning.
+- `DelayedLabels.from_checkpoint` refuses a learner built for other data
+  than the session (another number of features, classes or kind of
+  target) instead of failing at the first label, and says that a file is
+  damaged or incomplete (`ValueError`) instead of passing on the error of
+  pickle.
+- `HalfSpaceTrees` refuses an `anomaly_threshold` outside 0 to 1, the
+  range MOA gives it; before, any finite number was taken and the scores
+  left their range.
+
+### Changed
+
+- CI installs the built wheel alone, with the oldest Python and NumPy the
+  package declares (3.9, 1.22) and with the newest, and uses it from
+  outside the source tree; every module must import with NumPy as the only
+  other package. It also saves every model with the previous release and
+  reads them with this one: the answers must be the same to the last bit.
+
 ## 0.7.0 - 2026-12-23
 
 ### Added
