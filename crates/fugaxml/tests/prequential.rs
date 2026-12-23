@@ -146,10 +146,16 @@ fn invalid_input_is_rejected_before_touching_the_model() {
     y[40] = 3;
     assert!(matches!(e.process(&mut m, &d.x, &y, None), Err(Error::InvalidLabel { index: 40, label: 3, .. })));
     // Categorical value out of range / not an integer (feature 1 has 4 values).
-    for bad in [4.0, -1.0, 1.5, f64::INFINITY] {
+    for bad in [4.0, -1.0, 1.5] {
         let mut x = d.x.clone();
         x[6 * 10 + 1] = bad;
         assert!(matches!(e.process(&mut m, &x, &d.y, None), Err(Error::InvalidCategory { row: 10, feature: 1, .. })));
+    }
+    // An infinite value, in a categorical feature or a numeric one.
+    for feature in [1, 0] {
+        let mut x = d.x.clone();
+        x[6 * 10 + feature] = f64::NEG_INFINITY;
+        assert_eq!(e.process(&mut m, &x, &d.y, None).unwrap_err(), Error::InfiniteValue { row: 10, feature });
     }
     // Bad weights.
     let mut w = vec![1.0; 100];

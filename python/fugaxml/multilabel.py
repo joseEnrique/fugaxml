@@ -173,6 +173,9 @@ class EnsembleOfChains:
         return (self.predict_proba(instance) >= 0.5).astype(np.int64)
 
     def train(self, instance) -> None:
+        infinite = np.flatnonzero(np.isinf(np.asarray(instance.x, dtype=np.float64)))
+        if len(infinite):  # refused before the draw: a refused instance must not change the numbers that follow
+            raise ValueError(f"feature {infinite[0]} at row 0 is infinite; use NaN for a missing value")
         times = self._rng.poisson(1.0, len(self.chains))  # drawn here in both paths, so that they stay the same numbers
         if self._native is not None:
             return self._native.learn(np.asarray(instance.x, dtype=np.float64), np.ascontiguousarray(instance.y_labels, dtype=np.int64), times.astype(np.int64))

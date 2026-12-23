@@ -91,11 +91,15 @@ impl Schema {
         self.validate_features(x)
     }
 
-    /// Validates a row-major block of features (length and categorical ranges).
+    /// Validates a row-major block of features (length, no infinite value, categorical ranges).
     pub fn validate_features(&self, xs: &[f64]) -> Result<()> {
         let nf = self.kinds.len();
         if xs.len() % nf != 0 {
             return Err(Error::Shape { what: "X", expected: (xs.len() / nf + 1) * nf, got: xs.len() });
+        }
+        // One infinite value is enough to leave a linear model or a distance without a finite answer for good.
+        if let Some(at) = first_infinite(xs) {
+            return Err(Error::InfiniteValue { row: at / nf, feature: at % nf });
         }
         if !self.has_categorical {
             return Ok(());
@@ -143,5 +147,30 @@ impl Schema {
             }
         }
         Ok(())
+    }
+}
+
+/// The position of the first infinite value. Looked for in pieces without an early exit, which the
+/// compiler turns into vector code, and kept out of line so that the callers' code stays as it was.
+#[inline(never)]
+fn first_infinite(xs: &[f64]) -> Option<usize> {
+    if xs.chunks(64).any(|piece| piece.iter().fold(false, |found, v| found | v.is_infinite())) {
+        xs.iter().position(|v| v.is_infinite())
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn infinite_values_are_refused_and_missing_ones_are_not() {
+        let schema = Schema::numeric(3, 2).unwrap();
+        assert!(schema.validate_features(&[1.0, f64::NAN, 2.0]).is_ok());
+        let block = [1.0, 2.0, 3.0, 4.0, f64::NEG_INFINITY, 6.0];
+        assert_eq!(schema.validate_features(&block), Err(Error::InfiniteValue { row: 1, feature: 1 }));
+        assert_eq!(schema.validate_instance(&[f64::INFINITY, 0.0, 0.0], 1), Err(Error::InfiniteValue { row: 0, feature: 0 }));
     }
 }

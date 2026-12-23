@@ -207,8 +207,9 @@ impl HalfSpaceTrees {
         if max_depth < 2 || max_depth > 24 {
             return Err(Error::InvalidConfig(format!("max_depth must be in 2..=24, got {max_depth}")));
         }
-        if !(0.0..=1.0).contains(&size_limit) || !anomaly_threshold.is_finite() {
-            return Err(Error::InvalidConfig("size_limit must be in [0, 1] and anomaly_threshold finite".into()));
+        // The range MOA gives the option; outside it the score leaves [0, 1.5] and the 0.5 cut of `predict` means nothing.
+        if !(0.0..=1.0).contains(&size_limit) || !(0.0..=1.0).contains(&anomaly_threshold) {
+            return Err(Error::InvalidConfig("size_limit and anomaly_threshold must be in [0, 1]".into()));
         }
         let mut s = Self {
             schema,
@@ -359,6 +360,10 @@ mod tests {
         assert!(HalfSpaceTrees::new(schema(2), 250, 0, 15, 0.5, 0.1, 1).is_err());
         assert!(HalfSpaceTrees::new(schema(2), 250, 25, 1, 0.5, 0.1, 1).is_err());
         assert!(HalfSpaceTrees::new(schema(2), 250, 25, 15, 0.5, 1.5, 1).is_err());
+        for threshold in [-0.1, 1.1, 7.0, f64::NAN, f64::INFINITY] {
+            assert!(HalfSpaceTrees::new(schema(2), 250, 25, 15, threshold, 0.1, 1).is_err(), "{threshold}");
+        }
+        assert!(HalfSpaceTrees::new(schema(2), 250, 25, 15, 0.0, 0.1, 1).is_ok() && HalfSpaceTrees::new(schema(2), 250, 25, 15, 1.0, 0.1, 1).is_ok());
     }
 
     /// Inliers in a tight cluster, 5 % uniform outliers. Measured AUC over
