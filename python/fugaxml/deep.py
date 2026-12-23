@@ -25,7 +25,7 @@ import numpy as np
 
 from .foundation.replay import ClassBalancedReplay
 
-__all__ = ["TorchLearner", "FocalLoss", "AdaptiveFocalLoss"]
+__all__ = ["TorchLearner", "FocalLoss"]
 
 CHECKPOINT_FORMAT = 1  # of save_checkpoint; raised when an older reader could not resume from the file
 
@@ -68,39 +68,12 @@ class FocalLoss:
             raise ValueError("gamma must be at least 0 and alpha between 0 and 1")
         self.gamma, self.alpha = gamma, alpha
 
-    def _alpha(self, targets):
-        return self.alpha
-
     def __call__(self, outputs, targets):
         loss = _binary_cross_entropy(outputs, targets)
         loss = (1 - _torch().exp(-loss)) ** self.gamma * loss  # exp(-loss) is the probability of the true value
-        alpha = self._alpha(targets)
-        return loss if alpha is None else (targets * alpha + (1 - targets) * (1 - alpha)) * loss
+        return loss if self.alpha is None else (targets * self.alpha + (1 - targets) * (1 - self.alpha)) * loss
 
 
-class AdaptiveFocalLoss(FocalLoss):
-    """A focal loss whose `alpha` follows the stream, label by label: the
-    positives of a label weigh `1 - rate` and its negatives `rate`, where
-    `rate` is an exponential average (`decay` per step) of the share of
-    positives among the targets the loss is given, kept inside
-    `[floor, 1 - floor]`. A label that is rarely positive therefore gets
-    its positives weighted up, and the weights move if its frequency does.
-
-    This weighting is FugaxML's own combination of the focal loss with
-    inverse-frequency weights; it is not a published method and it is not
-    AdaFocal (which adapts `gamma` from calibration on held-out data). The
-    rates are part of the loss object and are saved with a checkpoint."""
-
-    def __init__(self, gamma: float = 2.0, decay: float = 0.99, floor: float = 0.05):
-        super().__init__(gamma)
-        if not 0 <= decay < 1 or not 0 < floor <= 0.5:
-            raise ValueError("decay must be in [0, 1) and floor in (0, 0.5]")
-        self.decay, self.floor, self.rate = decay, floor, None
-
-    def _alpha(self, targets):
-        seen = targets.detach().mean(dim=0).cpu()
-        self.rate = seen if self.rate is None else self.decay * self.rate + (1 - self.decay) * seen
-        return 1 - self.rate.clamp(self.floor, 1 - self.floor).to(targets.device)
 
 
 def _pickled(value):

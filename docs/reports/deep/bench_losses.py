@@ -1,4 +1,4 @@
-"""Binary cross-entropy, focal and adaptive focal loss on the per-machine LSTM of python/examples/lstm_per_machine.py.
+"""Binary cross-entropy and focal loss on the per-machine LSTM of python/examples/lstm_per_machine.py.
 
     python bench_losses.py losses   # 3 losses x 5 seeds, appended to results.jsonl
     python bench_losses.py cost     # time per reading and cost of a checkpoint
@@ -21,9 +21,9 @@ N, MACHINES, WARM_UP = 40000, 4, 4000
 
 
 def losses():
-    from fugaxml.deep import AdaptiveFocalLoss, FocalLoss
+    from fugaxml.deep import FocalLoss
 
-    return {"bce": None, "focal": FocalLoss, "adaptive_focal": AdaptiveFocalLoss}
+    return {"bce": None, "focal": FocalLoss}
 
 
 def one(job):
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "cost":
         cost()
     else:
-        jobs = [(name, seed) for seed in range(5) for name in ("bce", "focal", "adaptive_focal")]
+        jobs = [(name, seed) for seed in range(5) for name in ("bce", "focal")]
         with Pool(5) as pool, open(os.path.join(HERE, "results.jsonl"), "a") as out:
             for row in pool.imap(one, jobs):
                 out.write(json.dumps(row) + "\n")

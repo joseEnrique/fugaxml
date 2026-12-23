@@ -126,11 +126,10 @@ print("macro-F1 by window:", [round(f, 1) for f in results.windowed.macro_f1()])
 macro-F1 by window: [51.9, 80.1, 85.3]
 ```
 
-`FocalLoss` gives less weight to what is already predicted well;
-`AdaptiveFocalLoss` also weights the positives of each label by how rare
-they have been in the stream. The default is binary cross-entropy.
-[The comparison of the three](../reports/2026-12-22-deep-learning.md) on a
-stream with rare labels says when each one helped.
+`FocalLoss` gives less weight to what is already predicted well. The
+default is binary cross-entropy.
+[The comparison of the two](../reports/2026-12-22-deep-learning.md) on a
+stream with rare labels says how much it helped.
 
 `python/examples/lstm_per_machine.py` is a longer example: one learner per
 machine, each reading the last 12 readings of its machine.
