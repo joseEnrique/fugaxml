@@ -38,6 +38,11 @@ class AnomalyDetector:
         """1 (anomaly) when the score exceeds 0.5, else 0."""
         return int(self.score_instance(instance) > 0.5)
 
+    def __or__(self, other):
+        """`detector | calibrator | threshold`: a pipeline (`fugaxml.alerts`)."""
+        from .alerts import AnomalyPipeline
+        return AnomalyPipeline(self, other)
+
     def __str__(self) -> str:
         return type(self).__name__
 

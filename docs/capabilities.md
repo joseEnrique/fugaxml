@@ -93,6 +93,16 @@ and in the native objects, not in `train(instance)`.
 | `IForestASD` | no (ValueError) | read as a number | no | yes | no labels | yes |
 | `AdaptiveIsolationForest` | no (ValueError) | read as a number | no | yes | no labels | yes |
 
+### Alert stages
+
+The calibrators, thresholds and rules of `fugaxml.alerts` read scores, not
+instances, so the columns above do not apply to them. What was run
+(`python/tests/test_alerts.py`): each one, and a pipeline, an ensemble and
+a drift-adaptive detector built with them, continues with the same
+answers after being pickled in the middle of a stream; a NaN score gives
+0 and is not learned; an infinite score is answered and not learned. A
+pipeline accepts what its detector accepts.
+
 ## Families that need something installed
 
 FugaxML itself needs NumPy only. These are not in the tables above

@@ -37,6 +37,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod alerts;
 pub mod anomaly;
 pub mod arf_reg;
 pub mod automl;
