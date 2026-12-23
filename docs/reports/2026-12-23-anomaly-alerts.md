@@ -21,7 +21,8 @@ PySAD 0.10.1.
   of calibrated detectors; metrics per incident. All state is in the Rust
   core and every stage, pipeline and ensemble continues identically after
   being saved in the middle of a stream (tested).
-- Where PySAD has the same method, the outputs are equal: conformal,
+- Checked against an independent implementation where one exists (section
+  1), the outputs are equal: conformal,
   Gaussian tail and anomaly likelihood to 1e-12, SPOT and DSPOT to 1e-8,
   and the dynamic threshold decision by decision. The Pareto fit equals
   SciPy's to 2e-3.
@@ -31,7 +32,7 @@ PySAD 0.10.1.
   datasets. The Gaussian tail, the anomaly likelihood and SPOT give
   between 0.0 % and 4.7 % at the same nominal level.
 - SPOT alarms more often than its risk `q` on clean data: 1.7 to 33 times
-  `q` over ten seeds with the defaults. PySAD does the same on the same
+  `q` over ten seeds with the defaults. The reference implementation does the same on the same
   data, to the alarm in nine seeds of ten.
 - Against 120 synthetic incidents, a threshold alone found 95 % or more
   of them with 670 to 1,600 false alarms; three alerts in a row after a
@@ -45,7 +46,7 @@ PySAD 0.10.1.
   microseconds per instance to a pipeline run over an array. SPOT is the
   expensive one, 19 microseconds per score.
 
-## 1. Agreement with PySAD and SciPy
+## 1. Internal check against reference implementations
 
 `pysad_reference.py` runs PySAD's calibrators over 2,000 scores (gamma
 noise with three bursts), each answering for a score before learning it;
@@ -68,7 +69,7 @@ The Pareto fit behind SPOT (`fugaxml._core.gpd_fit`) against
 `scipy.stats.genpareto.fit` on 400 excesses with shape 0.3, 0 and -0.2:
 shape within 2e-3 and scale within 0.2 % (tested).
 
-The thresholds and rules that PySAD and River do not have in the same
+The thresholds and rules that have no counterpart in the same
 form (`QuantileThreshold`, `AdaptiveThreshold`, `Hysteresis`,
 `ConsecutiveAnomalies`, `AlertCooldown`) are checked against values
 worked by hand in the unit tests. CapyMOA has no calibrators or
@@ -263,7 +264,7 @@ risk `q` it was asked for. Ten seeds.
 
 SPOT alarmed several times more often than asked in every run, and a
 longer calibration narrowed the spread without removing the excess.
-PySAD's implementation on the same scores (`q=0.0001`,
+The reference implementation on the same scores (`q=0.0001`,
 `num_init=1,000`, `pysad_spot.jsonl`) gives the same rate and the same
 final threshold to six decimals in nine seeds of ten, and 2.70 against
 our 2.65 in the other, so this is the algorithm and not this
@@ -361,7 +362,7 @@ to restore.
   stream with labelled incidents was run.
 - No rule was tuned. The thresholds are round numbers chosen before the
   runs, and the recipes are compared, not optimised.
-- `DynamicThreshold` was only compared with PySAD's adaptation of
+- `DynamicThreshold` was only compared with the reference's adaptation of
   Telemanom, not with Telemanom itself.
 - NuPIC and the authors' SPOT code were read, not run (Python 2 and a
   repository that is no longer online).

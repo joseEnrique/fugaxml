@@ -26,9 +26,8 @@ entry says what a user can now do; the measurements behind it are in
   `DriftAdaptiveDetector` (a detector replaced when its scores change).
 - `incident_metrics`: incidents detected, detection delay and false
   alarms of a run of alerts against a labelled stream.
-- Guide `docs/examples/anomaly-alerts.md`; measurements, comparison with
-  PySAD and what did not work in
-  `docs/reports/2026-12-23-anomaly-alerts.md`.
+- Guide `docs/examples/anomaly-alerts.md`; measurements and what did not
+  work in `docs/reports/2026-12-23-anomaly-alerts.md`.
 
 ### Removed
 

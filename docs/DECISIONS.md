@@ -1529,8 +1529,7 @@ Measurements: `docs/reports/2026-12-23-anomaly-alerts.md`.
 
 A stage reads one number per instance and gives one back. It answers for
 a score from the scores before it and learns it afterwards (`update`), so
-a score never takes part in its own calibration; PySAD's
-`fit_transform_partial` of the conformal calibrator learns first. A
+a score never takes part in its own calibration. A
 threshold or a rule gives 1.0 or 0.0, which lets rules follow thresholds
 in the same chain. `transform` answers without learning; for a rule with
 memory it is the answer the rule would give next.
@@ -1547,17 +1546,19 @@ good.
 
 ### 12.2 Where each stage comes from, and where it departs
 
+The outputs were checked against an independent implementation where one
+exists; section 1 of the report has the figures.
+
 - **`ConformalScoreCalibrator`**: one minus the conformal p-value
-  (Laxhammar and Falkman, 2013), `below / (n + 1)`. PySAD's
-  `ConformalProbabilityCalibrator` divides by `n`; ours times
-  `(n + 1) / n` equals PySAD's to 1e-12 on the recorded series. With
+  (Laxhammar and Falkman, 2013), `below / (n + 1)`, not the plain rank
+  `below / n`. With
   `n + 1` the guarantee holds as stated: on exchangeable scores, at most a
   share `a` of the outputs is `1 - a` or more.
 - **`RollingQuantileCalibrator`**: ours. The same window read as an
   empirical distribution with ties counted by half; it reaches 1 and
   gives 0.5 on a run of equal scores. It has no guarantee of its own.
-- **`GaussianTailCalibrator`**: the one-sided Gaussian tail as in PySAD
-  (equal to 1e-12). Our default `short_window_size` is 1, not 10: with 10
+- **`GaussianTailCalibrator`**: the one-sided Gaussian tail of Ahmad et
+  al. (2017). Our default `short_window_size` is 1, not 10: with 10
   the output is the tail of an average of ten scores, not the probability
   of one, and a threshold on it no longer means an alert rate.
 - **`AnomalyLikelihood`**: NuPIC's `anomaly_likelihood.py`, read from the
@@ -1567,11 +1568,11 @@ good.
   where its docstring disagrees (re-estimation every 100 scores, not 10).
   Not included: NuPIC's null distribution for a flat input signal (the
   stage sees scores, not the signal), and NAB's log transform and spatial
-  anomaly. It equals PySAD's implementation to 1e-12.
+  anomaly.
 - **`SPOTProbabilityCalibrator`**: written from the paper (Siffer et al.,
   2017, algorithms 2 and 3). The authors' code is GPLv3 and was read for
   reference, not translated. Differences from it: the initial threshold is
-  the interpolated quantile, as in PySAD (the authors take one sorted
+  the interpolated quantile (the authors take one sorted
   element, which leaves one peak fewer); the roots of Grimshaw's equation
   are found on a grid with bisection instead of by minimising a sum of
   squares; the exponential candidate is compared with its true
@@ -1579,10 +1580,9 @@ good.
   memory. The probability is the quantile formula of the paper inverted,
   which the paper does not write down: the output passes `1 - q` exactly
   when the score passes SPOT's threshold (tested). The fit equals SciPy's
-  `genpareto.fit` to 2e-3 and the outputs equal PySAD's to 1e-8.
+  `genpareto.fit` to 2e-3.
 - **`DynamicThreshold`**: the threshold of Hundman et al. (2018) applied
-  to the last score of a sliding window, the adaptation PySAD makes;
-  decisions equal PySAD's on the recorded series. Not included from
+  to the last score of a sliding window. Not included from
   Telemanom's code: the error buffer around each anomaly, the second pass
   on inverted errors and its minimum-size guards. `z` runs from 2.5 to
   10 as in the paper.
