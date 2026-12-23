@@ -113,10 +113,12 @@ because they need a model or a package that the probe does not download.
 
 - A schema is fixed: the number of features, the categories of a nominal
   feature and the classes are declared before the first instance.
-- NaN means missing. Infinite values are not checked by the classifiers
-  and regressors (they are computed with, and can spoil a model): remove
-  them before. The anomaly detectors that refuse missing values refuse
-  them too.
+- NaN means missing. An infinite value is refused by every classifier,
+  regressor and multi-label wrapper, and by every anomaly detector but
+  `HalfSpaceTrees`, with a `ValueError`, and the model stays as it was:
+  replace it with NaN, or with a number, before. `HalfSpaceTrees` only
+  compares values with its cuts, so it places an infinite value in the
+  outermost region, as it does any value beyond the range it expects.
 - `DelayedLabels` holds at most `max_pending` observations; older ones
   expire and their labels are then ignored.
 - Saved models are read by the version that wrote them (the format has a

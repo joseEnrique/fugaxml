@@ -19,7 +19,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          # the last one is the default `python`; 3.9 is the oldest the package supports
+          python-version: |
+            3.9
+            3.12
       - run: cargo test --release -p fugaxml
       - run: cargo test --release -p fugaxml-foundation
       - run: |
@@ -31,3 +34,24 @@ jobs:
           pip install chronos-forecasting
           maturin develop --release
           pytest python/tests -q
+      # A clean installation: the wheel alone, with the oldest Python and NumPy the package
+      # declares and with the newest, used from outside the source tree.
+      - run: |
+          . .venv/bin/activate
+          maturin build --release --out dist
+          root="$PWD"
+          for combo in "python3.9 numpy==1.22.*" "python3.12 numpy"; do
+            set -- $combo
+            rm -rf /tmp/clean && $1 -m venv /tmp/clean
+            /tmp/clean/bin/pip install -q "$2" dist/*.whl
+            /tmp/clean/bin/pip list
+            (cd /tmp && /tmp/clean/bin/python "$root/python/tests/smoke_wheel.py" "$root")
+          done
+      # Models saved by the releases whose format this version still reads give the same answers.
+      - run: |
+          for version in 0.6.0; do
+            rm -rf /tmp/old && python -m venv /tmp/old
+            /tmp/old/bin/pip install -q "fugaxml==$version"
+            (cd /tmp && /tmp/old/bin/python "$GITHUB_WORKSPACE/docs/reports/stability/compat.py" write /tmp/models-$version)
+            .venv/bin/python docs/reports/stability/compat.py check /tmp/models-$version
+          done
