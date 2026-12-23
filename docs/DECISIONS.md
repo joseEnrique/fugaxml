@@ -1280,6 +1280,24 @@ Composition and incremental reading (`fugaxml.preprocessing`, after 0.6.0):
   Python.
 - Active learning, semi-supervised evaluation and incremental feature
   importance are left for later, as the roadmap orders them.
+- `fugaxml.deep.TorchLearner` is Python over PyTorch and adds no neural
+  code to the Rust core. It follows the conventions of
+  `OnlineAdapterLearner` (store in `train`, step every `update_every`,
+  `flush`, replay buffers of `fugaxml.foundation.replay`,
+  `save_checkpoint` / `from_checkpoint`) but shares no class with it: that
+  one trains a head on a frozen encoder, with its own scaling and
+  penalties, and this one trains a whole module that it knows nothing
+  about. The optimiser is given as a builder, not as an object, because it
+  has to be made for the parameters after the module is on its device and
+  again when a checkpoint is restored.
+- A checkpoint pickles the module, the loss and the optimiser builder
+  when Python can, and otherwise asks for them at restore, by name. The
+  weights are always saved apart, so a module built again receives them.
+- `AdaptiveFocalLoss` is our own weighting (inverse running frequency per
+  label on a focal loss), named as such in its documentation. Measured,
+  it did not beat the plain focal loss at a threshold of 0.5; it stays as
+  an option, not a default. The default loss for several labels remains
+  binary cross-entropy, the one with no parameter to explain.
 - The Kafka worker is an example, not an API of the library: the choices
   in it (assignor, checkpoint cadence, what to do with a lost partition)
   belong to the deployment. Its test runs against a real broker and is
