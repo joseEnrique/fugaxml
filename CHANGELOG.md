@@ -7,6 +7,42 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Added
+
+- `TorchLearner` takes partial labels: a multi-label target may hold -1
+  for the labels that are not known. They give no loss and no gradient,
+  and a step averages over the known ones. The default binary
+  cross-entropy and `FocalLoss` are masked; a loss of your own only has to
+  return one value per label.
+- `AdaptiveFocalLoss` is back in `fugaxml.deep`, for use with
+  `OnlineThresholds`: at a threshold of 0.5 it predicts too many
+  positives, and thresholds learned per label correct that. Its rates now
+  follow only the known targets.
+- `TorchLearner.predict_batch(X)` and `predict_proba_batch(X)`: the
+  predictions for the rows of an array, in blocks. Evaluation with
+  `batch_size` uses them.
+- `TorchLearner(normalize_targets=True)` for regression: the module is
+  trained on standardised targets and predictions come back in the units
+  of the target.
+- `TorchLearner(mixed_precision=True)`: half precision with gradient
+  scaling on a GPU. It does nothing on a CPU.
+- `fugaxml.evaluation.MultiLabelProbabilisticEvaluator`: ROC AUC, PR AUC,
+  Brier score, log loss and calibration error of a multi-label learner,
+  per label and averaged over the labels.
+- `fugaxml.evaluation.continual_metrics`: average accuracy, backward and
+  forward transfer, forgetting, learning accuracy (plasticity) and
+  intransigence from the matrix of scores per task.
+- Measurements on two GPUs, of the losses with learned thresholds, of
+  partial labels, target normalisation and forgetting:
+  `docs/reports/2026-12-27-deep-learning-0.9.md`.
+
+### Changed
+
+- The format of a `TorchLearner` checkpoint is 2 (it holds the target
+  statistics and the gradient scaler). A checkpoint of 0.8 still loads and
+  continues with the same predictions; an older FugaxML refuses a new one
+  with a message.
+
 ## 0.8.0 - 2026-12-23
 
 ### Added

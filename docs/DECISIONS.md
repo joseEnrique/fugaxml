@@ -1640,3 +1640,72 @@ rewriting the labels, which is what inflates point-adjusted F1 (Kim et
 al., 2022). Since "any alert" is satisfied by alerting always, the
 function reports false alarms next to it, as runs of alerts that touch no
 incident. No single figure of merit is computed.
+
+## 13. Online deep learning, second round (`fugaxml.deep`, 0.9.0)
+
+Measurements: `docs/reports/2026-12-27-deep-learning-0.9.md`.
+
+### 13.1 Unknown labels are masked by the learner, not only by its losses
+
+A multi-label target holds -1 for a label that is not known, the
+convention of `DelayedLabels`, `OnlineThresholds` and the evaluators.
+`TorchLearner` multiplies the loss by the mask of known labels and
+divides by their number, so any loss that returns one value per label
+becomes a masked loss, including those of PyTorch that know nothing of
+-1. The default binary cross-entropy and the focal losses also return 0
+there on their own: a focal loss given -1 as a target would compute a
+power of a negative number. There are no separate `Masked...` classes: a
+loss that was not masked would be wrong whenever a label is missing, so
+the masked one is the only one. With every label known the values are
+those of 0.8.
+
+An instance with no known label is dropped in `train`: it would add a row
+that changes nothing, and with an optimiser that keeps momentum a step
+made only of such rows would still move the weights.
+
+### 13.2 `AdaptiveFocalLoss` returns, with the thresholds it needs
+
+It was removed in 0.8.0 and asked back for 0.9.0 to be measured with
+`OnlineThresholds`. The measurement says what the documentation now says:
+alone it over-predicts; with learned thresholds it recovers (macro-F1
+56.7 to 62.6) and remains behind the plain focal loss at 0.5 (66.3) on
+the one stream tried. The default loss is unchanged, and the loss is not
+recommended over `FocalLoss`. It is still FugaxML's own weighting, not a
+published method.
+
+### 13.3 Mixed precision is for GPUs
+
+`mixed_precision=True` uses `torch.autocast` with float16 and a
+`GradScaler` on CUDA; the loss is computed in float32 on the outputs cast
+back, so no loss needs to be safe in half precision. On a CPU the option
+is accepted and does nothing: with bfloat16 autocast PyTorch 2.11 and
+2.15 failed to build an LSTM on two CPUs, and a checkpoint written on a
+GPU has to load on a machine without one. It is off by default because it
+was slower for every module but the largest ones measured.
+
+### 13.4 Targets are standardised with running statistics
+
+`normalize_targets` keeps the count, mean and squared deviations of the
+targets given to `train` (Welford) and scales each micro-batch, replayed
+targets included, with the statistics of that moment. Early steps were
+therefore scaled differently from later ones; the alternative, fixed
+statistics from a warm-up, would need a parameter and would not follow a
+level that moves. The statistics are in the checkpoint, whose format is
+now 2.
+
+### 13.5 Forgetting and plasticity are computed from a matrix the user fills
+
+`continual_metrics` takes the scores per task after each task and
+returns the published quantities (Lopez-Paz and Ranzato 2017; Chaudhry et
+al. 2018; Riemer et al. 2019). It does not run the tasks: what a task is,
+and its test set, belong to the experiment. No paper read defines one
+formula called plasticity, so two are offered under their own names:
+`learning_accuracy`, which needs only the matrix, and `intransigence`,
+which needs a reference model trained on the tasks together. It is plain
+NumPy: the matrix has one row per task.
+
+### 13.6 Multi-label probability metrics reuse the binary ones
+
+`MultiLabelProbabilisticEvaluator` holds one `ProbabilisticEvaluator`
+(counts in the Rust core, fixed memory) per label and averages over the
+labels where a metric is defined, as `MultiLabelEvaluator` does for F1.

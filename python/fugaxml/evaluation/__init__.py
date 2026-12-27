@@ -1627,7 +1627,125 @@ class ProbabilisticWindowedEvaluator(ProbabilisticEvaluator):
     _WINDOWED = True
 
 
+class MultiLabelProbabilisticEvaluator:
+    """Metrics of the probabilities a multi-label learner gives: those of
+    `ProbabilisticEvaluator`, label by label, and their mean over the labels.
+
+        evaluator = MultiLabelProbabilisticEvaluator()
+        evaluator.update(instance.y_labels, learner.predict_proba(instance))
+        evaluator.metrics_dict()   # macro_roc_auc, macro_pr_auc, macro_brier, macro_log_loss, macro_ece
+        evaluator.per_label()      # one row per label
+
+    `update(y, proba)` takes the 0/1 vector of true labels and the vector of
+    probabilities, one per label. A label that is not known (below 0 in
+    `y`) is left out of that label's counts; a missing answer (None) counts
+    as 0.5 for every label.
+
+    Each macro metric is the mean of the labels where it is defined: a
+    label that has had no positive, or no negative, has no `roc_auc` or
+    `pr_auc` (NaN in `per_label()`); with no label defined the mean is NaN.
+    Memory is fixed, as in `ProbabilisticEvaluator`, whose `bins` and
+    `calibration_bins` these are."""
+
+    HEADER = ["instances", "macro_roc_auc", "macro_pr_auc", "macro_brier", "macro_log_loss", "macro_ece"]
+
+    def __init__(self, schema: Schema = None, bins: int = 1000, calibration_bins: int = 10):
+        self.schema, self.instances_seen = schema, 0
+        self._options, self._labels = (bins, calibration_bins), []
+
+    def update(self, y, proba) -> None:
+        y = np.asarray(y)
+        proba = np.full(len(y), 0.5) if proba is None else np.asarray(proba, dtype=np.float64)
+        if y.ndim != 1 or proba.shape != y.shape:
+            raise ValueError("y and proba must be vectors with one value per label")
+        if not self._labels:
+            self._labels = [ProbabilisticEvaluator(bins=self._options[0], calibration_bins=self._options[1]) for _ in y]
+        if len(y) != len(self._labels):
+            raise ValueError(f"expected {len(self._labels)} labels, got {len(y)}")
+        for evaluator, truth, p in zip(self._labels, y, proba):
+            if truth >= 0:
+                evaluator.update(int(truth), float(p))
+        self.instances_seen += 1
+
+    def get_instances_seen(self) -> int:
+        return self.instances_seen
+
+    def per_label(self):
+        """One row per label: how many times it was known, and its metrics."""
+        return _data_frame([e.metrics() for e in self._labels], ProbabilisticEvaluator.HEADER)
+
+    def metrics_header(self) -> list[str]:
+        return list(self.HEADER)
+
+    def metrics(self) -> list[float]:
+        rows = np.array([e.metrics()[1:] for e in self._labels], dtype=np.float64).reshape(len(self._labels), 5)
+        defined = ~np.isnan(rows)
+        with np.errstate(invalid="ignore"):
+            means = np.where(defined, rows, 0.0).sum(axis=0) / defined.sum(axis=0)
+        return [float(self.instances_seen), *means.tolist()]
+
+    def metrics_dict(self) -> dict:
+        return dict(zip(self.metrics_header(), self.metrics()))
+
+    def __getitem__(self, key):
+        return self.metrics_dict()[key]
+
+    def __str__(self) -> str:
+        return str(self.metrics_dict())
+
+
+def continual_metrics(accuracy, baseline=None, reference=None) -> dict:
+    """Forgetting and plasticity of a learner trained on a sequence of
+    tasks, from the matrix `accuracy[i][j]`: its score on the test set of
+    task `j` after training on tasks `0..i` (any score where higher is
+    better; one row per task learned, one column per task).
+
+    - `average_accuracy`: the mean of the last row (ACC of Lopez-Paz and
+      Ranzato, 2017, "Gradient Episodic Memory for Continual Learning").
+    - `backward_transfer`: the mean over the tasks but the last of
+      `accuracy[last][j] - accuracy[j][j]` (BWT, same paper): what later
+      learning did to earlier tasks; negative is forgetting.
+    - `forgetting`: the mean over the tasks but the last of the best score
+      an earlier row had on task `j` minus the final one (Chaudhry et al.,
+      2018, "Riemannian Walk for Incremental Learning").
+    - `learning_accuracy`: the mean of the diagonal, the score on each task
+      right after learning it (the learning accuracy of Riemer et al.,
+      2019, "Learning to Learn without Forgetting by Maximizing Transfer
+      and Minimizing Interference"); a measure of plasticity.
+    - `forward_transfer`, if `baseline` is given (the score on each task of
+      the model before any training): the mean over the tasks but the
+      first of `accuracy[j-1][j] - baseline[j]` (FWT, Lopez-Paz and Ranzato).
+    - `intransigence`, if `reference` is given (the score on each task `j`
+      of a model trained on tasks `0..j` together): the mean of
+      `reference[j] - accuracy[j][j]` (Chaudhry et al.); the inability to
+      learn new tasks, so lower is more plastic.
+
+    No single formula is called plasticity in these papers:
+    `learning_accuracy` needs nothing but the matrix; `intransigence` is the
+    one that compares with what could have been learned.
+    """
+    a = np.asarray(accuracy, dtype=np.float64)
+    if a.ndim != 2 or a.shape[0] != a.shape[1] or len(a) < 2 or np.isnan(a).any():
+        raise ValueError("accuracy must be a square matrix of at least two tasks, without NaN")
+    t, diagonal = len(a), np.diag(a)
+    out = {
+        "average_accuracy": float(a[-1].mean()),
+        "backward_transfer": float((a[-1, :-1] - diagonal[:-1]).mean()),
+        "forgetting": float((a[:-1, :-1].max(axis=0) - a[-1, :-1]).mean()),
+        "learning_accuracy": float(diagonal.mean()),
+    }
+    for name, given in (("forward_transfer", baseline), ("intransigence", reference)):
+        if given is not None:
+            given = np.asarray(given, dtype=np.float64)
+            if given.shape != (t,):
+                raise ValueError(f"{'baseline' if name == 'forward_transfer' else 'reference'} must have one value per task")
+            out[name] = float((a[np.arange(t - 1), np.arange(1, t)] - given[1:]).mean() if name == "forward_transfer" else (given - diagonal).mean())
+    return out
+
+
 __all__ = [
+    "MultiLabelProbabilisticEvaluator",
+    "continual_metrics",
     "ProbabilisticEvaluator",
     "ProbabilisticWindowedEvaluator",
     "ClassificationEvaluator",
