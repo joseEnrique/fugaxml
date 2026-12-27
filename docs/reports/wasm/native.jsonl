@@ -1,0 +1,10 @@
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "NaiveBayes", "generator": "SEA", "instances": 200000, "seconds": 0.03309613931924105, "per_second": 6043001, "accuracy": 88.1525}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "NaiveBayes", "generator": "Agrawal", "instances": 200000, "seconds": 0.06571230990812182, "per_second": 3043570, "accuracy": 88.5765}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "HoeffdingTree", "generator": "SEA", "instances": 200000, "seconds": 0.04614615719765425, "per_second": 4334055, "accuracy": 89.0535}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "HoeffdingTree", "generator": "Agrawal", "instances": 200000, "seconds": 0.07280990993604064, "per_second": 2746879, "accuracy": 94.88550000000001}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "HoeffdingAdaptiveTree", "generator": "SEA", "instances": 200000, "seconds": 0.22573896404355764, "per_second": 885979, "accuracy": 88.9675}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "HoeffdingAdaptiveTree", "generator": "Agrawal", "instances": 200000, "seconds": 0.24276855075731874, "per_second": 823830, "accuracy": 94.75200000000001}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "SGDClassifier", "generator": "SEA", "instances": 200000, "seconds": 0.0203182571567595, "per_second": 9843364, "accuracy": 77.0985}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "KNN", "generator": "SEA", "instances": 200000, "seconds": 2.383708551991731, "per_second": 83903, "accuracy": 85.04350000000001}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "AdaptiveRandomForestClassifier", "generator": "SEA", "instances": 200000, "seconds": 2.020261072088033, "per_second": 98997, "accuracy": 89.529}
+{"platform": "python 3.11.2 native, fugaxml 0.9.0", "learner": "AdaptiveRandomForestClassifier", "generator": "Agrawal", "instances": 200000, "seconds": 2.718919021077454, "per_second": 73559, "accuracy": 92.9475}

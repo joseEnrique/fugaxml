@@ -11,6 +11,20 @@ entry says what a user can now do; the measurements behind it are in
 
 ### Added
 
+- FugaxML runs in browsers and Node.js: `crates/fugaxml-wasm` compiles the
+  Rust core to WebAssembly and builds an npm package (`fugaxml`, not yet on
+  the registry) with JavaScript bindings and TypeScript definitions. 12
+  classifiers, 6 regressors, 3 anomaly detectors, 7 drift detectors and 11
+  generators are built by name (`new Classifier("HoeffdingTree", schema,
+  {grace_period: 50})`); `Stream.drift` joins two streams with a concept
+  drift, `Stream.fromCsv` and `Stream.fromArrays` read your rows, and
+  `Prequential` evaluates in slices. `EvaluationWorker` runs an evaluation
+  in a Web Worker (a worker thread in Node.js). The same stream and
+  parameters give the results of the Python API. Guide:
+  `docs/javascript.md`.
+- A playground in the documentation (`docs/playground.md`): choose a
+  stream or load a CSV file, put a concept drift in it, choose models and
+  their parameters, and compare them as they learn, in the page.
 - `TorchLearner` takes partial labels: a multi-label target may hold -1
   for the labels that are not known. They give no loss and no gradient,
   and a step averages over the known ones. The default binary
