@@ -49,7 +49,11 @@ def sources(df, tmp_path):
         pass
     try:
         import polars as pl
-        frame = pl.DataFrame({name: df[name].to_list() for name in df.columns})  # without pyarrow
+        def values(column):  # pandas 3 gives a missing string as NaN, which Polars refuses in a string column
+            numeric = pd.api.types.is_numeric_dtype(column.dtype)
+            return [v if numeric or v == v else None for v in column.to_list()]
+
+        frame = pl.DataFrame({name: values(df[name]) for name in df.columns})  # without pyarrow
         out["polars"] = lambda **kw: PolarsStream(frame, **kw)
     except ImportError:
         pass

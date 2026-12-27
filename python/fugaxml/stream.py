@@ -612,7 +612,7 @@ def _pandas_column(frame, name, values):
     if values is None:
         return pd.to_numeric(column).to_numpy(dtype=np.float64, na_value=np.nan), None
     text = column.astype("string")
-    codes = pd.Categorical(text, categories=list(values)).codes
+    codes = pd.Index(list(values), dtype="string").get_indexer(text)  # -1: missing, or not a category
     strange = text[(codes < 0) & text.notna().to_numpy()]
     return np.where(codes < 0, np.nan, codes.astype(np.float64)), (strange.iloc[0] if len(strange) else None)
 
