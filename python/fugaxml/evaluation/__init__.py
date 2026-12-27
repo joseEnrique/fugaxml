@@ -1245,7 +1245,8 @@ class DelayedLabels:
             "label_coverage": self.labelled / self._clock if self._clock else None,
             "mean_delay_seconds": getattr(delay, "total_seconds", lambda: delay)(),
         }
-        size = getattr(getattr(self.learner, "native", None), "model_bytes", None)
+        learner = getattr(self.learner, "learner", self.learner)  # the last step of a Pipeline
+        size = getattr(getattr(learner, "native", None), "model_bytes", None)
         if isinstance(size, numbers.Real):
             gauges["model_bytes"] = size
         return gauges

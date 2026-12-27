@@ -268,7 +268,8 @@ class Worker:
                     continue
                 if end >= 0:
                     lag[partition, topic] = max(0, end - offsets.get(topic, 0))
-        self.levels, self.lag, self.levels_at = {p: s.gauges() for p, s in self.sessions.items()}, lag, now
+        levels = {p: {**s.gauges(), "accuracy": s.evaluator.accuracy() if s.labelled else None} for p, s in self.sessions.items()}
+        self.levels, self.lag, self.levels_at = levels, lag, now
 
     def _serve_metrics(self, port: int) -> dict:
         from prometheus_client import CollectorRegistry, start_http_server
