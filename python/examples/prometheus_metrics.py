@@ -27,33 +27,41 @@ LEVELS = ("checkpoint_bytes",)
 
 
 def exporter(registry=None, labels=None, prefix="fugaxml_"):
-    """`(on_metric, watch)`: the callback for a session and `watch(session)` to export its `gauges()`."""
+    """`(on_metric, watch, registry)`: the callback for a session and `watch(session)` to export its
+    `gauges()`. Call it once per session with the same registry and different values of the same labels
+    (one per partition): the series share their metrics. `watch(None)` stops exporting the levels."""
     registry, labels = registry or CollectorRegistry(), labels or {}
-    series = {}
+    shared = registry.__dict__.setdefault("_fugaxml", {"metrics": {}, "watched": {}})   # one set of metrics per registry
+    metrics, watched, key = shared["metrics"], shared["watched"], tuple(labels.values())
 
     def on_metric(name, value):
-        if name not in series:
+        if name not in metrics:
             if name in TIMES:
                 unit = "" if name.endswith("_seconds") else "_seconds"
-                metric = Histogram(prefix + name + unit, name, list(labels), buckets=TIMES[name], registry=registry)
+                metrics[name] = Histogram(prefix + name + unit, name, list(labels), buckets=TIMES[name], registry=registry)
             elif name in LEVELS:
-                metric = Gauge(prefix + name, name, list(labels), registry=registry)
+                metrics[name] = Gauge(prefix + name, name, list(labels), registry=registry)
             else:
-                metric = Counter(prefix + name, name, list(labels), registry=registry)
-            series[name] = metric.labels(**labels) if labels else metric
-        metric = series[name]
+                metrics[name] = Counter(prefix + name, name, list(labels), registry=registry)
+        metric = metrics[name].labels(**labels) if labels else metrics[name]
         metric.observe(value) if name in TIMES else metric.set(value) if name in LEVELS else metric.inc(value)
 
-    def watch(session):
+    if "collector" not in shared:
         class Levels:
             def collect(self):
-                for name, value in session.gauges().items():
-                    if value is not None:
-                        family = GaugeMetricFamily(prefix + name, name, labels=list(labels))
-                        family.add_metric(list(labels.values()), value)
-                        yield family
+                families = {}
+                for values, session in list(watched.items()):
+                    for name, value in session.gauges().items():
+                        if value is not None:
+                            family = families.setdefault(name, GaugeMetricFamily(prefix + name, name, labels=list(labels)))
+                            family.add_metric(list(values), value)
+                yield from families.values()
 
-        registry.register(Levels())
+        shared["collector"] = Levels()
+        registry.register(shared["collector"])
+
+    def watch(session):
+        watched.pop(key, None) if session is None else watched.__setitem__(key, session)
 
     return on_metric, watch, registry
 

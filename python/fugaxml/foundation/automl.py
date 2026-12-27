@@ -320,7 +320,8 @@ class FoundationAutoML:
     # -- stopping and resuming ---------------------------------------------------
     def save_checkpoint(self, directory) -> None:
         """Saves the selection and the one or two loaded candidates into
-        `directory` (created if needed), to continue with `from_checkpoint`.
+        `directory` (created if needed; what was there is replaced in one
+        step), to continue with `from_checkpoint`.
 
         Each loaded candidate is saved with its own `save_checkpoint(path)`
         if it has one, else its `save(path)`, else with pickle; a learner
@@ -328,21 +329,21 @@ class FoundationAutoML:
         are not loaded need nothing: they are functions, given again on
         resuming. The files hold pickled objects: load only checkpoints you
         trust."""
-        os.makedirs(directory, exist_ok=True)
-        live = {}
-        for role, candidate in (("incumbent", self._incumbent), ("challenger", self._challenger)):
-            if candidate is None:
-                continue
-            learner, path = candidate["learner"], os.path.join(directory, role + ".ckpt")
-            saved = _checkpoint.save_learner(learner, path, f"candidate {candidate['name']!r}")
-            live[role] = {"name": candidate["name"], "memory": candidate["memory"], "entry": self.history.index(candidate["entry"]),
-                          "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], "counts": candidate.get("counts"), **saved}
-        state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema, "options": self._options,
-                 "candidates": [name for name, _, _ in self._specs], "queue": [name for name, _, _ in self._queue],
-                 "cycles_left": self._cycles_left, "unfit": set(self._unfit), "recent": list(self._recent), "history": self.history,
-                 "built": self._built, "ids": self._ids, "round": self._round, "telemetry": dict(self.telemetry), "live": live}
-        with open(os.path.join(directory, "automl.pkl"), "wb") as f:
-            pickle.dump(state, f)
+        with _checkpoint.replacing(directory, keep_previous=False) as directory:   # the new files take the place of the old in one step
+            live = {}
+            for role, candidate in (("incumbent", self._incumbent), ("challenger", self._challenger)):
+                if candidate is None:
+                    continue
+                learner, path = candidate["learner"], os.path.join(directory, role + ".ckpt")
+                saved = _checkpoint.save_learner(learner, path, f"candidate {candidate['name']!r}")
+                live[role] = {"name": candidate["name"], "memory": candidate["memory"], "entry": self.history.index(candidate["entry"]),
+                              "sum": candidate["sum"], "n": candidate["n"], "id": candidate["id"], "counts": candidate.get("counts"), **saved}
+            state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema, "options": self._options,
+                     "candidates": [name for name, _, _ in self._specs], "queue": [name for name, _, _ in self._queue],
+                     "cycles_left": self._cycles_left, "unfit": set(self._unfit), "recent": list(self._recent), "history": self.history,
+                     "built": self._built, "ids": self._ids, "round": self._round, "telemetry": dict(self.telemetry), "live": live}
+            with open(os.path.join(directory, "automl.pkl"), "wb") as f:
+                pickle.dump(state, f)
 
     @classmethod
     def from_checkpoint(cls, directory, candidates: dict, restore=None):

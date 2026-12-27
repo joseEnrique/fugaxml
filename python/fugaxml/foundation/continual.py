@@ -25,6 +25,7 @@ import numpy as np
 from . import FoundationModel, _by_length, _check_statistics, _lengths, _on_grid, _statistics
 from .adapters import LoRA, inject
 from .replay import ClassBalancedReplay, ReservoirReplay
+from .._checkpoint import writing
 
 __all__ = ["OnlineAdapterLearner", "DriftAwareFoundationLearner"]
 
@@ -470,7 +471,8 @@ class OnlineAdapterLearner:
     def save_adapter(self, path) -> None:
         """Saves the head and the adapters (not the pretrained model, the
         optimiser or the replay buffer)."""
-        self._torch.save(self.adapter_state(), path)
+        with writing(path) as f:
+            self._torch.save(self.adapter_state(), f)
 
     def load_adapter(self, path) -> None:
         self.load_adapter_state(self._torch.load(path, weights_only=True))
@@ -523,7 +525,8 @@ class OnlineAdapterLearner:
         revision, not its weights.
 
         The file holds pickled objects: load only checkpoints you trust."""
-        self._torch.save(self._checkpoint(), path)
+        with writing(path) as f:
+            self._torch.save(self._checkpoint(), f)
 
     @classmethod
     def from_checkpoint(cls, path, model: FoundationModel | None = None, device: str | None = None):

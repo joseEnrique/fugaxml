@@ -34,6 +34,26 @@ fn fnv1a(data: &[u8]) -> u64 {
     h
 }
 
+/// Writes `bytes` at `path` so that a crash leaves either the file that was
+/// there or the new one, never a part of it: a sibling file is written and
+/// flushed to disk, then renamed over `path`.
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(format!(".tmp-{}", std::process::id()));
+    let temporary = path.with_file_name(name);
+    let written = (|| {
+        let mut file = std::fs::File::create(&temporary)?;
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        std::fs::rename(&temporary, path)
+    })();
+    if written.is_err() {
+        let _ = std::fs::remove_file(&temporary);
+    }
+    written
+}
+
 fn format_err(m: impl Into<String>) -> Error {
     Error::Format(m.into())
 }
@@ -105,7 +125,7 @@ pub trait Persist: Serialize + DeserializeOwned {
     }
 
     fn save(&self, path: impl AsRef<Path>) -> Result<()> {
-        std::fs::write(path, self.to_bytes()?)?;
+        write_atomic(path.as_ref(), &self.to_bytes()?)?;
         Ok(())
     }
 

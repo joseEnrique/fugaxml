@@ -459,7 +459,7 @@ impl PyClassifier {
     /// Save the model to a file; load it back with `fugaxml.load(path)`.
     fn save(&self, path: std::path::PathBuf) -> PyResult<()> {
         let bytes = self.inner.to_bytes().map_err(to_py_err)?;
-        std::fs::write(path, bytes).map_err(|e| pyo3::exceptions::PyOSError::new_err(e.to_string()))
+        fugaxml::persist::write_atomic(&path, &bytes).map_err(|e| pyo3::exceptions::PyOSError::new_err(e.to_string()))
     }
 
     /// Pickle support (also enables `copy.deepcopy`).
