@@ -739,6 +739,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fugaxml-wasm"
+version = "0.9.0"
+dependencies = [
+ "fugaxml",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"

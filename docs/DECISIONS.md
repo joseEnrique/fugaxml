@@ -1816,3 +1816,84 @@ class at the first `partial_fit`; a PyOD detector, which cannot learn
 incrementally, is refitted on a window every `refit_every` instances,
 which is what its users do by hand. The detectors derive from
 `AnomalyDetector`, so they compose with the alert stages.
+
+## 15. WebAssembly (`fugaxml-wasm`, 0.9.0)
+
+Measurements: `docs/reports/2026-12-27-webassembly.md`.
+
+### 15.1 A separate crate over an unchanged core
+
+The core already compiled for `wasm32-unknown-unknown` once its `parallel`
+feature (rayon) was off; only `eval.rs` reads a clock, and the bindings do
+not use it. So the bindings are a crate of their own, and the core has no
+`cfg(target_arch = "wasm32")`. The crate is a member of the workspace and
+not a default member: `cargo build` and `cargo test` at the root do not
+build it, `build.sh` does, for the wasm target.
+
+### 15.2 Learners by name, parameters as an object
+
+The Python bindings have one class for each learner, with every parameter
+in its signature. Doing the same here would be hundreds of lines for each
+learner, and a second list of defaults to keep right. Instead there are
+five classes (`Classifier`, `Regressor`, `AnomalyDetector`,
+`DriftDetector`, `Stream`) built with a name, and the parameters are an
+object laid over the defaults: the configuration structs of the core
+already derive serde, so the defaults are serialised, the fields given
+replace theirs, and the result is deserialised. This gives, with no code
+for each parameter, `defaults(name)` for a form (the playground's forms are
+generated from it), an error that lists the valid names for a field that
+does not exist, and serde's own message for a value of the wrong kind. The
+object crosses as JSON text so that `200` reaches an integer field as an
+integer. The price: parameter names are the core's (`n_trees`), not the
+Python API's (`ensemble_size`), and TypeScript checks the learner's name
+but not the fields of its parameters.
+
+### 15.3 The defaults are the Python API's
+
+Where a Rust `Default` and the Python API differ (a single Hoeffding tree:
+split confidence 1e-7 with pre-pruning in Rust, 0.001 without it in
+Python), the bindings take the Python value. The test of the package
+compares 33 results with the Python API, and a user who moves a model
+between the two gets the same numbers.
+
+### 15.4 Evaluation in slices, and a worker for it
+
+A WebAssembly call blocks its thread. `Prequential.run(n)` processes `n`
+instances and returns, so that a caller can draw between slices; the
+worker is that loop behind messages. The worker receives descriptions
+(plain objects) of the stream and the learner and builds them itself,
+because a WebAssembly object cannot be sent to another thread. One file
+serves a browser (a module worker) and Node.js (a worker thread). Threads
+inside a module (shared memory, which needs cross-origin isolation headers
+that a documentation site on GitHub Pages cannot set) are not used: to run
+several models at once, the playground starts one worker for each.
+
+### 15.5 Two builds in one package
+
+`wasm-bindgen` makes glue for browsers (the module is fetched) and for
+Node.js (read from disk, synchronously, and loadable with `require`). The
+package carries both, chosen by the `exports` conditions of `package.json`,
+with one `init()` in both so that the same program runs in both. The
+module is in the package twice (597 kB packed); one copy shared by two
+hand-written loaders would save 280 kB of download and add code to keep
+right in every bundler.
+
+### 15.6 What differs from native
+
+`ln`, `exp`, `sin` and `cos` come from the C library in a native build and
+from Rust's `libm` in WebAssembly, and may differ in the last digits.
+Learners were identical in 32 of 33 results; the `RandomRBF` generator is
+not bit-identical (4.3 % of its values, up to 4e-14). Nothing was changed
+to hide this: making the native build use Rust's `libm` would change
+results that users of the Python API already have.
+
+### 15.7 The playground is a page of its own in a frame
+
+The documentation site swaps pages without reloading them, which does not
+run a page's module scripts again. The playground is therefore a
+self-contained page (`docs/playground/app.html`) shown in a frame by
+`docs/playground.md`; it follows the light or dark scheme of the page
+around it. It has no dependencies: the chart is drawn on a canvas, with a
+table of the same values under it. Its colours are fixed by slot (a model
+keeps its colour while it is in the list) and were checked for
+colour-blind separation on both backgrounds.
