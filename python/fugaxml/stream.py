@@ -568,5 +568,345 @@ class CSVChunkStream(IterableStream):
         return f"CSVChunkStream({self._path})"
 
 
+# -- tables: Arrow, Parquet, pandas, Polars ----------------------------------------------------------------------
+#
+# One encoding for the four: a numeric column becomes float64 with NaN for a missing value, a nominal column the
+# position of each value among the categories of the schema, and the target what the schema says. A value of a
+# nominal column that the schema does not declare is a missing value with `unknown="missing"` and an error with
+# `unknown="error"`, as in `CSVChunkStream`; a class that the schema does not declare is always an error. Each
+# library gives two functions: `column(table, name, values)`, the encoded column (`values` None for a numeric
+# one), with what was unknown; and `distinct(table, name)`, None for a numeric column or its values as strings.
+
+
+def _import(package: str, what: str):
+    import importlib
+    try:
+        return importlib.import_module(package)
+    except ImportError as error:
+        raise ImportError(f"{what} needs {package.split('.')[0]}, which FugaxML does not install: pip install {package.split('.')[0]}") from error
+
+
+def _arrow_column(table, name, values):
+    pa, pc = _import("pyarrow", "this stream"), _import("pyarrow.compute", "this stream")
+    column = table.column(name)
+    if values is None:
+        return column.cast(pa.float64()).to_numpy(zero_copy_only=False), None
+    text = column.cast(pa.string())
+    index = pc.index_in(text, value_set=pa.array(values, pa.string()))
+    strange = pc.filter(text, pc.and_(pc.is_null(index), pc.is_valid(text)))
+    return index.cast(pa.float64()).to_numpy(zero_copy_only=False), (strange[0].as_py() if len(strange) else None)
+
+
+def _arrow_distinct(table, name):
+    pa, pc = _import("pyarrow", "this stream"), _import("pyarrow.compute", "this stream")
+    column = table.column(name)
+    kind = column.type.value_type if pa.types.is_dictionary(column.type) else column.type
+    if pa.types.is_floating(kind) or pa.types.is_integer(kind) or pa.types.is_boolean(kind) or pa.types.is_decimal(kind):
+        return None
+    return [v for v in pc.unique(column.cast(pa.string())).to_pylist() if v is not None]
+
+
+def _pandas_column(frame, name, values):
+    pd = _import("pandas", "PandasStream")
+    column = frame[name]
+    if values is None:
+        return pd.to_numeric(column).to_numpy(dtype=np.float64, na_value=np.nan), None
+    text = column.astype("string")
+    codes = pd.Index(list(values), dtype="string").get_indexer(text)  # -1: missing, or not a category
+    strange = text[(codes < 0) & text.notna().to_numpy()]
+    return np.where(codes < 0, np.nan, codes.astype(np.float64)), (strange.iloc[0] if len(strange) else None)
+
+
+def _pandas_distinct(frame, name):
+    pd = _import("pandas", "PandasStream")
+    column = frame[name]
+    if pd.api.types.is_numeric_dtype(column.dtype) or pd.api.types.is_bool_dtype(column.dtype):
+        return None
+    return [str(v) for v in column.dropna().astype("string").unique()]
+
+
+def _polars_column(frame, name, values):
+    pl = _import("polars", "PolarsStream")
+    column = frame[name]
+    if values is None:
+        return column.cast(pl.Float64).to_numpy(), None
+    text = column.cast(pl.String)
+    index = text.cast(pl.Enum(list(values)), strict=False).to_physical().cast(pl.Float64)
+    strange = text.filter(index.is_null() & text.is_not_null())
+    return index.to_numpy(), (strange[0] if len(strange) else None)
+
+
+def _polars_distinct(frame, name):
+    column = frame[name]
+    if column.dtype.is_numeric() or str(column.dtype) == "Boolean":
+        return None
+    pl = _import("polars", "PolarsStream")
+    return [v for v in column.cast(pl.String).unique().to_list() if v is not None]
+
+
+def _targets(schema: Schema) -> list[str]:
+    return schema.label_names if schema.is_multilabel() else [schema.target_name]
+
+
+def _encode_table(schema: Schema, table, column, unknown: str) -> tuple[np.ndarray, np.ndarray]:
+    """The rows of a table as `(X, y)` for `schema`."""
+    nominal, parts = schema.get_nominal_attributes(), []
+    for name in schema.feature_names:
+        values, strange = column(table, name, nominal.get(name))
+        if strange is not None and unknown == "error":
+            raise ValueError(f"column '{name}': {strange!r} is not one of the categories of the schema")
+        parts.append(values)
+    X = np.column_stack(parts) if parts else np.zeros((0, 0))
+    if schema.is_multilabel():
+        y = np.column_stack([column(table, name, None)[0] for name in schema.label_names])
+        if not np.isin(y, (0, 1)).all():
+            raise ValueError("the label columns must hold only 0 and 1")
+        return X, y.astype(np.int64)
+    if schema.is_regression():
+        y = column(table, schema.target_name, None)[0]
+        if not np.isfinite(y).all():
+            raise ValueError(f"column '{schema.target_name}': regression targets must be finite")
+        return X, y
+    y, strange = column(table, schema.target_name, schema.get_label_values())
+    if strange is not None or np.isnan(y).any():
+        raise ValueError(f"column '{schema.target_name}': {'a missing value' if strange is None else repr(strange)} is not a class of the schema")
+    return X, y.astype(np.uint32)
+
+
+def _infer_schema(tables, names: Sequence[str], distinct, target: str, features, target_type: str, dataset_name: str) -> Schema:
+    """A schema read from the data: numeric columns are numeric features, the others nominal with their distinct
+    values in sorted order; the classes are the distinct values of the target, sorted."""
+    if target_type not in ("categorical", "numeric"):
+        raise ValueError("target_type must be 'categorical' or 'numeric'")
+    if target not in names:
+        raise ValueError(f"there is no column '{target}'")
+    features = [name for name in names if name != target] if features is None else list(features)
+    seen: dict = {name: set() for name in (*features, target)}
+    numeric = dict.fromkeys(seen, True)
+    for table in tables:
+        for name in seen:
+            values = distinct(table, name)
+            if values is not None:
+                numeric[name] = False
+                seen[name].update(values)
+            elif name == target and target_type == "categorical":
+                seen[name].update(str(v) for v in np.unique(_numbers(table, name, distinct)))
+    nominal = {name: sorted(seen[name]) for name in features if not numeric[name]}
+    if target_type == "numeric":
+        return Schema(features, None, nominal, target, dataset_name)
+    return Schema(features, sorted(seen[target], key=_label_key), nominal, target, dataset_name)
+
+
+def _label_key(label: str):
+    try:
+        return (0, float(label), label)
+    except ValueError:
+        return (1, 0.0, label)
+
+
+def _numbers(table, name, distinct) -> list:
+    """The distinct values of a numeric target column, written as a class label: 1, not 1.0."""
+    column = {_arrow_distinct: _arrow_column, _pandas_distinct: _pandas_column, _polars_distinct: _polars_column}[distinct]
+    values = column(table, name, None)[0]
+    values = values[~np.isnan(values)]
+    return [int(v) if float(v).is_integer() else float(v) for v in np.unique(values)]
+
+
+def _checked(unknown: str) -> str:
+    if unknown not in ("missing", "error"):
+        raise ValueError("unknown is 'missing' or 'error'")
+    return unknown
+
+
+class ArrowStream(IterableStream):
+    """A stream over Apache Arrow data: a `pyarrow.Table`, a `RecordBatch`,
+    a list of record batches, or anything that yields record batches as it
+    is iterated (a `RecordBatchReader`, a Flight or IPC reader, a dataset
+    scanner). One batch is in memory at a time.
+
+    Give `schema`, or `target` to read the schema from the data: numeric
+    columns are numeric features and the others nominal, with their
+    distinct values in sorted order as categories; the classes are the
+    distinct values of the target (`target_type="numeric"` for
+    regression); `features` chooses the columns (default: all but the
+    target). Reading the schema takes a pass over the data, so a source
+    that can be read only once (a reader) needs `schema`. With a
+    `MultiLabelSchema` the label columns are read as the target.
+
+    Nulls are missing values. A value of a nominal column that the schema
+    does not declare is a missing value with `unknown="missing"` and raises
+    with `unknown="error"`; a class the schema does not declare always
+    raises. A table restarts; a reader cannot, as in `IterableStream`."""
+
+    def __init__(self, source, schema: Schema | None = None, target: str | None = None, features: Sequence[str] | None = None,
+                 target_type: str = "categorical", unknown: str = "missing", dataset_name: str = "arrow"):
+        pa = _import("pyarrow", "ArrowStream")
+        self._unknown = _checked(unknown)
+        if isinstance(source, pa.RecordBatch):
+            source = [source]
+        elif isinstance(source, pa.Table):
+            source = _TableBatches(source)
+        if schema is None:
+            if target is None:
+                raise ValueError("give schema, or target to read the schema from the data")
+            if iter(source) is source:
+                raise ValueError("this source can be read only once, so its schema cannot be read from it first: give schema")
+            first = next(iter(source), None)
+            if first is None:
+                raise ValueError("the source has no data to read a schema from")
+            schema = _infer_schema(source, first.schema.names, _arrow_distinct, target, features, target_type, dataset_name)
+        self._batches = source
+        super().__init__(schema, source)
+        self._once = iter(source) is source  # a reader: it cannot be opened again
+
+    def _open(self):
+        columns = [*self._schema.feature_names, *_targets(self._schema)]
+        return (_encode_table(self._schema, batch.select(columns), _arrow_column, self._unknown) for batch in iter(self._batches))
+
+    def __str__(self) -> str:
+        return f"{type(self).__name__}({self._schema.dataset_name})"
+
+
+class _TableBatches:
+    """The record batches of a table, as many times as asked."""
+
+    def __init__(self, table):
+        self._table = table
+
+    def __iter__(self):
+        return iter(self._table.to_batches())
+
+
+class _ParquetBatches:
+    def __init__(self, path: str, batch_size: int, columns=None):
+        self._path, self._batch_size, self.columns = path, batch_size, columns
+
+    def __iter__(self):
+        parquet = _import("pyarrow.parquet", "ParquetStream")
+        return parquet.ParquetFile(self._path).iter_batches(batch_size=self._batch_size, columns=self.columns)
+
+
+class ParquetStream(ArrowStream):
+    """A Parquet file read `batch_size` rows at a time, so that a file
+    larger than memory can be evaluated; only the columns of the schema are
+    read. Parameters and encoding are those of `ArrowStream`. Without
+    `schema`, the schema is read from the file with one pass over the
+    columns it needs, before the stream starts. It restarts by opening the
+    file again. Needs `pyarrow`."""
+
+    def __init__(self, path: str | Path, schema: Schema | None = None, target: str | None = None, features: Sequence[str] | None = None,
+                 target_type: str = "categorical", batch_size: int = 10_000, unknown: str = "missing"):
+        if batch_size < 1:
+            raise ValueError("batch_size must be at least 1")
+        self._path = str(path)
+        wanted = None if schema is None and features is None else [*(schema.feature_names if schema else features), *(_targets(schema) if schema else [target])]
+        batches = _ParquetBatches(self._path, int(batch_size), wanted)
+        super().__init__(batches, schema, target, features, target_type, unknown, Path(self._path).stem)
+        batches.columns = [*self._schema.feature_names, *_targets(self._schema)]
+
+    def __str__(self) -> str:
+        return f"ParquetStream({self._path})"
+
+
+class _FrameStream(_ArrayStream):
+    """A data frame in memory, encoded once into arrays."""
+
+    _column = _distinct = _name = None
+
+    def __init__(self, frame, schema: Schema | None = None, target: str | None = None, features: Sequence[str] | None = None,
+                 target_type: str = "categorical", unknown: str = "missing", dataset_name: str | None = None):
+        column, distinct = type(self)._column, type(self)._distinct
+        if schema is None:
+            if target is None:
+                raise ValueError("give schema, or target to read the schema from the data")
+            schema = _infer_schema([frame], [str(c) for c in frame.columns], distinct, target, features, target_type, dataset_name or self._name)
+        missing = [name for name in (*schema.feature_names, *_targets(schema)) if name not in frame.columns]
+        if missing:
+            raise ValueError(f"columns not in the data: {missing}")
+        X, y = _encode_table(schema, frame, column, _checked(unknown))
+        super().__init__(np.ascontiguousarray(X, dtype=np.float64), np.ascontiguousarray(y), schema)
+
+    def next_instance(self):
+        if not self._schema.is_multilabel():
+            return super().next_instance()
+        i = self._pos
+        if i >= len(self._y):
+            raise StopIteration("the stream has no more instances")
+        self._pos = i + 1
+        return MultiLabelInstance(self._schema, self._X[i], self._y[i])
+
+
+class PandasStream(_FrameStream):
+    """A stream over a pandas `DataFrame`, encoded once into arrays (the
+    frame is not kept, and later changes to it are not seen).
+
+    Give `schema`, or `target` to read the schema from the frame: numeric
+    and boolean columns are numeric features and the others (strings,
+    categories) nominal, with their distinct values in sorted order; the
+    classes are the distinct values of the target (`target_type="numeric"`
+    for regression); `features` chooses the columns (default: all but the
+    target). With a `MultiLabelSchema` the label columns are the target.
+
+    Missing values (`NaN`, `None`, `pd.NA`) stay missing. With a schema of
+    your own, a value of a nominal column that it does not declare is a
+    missing value with `unknown="missing"` and raises with
+    `unknown="error"`; a class it does not declare always raises."""
+
+    _column, _distinct, _name = staticmethod(_pandas_column), staticmethod(_pandas_distinct), "pandas"
+
+
+class PolarsStream(_FrameStream):
+    """A stream over a Polars `DataFrame`, encoded once into arrays.
+    Parameters, schema and encoding are those of `PandasStream`; nulls are
+    missing values. A `LazyFrame` has to be collected first."""
+
+    _column, _distinct, _name = staticmethod(_polars_column), staticmethod(_polars_distinct), "polars"
+
+
+class AsyncIterableStream:
+    """A stream over an asynchronous source: an async generator, a
+    websocket, a message consumer of an asyncio client.
+
+        async for instance in AsyncIterableStream(schema, source):
+            prediction = learner.predict(instance)
+            learner.train(instance)
+
+    `source` yields what `IterableStream` takes: instances, `(x, y)` pairs
+    or `(X, y)` chunks, checked against the schema in the same way. It is
+    read once, as it arrives, and at most one chunk is in memory.
+    `position` counts the instances given. The evaluation functions are
+    synchronous and do not take it: use the loop above, or collect a block
+    and evaluate that."""
+
+    def __init__(self, schema: Schema, source):
+        self._schema, self._source, self._position = schema, source.__aiter__(), 0
+        self._sync = IterableStream(schema, self._arrived())
+        self._item = None
+
+    def _arrived(self):
+        while True:  # hands the synchronous checks whatever has just arrived
+            yield self._item
+
+    def get_schema(self) -> Schema:
+        return self._schema
+
+    @property
+    def position(self) -> int:
+        return self._position
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        while not self._sync._buffer:
+            self._item = await self._source.__anext__()  # StopAsyncIteration ends the stream
+            self._sync._fill()
+        self._position += 1
+        return self._sync._buffer.popleft()
+
+    def __str__(self) -> str:
+        return f"AsyncIterableStream({self._schema.dataset_name})"
+
+
 __all__ = ["Schema", "MultiLabelSchema", "Stream", "NumpyStream", "MultiLabelNumpyStream", "ARFFStream", "CSVStream", "IterableStream",
-           "CSVChunkStream", "stream_from_file"]
+           "CSVChunkStream", "ArrowStream", "ParquetStream", "PandasStream", "PolarsStream", "AsyncIterableStream", "stream_from_file"]

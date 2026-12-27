@@ -3806,6 +3806,71 @@ impl PyTransform {
         Ok(Self { inner: rs::transform::Transform::Entity(rs::transform::EntityFeatures::new(dim, cfg).map_err(to_py_err)?) })
     }
 
+    /// `kind`: "robust" (median and the quantiles `lo`, `hi` of the last `window` values) or
+    /// "minmax" (range of the last `window` values, or of all of them without a window).
+    #[staticmethod]
+    #[pyo3(signature = (kind, cats, window=None, lo=0.25, hi=0.75))]
+    fn windowed(kind: &str, cats: Vec<u32>, window: Option<usize>, lo: f64, hi: f64) -> PyResult<Self> {
+        use rs::transform::{MinMax, Robust, Transform};
+        let inner = match kind {
+            "robust" => Transform::Robust(Robust::new(cats, window.unwrap_or(0), lo, hi).map_err(to_py_err)?),
+            "minmax" => Transform::MinMax(MinMax::new(cats, window).map_err(to_py_err)?),
+            _ => return Err(PyValueError::new_err(format!("unknown transform '{kind}'"))),
+        };
+        Ok(Self { inner })
+    }
+
+    /// Variance and quantiles of the last `window` values of the columns `values`, added after the instance.
+    #[staticmethod]
+    fn rolling(dim: usize, values: Vec<usize>, window: usize, variance: bool, quantiles: Vec<f64>) -> PyResult<Self> {
+        Ok(Self { inner: rs::transform::Transform::Rolling(rs::transform::Rolling::new(dim, values, window, variance, quantiles).map_err(to_py_err)?) })
+    }
+
+    /// The hashing trick; `tokens[c]` is `[name]` for a numeric column, `[name=category, ...]` for a nominal one.
+    #[staticmethod]
+    fn hasher(tokens: Vec<Vec<String>>, nominal: Vec<bool>, n: usize, alternate_sign: bool) -> PyResult<Self> {
+        Ok(Self { inner: rs::transform::Transform::Hasher(rs::transform::Hasher::new(&tokens, nominal, n, alternate_sign).map_err(to_py_err)?) })
+    }
+
+    /// Feature selection: `kind` "variance" (`value` is the threshold) or "kbest" (`value` is k; `classes` 0 for a numeric target).
+    #[staticmethod]
+    #[pyo3(signature = (kind, cats, value, classes=0))]
+    fn selector(kind: &str, cats: Vec<u32>, value: f64, classes: usize) -> PyResult<Self> {
+        use rs::transform::{Selection, Selector, Transform};
+        let selection = match kind {
+            "variance" => Selection::Variance(value),
+            "kbest" => Selection::KBest { k: value as usize, classes },
+            _ => return Err(PyValueError::new_err(format!("unknown selection '{kind}'"))),
+        };
+        Ok(Self { inner: Transform::Selector(Selector::new(cats, selection).map_err(to_py_err)?) })
+    }
+
+    /// For a selector: the target of the instance whose values (as the selector received them) are `x`.
+    fn learn_target(&mut self, x: PyReadonlyArray1<'_, f64>, y: f64) -> PyResult<()> {
+        match &mut self.inner {
+            rs::transform::Transform::Selector(t) => t.learn_target(x.as_slice()?, y).map_err(to_py_err),
+            _ => Ok(()),
+        }
+    }
+
+    /// For a selector: the score of every column (NaN where there is none).
+    #[getter]
+    fn scores(&self) -> Option<Vec<f64>> {
+        match &self.inner {
+            rs::transform::Transform::Selector(t) => Some(t.scores()),
+            _ => None,
+        }
+    }
+
+    /// For a selector: which columns pass.
+    #[getter]
+    fn selected(&self) -> Option<Vec<bool>> {
+        match &self.inner {
+            rs::transform::Transform::Selector(t) => Some(t.selected().to_vec()),
+            _ => None,
+        }
+    }
+
     fn update<'py>(&mut self, py: Python<'py>, x: PyReadonlyArray1<'py, f64>) -> PyResult<Bound<'py, PyArray1<f64>>> {
         Ok(self.inner.update(x.as_slice()?).map_err(to_py_err)?.into_pyarray(py))
     }
@@ -3837,6 +3902,21 @@ impl PyTransform {
         let f = slf.get_type().getattr("from_bytes")?;
         Ok((f, (slf.borrow().to_bytes(py)?,)))
     }
+}
+
+/// The hashing trick on free tokens: `values[i]` is added, with the sign of the hash of `tokens[i]`, at its
+/// column among `n` (`fugaxml.preprocessing.FeatureHasher.transform_record`).
+#[pyfunction]
+fn hash_tokens<'py>(py: Python<'py>, tokens: Vec<String>, values: Vec<f64>, n: usize, alternate_sign: bool) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    if n == 0 || tokens.len() != values.len() {
+        return Err(PyValueError::new_err("n must be at least 1, with one value per token"));
+    }
+    let mut out = vec![0.0; n];
+    for (token, value) in tokens.iter().zip(values) {
+        let (at, sign) = rs::transform::hash_slot(token, n, alternate_sign);
+        out[at] += sign * value;
+    }
+    Ok(out.into_pyarray(py))
 }
 
 /// A CSV file read in chunks with a declared schema (`fugaxml.stream.CSVChunkStream`).
@@ -4623,6 +4703,7 @@ fn init_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(read_csv, m)?)?;
     m.add_function(wrap_pyfunction!(read_arff_table, m)?)?;
     m.add_function(wrap_pyfunction!(read_csv_table, m)?)?;
+    m.add_function(wrap_pyfunction!(hash_tokens, m)?)?;
     Ok(())
 }
 

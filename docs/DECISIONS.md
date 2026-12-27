@@ -1709,3 +1709,110 @@ NumPy: the matrix has one row per task.
 `MultiLabelProbabilisticEvaluator` holds one `ProbabilisticEvaluator`
 (counts in the Rust core, fixed memory) per label and averages over the
 labels where a metric is defined, as `MultiLabelEvaluator` does for F1.
+
+## 14. Data sources, feature engineering and adapters (0.9.0)
+
+Measurements: `docs/reports/2026-12-27-data-integration.md`.
+
+### 14.1 One encoding for every table
+
+`PandasStream`, `PolarsStream`, `ArrowStream` and `ParquetStream` share
+one function that turns a table into `(X, y)` for a schema; each library
+contributes two small functions (encode a column, list its distinct
+values), written with that library's own vectorised calls
+(`pyarrow.compute.index_in`, `pandas.Categorical`, a Polars `Enum` cast).
+The same data therefore gives bit-identical instances through any of
+them, which a test checks. The encoding is not in the Rust core: the
+columns live in the memory of those libraries, and their kernels already
+do the work without a copy per value.
+
+A frame in memory is encoded once into arrays (`_ArrayStream`), which
+gives it the evaluation loop of the Rust core, `seek` and `len`. Arrow
+batches and Parquet files go through `IterableStream`, one batch in
+memory. Polars is read with Polars, not through Arrow, so it does not
+need `pyarrow`.
+
+### 14.2 The schema is given, or read by naming the target
+
+Sources read as they go have always needed the schema, because a chunk
+may lack a class or a category. That stays. For data that can be read
+twice (a frame, a table, a file) `target=` reads the schema with one pass:
+numeric and boolean columns are numeric, the others nominal with their
+values sorted, the classes the sorted values of the target (numbers in
+numeric order). A reader that can be read once refuses, with a message,
+instead of consuming itself.
+
+### 14.3 Unknown categories: missing by default, everywhere
+
+A value of a nominal column that the schema does not declare is a missing
+value (`unknown="missing"`, the default) or an error (`unknown="error"`)
+in every source, the same two choices `CSVChunkStream` already had; a
+class that is not declared always raises, because there is nothing to
+learn it as. The transforms follow the same rule on what reaches them:
+`OneHotEncoder` and `FeatureHasher` give such a value no column, and
+`Imputer` now replaces it like a NaN (before, it let it through and the
+learner behind refused it). Learners given an undeclared category
+directly still refuse it: the capability matrix says which.
+
+A third choice, growing the schema, was not added: every learner sizes
+its statistics from the schema when it is built.
+
+### 14.4 Robust and min-max scaling, rolling variance and quantiles
+
+`RobustScaler` keeps the last `window_size` values of each column sorted
+(the `Ranked` window of `fugaxml.alerts`) and uses their exact median and
+quantiles, with NumPy's interpolation, so its output can be checked
+against scikit-learn's on the same window. An approximate quantile over
+the whole stream (P squared, as in River) would use less memory and
+never forget; a scaler for streams should forget. `MinMaxScaler` is
+cumulative by default, as in River, and takes a window for the same
+reason. A column whose quantiles coincide is centred and not divided, as
+in scikit-learn.
+
+`RollingVariance` and `RollingQuantiles` are separate from
+`EntityFeatures`: adding them there would change what an `EntityFeatures`
+saved by 0.9 contains, and saved models of the current format must keep
+loading.
+
+### 14.5 `FeatureHasher` is scikit-learn's hash
+
+MurmurHash3 (32 bits, seed 0) of the name of a numeric column or of
+`name=category`, the absolute value modulo `n_features`, the sign of the
+hash as the sign of the value: the output equals scikit-learn's
+`FeatureHasher` on the record `{name: value}`, which tests check on
+records with names never seen. A model trained on hashed features in
+scikit-learn sees the same columns here. For a schema the places are
+computed once, when the transform is built; `transform_record` hashes
+free records in the Rust core.
+
+### 14.6 Feature selection keeps the width
+
+A learner sizes itself from the schema, and a column that changes meaning
+under it is worse than noise. So `SelectKBest` and `VarianceThreshold`
+return unselected columns as missing values (NaN) and leave the width
+alone; the selection can then follow the stream. They were first returned
+as 0, and the measurement refused it: a naive Bayes that had seen real
+values in a column and then a run of zeros fell to chance (49.9 %), while
+with missing values it kept its accuracy (96.5 %). The cost is that
+selection does not make the learner cheaper, and that the learner has to
+accept missing values. Scores are the ANOVA F statistic (classification) and
+the squared Pearson correlation (regression), kept from running sums and
+equal to scikit-learn's `f_classif` and `r_regression` on the data seen.
+
+Selection with a target is the first transform that needs the label. A
+`Pipeline` already hands back, with each label, the representation it
+computed when the instance was seen; it now also keeps what each such
+transform received, and calls `learn_target` with it. Late labels are
+therefore scored with the values of their own instance.
+
+### 14.7 Adapters wrap objects and import nothing
+
+`fugaxml.adapters` calls the methods of the model it is given
+(`learn_one`, `partial_fit`, `fit_partial`, `fit`), so FugaxML gains no
+dependency and no version to track. They go one way, into FugaxML: the
+purpose is to move a working system here in steps. River gets dicts with
+categories by name and the class index as target; scikit-learn gets every
+class at the first `partial_fit`; a PyOD detector, which cannot learn
+incrementally, is refitted on a window every `refit_every` instances,
+which is what its users do by hand. The detectors derive from
+`AnomalyDetector`, so they compose with the alert stages.
