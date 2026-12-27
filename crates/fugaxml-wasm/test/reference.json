@@ -1,0 +1,131 @@
+{
+ "NaiveBayes/SEA": [
+  87.88,
+  72.52514957585133
+ ],
+ "NaiveBayes/Agrawal": [
+  88.08,
+  70.15125102317106
+ ],
+ "HoeffdingTree/SEA": [
+  87.14,
+  71.20100111232213
+ ],
+ "HoeffdingTree/Agrawal": [
+  94.08,
+  86.49869584699884
+ ],
+ "HoeffdingAdaptiveTree/SEA": [
+  86.985,
+  70.75574327205148
+ ],
+ "HoeffdingAdaptiveTree/Agrawal": [
+  93.805,
+  85.82606905072416
+ ],
+ "EFDT/SEA": [
+  87.22999999999999,
+  71.33717359841695
+ ],
+ "EFDT/Agrawal": [
+  93.38,
+  85.0338010021837
+ ],
+ "KNN/SEA": [
+  84.755,
+  66.05793973141357
+ ],
+ "KNN/Agrawal": [
+  64.48,
+  18.83793471060242
+ ],
+ "SGDClassifier/SEA": [
+  77.445,
+  51.06357796951926
+ ],
+ "SGDClassifier/Agrawal": [
+  56.120000000000005,
+  0.2263597409996417
+ ],
+ "PassiveAggressiveClassifier/SEA": [
+  72.23,
+  40.357015986553385
+ ],
+ "PassiveAggressiveClassifier/Agrawal": [
+  56.275,
+  0.0461582155131395
+ ],
+ "OnlineBagging/SEA": [
+  86.855,
+  70.56372427446972
+ ],
+ "OnlineBagging/Agrawal": [
+  92.67999999999999,
+  83.79346892738623
+ ],
+ "AdaptiveRandomForestClassifier/SEA": [
+  88.485,
+  74.16673125918621
+ ],
+ "AdaptiveRandomForestClassifier/Agrawal": [
+  82.625,
+  56.75276189930023
+ ],
+ "StreamingRandomPatches/SEA": [
+  88.405,
+  73.90548474303542
+ ],
+ "StreamingRandomPatches/Agrawal": [
+  93.195,
+  84.24518483766774
+ ],
+ "MajorityClass/SEA": [
+  64.53999999999999,
+  -0.0035816285580695197
+ ],
+ "MajorityClass/Agrawal": [
+  67.355,
+  -0.00999946816551582
+ ],
+ "NoChange/SEA": [
+  53.77499999999999,
+  -0.9998272788243062
+ ],
+ "NoChange/Agrawal": [
+  56.425000000000004,
+  0.9003050928805965
+ ],
+ "TargetMean/HyperPlaneRegression": [
+  44.40152079740159,
+  55.406611153854044
+ ],
+ "KNNRegressor/HyperPlaneRegression": [
+  20.270156995753958,
+  26.850586272122733
+ ],
+ "SGDRegressor/HyperPlaneRegression": [
+  18.540045503493555,
+  27.285062063048564
+ ],
+ "PassiveAggressiveRegressor/HyperPlaneRegression": [
+  4.6407634965541735,
+  18.013781175923707
+ ],
+ "FIMTDD/HyperPlaneRegression": [
+  18.404802493557607,
+  32.26905831058091
+ ],
+ "AdaptiveRandomForestRegressor/HyperPlaneRegression": [
+  20.422349045815935,
+  27.432956483699822
+ ],
+ "HalfSpaceTrees/HyperPlaneClassification": [
+  2869.681100312507
+ ],
+ "OnlineIsolationForest/HyperPlaneClassification": [
+  924.8383229942
+ ],
+ "RobustRandomCutForest/HyperPlaneClassification": [
+  12777.940383424246
+ ]
+}

@@ -55,3 +55,22 @@ jobs:
             (cd /tmp && /tmp/old/bin/python "$GITHUB_WORKSPACE/docs/reports/stability/compat.py" write /tmp/models-$version)
             .venv/bin/python docs/reports/stability/compat.py check /tmp/models-$version
           done
+  # The JavaScript package: built for WebAssembly, tested in Node.js, and the playground in a browser.
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cargo install wasm-bindgen-cli --locked --version "$(crates/fugaxml-wasm/build.sh --bindgen-version)"
+      - run: |
+          crates/fugaxml-wasm/build.sh
+          node --test crates/fugaxml-wasm/test/test.mjs
+      - run: |
+          crates/fugaxml-wasm/build.sh "$PWD/docs/playground/pkg"
+          node crates/fugaxml-wasm/test/browser.mjs
