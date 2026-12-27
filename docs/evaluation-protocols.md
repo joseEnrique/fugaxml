@@ -233,7 +233,7 @@ False
 |---|---|---|
 | `DelayedLabels(learner, schema, max_pending, max_age, window_size, max_delay)` | 10,000, `None`, `None`, `None` | `max_pending` and `max_age` must be at least 1; `max_delay` in the units of the timestamps |
 | `deduplicate`, `hold_labels` | 0, 0 | how many labelled keys are remembered to recognise repetitions, and how many early labels are kept ([below](#messages-delivered-twice-and-labels-that-come-first)) |
-| `save_checkpoint(directory, position=None)`, `from_checkpoint(directory, learner=None)` | | [stopping and continuing](#stopping-and-continuing-a-session) |
+| `save_checkpoint(directory, position=None, owner=None, keep_previous=True)`, `from_checkpoint(directory, learner=None)` | | [stopping and continuing](#stopping-and-continuing-a-session) |
 | `predict(key, instance, timestamp=None)` | | returns the prediction; a key that is already waiting raises `ValueError` |
 | `label(key, y, timestamp=None)` | | `y`: class index, number (regression) or 0/1 vector (multi-label); returns whether it was used |
 | `mean_delay` | | average time between prediction and label; `None` without timestamps |
@@ -397,8 +397,14 @@ another process, event by event.
   the offsets of a consumer. It comes back as `restored.position`. The
   in-memory streams, `IterableStream` and `CSVChunkStream` have
   `stream.position` and `stream.seek(position)`.
-- The checkpoint replaces the previous one in one step: a process that
-  dies while saving leaves the previous checkpoint usable.
+- The checkpoint replaces the previous one in one step, after its files
+  are on the disk: a process that dies while saving leaves the previous
+  checkpoint usable. The previous one is kept as `directory.old`
+  (`keep_previous=False` does without it) and is restored, with a
+  warning and the reason in `restored.recovered`, if the newest is
+  damaged. `owner` refuses the write of a worker that no longer owns the
+  work. All of this, with `fugaxml.checkpoints.verify`, is in
+  [Checkpoints that survive failures](examples/checkpoints.md).
 - The learner is saved with its own `save_checkpoint(path)` if it has one,
   else it is pickled. A learner that needs more than a file to come back
   (a foundation learner needs its model, `FoundationAutoML` its

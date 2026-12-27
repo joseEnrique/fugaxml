@@ -1,0 +1,97 @@
+# The FugaxML Kafka worker: several replicas that share the partitions of the
+# topics and one volume with their state.
+#
+#   kubectl apply -f worker.yaml
+#
+# Change before using it: the image, KAFKA_BOOTSTRAP, and the storage class of
+# the volume (it must allow ReadWriteMany when the replicas run on several nodes).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fugaxml-worker
+data:
+  KAFKA_BOOTSTRAP: "kafka:9092"
+---
+# The state of every partition. Every replica mounts it: the replica that is
+# given a partition restores it from here, wherever it was saved.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fugaxml-state
+spec:
+  accessModes: ["ReadWriteMany"]   # NFS, CephFS, EFS, Azure Files... ReadWriteOnce only if every replica runs on one node
+  # storageClassName: a class of your cluster that provides ReadWriteMany; without it, the default class is used
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fugaxml-worker
+  labels: {app: fugaxml-worker}
+spec:
+  replicas: 3                      # no more than the partitions of the topics: the rest would wait without work
+  selector:
+    matchLabels: {app: fugaxml-worker}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 1, maxSurge: 0}   # one replica at a time: its partitions move, are saved and restored
+  template:
+    metadata:
+      labels: {app: fugaxml-worker}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+    spec:
+      terminationGracePeriodSeconds: 60          # on SIGTERM the worker saves its partitions and leaves the group
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
+      containers:
+        - name: worker
+          image: fugaxml-worker:0.9.0
+          args: ["$(KAFKA_BOOTSTRAP)", "/state", "8000"]
+          envFrom:
+            - configMapRef: {name: fugaxml-worker}
+          ports:
+            - {name: metrics, containerPort: 8000}
+          volumeMounts:
+            - {name: state, mountPath: /state}
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 5
+          livenessProbe:                         # the metrics are served by a thread of the worker: no answer, no process
+            httpGet: {path: /metrics, port: metrics}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: ["ALL"]}}
+      volumes:
+        - name: state
+          persistentVolumeClaim: {claimName: fugaxml-state}
+---
+# A voluntary disruption (a node drained, an upgrade) takes one replica at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fugaxml-worker
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: fugaxml-worker}
+---
+# For a Prometheus that discovers services; one that reads the pod annotations does not need it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: fugaxml-worker-metrics
+  labels: {app: fugaxml-worker}
+spec:
+  clusterIP: None
+  selector: {app: fugaxml-worker}
+  ports:
+    - {name: metrics, port: 8000, targetPort: metrics}
