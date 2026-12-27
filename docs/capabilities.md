@@ -115,6 +115,7 @@ because they need a model or a package that the probe does not download.
 | `fugaxml.deep.TorchLearner` (a PyTorch module of your own, see [the guide](examples/deep-learning.md)) | `pip install torch` | a module that cannot be pickled is passed again to `from_checkpoint`; mixed precision acts on a GPU only; tested on two NVIDIA cards, no other accelerator |
 | `PandasStream`, `PolarsStream`, `ArrowStream`, `ParquetStream` (see [the guide](examples/data-sources.md)) | `pandas`, `polars` or `pyarrow` | dates, lists and nested columns are not converted; a frame is encoded in memory, a Parquet file in batches |
 | `fugaxml.adapters` (River, scikit-learn, PySAD, PyOD models; see [the guide](examples/adapters.md)) | the library of the model | the model runs at its own speed, in Python; saved with `pickle` if the model can be; one way, into FugaxML |
+| The JavaScript package and the playground (`crates/fugaxml-wasm`, see [the guide](javascript.md)) | Rust's `wasm32-unknown-unknown` target and `wasm-bindgen-cli` to build it; Node.js 18 or a browser to run it | a part of the library; one thread; no saving of models |
 | `OnlineInContextLearner` | `pip install tabicl` (the `tabular` extra) | it refits on a window of recent instances |
 | TimesFM, MOMENT, Timestral and text encoder loaders | each model's own package, see [custom models](foundation-custom-models.md) | licences are accepted by you |
 | Comparisons with CapyMOA and River (tests and benchmarks) | `capymoa` (a JDK), `river` | not needed to use FugaxML |

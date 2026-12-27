@@ -1,0 +1,10 @@
+{"platform":"node v24.22.3 wasm","learner":"NaiveBayes","generator":"SEA","instances":200000,"seconds":0.04149225300000001,"per_second":4820177,"accuracy":88.1525}
+{"platform":"node v24.22.3 wasm","learner":"NaiveBayes","generator":"Agrawal","instances":200000,"seconds":0.08302991300000008,"per_second":2408770,"accuracy":88.5765}
+{"platform":"node v24.22.3 wasm","learner":"HoeffdingTree","generator":"SEA","instances":200000,"seconds":0.05773983599999997,"per_second":3463813,"accuracy":89.0535}
+{"platform":"node v24.22.3 wasm","learner":"HoeffdingTree","generator":"Agrawal","instances":200000,"seconds":0.0889216120000001,"per_second":2249172,"accuracy":94.88550000000001}
+{"platform":"node v24.22.3 wasm","learner":"HoeffdingAdaptiveTree","generator":"SEA","instances":200000,"seconds":0.312039033,"per_second":640945,"accuracy":88.9675}
+{"platform":"node v24.22.3 wasm","learner":"HoeffdingAdaptiveTree","generator":"Agrawal","instances":200000,"seconds":0.3387117539999999,"per_second":590473,"accuracy":94.75200000000001}
+{"platform":"node v24.22.3 wasm","learner":"SGDClassifier","generator":"SEA","instances":200000,"seconds":0.020583431999999447,"per_second":9716553,"accuracy":77.0985}
+{"platform":"node v24.22.3 wasm","learner":"KNN","generator":"SEA","instances":200000,"seconds":3.5584202489999988,"per_second":56205,"accuracy":85.04350000000001}
+{"platform":"node v24.22.3 wasm","learner":"AdaptiveRandomForestClassifier","generator":"SEA","instances":200000,"seconds":3.4136972039999964,"per_second":58588,"accuracy":89.529}
+{"platform":"node v24.22.3 wasm","learner":"AdaptiveRandomForestClassifier","generator":"Agrawal","instances":200000,"seconds":4.330043913000002,"per_second":46189,"accuracy":92.9475}

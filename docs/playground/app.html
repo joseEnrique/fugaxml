@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FugaxML playground</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <p id="status" role="status" aria-live="polite">Loading the library…</p>
+  <div class="columns">
+    <section aria-labelledby="stream-title">
+      <h2 id="stream-title">Stream</h2>
+      <label>Source
+        <select id="source"></select>
+      </label>
+      <div id="csv" hidden>
+        <label>CSV file with a header line <input type="file" id="file" accept=".csv,text/csv,text/plain"></label>
+        <label>Target column <select id="target"></select></label>
+        <label class="check"><input type="checkbox" id="classes"> The target is a class even if it is a number</label>
+      </div>
+      <fieldset id="generator"><legend>Parameters</legend><div id="stream-params" class="params"></div></fieldset>
+      <div id="drift-box">
+        <label class="check"><input type="checkbox" id="drift" checked> Introduce a concept drift</label>
+        <fieldset id="drift-fields"><legend>After the drift</legend>
+          <div id="after-params" class="params"></div>
+          <div class="params">
+            <label>position <input type="number" id="position" min="0" step="1000" value="25000"></label>
+            <label>width <input type="number" id="width" min="0" step="100" value="1000"></label>
+          </div>
+          <p class="hint">Instance <i>t</i> comes from the new concept with probability 1 / (1 + e<sup>−4 (t − position) / width</sup>); a width of 0 changes at once.</p>
+        </fieldset>
+      </div>
+      <div class="params">
+        <label>instances <input type="number" id="limit" min="100" step="1000" value="50000"></label>
+        <label>window <input type="number" id="window" min="10" step="100" value="1000"></label>
+      </div>
+      <label id="detector-box">Drift detector on each model's errors
+        <select id="detector"></select>
+      </label>
+    </section>
+    <section aria-labelledby="models-title">
+      <h2 id="models-title">Models</h2>
+      <div id="models"></div>
+      <div class="add">
+        <label>Add a model <select id="model-name"></select></label>
+        <button type="button" id="add">Add</button>
+      </div>
+      <p class="hint">Up to six models; each one runs in its own Web Worker. Parameters have the names of the Rust core.</p>
+    </section>
+  </div>
+  <div class="actions">
+    <button type="button" id="run" class="primary" disabled>Run</button>
+    <button type="button" id="stop" disabled>Stop</button>
+  </div>
+  <section aria-labelledby="chart-title">
+    <h2 id="chart-title">Results</h2>
+    <p id="chart-caption" class="hint"></p>
+    <div id="chart-box"><canvas id="chart" role="img" aria-label="One line for each model over the stream; the same values are in the tables below"></canvas><div id="tip" hidden></div></div>
+    <div class="scroll"><table id="results"><thead></thead><tbody></tbody></table></div>
+    <details id="values"><summary>Values by window</summary><div class="scroll"><table id="windows"></table></div></details>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

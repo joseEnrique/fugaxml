@@ -1,0 +1,27 @@
+{
+  "name": "fugaxml",
+  "version": "0.0.0",
+  "description": "Online machine learning for data streams in the browser and Node.js: Hoeffding trees, adaptive random forests, drift detectors, anomaly detectors, compiled from Rust to WebAssembly",
+  "keywords": ["online-learning", "data-streams", "concept-drift", "machine-learning", "webassembly", "wasm"],
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://fugaxml.github.io/",
+  "repository": {"type": "git", "url": "git+https://github.com/joseEnrique/fugaxml.git", "directory": "crates/fugaxml-wasm"},
+  "type": "module",
+  "sideEffects": false,
+  "engines": {"node": ">=18"},
+  "types": "./index.d.ts",
+  "main": "./index.node.cjs",
+  "module": "./index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "node": {"import": "./index.node.mjs", "require": "./index.node.cjs"},
+      "default": "./index.js"
+    },
+    "./worker": {"types": "./evaluation-worker.d.ts", "default": "./evaluation-worker.js"},
+    "./worker.js": "./worker.js",
+    "./spec": {"types": "./spec.d.ts", "default": "./spec.js"},
+    "./fugaxml_wasm_bg.wasm": "./web/fugaxml_wasm_bg.wasm"
+  },
+  "files": ["web", "node", "*.js", "*.mjs", "*.cjs", "*.d.ts", "README.md", "LICENSE"]
+}

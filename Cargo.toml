@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/fugaxml", "crates/fugaxml-py", "crates/fugaxml-foundation"]
+# fugaxml-wasm is built for wasm32 with crates/fugaxml-wasm/build.sh: it is not a default member
+members = ["crates/fugaxml", "crates/fugaxml-py", "crates/fugaxml-foundation", "crates/fugaxml-wasm"]
 default-members = ["crates/fugaxml", "crates/fugaxml-py", "crates/fugaxml-foundation"]
 
 [workspace.package]
