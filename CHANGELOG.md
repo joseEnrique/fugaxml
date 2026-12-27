@@ -77,8 +77,41 @@ entry says what a user can now do; the measurements behind it are in
   `adapters.md`. Measurements:
   `docs/reports/2026-12-27-data-integration.md`.
 
+- Checkpoints survive failures. A session checkpoint and every model file
+  are written to a temporary place, flushed to the disk and renamed: a
+  crash while saving leaves the previous one. A session checkpoint carries
+  a manifest with a hash of each file; if it is damaged, `from_checkpoint`
+  restores the previous checkpoint (kept as `directory.old`), warns, and
+  says why in `session.recovered`. `fugaxml.checkpoints.verify(directory)`
+  and `python -m fugaxml.checkpoints DIR...` check a checkpoint without
+  loading it. Guide: `docs/examples/checkpoints.md`.
+- `fugaxml.checkpoints.claim(directory)` and `save_checkpoint(...,
+  owner=n)`: a worker that lost its work to another without noticing
+  cannot write its checkpoint over the new owner's (`StaleOwner`).
+- The Kafka example publishes its predictions to a third topic after the
+  checkpoint that holds them, keyed by reading: a prediction published
+  again after a crash has the same value. It shares its state folder with
+  workers on other machines, carries on when a broker goes away, falls
+  back to the previous checkpoint or to the topics when one is damaged,
+  stops cleanly on SIGTERM, and serves Prometheus metrics (lag, checkpoint
+  age, recoveries). `python/examples/kafka_cluster.sh` starts three
+  brokers to try it.
+- `deploy/kubernetes` (image and manifests for three replicas on a shared
+  volume) and `deploy/grafana` (a dashboard for the worker's metrics).
+
 ### Changed
 
+- `save_checkpoint` of a session keeps the previous checkpoint as
+  `directory.old`, so a state folder uses twice the disk;
+  `keep_previous=False` gives the earlier behaviour. Saving also waits for
+  the disk now: 36 ms instead of 30 for a session with 5,000 readings
+  waiting, 7 ms instead of 2 with 500.
+- Session checkpoints are format 2. This version reads the checkpoints of
+  0.8.0; 0.8.0 refuses those of this version, by their number. Keep the
+  last checkpoint of 0.8.0 if you may go back.
+- `FoundationAutoML.save_checkpoint` replaces its folder in one step, as
+  sessions do: files that an earlier checkpoint left in it and the new one
+  does not write are gone.
 - The format of a `TorchLearner` checkpoint is 2 (it holds the target
   statistics and the gradient scaler). A checkpoint of 0.8 still loads and
   continues with the same predictions; an older FugaxML refuses a new one

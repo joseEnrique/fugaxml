@@ -1897,3 +1897,100 @@ around it. It has no dependencies: the chart is drawn on a canvas, with a
 table of the same values under it. Its colours are fixed by slot (a model
 keeps its colour while it is in the list) and were checked for
 colour-blind separation on both backgrounds.
+## 16. Production reliability (0.9.0)
+
+Measurements: `docs/reports/2026-12-28-production-reliability.md`.
+
+### 16.1 How a checkpoint is written
+
+A new checkpoint is written to `<directory>.new-<random>`, every file and
+the folder are flushed to the disk (`fsync`), the checkpoint in place is
+renamed to `<directory>.old`, and the new one is renamed into place.
+Before 0.9 the files were written and renamed without flushing: a rename
+is atomic for processes, but after a power cut a file system may show the
+new name with none of the data. The flush is what the extra milliseconds
+of a save pay for (7 ms instead of 2 for a small session).
+
+The temporary name is random because two workers may be writing the same
+partition at once (that is the case 16.3 exists for), and a fixed name
+would let one delete the other's files.
+
+Single files (`model.save`, the checkpoints of the PyTorch learners) go
+through the same steps in one helper (`writing`), and the models of the
+Rust core through `persist::write_atomic`.
+
+### 16.2 Damage is detected, and only damage falls back
+
+`MANIFEST.json` holds the size and a BLAKE2b hash of every file, and a
+hash of itself: a test that flips one bit at 71 places of a checkpoint
+found that a flip inside the manifest could go unnoticed without it.
+Restoring checks the manifest first.
+
+A damaged checkpoint (`CheckpointDamaged`) is replaced by `<directory>.old`
+with a warning, and the session says so in `recovered`. A checkpoint that
+is whole but of a newer format, or not a session, raises `CheckpointError`
+and nothing falls back: restoring an older state in silence because the
+software is the wrong version would hide a deployment mistake. A
+checkpoint written before 0.9 has no manifest and is restored unchecked.
+
+Keeping the previous checkpoint doubles the disk a state folder uses. It
+is the default because the alternative, when the only checkpoint is
+damaged, is to learn everything again; `keep_previous=False` is for
+whoever keeps copies another way.
+
+### 16.3 An owner number instead of a lock
+
+Two workers can believe they own the same partition for a while: the one
+that lost it may be frozen, or cut off from the brokers. A lock file
+would need a lease and clocks that agree. Instead, taking a partition
+creates the file `<directory>.owner/<n>` with the first `n` that does not
+exist, by exclusive creation (`O_EXCL`), which a shared file system makes
+atomic for all its clients; `save_checkpoint(owner=n)` refuses to write
+if a higher number exists, checking before it writes and again before the
+final rename.
+
+This is a fence against a late writer, not mutual exclusion: a worker
+frozen between the last check and the rename still writes. That window is
+harmless by construction, because a checkpoint carries the position it
+corresponds to (16.4): whoever restores it continues from the right
+place. A test confirmed it the hard way: with the check disabled, the
+frozen-worker test against Kafka still passes its invariants (every label
+learned once), because the stale checkpoint only takes the new owner back
+to an older, consistent point. The fence saves that redone work and keeps
+the newest state; a unit test, not the Kafka test, is what proves it
+refuses.
+
+### 16.4 Predictions are published after their checkpoint
+
+The offsets consumed and the predictions made since the last checkpoint
+are saved inside the checkpoint (`position`), and the predictions are
+produced to Kafka only after it is on the disk. A crash between the two
+is repaired by the next owner, which publishes the predictions of the
+checkpoint it restores. Publishing first would be simpler and faster, and
+wrong: after a crash the same reading would be predicted again by a state
+that may have learned other labels, and published with another value.
+
+Kafka transactions were not used. They make the offsets and the produced
+messages atomic with each other, but the state of the model is in a file,
+outside the transaction; the order "file, then publish, then republish on
+restore" gives the same guarantee for a consumer that keeps the last
+message of each key, with an idempotent producer and no transaction
+coordinator to depend on. The cost is that a prediction reaches the topic
+up to a checkpoint interval after it was made (500 messages or 5 seconds).
+
+### 16.5 When no checkpoint can be used
+
+If the newest and the previous checkpoint of a partition are both
+damaged, the worker renames them aside and starts the partition from the
+beginning of the topics. Stopping would be safer for a model that cannot
+be rebuilt from what the brokers still keep; for this example, a worker
+that keeps the other partitions served and says what happened in a
+counter was preferred. It is one branch in `_restore`: change it there.
+
+### 16.6 Metrics are computed by the worker's own thread
+
+The HTTP thread of the Prometheus client only reads copies. Reading the
+sessions from it raced with the loop, and asking the Kafka consumer for
+watermarks from it blocked forever (found with a stack dump of a worker
+that stopped answering scrapes). The loop now measures lag and levels
+itself, every two seconds, and the collector serves the last values.

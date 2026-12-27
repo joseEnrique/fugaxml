@@ -119,7 +119,8 @@ because they need a model or a package that the probe does not download.
 | `OnlineInContextLearner` | `pip install tabicl` (the `tabular` extra) | it refits on a window of recent instances |
 | TimesFM, MOMENT, Timestral and text encoder loaders | each model's own package, see [custom models](foundation-custom-models.md) | licences are accepted by you |
 | Comparisons with CapyMOA and River (tests and benchmarks) | `capymoa` (a JDK), `river` | not needed to use FugaxML |
-| Kafka example | `confluent-kafka` and a broker | an example, not an API |
+| Kafka example, its image and manifests (`deploy/`) | `confluent-kafka` and a broker; `prometheus-client` for the metrics | an example, not an API; the manifests were validated but not run on a cluster |
+| Checkpoints shared by several workers (`fugaxml.checkpoints.claim`) | a file system with atomic exclusive creation | a fence against late writers, not a lock; not tested on NFS |
 | Prometheus example | `prometheus-client` | an example, not an API |
 
 ## General limits
