@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
+use crate::alerts::{Moments, Ranked};
 use crate::error::{Error, Result};
 
 fn category(v: f64, cardinality: u32) -> Option<usize> {
@@ -19,7 +20,8 @@ fn category(v: f64, cardinality: u32) -> Option<usize> {
 
 /// Replaces missing values (NaN): a numeric column by the mean of the values
 /// seen so far (0 before the first), a nominal column by its most frequent
-/// category so far (the first category before any is seen).
+/// category so far (the first category before any is seen). In a nominal
+/// column a value that is not one of its categories is missing too.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Imputer {
     cats: Vec<u32>,
@@ -61,7 +63,9 @@ impl Imputer {
             }
             best as f64
         };
-        x.iter().enumerate().map(|(c, &v)| if v.is_nan() { fill(c) } else { v }).collect()
+        // A category the schema does not declare is a missing value, as it is for the encoders.
+        let missing = |c: usize, v: f64| v.is_nan() || (self.cats[c] != 0 && category(v, self.cats[c]).is_none());
+        x.iter().enumerate().map(|(c, &v)| if missing(c, v) { fill(c) } else { v }).collect()
     }
 }
 
@@ -387,6 +391,394 @@ impl EntityFeatures {
     }
 }
 
+/// The quantile `q` of ascending values, with linear interpolation between
+/// the two nearest (NumPy's default); NaN for no values.
+fn quantile(sorted: &[f64], q: f64) -> f64 {
+    if sorted.is_empty() {
+        return f64::NAN;
+    }
+    let h = q * (sorted.len() - 1) as f64;
+    let lo = h.floor() as usize;
+    let hi = (lo + 1).min(sorted.len() - 1);
+    sorted[lo] + (h - lo as f64) * (sorted[hi] - sorted[lo])
+}
+
+/// Centres numeric columns on the median of their last `size` values and
+/// divides by the distance between two quantiles of them (the quartiles by
+/// default), so a few extreme values do not set the scale. A column whose
+/// two quantiles are equal is only centred; before its first value a column
+/// passes unchanged, as nominal columns and missing values do.
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Robust {
+    cats: Vec<u32>,
+    lo: f64,
+    hi: f64,
+    windows: Vec<Ranked>,
+}
+
+impl Robust {
+    pub fn new(cats: Vec<u32>, size: usize, lo: f64, hi: f64) -> Result<Self> {
+        if size == 0 || !(0.0..=1.0).contains(&lo) || !(0.0..=1.0).contains(&hi) || lo >= hi {
+            return Err(Error::InvalidConfig("window_size must be at least 1 and the quantiles ordered inside [0, 1]".into()));
+        }
+        Ok(Self { windows: cats.iter().map(|_| Ranked::new(size)).collect(), cats, lo, hi })
+    }
+
+    fn learn(&mut self, x: &[f64]) {
+        for (c, &v) in x.iter().enumerate() {
+            if self.cats[c] == 0 && v.is_finite() {
+                self.windows[c].push(v);
+            }
+        }
+    }
+
+    fn apply(&self, x: &[f64]) -> Vec<f64> {
+        x.iter()
+            .enumerate()
+            .map(|(c, &v)| {
+                let sorted = self.windows[c].sorted();
+                if self.cats[c] != 0 || v.is_nan() || sorted.is_empty() {
+                    return v;
+                }
+                let scale = quantile(sorted, self.hi) - quantile(sorted, self.lo);
+                (v - quantile(sorted, 0.5)) / if scale > 0.0 { scale } else { 1.0 }
+            })
+            .collect()
+    }
+}
+
+/// Puts numeric columns between 0 and 1 with the smallest and the largest
+/// value seen so far, or of the last `size` values when a window is given.
+/// A column with one distinct value gives 0; a value outside the range seen
+/// (possible in `transform`) falls outside [0, 1].
+#[derive(Clone, Serialize, Deserialize)]
+pub struct MinMax {
+    cats: Vec<u32>,
+    min: Vec<f64>,
+    max: Vec<f64>,
+    windows: Vec<Ranked>, // empty: the range of all the values seen
+}
+
+impl MinMax {
+    pub fn new(cats: Vec<u32>, size: Option<usize>) -> Result<Self> {
+        if size == Some(0) {
+            return Err(Error::InvalidConfig("window_size must be at least 1".into()));
+        }
+        let windows = size.map(|s| cats.iter().map(|_| Ranked::new(s)).collect()).unwrap_or_default();
+        Ok(Self { min: vec![f64::INFINITY; cats.len()], max: vec![f64::NEG_INFINITY; cats.len()], windows, cats })
+    }
+
+    fn learn(&mut self, x: &[f64]) {
+        for (c, &v) in x.iter().enumerate() {
+            if self.cats[c] != 0 || !v.is_finite() {
+                continue;
+            }
+            if let Some(window) = self.windows.get_mut(c) {
+                window.push(v);
+                let sorted = window.sorted();
+                (self.min[c], self.max[c]) = (sorted[0], sorted[sorted.len() - 1]);
+            } else {
+                (self.min[c], self.max[c]) = (self.min[c].min(v), self.max[c].max(v));
+            }
+        }
+    }
+
+    fn apply(&self, x: &[f64]) -> Vec<f64> {
+        x.iter()
+            .enumerate()
+            .map(|(c, &v)| {
+                if self.cats[c] != 0 || v.is_nan() {
+                    return v;
+                }
+                let range = self.max[c] - self.min[c];
+                if range > 0.0 { (v - self.min[c]) / range } else { 0.0 }
+            })
+            .collect()
+    }
+}
+
+/// Adds, after the original columns, the variance (of the population) and
+/// quantiles of the last `size` values of the chosen columns: for each
+/// column the variance first if asked for, then the quantiles in the order
+/// given. NaN until a column has a value; missing values are not counted.
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Rolling {
+    dim: usize,
+    values: Vec<usize>,
+    variance: bool,
+    quantiles: Vec<f64>,
+    ranked: Vec<Ranked>,
+    moments: Vec<Moments>,
+}
+
+impl Rolling {
+    pub fn new(dim: usize, values: Vec<usize>, size: usize, variance: bool, quantiles: Vec<f64>) -> Result<Self> {
+        if size == 0 || values.iter().any(|&v| v >= dim) || quantiles.iter().any(|q| !(0.0..=1.0).contains(q)) {
+            return Err(Error::InvalidConfig("window_size must be at least 1, columns inside the instance and quantiles in [0, 1]".into()));
+        }
+        if !variance && quantiles.is_empty() {
+            return Err(Error::InvalidConfig("ask for the variance, for quantiles or for both".into()));
+        }
+        let ranked = values.iter().map(|_| Ranked::new(if quantiles.is_empty() { 1 } else { size })).collect();
+        Ok(Self { dim, ranked, moments: values.iter().map(|_| Moments::new(size)).collect(), values, variance, quantiles })
+    }
+
+    fn learn(&mut self, x: &[f64]) {
+        for (j, &c) in self.values.iter().enumerate() {
+            if x[c].is_finite() {
+                self.moments[j].push(x[c]);
+                if !self.quantiles.is_empty() {
+                    self.ranked[j].push(x[c]);
+                }
+            }
+        }
+    }
+
+    fn apply(&self, x: &[f64]) -> Vec<f64> {
+        let mut out = x.to_vec();
+        for j in 0..self.values.len() {
+            if self.variance {
+                out.push(if self.moments[j].count() == 0 { f64::NAN } else { self.moments[j].variance() });
+            }
+            out.extend(self.quantiles.iter().map(|&q| quantile(self.ranked[j].sorted(), q)));
+        }
+        out
+    }
+}
+
+/// MurmurHash3, 32 bits (Appleby), the hash of scikit-learn's `FeatureHasher`.
+pub fn murmur3_32(data: &[u8], seed: u32) -> u32 {
+    let mix = |k: u32| k.wrapping_mul(0xcc9e2d51).rotate_left(15).wrapping_mul(0x1b873593);
+    let mut h = seed;
+    let mut chunks = data.chunks_exact(4);
+    for chunk in &mut chunks {
+        h = (h ^ mix(u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))).rotate_left(13).wrapping_mul(5).wrapping_add(0xe6546b64);
+    }
+    let tail = chunks.remainder();
+    if !tail.is_empty() {
+        let k = tail.iter().enumerate().fold(0u32, |k, (i, &b)| k | (b as u32) << (8 * i));
+        h ^= mix(k);
+    }
+    h ^= data.len() as u32;
+    h = (h ^ (h >> 16)).wrapping_mul(0x85ebca6b);
+    h = (h ^ (h >> 13)).wrapping_mul(0xc2b2ae35);
+    h ^ (h >> 16)
+}
+
+/// The column of a token among `n` and the sign it adds with, as in
+/// scikit-learn's `FeatureHasher`: the hash as a signed number, its absolute
+/// value modulo `n`, negative hashes subtract when `alternate_sign`.
+pub fn hash_slot(token: &str, n: usize, alternate_sign: bool) -> (usize, f64) {
+    let h = murmur3_32(token.as_bytes(), 0) as i32;
+    let sign = if alternate_sign && h < 0 { -1.0 } else { 1.0 };
+    (h.unsigned_abs() as usize % n, sign)
+}
+
+/// The hashing trick: every column goes to one of `n` output columns chosen
+/// by the hash of its token. A numeric column adds its value at the place of
+/// its name; a nominal column adds 1 at the place of `name=category`.
+/// Missing values and undeclared categories add nothing.
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Hasher {
+    n: usize,
+    slots: Vec<Vec<(usize, f64)>>, // per column: one for a numeric column, one per category otherwise
+    nominal: Vec<bool>,
+}
+
+impl Hasher {
+    /// `tokens[c]` is `[name]` for a numeric column and `[name=category, ...]` for a nominal one.
+    pub fn new(tokens: &[Vec<String>], nominal: Vec<bool>, n: usize, alternate_sign: bool) -> Result<Self> {
+        if n == 0 || tokens.len() != nominal.len() || tokens.iter().any(Vec::is_empty) {
+            return Err(Error::InvalidConfig("n_features must be at least 1 and every column needs a token".into()));
+        }
+        let slots = tokens.iter().map(|column| column.iter().map(|t| hash_slot(t, n, alternate_sign)).collect()).collect();
+        Ok(Self { n, slots, nominal })
+    }
+
+    fn apply(&self, x: &[f64]) -> Vec<f64> {
+        let mut out = vec![0.0; self.n];
+        for (c, &v) in x.iter().enumerate() {
+            if self.nominal[c] {
+                if let Some((at, sign)) = category(v, self.slots[c].len() as u32).map(|i| self.slots[c][i]) {
+                    out[at] += sign;
+                }
+            } else if !v.is_nan() {
+                let (at, sign) = self.slots[c][0];
+                out[at] += sign * v;
+            }
+        }
+        out
+    }
+}
+
+/// How a [`Selector`] scores a numeric column.
+#[derive(Clone, Serialize, Deserialize)]
+pub enum Selection {
+    /// Keeps the columns whose variance (of the population) is above the threshold.
+    Variance(f64),
+    /// Keeps the `k` columns with the highest score against the target: the
+    /// ANOVA F statistic over `classes` classes, or the squared Pearson
+    /// correlation with a numeric target when `classes` is 0.
+    KBest { k: usize, classes: usize },
+}
+
+/// Incremental feature selection. The width of an instance does not change:
+/// a numeric column that is not selected is returned as a missing value
+/// (NaN), so the columns a learner sees keep their meaning while the
+/// selection moves. Missing rather than 0: a learner that keeps statistics
+/// per column would take a run of zeros for data. Nominal
+/// columns pass unchanged and are not scored. Every column passes until
+/// there is something to score with (two values; for `KBest`, a target).
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Selector {
+    cats: Vec<u32>,
+    selection: Selection,
+    // Per group (one, or one per class) and column: count, mean, sum of squared deviations.
+    groups: Vec<Vec<[f64; 3]>>,
+    // Regression, per column: count, mean of x, mean of y, sums of squared deviations of x and of y, of products.
+    pairs: Vec<[f64; 6]>,
+    keep: Vec<bool>,
+}
+
+impl Selector {
+    pub fn new(cats: Vec<u32>, selection: Selection) -> Result<Self> {
+        let groups = match selection {
+            Selection::Variance(t) if t >= 0.0 => 1,
+            Selection::KBest { k, classes } if k >= 1 && classes != 1 => classes,
+            _ => return Err(Error::InvalidConfig("the threshold must be at least 0, k at least 1 and classes 0 or at least 2".into())),
+        };
+        let d = cats.len();
+        Ok(Self { groups: vec![vec![[0.0; 3]; d]; groups], pairs: vec![[0.0; 6]; d], keep: vec![true; d], cats, selection })
+    }
+
+    fn add(stats: &mut [f64; 3], v: f64) {
+        stats[0] += 1.0;
+        let delta = v - stats[1];
+        stats[1] += delta / stats[0];
+        stats[2] += delta * (v - stats[1]);
+    }
+
+    /// The score of each column (NaN for a nominal one, or with nothing to score yet).
+    pub fn scores(&self) -> Vec<f64> {
+        (0..self.cats.len())
+            .map(|c| {
+                if self.cats[c] != 0 {
+                    return f64::NAN;
+                }
+                match self.selection {
+                    Selection::Variance(_) => {
+                        let [n, _, m2] = self.groups[0][c];
+                        if n < 2.0 { f64::NAN } else { m2 / n }
+                    }
+                    Selection::KBest { classes: 0, .. } => {
+                        let [n, _, _, sxx, syy, sxy] = self.pairs[c];
+                        if n < 2.0 {
+                            f64::NAN
+                        } else if sxx * syy > 0.0 {
+                            sxy * sxy / (sxx * syy)
+                        } else {
+                            0.0
+                        }
+                    }
+                    Selection::KBest { .. } => {
+                        let seen: Vec<&[f64; 3]> = self.groups.iter().map(|g| &g[c]).filter(|s| s[0] > 0.0).collect();
+                        let n: f64 = seen.iter().map(|s| s[0]).sum();
+                        let k = seen.len() as f64;
+                        if k < 2.0 || n <= k {
+                            return f64::NAN;
+                        }
+                        let mean = seen.iter().map(|s| s[0] * s[1]).sum::<f64>() / n;
+                        let between = seen.iter().map(|s| s[0] * (s[1] - mean).powi(2)).sum::<f64>() / (k - 1.0);
+                        let within = seen.iter().map(|s| s[2]).sum::<f64>() / (n - k);
+                        if within > 0.0 {
+                            between / within
+                        } else if between > 0.0 {
+                            f64::INFINITY
+                        } else {
+                            0.0
+                        }
+                    }
+                }
+            })
+            .collect()
+    }
+
+    /// Which columns pass.
+    pub fn selected(&self) -> &[bool] {
+        &self.keep
+    }
+
+    fn choose(&mut self) {
+        let scores = self.scores();
+        match self.selection {
+            Selection::Variance(threshold) => {
+                for (c, s) in scores.iter().enumerate() {
+                    self.keep[c] = s.is_nan() || *s > threshold;
+                }
+            }
+            Selection::KBest { k, .. } => {
+                let mut scored: Vec<usize> = (0..scores.len()).filter(|&c| !scores[c].is_nan()).collect();
+                if scored.is_empty() {
+                    return;
+                }
+                scored.sort_by(|&a, &b| scores[b].total_cmp(&scores[a]).then(a.cmp(&b)));
+                self.keep = self.cats.iter().map(|&c| c != 0).collect();
+                for &c in scored.iter().take(k) {
+                    self.keep[c] = true;
+                }
+            }
+        }
+    }
+
+    fn learn(&mut self, x: &[f64]) {
+        if let Selection::Variance(_) = self.selection {
+            for (c, &v) in x.iter().enumerate() {
+                if self.cats[c] == 0 && v.is_finite() {
+                    Self::add(&mut self.groups[0][c], v);
+                }
+            }
+            self.choose();
+        }
+    }
+
+    /// The target of an instance whose values are `x`: a class index, or a number.
+    pub fn learn_target(&mut self, x: &[f64], y: f64) -> Result<()> {
+        let Selection::KBest { classes, .. } = self.selection else { return Ok(()) };
+        if x.len() != self.cats.len() {
+            return Err(Error::Shape { what: "instance", expected: self.cats.len(), got: x.len() });
+        }
+        if !y.is_finite() {
+            return Ok(());
+        }
+        if classes > 0 && category(y, classes as u32).is_none() {
+            return Err(Error::InvalidConfig(format!("{y} is not a class index below {classes}")));
+        }
+        for (c, &v) in x.iter().enumerate() {
+            if self.cats[c] != 0 || !v.is_finite() {
+                continue;
+            }
+            if classes > 0 {
+                Self::add(&mut self.groups[y as usize][c], v);
+            } else {
+                let p = &mut self.pairs[c];
+                p[0] += 1.0;
+                let (dx, dy) = (v - p[1], y - p[2]);
+                p[1] += dx / p[0];
+                p[2] += dy / p[0];
+                p[3] += dx * (v - p[1]);
+                p[4] += dy * (y - p[2]);
+                p[5] += dx * (y - p[2]);
+            }
+        }
+        self.choose();
+        Ok(())
+    }
+
+    fn apply(&self, x: &[f64]) -> Vec<f64> {
+        x.iter().enumerate().map(|(c, &v)| if self.keep[c] { v } else { f64::NAN }).collect()
+    }
+}
+
 /// Any of the transforms, behind the two operations they share.
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Transform {
@@ -394,6 +786,11 @@ pub enum Transform {
     Scaler(Scaler),
     OneHot(OneHot),
     Entity(EntityFeatures),
+    Robust(Robust),
+    MinMax(MinMax),
+    Rolling(Rolling),
+    Hasher(Hasher),
+    Selector(Selector),
 }
 
 impl Transform {
@@ -403,6 +800,11 @@ impl Transform {
             Transform::Scaler(t) => t.cats.len(),
             Transform::OneHot(t) => t.cats.len(),
             Transform::Entity(t) => t.dim,
+            Transform::Robust(t) => t.cats.len(),
+            Transform::MinMax(t) => t.cats.len(),
+            Transform::Rolling(t) => t.dim,
+            Transform::Hasher(t) => t.nominal.len(),
+            Transform::Selector(t) => t.cats.len(),
         };
         if x.len() != dim {
             return Err(Error::Shape { what: "instance", expected: dim, got: x.len() });
@@ -424,6 +826,23 @@ impl Transform {
             }
             Transform::OneHot(t) => t.apply(x),
             Transform::Entity(t) => return t.update(x),
+            Transform::Robust(t) => {
+                t.learn(x);
+                t.apply(x)
+            }
+            Transform::MinMax(t) => {
+                t.learn(x);
+                t.apply(x)
+            }
+            Transform::Rolling(t) => {
+                t.learn(x);
+                t.apply(x)
+            }
+            Transform::Hasher(t) => t.apply(x),
+            Transform::Selector(t) => {
+                t.learn(x);
+                t.apply(x)
+            }
         })
     }
 
@@ -435,6 +854,11 @@ impl Transform {
             Transform::Scaler(t) => t.apply(x),
             Transform::OneHot(t) => t.apply(x),
             Transform::Entity(t) => return t.transform(x),
+            Transform::Robust(t) => t.apply(x),
+            Transform::MinMax(t) => t.apply(x),
+            Transform::Rolling(t) => t.apply(x),
+            Transform::Hasher(t) => t.apply(x),
+            Transform::Selector(t) => t.apply(x),
         })
     }
 }
@@ -445,6 +869,66 @@ mod tests {
 
     fn same(a: &[f64], b: &[f64]) -> bool {
         a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x.is_nan() && y.is_nan()) || x == y)
+    }
+
+    #[test]
+    fn murmur3_matches_its_published_vectors() {
+        assert_eq!(murmur3_32(b"", 0), 0);
+        assert_eq!(murmur3_32(b"", 1), 0x514E_28B7);
+        assert_eq!(murmur3_32(b"abc", 0), 0xB3DD_93FA);
+        assert_eq!(murmur3_32(b"Hello, world!", 1234), 0xFAF6_CDB3);
+        let (at, sign) = hash_slot("colour=red", 16, true);
+        assert!(at < 16 && sign.abs() == 1.0);
+        assert_eq!(hash_slot("colour=red", 16, false).1, 1.0);
+    }
+
+    #[test]
+    fn windows_forget_and_quantiles_interpolate() {
+        assert_eq!(quantile(&[1.0, 2.0, 3.0, 4.0], 0.5), 2.5);
+        assert_eq!(quantile(&[1.0, 2.0, 3.0, 4.0], 1.0), 4.0);
+        assert!(quantile(&[], 0.5).is_nan());
+        let mut t = Transform::MinMax(MinMax::new(vec![0], Some(2)).unwrap());
+        assert_eq!(t.update(&[100.0]).unwrap(), [0.0]);
+        t.update(&[1.0]).unwrap();
+        assert_eq!(t.update(&[3.0]).unwrap(), [1.0], "100 has left the window");
+        let mut t = Transform::Rolling(Rolling::new(1, vec![0], 3, true, vec![0.5]).unwrap());
+        for v in [10.0, 1.0, 2.0] {
+            t.update(&[v]).unwrap();
+        }
+        let out = t.update(&[3.0]).unwrap();
+        assert!(out[0] == 3.0 && (out[1] - 2.0 / 3.0).abs() < 1e-12 && out[2] == 2.0, "the variance and median of 1, 2, 3");
+        let mut t = Transform::Robust(Robust::new(vec![0], 5, 0.25, 0.75).unwrap());
+        for v in [1.0, 2.0, 3.0, 4.0] {
+            t.update(&[v]).unwrap();
+        }
+        assert_eq!(t.update(&[5.0]).unwrap(), [1.0], "(5 - 3) / (4 - 2)");
+        assert!(Robust::new(vec![0], 0, 0.25, 0.75).is_err() && Rolling::new(1, vec![1], 3, true, vec![]).is_err());
+    }
+
+    #[test]
+    fn a_selector_keeps_the_width_and_the_best_columns() {
+        let mut t = Selector::new(vec![0, 0, 2], Selection::KBest { k: 1, classes: 2 }).unwrap();
+        assert_eq!(t.apply(&[5.0, 6.0, 1.0]), [5.0, 6.0, 1.0], "everything passes before the first label");
+        for i in 0..40 {
+            let y = (i % 2) as f64;
+            t.learn_target(&[y * 3.0 + (i % 5) as f64 * 0.1, (i % 7) as f64, y], y).unwrap();
+        }
+        assert_eq!(t.selected(), [true, false, true]);
+        assert!(same(&t.apply(&[5.0, 6.0, 1.0]), &[5.0, f64::NAN, 1.0]));
+        assert!(t.scores()[0] > t.scores()[1] && t.scores()[2].is_nan());
+        assert!(t.learn_target(&[0.0, 0.0, 0.0], 2.0).is_err(), "not a class");
+        let mut t = Transform::Selector(Selector::new(vec![0, 0], Selection::Variance(0.5)).unwrap());
+        for v in [0.0, 1.0, 2.0, 3.0] {
+            t.update(&[v, 7.0]).unwrap();
+        }
+        assert!(same(&t.transform(&[9.0, 9.0]).unwrap(), &[9.0, f64::NAN]));
+    }
+
+    #[test]
+    fn the_imputer_takes_an_undeclared_category_as_missing() {
+        let mut t = Transform::Imputer(Imputer::new(vec![0, 3]));
+        t.update(&[1.0, 2.0]).unwrap();
+        assert_eq!(t.transform(&[f64::NAN, 9.0]).unwrap(), [1.0, 2.0]);
     }
 
     fn config() -> EntityConfig {

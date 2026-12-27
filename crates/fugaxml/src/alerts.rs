@@ -31,11 +31,11 @@ pub struct Ranked {
 }
 
 impl Ranked {
-    fn new(size: usize) -> Self {
+    pub(crate) fn new(size: usize) -> Self {
         Self { size, recent: VecDeque::new(), sorted: Vec::new() }
     }
 
-    fn push(&mut self, x: f64) {
+    pub(crate) fn push(&mut self, x: f64) {
         if self.recent.len() == self.size {
             let old = self.recent.pop_front().unwrap();
             let at = self.sorted.partition_point(|v| *v < old);
@@ -44,6 +44,11 @@ impl Ranked {
         self.recent.push_back(x);
         let at = self.sorted.partition_point(|v| *v < x);
         self.sorted.insert(at, x);
+    }
+
+    /// The values of the window, in ascending order.
+    pub(crate) fn sorted(&self) -> &[f64] {
+        &self.sorted
     }
 
     fn below(&self, x: f64) -> usize {
@@ -66,11 +71,11 @@ pub struct Moments {
 }
 
 impl Moments {
-    fn new(size: usize) -> Self {
+    pub(crate) fn new(size: usize) -> Self {
         Self { size, recent: VecDeque::new(), count: 0, mean: 0.0, m2: 0.0 }
     }
 
-    fn push(&mut self, x: f64) {
+    pub(crate) fn push(&mut self, x: f64) {
         if self.size > 0 {
             if self.recent.len() == self.size {
                 let old = self.recent.pop_front().unwrap();
@@ -91,7 +96,11 @@ impl Moments {
         self.m2 += delta * (x - self.mean);
     }
 
-    fn variance(&self) -> f64 {
+    pub(crate) fn count(&self) -> u64 {
+        self.count
+    }
+
+    pub(crate) fn variance(&self) -> f64 {
         if self.count == 0 { 0.0 } else { self.m2 / self.count as f64 }
     }
 }
