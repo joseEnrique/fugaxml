@@ -11,6 +11,9 @@ optimiser and the loss are yours; the learner decides when the weights move:
   buffer, a sample of older instances; then they move into the buffer.
 - `flush()` runs that step now on whatever is waiting.
 
+A multi-label target may have -1 for the labels that are not known: they
+give no loss and no gradient, and the step averages over the known ones.
+
 Memory is bounded by `update_every` waiting instances plus the capacity of
 the replay buffer. PyTorch is imported when a learner or a loss is used, not
 when this module is: FugaxML installs and imports without it.
@@ -25,9 +28,9 @@ import numpy as np
 
 from .foundation.replay import ClassBalancedReplay
 
-__all__ = ["TorchLearner", "FocalLoss"]
+__all__ = ["TorchLearner", "FocalLoss", "AdaptiveFocalLoss"]
 
-CHECKPOINT_FORMAT = 1  # of save_checkpoint; raised when an older reader could not resume from the file
+CHECKPOINT_FORMAT = 2  # of save_checkpoint; raised when an older reader could not resume from the file
 
 
 def _torch():
@@ -44,7 +47,8 @@ def _cross_entropy(outputs, targets):
 
 
 def _binary_cross_entropy(outputs, targets):
-    return _torch().nn.functional.binary_cross_entropy_with_logits(outputs, targets, reduction="none")
+    """Masked binary cross-entropy: 0 where the target is below 0 (a label that is not known)."""
+    return _torch().nn.functional.binary_cross_entropy_with_logits(outputs, targets.clamp(min=0), reduction="none") * (targets >= 0)
 
 
 def _squared_error(outputs, targets):
@@ -61,18 +65,58 @@ class FocalLoss:
     where `p` is the probability the model gives to the true value, so what
     is already predicted well weighs less. `gamma=0` is binary
     cross-entropy. `alpha` (None: no weighting) multiplies the positives by
-    `alpha` and the negatives by `1 - alpha`. Returns one loss per label."""
+    `alpha` and the negatives by `1 - alpha`. Returns one loss per label; it
+    is masked: 0 where the target is below 0 (a label that is not known)."""
 
     def __init__(self, gamma: float = 2.0, alpha: float | None = None):
         if gamma < 0 or (alpha is not None and not 0 <= alpha <= 1):
             raise ValueError("gamma must be at least 0 and alpha between 0 and 1")
         self.gamma, self.alpha = gamma, alpha
 
-    def __call__(self, outputs, targets):
-        loss = _binary_cross_entropy(outputs, targets)
-        loss = (1 - _torch().exp(-loss)) ** self.gamma * loss  # exp(-loss) is the probability of the true value
-        return loss if self.alpha is None else (targets * self.alpha + (1 - targets) * (1 - self.alpha)) * loss
+    def _alpha(self, targets, known):
+        return self.alpha
 
+    def __call__(self, outputs, targets):
+        known, targets = targets >= 0, targets.clamp(min=0)
+        loss = _torch().nn.functional.binary_cross_entropy_with_logits(outputs, targets, reduction="none")
+        loss = (1 - _torch().exp(-loss)) ** self.gamma * loss  # exp(-loss) is the probability of the true value
+        alpha = self._alpha(targets, known)
+        if alpha is not None:
+            loss = (targets * alpha + (1 - targets) * (1 - alpha)) * loss
+        return loss * known
+
+
+class AdaptiveFocalLoss(FocalLoss):
+    """A focal loss whose `alpha` follows the stream, label by label: the
+    positives of a label weigh `1 - rate` and its negatives `rate`, where
+    `rate` is an exponential average (`decay` per step) of the share of
+    positives among the known targets the loss is given, kept inside
+    `[floor, 1 - floor]`. A label that is rarely positive therefore gets
+    its positives weighted up, and the weights move if its frequency does.
+
+    It raises the probabilities of rare labels, so with a threshold of 0.5
+    it predicts too many positives: use it with thresholds learned per
+    label (`fugaxml.multilabel.OnlineThresholds`).
+
+    This weighting is FugaxML's own combination of the focal loss with
+    inverse-frequency weights; it is not a published method and it is not
+    AdaFocal (which adapts `gamma` from calibration on held-out data). The
+    rates are part of the loss object and are saved with a checkpoint."""
+
+    def __init__(self, gamma: float = 2.0, decay: float = 0.99, floor: float = 0.05):
+        super().__init__(gamma)
+        if not 0 <= decay < 1 or not 0 < floor <= 0.5:
+            raise ValueError("decay must be in [0, 1) and floor in (0, 0.5]")
+        self.decay, self.floor, self.rate = decay, floor, None
+
+    def _alpha(self, targets, known):
+        count = known.detach().sum(dim=0).cpu()
+        seen = (targets.detach() * known).sum(dim=0).cpu() / count.clamp(min=1)
+        if self.rate is None:
+            self.rate = seen
+        else:  # a label with no known target in this step keeps its rate
+            self.rate = _torch().where(count > 0, self.decay * self.rate + (1 - self.decay) * seen, self.rate)
+        return 1 - self.rate.clamp(self.floor, 1 - self.floor).to(targets.device)
 
 
 
@@ -102,8 +146,26 @@ class TorchLearner:
 
     `loss(outputs, targets)` returns a loss per instance, per output or a
     single number; its mean is minimised. Targets are class indices, float
-    rows of 0 and 1, or float values (regression targets are not rescaled).
-    Default: cross-entropy, binary cross-entropy or squared error, by schema.
+    rows of 0 and 1, or float values. Default: cross-entropy, binary
+    cross-entropy or squared error, by schema.
+
+    Partial labels: a multi-label target may hold -1 for the labels that
+    are not known. The loss must then return one value per label; those of
+    the unknown labels are discarded and the mean is over the known ones
+    (the default loss and the focal losses also return 0 there). An
+    instance with no known label is not stored.
+
+    `normalize_targets` (regression) trains the module on
+    `(y - mean) / deviation` of the targets seen so far and gives
+    predictions back in the units of `y`; without it targets are not
+    rescaled. The mean and deviation move with every target, so early
+    steps were scaled with early statistics.
+
+    `mixed_precision` runs the module in half precision on a GPU
+    (`torch.autocast` with float16, and gradient scaling); the loss is
+    computed in float32. On a CPU it changes nothing: PyTorch does not run
+    every layer in half precision there (an LSTM fails), so a learner saved
+    on a GPU still loads on a machine without one.
 
     `optimizer(parameters)` builds the optimiser (default: Adam with a
     learning rate of 0.001), for example
@@ -122,15 +184,19 @@ class TorchLearner:
     the middle of a micro-batch as if the process had not stopped.
     """
 
-    accepts_unknown_labels = False
-
     def __init__(self, schema, module, loss=None, optimizer=None, update_every: int = 16, replay=None,
-                 replay_ratio: float = 1.0, gradient_clip: float | None = None, input_shape=None, device: str | None = None):
+                 replay_ratio: float = 1.0, gradient_clip: float | None = None, input_shape=None, device: str | None = None,
+                 normalize_targets: bool = False, mixed_precision: bool = False):
         torch = _torch()
         if update_every < 1 or replay_ratio < 0:
             raise ValueError("update_every must be at least 1 and replay_ratio at least 0")
         self._regression = schema.is_regression()
         self._multilabel = getattr(schema, "is_multilabel", lambda: False)()
+        if normalize_targets and not self._regression:
+            raise ValueError("normalize_targets is for a regression schema")
+        self.accepts_unknown_labels = self._multilabel
+        self.normalize_targets, self.mixed_precision = normalize_targets, mixed_precision
+        self._target = [0, 0.0, 0.0]  # count, mean and sum of squared deviations of the targets seen
         if self._multilabel:
             if isinstance(replay, ClassBalancedReplay):
                 raise ValueError("ClassBalancedReplay keeps instances per class; a multi-label target has no single class")
@@ -142,6 +208,8 @@ class TorchLearner:
         self.loss = loss or (_squared_error if self._regression else _binary_cross_entropy if self._multilabel else _cross_entropy)
         self._optimizer_factory = optimizer or _adam
         self._optimizer = self._optimizer_factory(self.module.parameters())
+        self._half = mixed_precision and self._device.type == "cuda"
+        self._scaler = torch.amp.GradScaler("cuda") if self._half else None
         self._pending = []
         self.telemetry = {"updates": 0, "last_loss": None, "update_seconds": 0.0}
 
@@ -149,8 +217,41 @@ class TorchLearner:
     def _outputs(self, X):
         torch = _torch()
         X = torch.tensor(np.asarray(X), dtype=torch.float32, device=self._device)
-        out = self.module(X if self.input_shape is None else X.reshape(len(X), *self.input_shape))
+        with torch.autocast(self._device.type, dtype=torch.float16, enabled=self._half):
+            out = self.module(X if self.input_shape is None else X.reshape(len(X), *self.input_shape))
+        out = out.float()
         return out.reshape(len(X)) if self._regression else out
+
+    def _target_scale(self):
+        """Mean and deviation of the targets seen (0 and 1 until two different ones have been)."""
+        n, mean, squares = self._target
+        deviation = (squares / n) ** 0.5 if n > 1 else 0.0
+        return (mean, deviation) if self.normalize_targets and deviation > 0 else (0.0, 1.0)
+
+    def predict_proba_batch(self, X, block: int = 1024) -> np.ndarray:
+        """`predict_proba` for the rows of `X`, `block` rows per pass of the module."""
+        if self._regression:
+            raise ValueError("predict_proba is for classification")
+        torch = _torch()
+        X = np.asarray(X, dtype=np.float64)
+        with torch.no_grad():
+            parts = [self._outputs(X[i:i + block]) for i in range(0, len(X), block)]
+            out = torch.cat(parts) if parts else torch.zeros(0, 1)
+            return (torch.sigmoid(out) if self._multilabel else torch.softmax(out, dim=-1)).double().cpu().numpy()
+
+    def predict_batch(self, X, block: int = 1024) -> np.ndarray:
+        """`predict` for the rows of `X`: class indices, 0/1 rows for a
+        multi-label schema or values for regression, `block` rows per pass."""
+        if self._multilabel:
+            return (self.predict_proba_batch(X, block) >= self.thresholds).astype(np.int64)
+        if not self._regression:
+            return self.predict_proba_batch(X, block).argmax(axis=1)
+        torch = _torch()
+        X = np.asarray(X, dtype=np.float64)
+        mean, deviation = self._target_scale()
+        with torch.no_grad():
+            parts = [self._outputs(X[i:i + block]) for i in range(0, len(X), block)]
+            return (torch.cat(parts) if parts else torch.zeros(0)).double().cpu().numpy() * deviation + mean
 
     def predict_proba(self, instance):
         """Class probabilities; for a multi-label schema, the probability of
@@ -170,14 +271,22 @@ class TorchLearner:
             return (self.predict_proba(instance) >= self.thresholds).astype(np.int64)
         if not self._regression:
             return int(np.argmax(self.predict_proba(instance)))
+        mean, deviation = self._target_scale()
         with _torch().no_grad():
-            return float(self._outputs(instance.x[None, :])[0])
+            return float(self._outputs(instance.x[None, :])[0]) * deviation + mean
 
     # -- learning --------------------------------------------------------------
     def train(self, instance) -> None:
         """Stores the instance; every `update_every` instances runs one step."""
         y = (np.asarray(instance.y_labels, dtype=np.float32) if self._multilabel
              else instance.y_value if self._regression else instance.y_index)
+        if self._multilabel and not (y >= 0).any():
+            return  # no label is known: nothing to learn from
+        if self.normalize_targets:  # Welford
+            self._target[0] += 1
+            delta = y - self._target[1]
+            self._target[1] += delta / self._target[0]
+            self._target[2] += delta * (y - self._target[1])
         self._pending.append((np.array(instance.x, dtype=np.float64), y))
         if len(self._pending) >= self.update_every:
             self._step()
@@ -196,18 +305,34 @@ class TorchLearner:
         batch = self._pending + replayed
         targets = torch.as_tensor(np.stack([y for _, y in batch]), device=self._device,
                                   dtype=torch.float32 if self._regression or self._multilabel else torch.long)
+        known = targets >= 0 if self._multilabel else None
+        if self.normalize_targets:
+            mean, deviation = self._target_scale()
+            targets = (targets - mean) / deviation
         self.module.train()
         try:
             with torch.enable_grad():
                 each = self.loss(self._outputs(np.stack([x for x, _ in batch])), targets)
-                loss = each.mean()
+                if known is not None and not bool(known.all()):
+                    if each.shape != targets.shape:
+                        raise ValueError("with unknown labels (-1) the loss must return one value per label")
+                    each = each * known
+                    loss = each.sum() / known.sum()
+                else:
+                    loss = each.mean()
                 self._optimizer.zero_grad()
-                loss.backward()
+                (loss if self._scaler is None else self._scaler.scale(loss)).backward()
         finally:
             self.module.eval()
+        if self._scaler is not None:
+            self._scaler.unscale_(self._optimizer)  # the clip below is on the true gradients
         if self.gradient_clip is not None:
             torch.nn.utils.clip_grad_norm_(self.module.parameters(), self.gradient_clip)
-        self._optimizer.step()
+        if self._scaler is None:
+            self._optimizer.step()
+        else:
+            self._scaler.step(self._optimizer)
+            self._scaler.update()
         if replayed and hasattr(self.replay, "update"):
             if each.dim() == 0:
                 raise ValueError("this replay buffer needs a loss per instance, and the loss returned a single number")
@@ -225,7 +350,8 @@ class TorchLearner:
         """Saves the whole learner, to resume with `from_checkpoint`: the
         weights and buffers of the module, the optimiser, the instances
         waiting for a step, the replay buffer, the loss (with its state, if
-        it has one), the thresholds and PyTorch's random generators.
+        it has one), the thresholds, the statistics of the targets, the
+        gradient scaler and PyTorch's random generators.
 
         The module, the loss and the optimiser builder are also saved as
         objects when they can be pickled; one that cannot (a lambda, a class
@@ -237,7 +363,9 @@ class TorchLearner:
         torch.save({
             "format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema,
             "init": dict(update_every=self.update_every, replay_ratio=self.replay_ratio, gradient_clip=self.gradient_clip,
-                         input_shape=self.input_shape, device=str(self._device)),
+                         input_shape=self.input_shape, device=str(self._device), normalize_targets=self.normalize_targets,
+                         mixed_precision=self.mixed_precision),
+            "target": list(self._target), "scaler": None if self._scaler is None else self._scaler.state_dict(),
             "module": _pickled(self.module), "loss": _pickled(self.loss), "optimizer_factory": _pickled(self._optimizer_factory),
             "weights": {k: v.detach().cpu().clone() for k, v in self.module.state_dict().items()},
             "optimizer": self._optimizer.state_dict(), "pending": list(self._pending), "replay": self.replay,
@@ -273,6 +401,9 @@ class TorchLearner:
                       **{**state["init"], "device": device or state["init"]["device"]})
         learner._optimizer.load_state_dict(state["optimizer"])
         learner._pending, learner.telemetry = list(state["pending"]), dict(state["telemetry"])
+        learner._target = list(state.get("target", learner._target))
+        if learner._scaler is not None and state.get("scaler"):
+            learner._scaler.load_state_dict(state["scaler"])
         if state["thresholds"] is not None:
             learner.thresholds = state["thresholds"]
         cpu_rng, cuda_rng = state["rng"]

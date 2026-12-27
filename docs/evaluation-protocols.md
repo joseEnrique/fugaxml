@@ -457,6 +457,28 @@ class. The cumulative areas are those of the probabilities rounded to
 1/`bins` (1,000 by default). Guide and example:
 [Probabilities, failure types with their own delay, and intervals](examples/probabilities-and-intervals.md).
 
+For a multi-label learner, `MultiLabelProbabilisticEvaluator` keeps those
+metrics for each label and gives their mean over the labels
+(`macro_roc_auc`, `macro_pr_auc`, `macro_brier`, `macro_log_loss`,
+`macro_ece`); `per_label()` is the table behind them. A label that is not
+known (-1) is left out of its own counts, and a label that has had no
+positive has no area and is left out of that mean. Example:
+[step 7 of the PyTorch guide](examples/deep-learning.md).
+
+## Forgetting and plasticity
+
+When a stream is a sequence of tasks, score the learner on a test set of
+every task after each one and give the matrix to
+`continual_metrics(accuracy, baseline=None, reference=None)`:
+`accuracy[i][j]` is the score on task `j` after learning tasks `0..i`. It
+returns `average_accuracy`, `backward_transfer` (negative is forgetting),
+`forgetting`, and `learning_accuracy`, the score on each task right after
+learning it, which measures plasticity; with `baseline` (the scores of
+the untrained model) also `forward_transfer`, and with `reference` (the
+scores of a model trained on the tasks together) `intransigence`. The
+definitions and their papers are in the function's documentation.
+Example: [step 11 of the PyTorch guide](examples/deep-learning.md).
+
 ## Memory of the anomaly evaluators
 
 `AnomalyDetectionWindowedEvaluator(schema, window_size)` keeps the last
