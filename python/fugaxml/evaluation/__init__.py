@@ -1163,7 +1163,8 @@ class DelayedLabels:
     counted in `metric_errors`, and the first one is shown as a warning.
     """
 
-    CHECKPOINT_FORMAT = 1
+    CHECKPOINT_FORMAT = 2  # 2: a Pipeline keeps three things per waiting observation; 1 is still read
+    recovered = None       # after from_checkpoint: what was wrong with the checkpoint that gave way to the previous one
     partial_labels = 0  # a checkpoint written before partial labels existed has no such counter
     on_metric = None    # nor a callback
     metric_errors = 0   # nor a count of the errors it raised
@@ -1194,7 +1195,7 @@ class DelayedLabels:
 
     # -- monitoring ------------------------------------------------------------
     def __getstate__(self):
-        return {name: value for name, value in self.__dict__.items() if name not in ("on_metric", "_reported", "metric_errors")}
+        return {name: value for name, value in self.__dict__.items() if name not in ("on_metric", "_reported", "metric_errors", "recovered")}
 
     def _counts(self) -> dict:
         """The counters of the session and of its learner, by the name they are reported with."""
@@ -1244,7 +1245,8 @@ class DelayedLabels:
             "label_coverage": self.labelled / self._clock if self._clock else None,
             "mean_delay_seconds": getattr(delay, "total_seconds", lambda: delay)(),
         }
-        size = getattr(getattr(self.learner, "native", None), "model_bytes", None)
+        learner = getattr(self.learner, "learner", self.learner)  # the last step of a Pipeline
+        size = getattr(getattr(learner, "native", None), "model_bytes", None)
         if isinstance(size, numbers.Real):
             gauges["model_bytes"] = size
         return gauges
@@ -1423,7 +1425,7 @@ class DelayedLabels:
             self._emit("train_seconds", time.perf_counter() - start)
         return complete
 
-    def save_checkpoint(self, directory, position=None) -> None:
+    def save_checkpoint(self, directory, position=None, owner=None, keep_previous: bool = True) -> None:
         """Writes the session into `directory`: the learner (with its own
         `save_checkpoint(path)` or `save(path)` if it has one, else pickled),
         the waiting observations with their predictions and contexts, the
@@ -1433,10 +1435,20 @@ class DelayedLabels:
         number, the offsets of a consumer). It comes back as
         `session.position`, to continue reading from there.
 
-        The checkpoint replaces the one that was in `directory` in one
-        step. The files hold pickled objects: load only checkpoints you trust."""
+        The checkpoint is written apart, flushed to disk, and takes the
+        place of the one in `directory` in one step; a manifest holds the
+        hash of every file. The checkpoint it replaces is kept as
+        `<directory>.old` and restored if this one is ever found damaged
+        (`keep_previous=False` removes it: half the disk, no way back).
+
+        `owner` is the number `fugaxml.checkpoints.claim(directory)` gave
+        this worker: if another worker has claimed the directory since,
+        nothing is written and `StaleOwner` is raised. Use it when several
+        workers can reach the directory.
+
+        The files hold pickled objects: load only checkpoints you trust."""
         start = time.perf_counter()
-        with _checkpoint.replacing(directory) as folder:
+        with _checkpoint.replacing(directory, owner, keep_previous) as folder:
             saved = _checkpoint.save_learner(self.learner, os.path.join(folder, "learner.ckpt"))
             state = {name: value for name, value in self.__getstate__().items() if name != "learner"}
             _checkpoint.write_state(folder, "session", "DelayedLabels", self.CHECKPOINT_FORMAT,
@@ -1453,13 +1465,18 @@ class DelayedLabels:
         its file (a foundation learner needs its model) is restored by you
         and passed as `learner`; its file is `directory/learner.ckpt`.
         A checkpoint written by a newer format, or that is not a session,
-        raises before anything is restored. `on_metric` is the callback of
+        raises before anything is restored. One whose files do not match
+        their manifest gives way to the previous one, with a warning;
+        `session.recovered` then says what was wrong (None otherwise), and
+        `session.position` is that of the checkpoint restored. If neither
+        can be used, `CheckpointDamaged` (a `ValueError`) is raised. `on_metric` is the callback of
         the new session; it is told `restore_seconds` and only what happens
         from now on."""
         start = time.perf_counter()
         saved = _checkpoint.read_state(directory, "session", "DelayedLabels", cls.CHECKPOINT_FORMAT)
         session = cls.__new__(cls)
         session.__dict__.update(saved["state"])
+        session.recovered = saved["recovered"]
         learner = learner if learner is not None else _checkpoint.load_learner(saved["learner"], os.path.join(saved["directory"], "learner.ckpt"))
         _checkpoint.check_schema(learner, session.schema)
         session.learner = learner

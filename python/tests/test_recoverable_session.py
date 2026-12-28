@@ -183,7 +183,7 @@ def test_a_checkpoint_is_validated_and_replaced_in_one_step(tmp_path):
     session = DelayedLabels(HoeffdingTree(schema), schema)
     session.predict("a", Instance.from_array(schema, [1.0]))
     session.save_checkpoint(directory, position={"partition 0": 17})
-    assert sorted(os.listdir(directory)) == ["learner.ckpt", "session.pkl"] and os.listdir(tmp_path) == ["session"]
+    assert sorted(os.listdir(directory)) == ["MANIFEST.json", "learner.ckpt", "session.pkl"] and os.listdir(tmp_path) == ["session"]
     restored = DelayedLabels.from_checkpoint(directory)
     assert restored.position == {"partition 0": 17} and restored.pending == 1 and restored.label("a", 1)
 
@@ -197,6 +197,7 @@ def test_a_checkpoint_is_validated_and_replaced_in_one_step(tmp_path):
     assert DelayedLabels.from_checkpoint(directory).pending == 1 and os.listdir(tmp_path) == ["session"], "the previous checkpoint is intact"
 
     state = pickle.load(open(os.path.join(directory, "session.pkl"), "rb"))
+    os.remove(os.path.join(directory, "MANIFEST.json"))   # the files are edited below: without it they are read as before 0.9
     assert state["format"] == DelayedLabels.CHECKPOINT_FORMAT and state["kind"] == "DelayedLabels" and state["fugaxml"]
     pickle.dump({**state, "format": 99}, open(os.path.join(directory, "session.pkl"), "wb"))
     with pytest.raises(ValueError, match="format 99 .* is newer"):
@@ -211,11 +212,11 @@ def test_a_checkpoint_is_validated_and_replaced_in_one_step(tmp_path):
         DelayedLabels.from_checkpoint(directory)
 
     # stopped between the two renames: the previous checkpoint is still found
-    session.save_checkpoint(directory)
+    session.save_checkpoint(directory, keep_previous=False)
     os.rename(directory, directory + ".old")
     assert DelayedLabels.from_checkpoint(directory).pending == 1
     with _checkpoint.replacing(directory) as folder:
-        assert folder.endswith(".new") and not os.path.exists(directory + ".old")
+        assert ".new-" in folder and os.path.exists(directory + ".old"), "the previous checkpoint stays until the new one is in place"
 
 
 # -- C2: duplicates, labels that come first, the three times ---------------------------------------------
@@ -365,6 +366,7 @@ def test_a_damaged_checkpoint_or_a_learner_for_other_data_is_refused(tmp_path):
         state = pickle.loads(path.read_bytes())
         del state["format"]
         path.write_bytes(pickle.dumps(state))
+        os.remove(path.parent / "MANIFEST.json")   # edited by hand: read as a checkpoint of before 0.9
 
     with pytest.raises(ValueError, match="damaged or incomplete"):
         DelayedLabels.from_checkpoint(copy("cut-session", "session.pkl", cut))
@@ -374,7 +376,7 @@ def test_a_damaged_checkpoint_or_a_learner_for_other_data_is_refused(tmp_path):
         DelayedLabels.from_checkpoint(copy("no-format", "session.pkl", without_format))
     regression = Schema(["a", "b"], None, target_name="t")
     with pytest.raises(ValueError, match="built for 2 features, a number; the session is of 2 features, 2 classes"):
-        DelayedLabels.from_checkpoint(copy("other-learner", "learner.ckpt", lambda path: path.write_bytes(pickle.dumps(FIMTDD(regression)))))
+        DelayedLabels.from_checkpoint(copy("other-learner", "learner.ckpt", lambda path: (path.write_bytes(pickle.dumps(FIMTDD(regression))), os.remove(path.parent / "MANIFEST.json"))))
     with pytest.raises(ValueError, match="built for 3 features, 3 classes"):
         DelayedLabels.from_checkpoint(good, learner=NaiveBayes(Schema(["a", "b", "c"], ["x", "y", "z"])))
     assert DelayedLabels.from_checkpoint(good, learner=NaiveBayes(schema)).pending == 50

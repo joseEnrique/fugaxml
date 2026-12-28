@@ -1,0 +1,89 @@
+{
+ "hours": 20.43,
+ "hours_planned": 24,
+ "stopped_early_by_hand": true,
+ "readings_per_second": 150.0,
+ "produced": {
+  "readings": 44169737,
+  "labels": 39751686
+ },
+ "workers_stopped_on_sigterm": [
+  true,
+  true,
+  true
+ ],
+ "labelled": 39751686,
+ "pending": 14989,
+ "expired": 4403062,
+ "unknown_labels": 0,
+ "held": 0,
+ "duplicates": 0,
+ "accuracy": [
+  99.99,
+  99.99,
+  99.99
+ ],
+ "predictions": {
+  "messages": 44425726,
+  "ids": 44169737,
+  "more_than_once": 255989,
+  "differing": 0,
+  "highest": 44169736,
+  "missing_below_highest": 0
+ },
+ "events": {
+  "kill": 162,
+  "freeze": 101,
+  "broker": 127,
+  "damage": 42,
+  "died": 0
+ },
+ "final_metrics": [
+  {
+   "worker_partitions": 1.0,
+   "worker_messages_total": 28351477.0,
+   "worker_stale_writes_total": 0.0,
+   "worker_recovered_checkpoints_total": 7.0,
+   "worker_restarted_partitions_total": 0.0,
+   "worker_lag": 0.0,
+   "pending": 4995.0,
+   "labelled_total": 13428953.0,
+   "checkpoint_seconds_count": 56959.0,
+   "checkpoint_seconds_sum": 2614.0668294406496,
+   "checkpoint_bytes": 2856246.0,
+   "expired_total": 1495993.0
+  },
+  {
+   "worker_partitions": 1.0,
+   "worker_messages_total": 182846.0,
+   "worker_stale_writes_total": 0.0,
+   "worker_recovered_checkpoints_total": 0.0,
+   "worker_restarted_partitions_total": 0.0,
+   "worker_lag": 0.0,
+   "pending": 4995.0,
+   "expired_total": 9597.0,
+   "checkpoint_seconds_count": 368.0,
+   "checkpoint_seconds_sum": 17.378856509923935,
+   "checkpoint_bytes": 965603.0,
+   "labelled_total": 86626.0
+  },
+  {
+   "worker_partitions": 1.0,
+   "worker_messages_total": 110667.0,
+   "worker_stale_writes_total": 0.0,
+   "worker_recovered_checkpoints_total": 0.0,
+   "worker_restarted_partitions_total": 0.0,
+   "worker_lag": 0.0,
+   "pending": 4999.0,
+   "expired_total": 5782.0,
+   "checkpoint_seconds_count": 222.0,
+   "checkpoint_seconds_sum": 10.273328205104917,
+   "checkpoint_bytes": 940352.0,
+   "labelled_total": 52439.0
+  }
+ ],
+ "state_mb": 5.68,
+ "every_label_learned_once": true,
+ "every_reading_accounted_for": true,
+ "every_reading_has_a_prediction": true
+}

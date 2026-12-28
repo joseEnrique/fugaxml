@@ -733,7 +733,9 @@ class OnlineTransferLearner:
         revision and weights hash (it is loaded again from the cache or Hub)."""
         import pickle
 
-        with open(path, "wb") as f:
+        from .._checkpoint import writing
+
+        with writing(path) as f:
             pickle.dump(self, f, protocol=pickle.HIGHEST_PROTOCOL)
 
     @staticmethod

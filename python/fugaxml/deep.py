@@ -26,6 +26,7 @@ import time
 
 import numpy as np
 
+from ._checkpoint import writing
 from .foundation.replay import ClassBalancedReplay
 
 __all__ = ["TorchLearner", "FocalLoss", "AdaptiveFocalLoss"]
@@ -360,7 +361,7 @@ class TorchLearner:
         The file holds pickled objects: load only checkpoints you trust."""
         torch = _torch()
         cuda = self._device.type == "cuda"
-        torch.save({
+        state = {
             "format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "schema": self.schema,
             "init": dict(update_every=self.update_every, replay_ratio=self.replay_ratio, gradient_clip=self.gradient_clip,
                          input_shape=self.input_shape, device=str(self._device), normalize_targets=self.normalize_targets,
@@ -372,7 +373,9 @@ class TorchLearner:
             "thresholds": getattr(self, "thresholds", None), "telemetry": dict(self.telemetry),
             # Dropout draws from PyTorch's global generators.
             "rng": (torch.get_rng_state(), torch.cuda.get_rng_state(self._device) if cuda else None),
-        }, path)
+        }
+        with writing(path) as f:   # a crash while writing leaves the previous file
+            torch.save(state, f)
 
     @classmethod
     def from_checkpoint(cls, path, module=None, loss=None, optimizer=None, device: str | None = None):

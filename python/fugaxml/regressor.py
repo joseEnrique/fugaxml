@@ -38,7 +38,9 @@ class Regressor:
     def save(self, path) -> None:
         import pickle
 
-        with open(path, "wb") as f:
+        from ._checkpoint import writing
+
+        with writing(path) as f:   # the file that was there stays whole if this is interrupted
             pickle.dump(self, f, protocol=pickle.HIGHEST_PROTOCOL)
 
     def __str__(self) -> str:

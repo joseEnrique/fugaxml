@@ -1,0 +1,9 @@
+{"fugaxml": "0.8.0", "case": "pipeline with a Hoeffding tree, 500 waiting", "save_ms": 2.36, "save_ms_p90": 2.9, "restore_ms": 1.59, "checkpoint_bytes": 159885, "disk_bytes": 159885}
+{"fugaxml": "0.8.0", "case": "pipeline with a Hoeffding tree, 5,000 waiting", "save_ms": 30.01, "save_ms_p90": 36.21, "restore_ms": 11.92, "checkpoint_bytes": 1213037, "disk_bytes": 1213037}
+{"fugaxml": "0.8.0", "case": "adaptive random forest of 10 trees, 5,000 waiting", "save_ms": 14.42, "save_ms_p90": 31.25, "restore_ms": 6.76, "checkpoint_bytes": 658067, "disk_bytes": 658067}
+{"fugaxml": "0.9.0", "case": "pipeline with a Hoeffding tree, 500 waiting", "save_ms": 7.34, "save_ms_p90": 8.08, "restore_ms": 2.34, "checkpoint_bytes": 161189, "disk_bytes": 322377}
+{"fugaxml": "0.9.0", "case": "pipeline with a Hoeffding tree, 500 waiting, keep_previous=False", "save_ms": 7.14, "save_ms_p90": 7.73, "restore_ms": 2.19, "checkpoint_bytes": 161186, "disk_bytes": 161186}
+{"fugaxml": "0.9.0", "case": "pipeline with a Hoeffding tree, 5,000 waiting", "save_ms": 36.12, "save_ms_p90": 43.86, "restore_ms": 23.56, "checkpoint_bytes": 1223341, "disk_bytes": 2446683}
+{"fugaxml": "0.9.0", "case": "pipeline with a Hoeffding tree, 5,000 waiting, keep_previous=False", "save_ms": 34.6, "save_ms_p90": 37.53, "restore_ms": 24.94, "checkpoint_bytes": 1223342, "disk_bytes": 1223342}
+{"fugaxml": "0.9.0", "case": "adaptive random forest of 10 trees, 5,000 waiting", "save_ms": 20.2, "save_ms_p90": 25.06, "restore_ms": 7.93, "checkpoint_bytes": 658343, "disk_bytes": 1316687}
+{"fugaxml": "0.9.0", "case": "adaptive random forest of 10 trees, 5,000 waiting, keep_previous=False", "save_ms": 20.74, "save_ms_p90": 74.87, "restore_ms": 7.17, "checkpoint_bytes": 658343, "disk_bytes": 658343}

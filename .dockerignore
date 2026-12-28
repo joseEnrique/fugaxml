@@ -1,0 +1,7 @@
+/target
+/.venv
+/.tools
+/.git
+/benchmarks/data
+/dist
+**/__pycache__

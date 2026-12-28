@@ -1,0 +1,13 @@
+# A Prometheus configuration for workers started by hand, one metrics port each:
+#
+#   python python/examples/kafka_delayed_labels.py work localhost:9092 ./state 8000
+#
+# In Kubernetes the pods of deploy/kubernetes/worker.yaml carry the usual
+# prometheus.io/scrape annotations instead; keep the job name, which the
+# dashboard offers as a variable.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: fugaxml-worker
+    static_configs:
+      - targets: ["127.0.0.1:8000", "127.0.0.1:8001", "127.0.0.1:8002"]

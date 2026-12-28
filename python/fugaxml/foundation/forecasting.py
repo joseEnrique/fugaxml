@@ -15,6 +15,7 @@ import numpy as np
 
 from .adapters import LoRA, inject
 from .replay import ReservoirReplay
+from .._checkpoint import writing
 
 __all__ = ["OnlineForecaster", "rolling_origin_evaluation", "ADAPTABLE"]
 
@@ -309,8 +310,9 @@ class OnlineForecaster:
             torch, device = self._torch, self._native.device
             state.update(adapter=self.adapter_state(), optimizer=self._optimizer.state_dict(), replay=self.replay,
                          rng=(torch.get_rng_state(), torch.cuda.get_rng_state(device) if device.type == "cuda" else None))
-            return torch.save(state, path)
-        with open(path, "wb") as f:
+            with writing(path) as f:
+                return torch.save(state, f)
+        with writing(path) as f:
             pickle.dump(state, f)
 
     @classmethod

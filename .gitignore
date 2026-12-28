@@ -17,3 +17,5 @@ __pycache__/
 # the npm package built by crates/fugaxml-wasm/build.sh, and the copy the playground loads
 /crates/fugaxml-wasm/pkg
 /docs/playground/pkg
+# a wheel of your own for the image of deploy/kubernetes
+/deploy/kubernetes/wheels/*.whl

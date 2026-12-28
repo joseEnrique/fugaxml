@@ -13,6 +13,7 @@ from collections import deque
 import numpy as np
 
 from .replay import FIFOReplay
+from .._checkpoint import writing
 
 __all__ = ["OnlineInContextLearner"]
 
@@ -198,7 +199,7 @@ class OnlineInContextLearner:
         The file is a pickle: load only checkpoints you trust."""
         state = {"format": CHECKPOINT_FORMAT, "learner": type(self).__name__, "estimator": type(self.estimator).__name__,
                  "schema": self.schema, "init": self._init, "state": {name: getattr(self, name) for name in self._STATE}}
-        with open(path, "wb") as f:
+        with writing(path) as f:
             pickle.dump(state, f)
 
     @classmethod
