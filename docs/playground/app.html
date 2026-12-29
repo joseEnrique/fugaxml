@@ -32,6 +32,24 @@
           <p class="hint">Instance <i>t</i> comes from the new concept with probability 1 / (1 + e<sup>−4 (t − position) / width</sup>); a width of 0 changes at once.</p>
         </fieldset>
       </div>
+      <label>Task
+        <select id="task">
+          <option value="supervised">Predict the target (classification or regression)</option>
+          <option value="anomaly">Detect anomalies (one class is the anomaly)</option>
+          <option value="clustering">Cluster (the target is not shown to the model)</option>
+        </select>
+      </label>
+      <fieldset id="anomaly-fields" hidden><legend>The anomaly</legend>
+        <div class="params">
+          <label>class <select id="anomaly-class"></select></label>
+          <label>share of it kept <input type="number" id="keep" min="0.001" max="1" step="0.01" value="0.05"></label>
+        </div>
+        <p class="hint">The instances of this class are the anomalies: each is kept with this probability, so that they are rare. The detectors never see the class; it is used to score them.</p>
+      </fieldset>
+      <label>Transform the features first
+        <select id="transform"></select>
+      </label>
+      <div id="transform-params" class="params"></div>
       <div class="params">
         <label>instances <input type="number" id="limit" min="100" step="1000" value="50000"></label>
         <label>window <input type="number" id="window" min="10" step="100" value="1000"></label>

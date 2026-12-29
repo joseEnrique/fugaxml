@@ -45,6 +45,28 @@ entry says what a user can now do; the measurements behind it are in
   two million instances.
 - The tests run on macOS and Windows for every push to `main`
   (`.github/workflows/platforms.yml`).
+- The JavaScript package builds by name every learner of the Rust core that
+  runs in one thread: 22 classifiers (before 12; now also `WeightedkNN`,
+  `SAMkNN`, `OnlineAdwinBagging`, `LeveragingBagging`, `OzaBoost`,
+  `OnlineSmoothBoost`, `DynamicWeightedMajority`, `CSMOTE`,
+  `StreamingGradientBoostedTrees`, `StochasticGradientTree`), 15 regressors
+  (before 6), 9 anomaly detectors (before 3), 13 drift detectors (before
+  7), and for the first time 4 clusterers (`Clusterer`) and 5 transforms
+  (`Stream.transformed`). `Stream.rare` makes one class rare;
+  `Prequential.anomaly` and `Prequential.clustering` evaluate detectors
+  (area under the ROC curve) and clusterers (SSQ, purity) over a stream,
+  also in a worker (`task` in the description). 88 of the 90 results the
+  tests compare with the Python API are identical to the last bit. The
+  WebAssembly module is 1,508 KiB (490 KiB with gzip; before 837 and 273).
+- The playground has two more tasks next to classification and regression,
+  anomaly detection and clustering, each with its models, table and chart,
+  and a transform that can be put before the models.
+
+### Changed
+
+- JavaScript: in the description of an evaluation for a worker, the stream
+  decides whether the learner is a classifier or a regressor (before, the
+  learner's name did; `NoChange` is now both).
 
 ### Fixed
 

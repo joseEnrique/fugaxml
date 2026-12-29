@@ -70,7 +70,7 @@ and the tests run it and compare its output with the one above.
 ## 3. In a browser
 
 Without a bundler, serve the `pkg` folder and import its entry; `init()`
-fetches the WebAssembly module (837 KiB, 273 KiB compressed with gzip) from
+fetches the WebAssembly module (1,508 KiB, 490 KiB compressed with gzip) from
 the file next to it:
 
 ```html
@@ -159,6 +159,11 @@ new Classifier("HoeffdingTree", schema, { grace_period: 50, max_depth: 8, leaf_p
 new Classifier("OnlineBagging", schema, { n_members: 10, tree: { grace_period: 50 } });
 ```
 
+The ensembles that take a base learner in Python take its name here:
+`base` is `"HoeffdingTree"` (with its parameters in `tree`) or
+`"NaiveBayes"`. `NoChange` and `StochasticGradientTree` are a classifier
+and a regressor: the class used decides.
+
 The names are those of the Rust core (`grace_period`, `n_trees`), not the
 ones of the Python API (`ensemble_size`). The defaults are the Python API's,
 so the same stream gives the same results in both. A name that does not
@@ -171,13 +176,15 @@ checked when the object is built.
 
 | | Names |
 |---|---|
-| Classifiers | `NaiveBayes`, `HoeffdingTree`, `HoeffdingAdaptiveTree`, `EFDT`, `KNN`, `SGDClassifier`, `PassiveAggressiveClassifier`, `OnlineBagging`, `AdaptiveRandomForestClassifier`, `StreamingRandomPatches`, `MajorityClass`, `NoChange` |
-| Regressors | `TargetMean`, `KNNRegressor`, `SGDRegressor`, `PassiveAggressiveRegressor`, `FIMTDD`, `AdaptiveRandomForestRegressor` |
-| Anomaly detectors | `HalfSpaceTrees`, `OnlineIsolationForest`, `RobustRandomCutForest` |
-| Drift detectors | `ADWIN`, `DDM`, `EDDM`, `PageHinkley`, `CUSUM`, `HDDMAverage`, `HDDMWeighted` |
+| Classifiers | `NaiveBayes`, `HoeffdingTree`, `HoeffdingAdaptiveTree`, `EFDT`, `KNN`, `WeightedkNN`, `SAMkNN`, `SGDClassifier`, `PassiveAggressiveClassifier`, `OnlineBagging`, `OnlineAdwinBagging`, `LeveragingBagging`, `OzaBoost`, `OnlineSmoothBoost`, `DynamicWeightedMajority`, `AdaptiveRandomForestClassifier`, `StreamingRandomPatches`, `StochasticGradientTree`, `StreamingGradientBoostedTrees`, `CSMOTE`, `MajorityClass`, `NoChange` |
+| Regressors | `TargetMean`, `FadingTargetMean`, `NoChange`, `KNNRegressor`, `SGDRegressor`, `PassiveAggressiveRegressor`, `FIMTDD`, `ORTO`, `ARFFIMTDD`, `SOKNLBT`, `AdaptiveRandomForestRegressor`, `SOKNL`, `StochasticGradientTree`, `StreamingGradientBoostedRegression`, `ShrubsRegressor` |
+| Anomaly detectors | `HalfSpaceTrees`, `OnlineIsolationForest`, `StreamingIsolationForest`, `IForestASD`, `AdaptiveIsolationForest`, `RobustRandomCutForest`, `RSHash`, `Loda`, `StreamRHF` |
+| Clusterers | `Clustream`, `Clustream_with_kmeans`, `ClusTree`, `Denstream_with_dbscan` |
+| Drift detectors | `ADWIN`, `DDM`, `EDDM`, `RDDM`, `STEPD`, `PageHinkley`, `CUSUM`, `GeometricMovingAverage`, `EWMAChart`, `HDDMAverage`, `HDDMWeighted`, `SEED`, `OPTWIN` |
+| Transforms | `Imputer`, `StandardScaler`, `RobustScaler`, `MinMaxScaler`, `OneHotEncoder` |
 | Generators | `SEA`, `Agrawal`, `HyperPlaneClassification`, `HyperPlaneRegression`, `LED`, `Waveform`, `RandomRBF`, `RandomTree`, `STAGGER`, `Sine`, `Mixed` |
-| Streams | `Stream.generator`, `Stream.drift` (two streams joined by a sigmoid, as `DriftStream` in Python), `Stream.fromCsv`, `Stream.fromArrays` |
-| Evaluation | `Prequential.classification` (accuracy, kappa, kappa temporal, kappa M, macro F1, precision and recall, in percent) and `Prequential.regression` (MAE, RMSE, R²), over the whole stream and by window |
+| Streams | `Stream.generator`, `Stream.drift` (two streams joined by a sigmoid, as `DriftStream` in Python), `Stream.fromCsv`, `Stream.fromArrays`, `Stream.transformed` (the features through a transform that learns as the stream goes), `Stream.rare` (one class made rare) |
+| Evaluation | `Prequential.classification` (accuracy, kappa, kappa temporal, kappa M, macro F1, precision and recall, in percent) and `Prequential.regression` (MAE, RMSE, R²), over the whole stream and by window; `Prequential.anomaly` (area under the ROC curve, one class of the stream being the anomaly) and `Prequential.clustering` (micro-clusters, clusters, SSQ, purity) |
 
 The classes:
 
@@ -187,16 +194,47 @@ The classes:
 | `Classifier` | `new Classifier(name, schema, params)`, `predict(x)`, `predictProba(x)`, `learn(x, y, weight)`, `reset()`, `modelBytes` |
 | `Regressor` | `new Regressor(name, schema, params)`, `predict(x)`, `learn(x, y, weight)`, `reset()`, `modelBytes` |
 | `AnomalyDetector` | `new AnomalyDetector(name, schema, params)`, `score(x)`, `learn(x)`, `scoreThenLearn(x)`, `reset()`, `modelBytes` |
+| `Clusterer` | `new Clusterer(name, schema, params)`, `learn(x, weight)`, `microClusters()` and `macroClusters()` (`{centers, weights, radii}`; no macro-clusters for `Clustream` and `ClusTree`), `instances`, `reset()`, `modelBytes` |
 | `DriftDetector` | `new DriftDetector(name, params)`, `update(value)` (true at a drift), `estimation`, `reset()` |
-| `Stream` | the four constructors above, `next(n)` (`{n, x, y}` with typed arrays), `restart()`, `schema` |
+| `Stream` | the six constructors above, `next(n)` (`{n, x, y}` with typed arrays), `restart()`, `schema` |
 | `Prequential` | `run(n)`, `metrics()`, `windows()`, `drifts()`, `instances`, `modelBytes` |
+
+Anomaly detection and clustering over a stream:
+
+```js
+// The instances of class 1 are the anomalies; 5 % of them are kept. The detector never sees the class.
+const rare = Stream.rare(Stream.generator("RandomRBF"), 1, 0.05);
+const detection = Prequential.anomaly(rare, new AnomalyDetector("HalfSpaceTrees", rare.schema), 1000, 1);
+detection.run(20_000);
+detection.metrics();        // { instances, anomalies, auc }; windows() has the AUC of each window, NaN without anomalies
+
+const scaled = Stream.transformed(Stream.generator("RandomRBF"), "MinMaxScaler");
+const groups = Prequential.clustering(scaled, new Clusterer("Clustream_with_kmeans", scaled.schema, { k: 5 }), 1000);
+groups.run(20_000);
+groups.metrics();           // { instances, microClusters, macroClusters, ssq, purity }
+```
+
+`Stream.transformed` updates the transform with each instance and gives the
+instance transformed, as a `Pipeline` does in Python; `OneHotEncoder` changes
+the schema (one numeric column for each category, named `column=category`),
+so build the learner from the schema of the transformed stream. The
+evaluation of anomalies keeps every score to rank them at the end: 12 bytes
+for each instance. In a worker, the description takes `task: "anomaly"`
+(with `anomalyClass`) or `task: "clustering"`, and a stream may be
+`{ transform: { stream, name, params } }` or `{ rare: { stream, classIndex, keep } }`.
 
 ## What to know
 
-- **Results are those of the Python API.** The tests run the 12 classifiers,
-  6 regressors and 3 anomaly detectors on the same streams as the Python API
-  and compare: 32 of 33 results are identical to the last bit and one (the
-  MAE of `SGDRegressor`) differs in its last digit, in a sum of many terms. The `RandomRBF` generator is the exception:
+- **Results are those of the Python API.** The tests run every classifier
+  (on two streams), regressor, anomaly detector, clusterer, drift detector
+  and transform on the same input as the Python API and compare: 88 of 90
+  results are identical to the last bit. The two that are not: the MAE of
+  `SGDRegressor` differs in its last digit, in a sum of many terms, and
+  the scores of `StreamRHF` differ in their last digits (their sum by
+  2·10⁻¹⁶, relative), which moves its area under the curve from 0.507866
+  to 0.507867. `GeometricMovingAverage` with its defaults signals nothing
+  on the test's change of error rate from 10 % to 60 %, here and in
+  Python. The `RandomRBF` generator is the exception:
   about 4 % of its values differ from the native ones in the last digits
   (up to 4·10⁻¹⁴, relative), because `ln`, `sin` and `cos` come from another
   mathematical library than in the native build, so a
@@ -212,7 +250,16 @@ The classes:
   also releases it, later, where `FinalizationRegistry` exists (every
   current browser and Node.js). `Prequential` and `Stream.drift` take over
   the objects given to them: those cannot be used afterwards.
-- **Not in the package.** Saving and loading models, the other learners of
-  the Python API (boosting, SAM-kNN, clustering, AutoML, data-drift
-  detectors, alerts), ARFF files, delayed labels, and everything that needs
-  PyTorch.
+- **Not in the package**, and why:
+    - Everything that needs PyTorch (`fugaxml.deep`, the foundation
+      models), and the parts of the Python API written in Python over
+      other libraries (the River and scikit-learn adapters, Kafka and
+      Parquet sources).
+    - Model selection and AutoML, `AdaptiveInterval`, the multi-label
+      learners, calibrators and alerts, data-drift detectors, and the
+      feature tools that work on named records (`FeatureHasher`,
+      `EntityFeatures`, rolling features, selectors): each needs an
+      interface of its own (pools of models, sets of labels, intervals,
+      dictionaries), not the one of a learner built by name.
+    - Saving and loading models, ARFF files and delayed labels.
+    - Threads: see above.

@@ -14,10 +14,11 @@ run.run(40_000);
 console.log(run.metrics().accuracy, run.windows(), run.drifts());
 ```
 
-What is in it: 12 classifiers, 6 regressors, 3 anomaly detectors, 7 drift
-detectors, 11 stream generators, streams over CSV text and arrays, concept
-drift between two streams, and prequential evaluation in this thread or in a
-worker (`fugaxml/worker`). `catalog()` lists the names and `defaults(name)`
+What is in it: 22 classifiers, 15 regressors, 9 anomaly detectors, 4
+clusterers, 13 drift detectors, 5 transforms, 11 stream generators, streams
+over CSV text and arrays, concept drift between two streams, and prequential
+evaluation of classification, regression, anomaly detection and clustering
+in this thread or in a worker (`fugaxml/worker`). `catalog()` lists the names and `defaults(name)`
 the parameters of each. The same stream and parameters give the same results
 as FugaxML's Python API.
 
