@@ -1,9 +1,10 @@
 //! FugaxML for JavaScript and TypeScript.
 //!
-//! A subset of the Rust core behind a small API: schemas, classifiers,
-//! regressors, anomaly detectors, drift detectors, synthetic streams (with
-//! concept drift), streams over your own rows, and prequential evaluation
-//! that runs in slices so that a page can draw while it works.
+//! The Rust core behind a small API: schemas, classifiers, regressors,
+//! anomaly detectors, clusterers, drift detectors, transforms, synthetic
+//! streams (with concept drift), streams over your own rows, and
+//! prequential evaluation that runs in slices so that a page can draw
+//! while it works.
 //!
 //! Learners and generators are built by name with an object of parameters;
 //! `defaults(name)` returns the parameters of a name with their default
@@ -16,6 +17,7 @@ use std::sync::Arc;
 
 use fugaxml::generators::{self, Generator};
 use fugaxml::schema::FeatureKind;
+use fugaxml::transform::{self, Transform};
 use fugaxml::tree::HoeffdingTreeConfig;
 use fugaxml::{drift::DriftDetector as CoreDetector, AnomalyDetector as CoreAnomaly, Classifier as CoreClassifier, Schema as CoreSchema};
 use serde::de::DeserializeOwned;
@@ -96,6 +98,33 @@ params!(PageHinkleyParams { min_instances: u32 = 30, delta: f64 = 0.005, lambda:
 params!(CusumParams { min_instances: u32 = 30, delta: f64 = 0.005, lambda: f64 = 50.0 });
 params!(HddmAParams { drift_confidence: f64 = 0.001, warning_confidence: f64 = 0.005, two_sided: bool = true });
 params!(HddmWParams { drift_confidence: f64 = 0.001, warning_confidence: f64 = 0.005, lambda: f64 = 0.05, two_sided: bool = true });
+params!(WeightedKnnParams { k: usize = 10, limit: usize = 1000 });
+params!(AdwinBaggingParams { n_members: usize = 100, lambda: f64 = 1.0, delta: f64 = 0.002, seed: u64 = 1, base: String = "HoeffdingTree".into(),
+                             tree: HoeffdingTreeConfig = HoeffdingTreeConfig::default() });
+params!(OzaBoostParams { n_members: usize = 10, pure_boost: bool = false, seed: u64 = 0, base: String = "HoeffdingTree".into(),
+                         tree: HoeffdingTreeConfig = HoeffdingTreeConfig::default() });
+params!(DwmParams { period: u64 = 50, beta: f64 = 0.5, theta: f64 = 0.01, max_experts: usize = 10_000, base: String = "NaiveBayes".into(),
+                    tree: HoeffdingTreeConfig = HoeffdingTreeConfig::default() });
+params!(SmoothBoostParams { n_members: usize = 100, gamma: f64 = 0.1, base: String = "HoeffdingTree".into(), tree: HoeffdingTreeConfig = HoeffdingTreeConfig::default() });
+params!(CsmoteParams { neighbors: usize = 10, threshold: f64 = 0.5, min_size_allowed: usize = 100, drift_detection: bool = true, seed: u64 = 0,
+                       base: String = "HoeffdingTree".into(), tree: HoeffdingTreeConfig = HoeffdingTreeConfig::default() });
+params!(FadingParams { factor: f64 = 0.99 });
+params!(IsolationParams { window_size: usize = 256, n_trees: usize = 100, height: Option<u32> = None, seed: u64 = 1 });
+params!(IForestAsdParams { window_size: usize = 2048, n_trees: usize = 100, sample_size: usize = 256, height: Option<u32> = None, seed: u64 = 1 });
+params!(AdaptiveIsolationParams { window_size: usize = 256, n_trees: usize = 100, height: Option<u32> = None, m_trees: usize = 10, weights: f64 = 0.5, seed: u64 = 1 });
+params!(RsHashParams { m: usize = 300, s: usize = 1000, w: usize = 4, p: usize = 10_000, seed: u64 = 42 });
+params!(LodaParams { n_projections: usize = 100, window_size: usize = 256, max_bins: Option<usize> = None, seed: u64 = 42 });
+params!(StreamRhfParams { max_height: u32 = 5, n_trees: usize = 100, window_size: usize = 20, seed: u64 = 0 });
+params!(GmaParams { min_instances: u32 = 30, lambda: f64 = 1.0, alpha: f64 = 0.99 });
+params!(EwmaParams { min_instances: u32 = 30, lambda: f64 = 0.2 });
+params!(StepdParams { window_size: usize = 30, alpha_drift: f64 = 0.003, alpha_warning: f64 = 0.05 });
+params!(RddmParams { min_instances: u32 = 129, warning_level: f64 = 1.773, drift_level: f64 = 2.258, max_size_concept: u32 = 40_000, min_size_concept: usize = 7_000,
+                     warning_limit: u32 = 1_400 });
+params!(SeedParams { delta: f64 = 0.05, block_size: u32 = 32, epsilon_prime: f64 = 0.01, alpha: f64 = 0.8, compress_term: u32 = 75 });
+params!(OptwinParams { rigor: f64 = 0.5, drift_confidence: f64 = 0.999, warning_confidence: f64 = 0.9, w_length_max: usize = 1000, w_length_min: usize = 30,
+                       minimum_noise: f64 = 1e-6 });
+params!(RobustParams { window_size: usize = 1000, lower: f64 = 0.25, upper: f64 = 0.75 });
+params!(MinMaxParams { window_size: Option<usize> = None });
 params!(SeaParams { seed: u64 = 1, function: u32 = 1, balance: bool = false, noise_percentage: f64 = 10.0 });
 params!(AgrawalParams { seed: u64 = 1, function: u32 = 1, perturbation: f64 = 0.05, balance: bool = false });
 params!(HyperplaneParams { seed: u64 = 1, n_attributes: usize = 10, n_drifting: usize = 2, magnitude: f64 = 0.0, noise_percentage: f64 = 5.0,
@@ -109,11 +138,44 @@ params!(RandomTreeParams { seed: u64 = 1, tree_seed: u64 = 1, n_classes: usize =
 params!(FunctionParams { seed: u64 = 1, function: u32 = 1, balance: bool = false });
 params!(SineParams { seed: u64 = 1, function: u32 = 1, suppress_irrelevant: bool = false, balance: bool = false });
 
-const CLASSIFIERS: &[&str] = &["NaiveBayes", "HoeffdingTree", "HoeffdingAdaptiveTree", "EFDT", "KNN", "SGDClassifier", "PassiveAggressiveClassifier",
-                               "OnlineBagging", "AdaptiveRandomForestClassifier", "StreamingRandomPatches", "MajorityClass", "NoChange"];
-const REGRESSORS: &[&str] = &["TargetMean", "KNNRegressor", "SGDRegressor", "PassiveAggressiveRegressor", "FIMTDD", "AdaptiveRandomForestRegressor"];
-const ANOMALY: &[&str] = &["HalfSpaceTrees", "OnlineIsolationForest", "RobustRandomCutForest"];
-const DETECTORS: &[&str] = &["ADWIN", "DDM", "EDDM", "PageHinkley", "CUSUM", "HDDMAverage", "HDDMWeighted"];
+/// The parameters of ORTO: those of its option nodes and those of the tree, side by side.
+#[derive(Serialize, Deserialize, Default)]
+struct OrtoParams {
+    #[serde(flatten)]
+    options: fugaxml::OrtoConfig,
+    #[serde(flatten)]
+    tree: fugaxml::FimtddConfig,
+}
+
+/// The parameters of the tree of a random forest for regression, on its own.
+#[derive(Serialize, Deserialize)]
+struct ArfFimtddParams {
+    subspace_size: usize,
+    #[serde(flatten)]
+    tree: fugaxml::FimtddConfig,
+}
+
+impl Default for ArfFimtddParams {
+    fn default() -> Self {
+        Self { subspace_size: 2, tree: fugaxml::FimtddConfig::default() }
+    }
+}
+
+const CLASSIFIERS: &[&str] = &["NaiveBayes", "HoeffdingTree", "HoeffdingAdaptiveTree", "EFDT", "KNN", "WeightedkNN", "SAMkNN", "SGDClassifier",
+                               "PassiveAggressiveClassifier", "OnlineBagging", "OnlineAdwinBagging", "LeveragingBagging", "OzaBoost", "OnlineSmoothBoost",
+                               "DynamicWeightedMajority", "AdaptiveRandomForestClassifier", "StreamingRandomPatches", "StochasticGradientTree",
+                               "StreamingGradientBoostedTrees", "CSMOTE", "MajorityClass", "NoChange"];
+const REGRESSORS: &[&str] = &["TargetMean", "FadingTargetMean", "NoChange", "KNNRegressor", "SGDRegressor", "PassiveAggressiveRegressor", "FIMTDD", "ORTO",
+                              "ARFFIMTDD", "SOKNLBT", "AdaptiveRandomForestRegressor", "SOKNL", "StochasticGradientTree", "StreamingGradientBoostedRegression",
+                              "ShrubsRegressor"];
+const ANOMALY: &[&str] = &["HalfSpaceTrees", "OnlineIsolationForest", "StreamingIsolationForest", "IForestASD", "AdaptiveIsolationForest", "RobustRandomCutForest",
+                           "RSHash", "Loda", "StreamRHF"];
+const CLUSTERERS: &[&str] = &["Clustream", "Clustream_with_kmeans", "ClusTree", "Denstream_with_dbscan"];
+const DETECTORS: &[&str] = &["ADWIN", "DDM", "EDDM", "RDDM", "STEPD", "PageHinkley", "CUSUM", "GeometricMovingAverage", "EWMAChart", "HDDMAverage", "HDDMWeighted",
+                             "SEED", "OPTWIN"];
+const TRANSFORMS: &[&str] = &["Imputer", "StandardScaler", "RobustScaler", "MinMaxScaler", "OneHotEncoder"];
+/// A regressor that has the name of a classifier is built under its name with this in front.
+const REGRESSOR: &str = "regressor:";
 const GENERATORS: &[&str] = &["SEA", "Agrawal", "HyperPlaneClassification", "HyperPlaneRegression", "LED", "Waveform", "RandomRBF", "RandomTree", "STAGGER",
                               "Sine", "Mixed"];
 
@@ -131,13 +193,67 @@ fn forest_defaults(patches: bool) -> fugaxml::ArfConfig {
     }
 }
 
+/// The learner inside an ensemble: a Hoeffding tree or Naive Bayes.
+#[derive(Clone)]
+enum Base {
+    Nb(fugaxml::NaiveBayes),
+    Ht(fugaxml::HoeffdingTree),
+}
+
+impl Base {
+    fn new(schema: Arc<CoreSchema>, name: &str, tree: HoeffdingTreeConfig) -> fugaxml::Result<Base> {
+        match name {
+            "HoeffdingTree" => fugaxml::HoeffdingTree::new(schema, tree).map(Base::Ht),
+            "NaiveBayes" => Ok(Base::Nb(fugaxml::NaiveBayes::new(schema))),
+            other => Err(fugaxml::Error::InvalidConfig(format!("base must be \"HoeffdingTree\" or \"NaiveBayes\", not {other:?}"))),
+        }
+    }
+}
+
+macro_rules! each_base {
+    ($self:ident, $m:ident => $call:expr) => {
+        match $self {
+            Base::Nb($m) => $call,
+            Base::Ht($m) => $call,
+        }
+    };
+}
+
+impl CoreClassifier for Base {
+    fn schema(&self) -> &CoreSchema {
+        each_base!(self, m => m.schema())
+    }
+    fn learn(&mut self, x: &[f64], y: usize, weight: f64) {
+        each_base!(self, m => m.learn(x, y, weight))
+    }
+    fn votes_into(&self, x: &[f64], out: &mut [f64]) -> bool {
+        each_base!(self, m => m.votes_into(x, out))
+    }
+    fn test_then_train(&mut self, x: &[f64], y: usize, weight: f64, out: &mut [f64]) -> bool {
+        each_base!(self, m => m.test_then_train(x, y, weight, out))
+    }
+    fn reset(&mut self) {
+        each_base!(self, m => m.reset())
+    }
+    fn model_bytes(&self) -> usize {
+        each_base!(self, m => m.model_bytes())
+    }
+}
+
+/// How many categories each column has (0 for a numeric one), as the transforms take them.
+fn cats(schema: &CoreSchema) -> Vec<u32> {
+    schema.kinds().iter().map(|kind| if let FeatureKind::Categorical(n) = kind { *n } else { 0 }).collect()
+}
+
 /// The default parameters of `name`, or what was built from them and `params`.
 enum Built {
     Defaults(Value),
     Classifier(Box<dyn CoreClassifier>),
     Regressor(Box<dyn fugaxml::regression::Regressor>),
     Anomaly(Box<dyn CoreAnomaly>),
+    Clusterer(Box<dyn fugaxml::Clusterer>),
     Detector(Box<dyn CoreDetector>),
+    Transform(Box<fugaxml::transform::Transform>),
     Generator(Box<dyn Generator>),
 }
 
@@ -163,6 +279,35 @@ fn build(name: &str, schema: Option<&Arc<CoreSchema>>, params: Option<&Value>) -
         "HoeffdingAdaptiveTree" => with!(single_tree(1), Classifier, |p| fugaxml::HoeffdingAdaptiveTree::new(schema()?, p)),
         "EFDT" => with!(EfdtParams::default(), Classifier, |p| fugaxml::Efdt::new(schema()?, p.tree, p.min_samples_reevaluate)),
         "KNN" => with!(KnnParams::default(), Classifier, |p| fugaxml::Knn::new(schema()?, p.k, p.window_size)),
+        "WeightedkNN" => with!(WeightedKnnParams::default(), Classifier, |p| fugaxml::WeightedKnn::new(schema()?, p.k, p.limit)),
+        "SAMkNN" => with!(fugaxml::SamKnnConfig::default(), Classifier, |p| fugaxml::SamKnn::new(schema()?, p)),
+        "OnlineAdwinBagging" | "LeveragingBagging" => {
+            with!(AdwinBaggingParams { lambda: if name == "LeveragingBagging" { 6.0 } else { 1.0 }, ..Default::default() }, Classifier, |p| {
+                let schema = schema()?;
+                Base::new(schema.clone(), &p.base, p.tree).and_then(|base| fugaxml::AdwinBagging::new(schema, base, p.n_members, p.lambda, p.delta, p.seed))
+            })
+        }
+        "OzaBoost" => with!(OzaBoostParams::default(), Classifier, |p| {
+            let schema = schema()?;
+            Base::new(schema.clone(), &p.base, p.tree).and_then(|base| fugaxml::OzaBoost::new(schema, base, p.n_members, p.seed)).map(|m| m.pure_boost(p.pure_boost))
+        }),
+        "OnlineSmoothBoost" => with!(SmoothBoostParams::default(), Classifier, |p| {
+            let schema = schema()?;
+            Base::new(schema.clone(), &p.base, p.tree).and_then(|base| fugaxml::OnlineSmoothBoost::new(schema, base, p.n_members, p.gamma))
+        }),
+        "DynamicWeightedMajority" => with!(DwmParams::default(), Classifier, |p| {
+            let schema = schema()?;
+            Base::new(schema.clone(), &p.base, p.tree).and_then(|base| fugaxml::DynamicWeightedMajority::new(schema, base, p.period, p.beta, p.theta, p.max_experts))
+        }),
+        "CSMOTE" => with!(CsmoteParams::default(), Classifier, |p| {
+            let schema = schema()?;
+            let config = fugaxml::CsmoteConfig { neighbors: p.neighbors, threshold: p.threshold, min_size_allowed: p.min_size_allowed, drift_detection: p.drift_detection, seed: p.seed };
+            Base::new(schema.clone(), &p.base, p.tree).and_then(|base| fugaxml::Csmote::new(schema, base, config))
+        }),
+        "StochasticGradientTree" => with!(fugaxml::SgtConfig::default(), Classifier, |p| fugaxml::StochasticGradientTree::new(schema()?, p)),
+        "StreamingGradientBoostedTrees" => {
+            with!(fugaxml::SgbtConfig::classification(), Classifier, |p| fugaxml::StreamingGradientBoostedTrees::new(schema()?, p))
+        }
         "SGDClassifier" => with!(fugaxml::LinearConfig::sgd(), Classifier, |p| fugaxml::LinearClassifier::new(schema()?, p)),
         "PassiveAggressiveClassifier" => {
             with!(fugaxml::LinearConfig::passive_aggressive(), Classifier, |p| fugaxml::LinearClassifier::new(schema()?, p))
@@ -183,6 +328,16 @@ fn build(name: &str, schema: Option<&Arc<CoreSchema>>, params: Option<&Value>) -
         "NoChange" => with!(NoParams::default(), Classifier, |_p| Ok::<_, fugaxml::Error>(fugaxml::NoChange::new(schema()?))),
 
         "TargetMean" => with!(NoParams::default(), Regressor, |_p| Ok::<_, fugaxml::Error>(fugaxml::regression::TargetMean::new(schema()?))),
+        "FadingTargetMean" => with!(FadingParams::default(), Regressor, |p| fugaxml::regression::TargetMean::fading(schema()?, p.factor)),
+        "regressor:NoChange" => with!(NoParams::default(), Regressor, |_p| Ok::<_, fugaxml::Error>(fugaxml::regression::NoChangeRegressor::new(schema()?))),
+        "ORTO" => with!(OrtoParams::default(), Regressor, |p| fugaxml::Orto::new(schema()?, p.tree, p.options)),
+        "ARFFIMTDD" | "SOKNLBT" => with!(ArfFimtddParams::default(), Regressor, |p| fugaxml::ArfFimtdd::new(schema()?, p.tree, p.subspace_size)),
+        "SOKNL" => with!(fugaxml::SoknlConfig::default(), Regressor, |p| fugaxml::Soknl::new(schema()?, p)),
+        "regressor:StochasticGradientTree" => with!(fugaxml::SgtConfig::default(), Regressor, |p| fugaxml::SgtRegressor::new(schema()?, p)),
+        "StreamingGradientBoostedRegression" => {
+            with!(fugaxml::SgbtConfig::regression(), Regressor, |p| fugaxml::StreamingGradientBoostedRegression::new(schema()?, p))
+        }
+        "ShrubsRegressor" => with!(fugaxml::ShrubsConfig::default(), Regressor, |p| fugaxml::ShrubsRegressor::new(schema()?, p)),
         "KNNRegressor" => with!(KnnRegressorParams::default(), Regressor, |p| fugaxml::regression::KnnRegressor::new(schema()?, p.k, p.window_size, p.median)),
         "SGDRegressor" => with!(fugaxml::regression::LinearRegressorConfig::sgd(), Regressor, |p| fugaxml::regression::LinearRegressor::new(schema()?, p)),
         "PassiveAggressiveRegressor" => {
@@ -199,6 +354,44 @@ fn build(name: &str, schema: Option<&Arc<CoreSchema>>, params: Option<&Value>) -
         }),
         "RobustRandomCutForest" => with!(RrcfParams::default(), Anomaly, |p| fugaxml::RobustRandomCutForest::new(schema()?, p.tree_size, p.n_trees, p.seed)),
 
+        "StreamingIsolationForest" => {
+            with!(IsolationParams::default(), Anomaly, |p| fugaxml::StreamingIsolationForest::new(schema()?, p.window_size, p.n_trees, p.height, p.seed))
+        }
+        "IForestASD" => {
+            with!(IForestAsdParams::default(), Anomaly, |p| fugaxml::IForestAsd::new(schema()?, p.window_size, p.n_trees, p.sample_size, p.height, p.seed))
+        }
+        "AdaptiveIsolationForest" => with!(AdaptiveIsolationParams::default(), Anomaly, |p| {
+            fugaxml::AdaptiveIsolationForest::new(schema()?, p.window_size, p.n_trees, p.height, p.m_trees, p.weights, p.seed)
+        }),
+        "RSHash" => with!(RsHashParams::default(), Anomaly, |p| fugaxml::RsHash::new(schema()?, p.m, p.s, p.w, p.p, p.seed)),
+        "Loda" => with!(LodaParams::default(), Anomaly, |p| fugaxml::Loda::new(schema()?, p.n_projections, p.window_size, p.max_bins, p.seed)),
+        "StreamRHF" => with!(StreamRhfParams::default(), Anomaly, |p| fugaxml::StreamRhf::new(schema()?, p.max_height, p.n_trees, p.window_size, p.seed)),
+
+        "Clustream" | "Clustream_with_kmeans" => {
+            let k = (name == "Clustream_with_kmeans").then_some(5);
+            with!(fugaxml::CluStreamConfig { k, ..Default::default() }, Clusterer, |p| fugaxml::CluStream::new(schema()?.n_features(), p))
+        }
+        "ClusTree" => with!(fugaxml::ClusTreeConfig::default(), Clusterer, |p| fugaxml::ClusTree::new(schema()?.n_features(), p)),
+        "Denstream_with_dbscan" => with!(fugaxml::DenStreamConfig::default(), Clusterer, |p| fugaxml::DenStream::new(schema()?.n_features(), p)),
+
+        "Imputer" => with!(NoParams::default(), Transform, |_p| Ok::<_, fugaxml::Error>(Transform::Imputer(transform::Imputer::new(cats(&*schema()?))))),
+        "StandardScaler" => with!(NoParams::default(), Transform, |_p| Ok::<_, fugaxml::Error>(Transform::Scaler(transform::Scaler::new(cats(&*schema()?))))),
+        "OneHotEncoder" => with!(NoParams::default(), Transform, |_p| Ok::<_, fugaxml::Error>(Transform::OneHot(transform::OneHot::new(cats(&*schema()?))))),
+        "RobustScaler" => {
+            with!(RobustParams::default(), Transform, |p| transform::Robust::new(cats(&*schema()?), p.window_size, p.lower, p.upper).map(Transform::Robust))
+        }
+        "MinMaxScaler" => with!(MinMaxParams::default(), Transform, |p| transform::MinMax::new(cats(&*schema()?), p.window_size).map(Transform::MinMax)),
+
+        "RDDM" => with!(RddmParams::default(), Detector, |p| {
+            fugaxml::Rddm::new(p.min_instances, p.warning_level, p.drift_level, p.max_size_concept, p.min_size_concept, p.warning_limit)
+        }),
+        "STEPD" => with!(StepdParams::default(), Detector, |p| fugaxml::Stepd::new(p.window_size, p.alpha_drift, p.alpha_warning)),
+        "GeometricMovingAverage" => with!(GmaParams::default(), Detector, |p| fugaxml::GeometricMovingAverage::new(p.min_instances, p.lambda, p.alpha)),
+        "EWMAChart" => with!(EwmaParams::default(), Detector, |p| fugaxml::EwmaChart::new(p.min_instances, p.lambda)),
+        "SEED" => with!(SeedParams::default(), Detector, |p| fugaxml::Seed::new(p.delta, p.block_size, p.epsilon_prime, p.alpha, p.compress_term)),
+        "OPTWIN" => with!(OptwinParams::default(), Detector, |p| {
+            fugaxml::Optwin::new(p.rigor, p.drift_confidence, p.warning_confidence, p.w_length_max, p.w_length_min, p.minimum_noise)
+        }),
         "ADWIN" => with!(AdwinParams::default(), Detector, |p| fugaxml::AdwinChangeDetector::new(p.delta)),
         "DDM" => with!(DdmParams::default(), Detector, |p| fugaxml::Ddm::new(p.min_instances, p.warning_level, p.drift_level)),
         "EDDM" => with!(NoParams::default(), Detector, |_p| Ok::<_, fugaxml::Error>(fugaxml::Eddm::new())),
@@ -230,11 +423,19 @@ fn build(name: &str, schema: Option<&Arc<CoreSchema>>, params: Option<&Value>) -
 
 #[wasm_bindgen(typescript_custom_section)]
 const TYPES: &str = r#"
-export type ClassifierName = "NaiveBayes" | "HoeffdingTree" | "HoeffdingAdaptiveTree" | "EFDT" | "KNN" | "SGDClassifier" | "PassiveAggressiveClassifier"
-    | "OnlineBagging" | "AdaptiveRandomForestClassifier" | "StreamingRandomPatches" | "MajorityClass" | "NoChange";
-export type RegressorName = "TargetMean" | "KNNRegressor" | "SGDRegressor" | "PassiveAggressiveRegressor" | "FIMTDD" | "AdaptiveRandomForestRegressor";
-export type AnomalyDetectorName = "HalfSpaceTrees" | "OnlineIsolationForest" | "RobustRandomCutForest";
-export type DriftDetectorName = "ADWIN" | "DDM" | "EDDM" | "PageHinkley" | "CUSUM" | "HDDMAverage" | "HDDMWeighted";
+export type ClassifierName = "NaiveBayes" | "HoeffdingTree" | "HoeffdingAdaptiveTree" | "EFDT" | "KNN" | "WeightedkNN" | "SAMkNN" | "SGDClassifier"
+    | "PassiveAggressiveClassifier" | "OnlineBagging" | "OnlineAdwinBagging" | "LeveragingBagging" | "OzaBoost" | "OnlineSmoothBoost"
+    | "DynamicWeightedMajority" | "AdaptiveRandomForestClassifier" | "StreamingRandomPatches" | "StochasticGradientTree"
+    | "StreamingGradientBoostedTrees" | "CSMOTE" | "MajorityClass" | "NoChange";
+export type RegressorName = "TargetMean" | "FadingTargetMean" | "NoChange" | "KNNRegressor" | "SGDRegressor" | "PassiveAggressiveRegressor" | "FIMTDD" | "ORTO"
+    | "ARFFIMTDD" | "SOKNLBT" | "AdaptiveRandomForestRegressor" | "SOKNL" | "StochasticGradientTree" | "StreamingGradientBoostedRegression"
+    | "ShrubsRegressor";
+export type AnomalyDetectorName = "HalfSpaceTrees" | "OnlineIsolationForest" | "StreamingIsolationForest" | "IForestASD" | "AdaptiveIsolationForest"
+    | "RobustRandomCutForest" | "RSHash" | "Loda" | "StreamRHF";
+export type ClustererName = "Clustream" | "Clustream_with_kmeans" | "ClusTree" | "Denstream_with_dbscan";
+export type DriftDetectorName = "ADWIN" | "DDM" | "EDDM" | "RDDM" | "STEPD" | "PageHinkley" | "CUSUM" | "GeometricMovingAverage" | "EWMAChart" | "HDDMAverage"
+    | "HDDMWeighted" | "SEED" | "OPTWIN";
+export type TransformName = "Imputer" | "StandardScaler" | "RobustScaler" | "MinMaxScaler" | "OneHotEncoder";
 export type GeneratorName = "SEA" | "Agrawal" | "HyperPlaneClassification" | "HyperPlaneRegression" | "LED" | "Waveform" | "RandomRBF" | "RandomTree"
     | "STAGGER" | "Sine" | "Mixed";
 /** Parameters by the names of `defaults(name)`; the ones left out keep their default. */
@@ -245,7 +446,9 @@ export interface Catalog {
     classifiers: ClassifierName[];
     regressors: RegressorName[];
     anomalyDetectors: AnomalyDetectorName[];
+    clusterers: ClustererName[];
     driftDetectors: DriftDetectorName[];
+    transforms: TransformName[];
     generators: GeneratorName[];
 }
 /** `n` rows: `x` holds them one after another, `y` the class index or target of each. */
@@ -256,6 +459,16 @@ export interface ClassificationMetrics {
     macroF1: number | null; macroPrecision: number | null; macroRecall: number | null;
 }
 export interface RegressionMetrics { instances: number; mae: number | null; rmse: number | null; r2: number | null }
+/** `auc`: the area under the ROC curve of the scores, 0 to 1; `anomalies`: instances of the anomalous class. */
+export interface AnomalyMetrics { instances: number; anomalies: number; auc: number | null }
+/**
+ * `ssq`: mean squared distance from an instance to the nearest micro-cluster, each window measured against the
+ * clusters at its end. `purity`: share of the instances whose class is the most frequent one of their cluster,
+ * in percent; null for a stream without classes.
+ */
+export interface ClusteringMetrics { instances: number; microClusters: number; macroClusters: number | null; ssq: number | null; purity: number | null }
+/** One centre (a row of `centers`), radius and weight for each cluster. */
+export interface Clusters { centers: number[][]; radii: number[]; weights: number[] }
 "#;
 
 /// The version of the library.
@@ -264,13 +477,15 @@ pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
 
-/// The names that can be built: `classifiers`, `regressors`, `anomalyDetectors`, `driftDetectors`, `generators`.
+/// The names that can be built: `classifiers`, `regressors`, `anomalyDetectors`, `clusterers`, `driftDetectors`, `transforms`, `generators`.
 #[wasm_bindgen(unchecked_return_type = "Catalog")]
 pub fn catalog() -> Res<JsValue> {
-    to_js(&json!({"classifiers": CLASSIFIERS, "regressors": REGRESSORS, "anomalyDetectors": ANOMALY, "driftDetectors": DETECTORS, "generators": GENERATORS}))
+    to_js(&json!({"classifiers": CLASSIFIERS, "regressors": REGRESSORS, "anomalyDetectors": ANOMALY, "clusterers": CLUSTERERS, "driftDetectors": DETECTORS,
+                   "transforms": TRANSFORMS, "generators": GENERATORS}))
 }
 
-/// The parameters of a name of `catalog()` with their default values.
+/// The parameters of a name of `catalog()` with their default values. `NoChange` and `StochasticGradientTree` are
+/// a classifier and a regressor: both have the same parameters.
 #[wasm_bindgen(unchecked_return_type = "Params")]
 pub fn defaults(name: &str) -> Res<JsValue> {
     let placeholder = Arc::new(CoreSchema::numeric(1, 2).map_err(err)?);
@@ -491,7 +706,8 @@ impl Regressor {
         if !REGRESSORS.contains(&name) {
             return Err(err(format!("{name:?} is not a regressor; regressors: {REGRESSORS:?}")));
         }
-        match build(name, Some(&schema.core), Some(&given(&params.map_or(JsValue::UNDEFINED, JsValue::from))?))? {
+        let key = if CLASSIFIERS.contains(&name) { format!("{REGRESSOR}{name}") } else { name.to_string() };
+        match build(&key, Some(&schema.core), Some(&given(&params.map_or(JsValue::UNDEFINED, JsValue::from))?))? {
             Built::Regressor(model) => Ok(Regressor { name: name.into(), model }),
             _ => unreachable!(),
         }
@@ -584,6 +800,80 @@ impl AnomalyDetector {
     }
 }
 
+/// An online clusterer of instances without labels. `new Clusterer(name, schema, params)`;
+/// the target of the schema is not used, and a nominal feature counts as the number of its category.
+#[wasm_bindgen]
+pub struct Clusterer {
+    name: String,
+    model: Box<dyn fugaxml::Clusterer>,
+}
+
+fn clusters(clustering: &fugaxml::Clustering) -> Res<JsValue> {
+    to_js(&serde_json::to_value(clustering).map_err(err)?)
+}
+
+#[wasm_bindgen]
+impl Clusterer {
+    #[wasm_bindgen(constructor)]
+    pub fn new(
+        #[wasm_bindgen(unchecked_param_type = "ClustererName")] name: &str,
+        schema: &Schema,
+        #[wasm_bindgen(unchecked_optional_param_type = "Params")] params: Option<js_sys::Object>,
+    ) -> Res<Clusterer> {
+        if !CLUSTERERS.contains(&name) {
+            return Err(err(format!("{name:?} is not a clusterer; clusterers: {CLUSTERERS:?}")));
+        }
+        match build(name, Some(&schema.core), Some(&given(&params.map_or(JsValue::UNDEFINED, JsValue::from))?))? {
+            Built::Clusterer(model) => Ok(Clusterer { name: name.into(), model }),
+            _ => unreachable!(),
+        }
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn name(&self) -> String {
+        self.name.clone()
+    }
+
+    /// Learns one instance; every value must be a finite number.
+    pub fn learn(&mut self, x: &[f64]) -> Res<()> {
+        if x.len() != self.model.n_features() {
+            return Err(err(format!("an instance has {} values; the clusterer was built for {}", x.len(), self.model.n_features())));
+        }
+        if x.iter().any(|v| !v.is_finite()) {
+            return Err(err("a clusterer takes finite numbers only"));
+        }
+        self.model.learn(x);
+        Ok(())
+    }
+
+    /// The micro-clusters now: empty until the algorithm has seen enough instances.
+    #[wasm_bindgen(js_name = microClusters, unchecked_return_type = "Clusters")]
+    pub fn micro_clusters(&self) -> Res<JsValue> {
+        clusters(&self.model.micro_clusters())
+    }
+
+    /// The clusters of the offline step over the micro-clusters; undefined for an algorithm without one.
+    #[wasm_bindgen(js_name = macroClusters, unchecked_return_type = "Clusters | undefined")]
+    pub fn macro_clusters(&self) -> Res<JsValue> {
+        self.model.macro_clusters().map_or(Ok(JsValue::UNDEFINED), |c| clusters(&c))
+    }
+
+    /// Instances learned.
+    #[wasm_bindgen(getter)]
+    pub fn instances(&self) -> f64 {
+        self.model.n_seen() as f64
+    }
+
+    pub fn reset(&mut self) {
+        self.model.reset()
+    }
+
+    #[wasm_bindgen(getter, js_name = modelBytes)]
+    pub fn model_bytes(&self) -> usize {
+        self.model.model_bytes()
+    }
+}
+
 /// A drift detector over a stream of numbers (usually 0 for a right
 /// prediction and 1 for a wrong one). `new DriftDetector(name, params)`.
 #[wasm_bindgen]
@@ -637,6 +927,10 @@ enum Source {
     Drift { before: Box<Source>, after: Box<Source>, position: f64, width: f64, seed: u64, rng: fugaxml::rng::Rng, drawn: u64 },
     /// Rows in memory, row after row.
     Rows { x: Vec<f64>, y: Vec<f64>, n_features: usize, at: usize },
+    /// A stream seen through a transform, which learns from each row before it changes it.
+    Transformed { inner: Box<Source>, transform: Transform, fresh: Transform, row: Vec<f64> },
+    /// A stream of which the instances of one class are kept only with probability `keep`.
+    Rare { inner: Box<Source>, class: f64, keep: f64, seed: u64, rng: fugaxml::rng::Rng },
 }
 
 impl Source {
@@ -657,6 +951,17 @@ impl Source {
                 *at += 1;
                 Some(target)
             }
+            Source::Transformed { inner, transform, row, .. } => {
+                let target = inner.next_into(row)?;
+                x.copy_from_slice(&transform.update(row).expect("the row has the columns the transform was built for"));
+                Some(target)
+            }
+            Source::Rare { inner, class, keep, rng, .. } => loop {
+                let target = inner.next_into(x)?;
+                if target != *class || rng.next_f64() < *keep {
+                    return Some(target);
+                }
+            },
         }
     }
 
@@ -670,6 +975,14 @@ impl Source {
                 *drawn = 0;
             }
             Source::Rows { at, .. } => *at = 0,
+            Source::Transformed { inner, transform, fresh, .. } => {
+                inner.restart();
+                *transform = fresh.clone();
+            }
+            Source::Rare { inner, seed, rng, .. } => {
+                inner.restart();
+                *rng = fugaxml::rng::Rng::new(*seed);
+            }
         }
     }
 }
@@ -722,6 +1035,50 @@ impl Stream {
         let seed = seed.unwrap_or(1.0) as u64;
         let source = Source::Drift { before: Box::new(before.source), after: Box::new(after.source), position, width, seed, rng: fugaxml::rng::Rng::new(seed), drawn: 0 };
         Ok(Stream::over(before.schema, source))
+    }
+
+    /// `stream` seen through a transform (a name of `catalog().transforms`):
+    /// each row updates the transform and comes out changed, so a learner
+    /// predicts and learns from the same representation. `OneHotEncoder`
+    /// changes the columns (`column=category`, all numeric): build the
+    /// learner with the `schema` of the new stream. The stream given is
+    /// consumed; call it again on the result for a second transform.
+    pub fn transformed(
+        stream: Stream,
+        #[wasm_bindgen(unchecked_param_type = "TransformName")] name: &str,
+        #[wasm_bindgen(unchecked_optional_param_type = "Params")] params: Option<js_sys::Object>,
+    ) -> Res<Stream> {
+        if !TRANSFORMS.contains(&name) {
+            return Err(err(format!("{name:?} is not a transform; transforms: {TRANSFORMS:?}")));
+        }
+        let Built::Transform(transform) = build(name, Some(&stream.schema.core), Some(&given(&params.map_or(JsValue::UNDEFINED, JsValue::from))?))? else { unreachable!() };
+        let schema = if name == "OneHotEncoder" {
+            let names = stream.schema.features.iter().zip(&stream.schema.categories).flat_map(|(feature, categories)| {
+                if categories.is_empty() { vec![feature.clone()] } else { categories.iter().map(|c| format!("{feature}={c}")).collect() }
+            }).collect::<Vec<_>>();
+            Schema::build(names.clone(), vec![Vec::new(); names.len()], stream.schema.classes.clone())?
+        } else {
+            stream.schema.clone()
+        };
+        let row = vec![0.0; stream.schema.features.len()];
+        Ok(Stream::over(schema, Source::Transformed { inner: Box::new(stream.source), fresh: (*transform).clone(), transform: *transform, row }))
+    }
+
+    /// `stream` with one class made rare: an instance of the class with
+    /// index `classIndex` is kept with probability `keep`, the others
+    /// always. For anomaly detection on a stream with classes. The stream
+    /// given is consumed.
+    pub fn rare(stream: Stream, class_index: usize, keep: f64, seed: Option<f64>) -> Res<Stream> {
+        let classes = stream.schema.classes.as_ref().map_or(0, Vec::len);
+        if class_index >= classes {
+            return Err(err(format!("there is no class {class_index}: the stream has {classes} classes")));
+        }
+        if !(keep > 0.0 && keep <= 1.0) {
+            return Err(err("keep must be above 0 and at most 1"));
+        }
+        let seed = seed.unwrap_or(1.0) as u64;
+        let source = Source::Rare { inner: Box::new(stream.source), class: class_index as f64, keep, seed, rng: fugaxml::rng::Rng::new(seed) };
+        Ok(Stream::over(stream.schema, source))
     }
 
     /// A stream over rows of your own, already as numbers (see
@@ -871,14 +1228,37 @@ fn split_csv(line: &str, delimiter: char) -> Vec<String> {
 enum Learner {
     Classifier(Box<dyn CoreClassifier>, fugaxml::Metrics, fugaxml::Metrics),
     Regressor(Box<dyn fugaxml::regression::Regressor>, fugaxml::regression::RegressionMetrics, fugaxml::regression::RegressionMetrics),
+    /// The detector, the class that is the anomaly, and every score with whether its instance was one.
+    Anomaly { model: Box<dyn CoreAnomaly>, class: f64, scores: Vec<f64>, labels: Vec<u32> },
+    /// The clusterer; the rows and classes of the window that is open; the sums over the windows measured.
+    Clusterer { model: Box<dyn fugaxml::Clusterer>, rows: Vec<f64>, classes: Vec<usize>, measured: f64, squared: f64, pure: f64 },
+}
+
+/// Of `rows` against the centres: the sum of squared distances to the nearest one, and how many rows have the most frequent class of their cluster.
+fn against(centers: &[Vec<f64>], rows: &[f64], classes: &[usize], n_classes: usize) -> (f64, f64) {
+    let width = centers[0].len();
+    let mut counts = vec![0.0; centers.len() * n_classes.max(1)];
+    let mut squared = 0.0;
+    for (i, row) in rows.chunks_exact(width).enumerate() {
+        let distance = |center: &Vec<f64>| row.iter().zip(center).map(|(a, b)| (a - b) * (a - b)).sum::<f64>();
+        let (nearest, d) = centers.iter().map(distance).enumerate().fold((0, f64::INFINITY), |best, (c, d)| if d < best.1 { (c, d) } else { best });
+        squared += d;
+        if n_classes > 0 {
+            counts[nearest * n_classes + classes[i]] += 1.0;
+        }
+    }
+    let pure = if n_classes > 0 { counts.chunks_exact(n_classes).map(|c| c.iter().fold(0.0, |a: f64, b| a.max(*b))).sum() } else { 0.0 };
+    (squared, pure)
 }
 
 /// Test-then-train over a stream, a slice at a time: each instance is
 /// predicted, scored, and then learned. Call `run(n)` again and again; in
 /// between, a page can draw `metrics()` and `windows()`.
 ///
-/// `new Prequential(stream, learner, windowSize, detector)`: the stream and
-/// the learner (a Classifier or a Regressor) are consumed. With a
+/// `Prequential.classification(stream, classifier, windowSize, detector)`,
+/// `.regression(stream, regressor, windowSize)`, `.anomaly(stream, detector,
+/// windowSize, anomalyClass)` and `.clustering(stream, clusterer,
+/// windowSize)`: the stream and the learner are consumed. With a drift
 /// `detector`, it is fed 1 for each wrong prediction and 0 for each right
 /// one, and `drifts()` holds the instances at which it signalled.
 #[wasm_bindgen]
@@ -915,6 +1295,37 @@ impl Prequential {
         Prequential::over(stream, Learner::Regressor(regressor.model, metrics(), metrics()), window_size, None, 0)
     }
 
+    /// Evaluates an anomaly detector on a stream with classes: each
+    /// instance is scored and then learned, and the scores are compared
+    /// with whether the instance was of the class `anomalyClass` (its
+    /// index; the last class by default). The labels are never shown to the
+    /// detector. Every score is kept until the end, 12 bytes an instance.
+    pub fn anomaly(stream: Stream, detector: AnomalyDetector, window_size: Option<usize>, anomaly_class: Option<usize>) -> Res<Prequential> {
+        let classes = stream.schema.classes.as_ref().map_or(0, Vec::len);
+        if classes == 0 {
+            return Err(err("an anomaly detector is evaluated on a stream with classes: one of them is the anomaly"));
+        }
+        let class = anomaly_class.unwrap_or(classes - 1);
+        if class >= classes {
+            return Err(err(format!("there is no class {class}: the stream has {classes} classes")));
+        }
+        if stream.schema.core.kinds() != detector.model.schema().kinds() {
+            return Err(err("the detector was built for another schema than the stream's"));
+        }
+        Prequential::over(stream, Learner::Anomaly { model: detector.model, class: class as f64, scores: Vec::new(), labels: Vec::new() }, window_size, None, 0)
+    }
+
+    /// Evaluates a clusterer: each window of instances is learned, and then
+    /// measured against the micro-clusters at its end (`metrics()`). An
+    /// instance with a missing value is neither learned nor measured.
+    pub fn clustering(stream: Stream, clusterer: Clusterer, window_size: Option<usize>) -> Res<Prequential> {
+        if stream.schema.features.len() != clusterer.model.n_features() {
+            return Err(err("the clusterer was built for another schema than the stream's"));
+        }
+        let learner = Learner::Clusterer { model: clusterer.model, rows: Vec::new(), classes: Vec::new(), measured: 0.0, squared: 0.0, pure: 0.0 };
+        Prequential::over(stream, learner, window_size, None, 0)
+    }
+
     /// Processes up to `n` instances and returns how many it did: fewer
     /// than `n` (0 in the end) when the stream has no more.
     pub fn run(&mut self, n: usize) -> usize {
@@ -944,6 +1355,17 @@ impl Prequential {
                     total.update(target, predicted);
                     window.update(target, predicted);
                 }
+                Learner::Anomaly { model, class, scores, labels } => {
+                    scores.push(model.score_then_learn(x));
+                    labels.push((target == *class) as u32);
+                }
+                Learner::Clusterer { model, rows, classes, .. } => {
+                    if x.iter().all(|v| v.is_finite()) {
+                        model.learn(x);
+                        rows.extend_from_slice(x);
+                        classes.push(target as usize);
+                    }
+                }
             }
             self.seen += 1;
             done += 1;
@@ -956,6 +1378,26 @@ impl Prequential {
                     Learner::Regressor(_, _, window) => {
                         self.windows.push(window.rmse());
                         *window = fugaxml::regression::RegressionMetrics::new();
+                    }
+                    Learner::Anomaly { scores, labels, .. } => {
+                        let from = scores.len() - self.window_size;
+                        let anomalies = labels[from..].iter().sum::<u32>() as usize;
+                        // Without both kinds of instance in the window there is no curve.
+                        self.windows.push(if anomalies == 0 || anomalies == self.window_size { f64::NAN } else { fugaxml::anomaly::auc(&scores[from..], &labels[from..]) });
+                    }
+                    Learner::Clusterer { model, rows, classes, measured, squared, pure } => {
+                        let centers = model.micro_clusters().centers;
+                        if centers.is_empty() || classes.is_empty() {
+                            self.windows.push(f64::NAN);
+                        } else {
+                            let (s, p) = against(&centers, rows, classes, self.stream.schema.classes.as_ref().map_or(0, Vec::len));
+                            self.windows.push(s / classes.len() as f64);
+                            *measured += classes.len() as f64;
+                            *squared += s;
+                            *pure += p;
+                        }
+                        rows.clear();
+                        classes.clear();
                     }
                 }
             }
@@ -972,8 +1414,11 @@ impl Prequential {
     /// Over everything so far. Classification: `accuracy`, `kappa`,
     /// `kappaTemporal`, `kappaM`, `macroF1`, `macroPrecision` and
     /// `macroRecall`, all in percent as in the Python API. Regression:
-    /// `mae`, `rmse`, `r2`. A metric that is not defined yet is null.
-    #[wasm_bindgen(unchecked_return_type = "ClassificationMetrics | RegressionMetrics")]
+    /// `mae`, `rmse`, `r2`. Anomaly detection: `auc` (0 to 1) and
+    /// `anomalies`. Clustering: `microClusters`, `macroClusters`, `ssq` and
+    /// `purity` over the windows completed. A metric that is not defined
+    /// yet is null.
+    #[wasm_bindgen(unchecked_return_type = "ClassificationMetrics | RegressionMetrics | AnomalyMetrics | ClusteringMetrics")]
     pub fn metrics(&self) -> Res<JsValue> {
         to_js(&match &self.learner {
             Learner::Classifier(_, total, _) => json!({
@@ -982,11 +1427,22 @@ impl Prequential {
                 "macroRecall": percent(total.macro_recall()),
             }),
             Learner::Regressor(_, total, _) => json!({"instances": total.instances(), "mae": finite(total.mae()), "rmse": finite(total.rmse()), "r2": finite(total.r2())}),
+            Learner::Anomaly { scores, labels, .. } => {
+                let anomalies = labels.iter().sum::<u32>() as usize;
+                let auc = if anomalies == 0 || anomalies == labels.len() { f64::NAN } else { fugaxml::anomaly::auc(scores, labels) };
+                json!({"instances": self.seen, "anomalies": anomalies, "auc": finite(auc)})
+            }
+            Learner::Clusterer { model, measured, squared, pure, .. } => json!({
+                "instances": self.seen, "microClusters": model.micro_clusters().len(), "macroClusters": model.macro_clusters().map(|c| c.len()),
+                "ssq": finite(squared / measured), "purity": if self.stream.schema.classes.is_some() { percent(pure / measured) } else { Value::Null },
+            }),
         })
     }
 
-    /// One value for each window of `windowSize` instances completed:
-    /// the accuracy in percent (classification) or the RMSE (regression) inside it.
+    /// One value for each window of `windowSize` instances completed: the
+    /// accuracy in percent (classification), the RMSE (regression), the AUC
+    /// (anomaly detection) or the mean squared distance to the nearest
+    /// micro-cluster (clustering) inside it; NaN where it is not defined.
     pub fn windows(&self) -> Vec<f64> {
         self.windows.clone()
     }
@@ -1002,6 +1458,8 @@ impl Prequential {
         match &self.learner {
             Learner::Classifier(model, ..) => model.model_bytes(),
             Learner::Regressor(model, ..) => model.model_bytes(),
+            Learner::Anomaly { model, .. } => model.model_bytes(),
+            Learner::Clusterer { model, .. } => model.model_bytes(),
         }
     }
 }

@@ -1,13 +1,13 @@
-import type { ClassificationMetrics, RegressionMetrics } from "./index.js";
+import type { AnomalyMetrics, ClassificationMetrics, ClusteringMetrics, RegressionMetrics } from "./index.js";
 import type { EvaluationSpec } from "./spec.js";
 
 export interface Report {
     type: "progress" | "done";
     /** Instances processed so far. */
     instances: number;
-    metrics: ClassificationMetrics | RegressionMetrics;
-    /** The windows completed since the last report. */
-    windows: number[];
+    metrics: ClassificationMetrics | RegressionMetrics | AnomalyMetrics | ClusteringMetrics;
+    /** The windows completed since the last report; null where the measure is not defined. */
+    windows: (number | null)[];
     /** The drifts signalled since the last report (instances counted from 1). */
     drifts: number[];
     modelBytes: number;
