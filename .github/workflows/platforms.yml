@@ -1,0 +1,41 @@
+# The Rust and Python tests on macOS and Windows (ci.yml runs them on Linux for
+# every pull request). Here they run for every push to main, on request, and
+# for a pull request that changes this file: these machines are slower to
+# arrive and should not hold back every pull request.
+name: platforms
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/platforms.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cargo test --release -p fugaxml
+      - run: |
+          python -m venv .venv
+          . .venv/bin/activate 2>/dev/null || . .venv/Scripts/activate
+          pip install maturin numpy pytest pandas matplotlib scikit-learn prometheus-client pyarrow polars
+          maturin develop --release
+          pytest python/tests -q -rs
