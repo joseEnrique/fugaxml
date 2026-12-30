@@ -40,6 +40,7 @@ jobs:
           maturin develop --release
           pytest python/tests -q -rs
       # Informative: which learners give other bits here than on Linux x86-64 (docs/reproducibility.md reports it).
-      - run: |
+      - if: success() || failure()
+        run: |
           . .venv/bin/activate 2>/dev/null || . .venv/Scripts/activate
           python python/tests/test_reproducible.py 1 | diff --strip-trailing-cr - python/tests/data/reproducible.txt && echo "the same as on Linux x86-64" || true
