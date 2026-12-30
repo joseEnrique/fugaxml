@@ -110,8 +110,12 @@ def build(model: str, machines: int, on_metric=None):
 
 
 def rss_bytes() -> int:
-    with open("/proc/self/status") as f:
-        return next(int(line.split()[1]) * 1024 for line in f if line.startswith("VmRSS"))
+    """Resident memory of this process; 0 where the system has no /proc (the report was made on Linux)."""
+    try:
+        with open("/proc/self/status") as f:
+            return next(int(line.split()[1]) * 1024 for line in f if line.startswith("VmRSS"))
+    except FileNotFoundError:
+        return 0
 
 
 def f1(tp, fp, fn):

@@ -29,6 +29,15 @@ give the same predictions and scores, bit for bit:
   the same results in every `1.y` release, and the changelog names any
   learner whose results a correction changes.
 
+- **On another platform, almost always.** The digests of the 51 learners
+  made on Linux x86-64 were compared with those of macOS arm64 and Windows
+  x86-64 in the `platforms` workflow on 2026-12-30: all 51 are the same on
+  macOS, and 50 on Windows, where `SGDRegressor` differs. The workflow
+  prints the comparison on every run. It is an observation and not a
+  promise: a mathematical function of the system (a power, a logarithm) can
+  differ in its last bit between systems, and a learner that uses it then
+  differs too.
+
 `python/tests/test_reproducible.py` checks the first two for every
 classifier, regressor, multi-label learner and anomaly detector (51
 learners): it runs each one in two processes, and again with four threads

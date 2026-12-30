@@ -37,6 +37,10 @@ jobs:
           python -m venv .venv
           . .venv/bin/activate 2>/dev/null || . .venv/Scripts/activate
           pip install maturin numpy pytest pandas matplotlib scikit-learn prometheus-client pyarrow polars
+          # As in ci.yml: the libraries fugaxml.adapters wraps, and PyTorch for fugaxml.deep and the foundation models
+          pip install river pysad pyod
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install chronos-forecasting
           maturin develop --release
           pytest python/tests -q -rs
       # Informative: which learners give other bits here than on Linux x86-64 (docs/reproducibility.md reports it).
