@@ -73,3 +73,4 @@ Notes:
 * Unless stated otherwise, the figures in the reports were measured by the
   agents; the integration checked that all tests pass, it did not repeat
   every measurement.
+| `stability/memory_all.json`, `stability/memory_csmote_200k.json` | Resident memory of every classifier, regressor and anomaly detector over 2,000,000 instances (2026-12-30); read with `docs/memory.md`. 33 of 46 change by less than 2 MB over the last million; the regression forests of 100 trees take about 2.5 GB; `CSMOTE` grows without a limit. |

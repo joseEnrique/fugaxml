@@ -7,6 +7,49 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+### Added
+
+- A stability policy (`docs/stability.md`): what the public API of the
+  Python package, the Rust crate and the npm package is, what a `1.y`
+  release may change, how something is retired (a `DeprecationWarning` for
+  the rest of the major version, removal only in the next one), and which
+  saved models a version reads. The public Python API is recorded in
+  `python/tests/data/api_surface.json` (31 modules), and a test fails when
+  a name, a method or a parameter is removed, renamed or changes its
+  default.
+- Models saved by 0.6.0, 0.7.0, 0.8.0 and 0.9.0 are read and give the same
+  predictions; the CI checks it against those releases installed from
+  PyPI.
+- Complete reference documentation. Every public Python name and method
+  has a docstring, and `docs/api/` has one page per module written from
+  them; every public item of the Rust crate is documented and a missing
+  one fails the build of the documentation. Tests keep both complete.
+- Guides for moving from River and from CapyMOA
+  (`docs/examples/migrating-from-river.md`,
+  `docs/examples/migrating-from-capymoa.md`), with both libraries run side
+  by side and a table of equivalent names.
+- `docs/examples/datasets.md`: the fourteen synthetic generators, drift
+  where you want it, and the real datasets of the reports with their
+  sources.
+- `docs/reproducibility.md`: the same data, parameters and seeds give the
+  same answers bit for bit in another process and with another number of
+  threads. A test checks it for the 51 learners and compares them with
+  recorded digests. On macOS arm64 all 51 give the bits of Linux x86-64;
+  on Windows, 50 (`SGDRegressor` differs).
+- `docs/memory.md`: what bounds the memory of each learner, with the
+  resident memory of every classifier, regressor and anomaly detector over
+  two million instances.
+- The tests run on macOS and Windows for every push to `main`
+  (`.github/workflows/platforms.yml`).
+
+### Fixed
+
+- `fugaxml.checkpoints.claim`: two workers that claimed the same checkpoint
+  at the same moment could receive the same owner number, when a third
+  claim removed the file of that number between the two. Seen on macOS (5
+  of 800 concurrent claims); a claim now checks that no higher number
+  exists before it returns.
+
 ## 0.9.0 - 2026-12-27
 
 ### Added
