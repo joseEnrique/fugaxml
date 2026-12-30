@@ -2,6 +2,7 @@
 
     python python/tests/api_surface.py write    # after adding to the API: rewrites data/api_surface.json
     python python/tests/api_surface.py          # what the installed package breaks of the recorded API
+    python python/tests/api_surface.py reference   # rewrites docs/api/ from the docstrings
 
 `test_api_stable.py` runs the comparison. Adding a name, a method or an optional parameter is
 compatible and is not reported; removing or renaming one, changing a default, or adding a parameter
@@ -16,7 +17,10 @@ import sys
 MODULES = ["fugaxml", "fugaxml.core", "fugaxml.stream", "fugaxml.classifier", "fugaxml.regressor", "fugaxml.anomaly", "fugaxml.cluster",
            "fugaxml.multilabel", "fugaxml.preprocessing", "fugaxml.evaluation", "fugaxml.drift", "fugaxml.drift.detectors",
            "fugaxml.drift.data_drift", "fugaxml.automl", "fugaxml.alerts", "fugaxml.checkpoints", "fugaxml.adapters", "fugaxml.deep",
-           "fugaxml.foundation"]
+           "fugaxml.foundation", "fugaxml.stream.generator", "fugaxml.stream.drift", "fugaxml.evaluation.results",
+           "fugaxml.evaluation.visualization", "fugaxml.foundation.adapters", "fugaxml.foundation.automl",
+           "fugaxml.foundation.continual", "fugaxml.foundation.forecasting", "fugaxml.foundation.loaders",
+           "fugaxml.foundation.replay", "fugaxml.foundation.tabular"]
 RECORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "api_surface.json")
 
 
@@ -108,8 +112,56 @@ def breaks(recorded, current):
     return out
 
 
+API = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "api")
+
+
+def signature(obj):
+    try:
+        return str(inspect.signature(obj)).replace("(self, ", "(").replace("(self)", "()")
+    except (TypeError, ValueError):     # a native method without a text signature
+        return "(...)"
+
+
+def reference():
+    """{file name: text} of the reference pages: one per module, every name with its signature and docstring."""
+    pages, written = {}, {}
+    current = surface()
+    for module in sorted(current, key=lambda m: (m == "fugaxml", m)):   # the top-level package last: it repeats names of the others
+        lines, also = [f"# `{module}`", "", (inspect.getdoc(importlib.import_module(module)) or "").split("\n\n")[0], ""], []
+        for name, entry in current[module].items():
+            obj = getattr(importlib.import_module(module), name)
+            if entry["kind"] == "value":
+                lines += [f"## `{name}`", "", f"A value: `{obj!r}`."[:200], ""]
+                continue
+            if id(obj) in written:
+                also.append(f"[`{name}`]({written[id(obj)]}.md#{name.lower()})")
+                continue
+            written[id(obj)] = module
+            lines += [f"## `{name}`", "", "```python", f"{name}{signature(obj)}", "```", "", inspect.getdoc(obj) or "", ""]
+            methods = entry.get("methods", {})
+            if methods:
+                lines += ["| Method | What it does |", "|---|---|"]
+                for m in methods:
+                    doc = (inspect.getdoc(getattr(obj, m)) or "").split("\n\n")[0].replace("\n", " ").replace("|", "\\|")
+                    lines.append(f"| `{m}{signature(getattr(obj, m))}`".replace("|", "\\|").replace("\\| `", "| `", 1) + f" | {doc} |")
+                lines.append("")
+        if also:
+            lines += ["## Names documented in their own module", "", ", ".join(also), ""]
+        pages[module + ".md"] = "\n".join(lines)
+    index = ["# Python API reference", "", "Every public name of every public module, written from the docstrings of the installed package by",
+             "`python python/tests/api_surface.py reference`. [The stability policy](../stability.md) says what is promised about them.", "",
+             "| Module | Names |", "|---|---:|"] + [f"| [`{m}`]({m}.md) | {len(current[m])} |" for m in sorted(current)]
+    pages["README.md"] = "\n".join(index) + "\n"
+    return pages
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["write"]:
+    if sys.argv[1:] == ["reference"]:
+        os.makedirs(API, exist_ok=True)
+        for name, text in reference().items():
+            with open(os.path.join(API, name), "w", encoding="utf-8") as f:
+                f.write(text)
+    elif sys.argv[1:] == ["write"]:
         current = surface()
         with open(RECORD, "w") as f:
             json.dump(current, f, indent=1, sort_keys=True)

@@ -285,6 +285,8 @@ class OnlineForecaster:
         return {f"lora.{i}.{n}": getattr(m, f"lora_{n}").detach().cpu().clone() for i, m in enumerate(self._lora) for n in "ab"}
 
     def load_adapter_state(self, state: dict) -> None:
+        """Copy into the model the LoRA weights of an `adapter_state()` dict. ValueError if its entries are
+        not those of this adapter configuration."""
         if set(state) != set(self.adapter_state()):
             raise ValueError("these weights are of another adapter configuration")
         with self._torch.no_grad():

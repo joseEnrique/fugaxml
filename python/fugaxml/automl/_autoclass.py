@@ -157,6 +157,8 @@ class AutoClass(Classifier):
         )
 
     def train(self, instance):
+        """Train on one labelled instance. RuntimeError if the factory failed to build a configuration
+        while doing so."""
         super().train(instance)
         err = self.native.take_factory_error()
         if err is not None:

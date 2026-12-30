@@ -241,6 +241,8 @@ class FoundationAutoML:
         return self._last[1:]
 
     def predict(self, instance):
+        """The incumbent's prediction for the instance. A challenger that is loaded predicts it too, so that
+        `train` can score both."""
         return self._predictions(instance)[0]
 
     def predict_with_context(self, instance):
@@ -256,9 +258,13 @@ class FoundationAutoML:
         return made[self._incumbent["id"]][0], (self._round, made)
 
     def predict_proba(self, instance):
+        """The incumbent's `predict_proba` for the instance."""
         return self._incumbent["learner"].predict_proba(instance)
 
     def train(self, instance, context=None) -> None:
+        """Score what each loaded candidate predicted for the instance, then train them on it; when the
+        challenger has `grace_period` scored instances, the better of the two stays. `context` is that of
+        `predict_with_context`, for labels that arrive after the prediction."""
         live = [candidate for candidate in (self._incumbent, self._challenger) if candidate is not None]
         if context is None:  # the label comes right after the prediction
             made = {candidate["id"]: (prediction, None) for candidate, prediction in zip((self._incumbent, self._challenger), self._predictions(instance))

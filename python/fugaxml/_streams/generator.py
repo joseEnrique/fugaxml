@@ -50,9 +50,11 @@ class _GeneratorStream(Stream):
 
     # -- Stream protocol --------------------------------------------------
     def has_more_instances(self) -> bool:
+        """Always True: a generator does not end."""
         return True
 
     def next_instance(self):
+        """The next instance: labeled, or with a number as target for a regression generator."""
         if self._buf_pos >= len(self._buf_y):
             self._buf_X, self._buf_y = self._gen.take(_CHUNK)
             self._buf_pos = 0
@@ -64,9 +66,11 @@ class _GeneratorStream(Stream):
         return LabeledInstance(self._schema, x, int(self._buf_y[i]))
 
     def get_schema(self) -> Schema:
+        """The schema of the instances the generator makes."""
         return self._schema
 
     def restart(self) -> None:
+        """Go back to the first instance; the same sequence follows."""
         self._gen.restart()
         self._buf_y = self._buf_y[:0]
         self._buf_pos = 0

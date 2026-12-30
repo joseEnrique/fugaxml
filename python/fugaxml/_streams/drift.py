@@ -357,6 +357,7 @@ class DriftStream(Stream):
 
     # -- Stream protocol --------------------------------------------------
     def next_instance(self):
+        """The next instance, from the concept in force at this position; StopIteration when the stream has ended."""
         if not self.has_more_instances():
             raise StopIteration("the stream has no more instances")
         self._produced += 1
@@ -368,19 +369,23 @@ class DriftStream(Stream):
         return leaf.stream.next_instance()
 
     def has_more_instances(self):
+        """False once the stream has given its length, or when its concepts have no more instances."""
         if self._length is not None and self._produced >= self._length:
             return False
         return _has_more(self._root)
 
     def get_schema(self):
+        """The schema, shared by every concept of the stream."""
         return self._schema
 
     def restart(self):
+        """Go back to the first instance; the same instances and the same transitions follow."""
         self._produced = 0
         self._routes, self._route_pos = [], 0
         self._root.restart()
 
     def get_moa_stream(self):
+        """None: there is no MOA object behind this stream (kept for CapyMOA's interface)."""
         return None
 
     @property
@@ -388,6 +393,7 @@ class DriftStream(Stream):
         return None
 
     def to_moa_stream(self):
+        """Not available: raises NotImplementedError, as there is no MOA backend."""
         raise NotImplementedError("DriftStream: there is no MOA backend")
 
     def _take(self, max_instances):
@@ -418,9 +424,11 @@ class DriftStream(Stream):
         return X, y
 
     def get_num_drifts(self):
+        """How many drifts the stream has."""
         return len(self.drifts)
 
     def get_drifts(self):
+        """The drifts of the stream, in order."""
         return self.drifts
 
     def __str__(self):
@@ -438,6 +446,7 @@ class Concept:
         self.num_instances = num_instances
 
     def get_schema(self):
+        """The schema of the concept's stream."""
         return self.stream.get_schema()
 
     def __str__(self):

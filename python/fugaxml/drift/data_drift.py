@@ -198,9 +198,11 @@ class BaseDataDriftDetector:
         return self._run_comparison(self._X_ref, X_test)
 
     def detected_change(self) -> bool:
+        """True if the last comparison of the window with the reference found drift."""
         return self.in_concept_change
 
     def detected_warning(self) -> bool:
+        """Always False: these detectors have no warning level."""
         return self.in_warning_zone
 
     def reset(self, clean_history: bool = False) -> None:
@@ -266,6 +268,7 @@ class BaseDataDriftDetector:
         raise NotImplementedError
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict. Subclasses implement it."""
         raise NotImplementedError
 
     def _base_params(self) -> dict[str, Any]:
@@ -303,6 +306,7 @@ class KolmogorovSmirnov(BaseDataDriftDetector):
         return DataDriftResult(is_drift=False, statistic=stat, p_value=p)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return {**self._base_params(), "alternative": self._alternative, "method": self._method}
 
 
@@ -322,6 +326,7 @@ class CramerVonMises(BaseDataDriftDetector):
         return DataDriftResult(is_drift=False, statistic=stat, p_value=p)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return {**self._base_params(), "method": self._method}
 
 
@@ -353,6 +358,7 @@ class AndersonDarling(BaseDataDriftDetector):
         return DataDriftResult(is_drift=False, statistic=stat, p_value=p)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return self._base_params()
 
 
@@ -374,6 +380,7 @@ class ChiSquare(BaseDataDriftDetector):
         return DataDriftResult(is_drift=False, statistic=stat, p_value=p)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return self._base_params()
 
 
@@ -402,6 +409,7 @@ class _Thresholded(BaseDataDriftDetector):
         return DataDriftResult(is_drift=value > self._threshold, statistic=value, distance=value)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict (`num_bins` only for the detectors that have it)."""
         params: dict[str, Any] = {"window_size": self._window_size}
         if self._num_bins is not None:
             params["num_bins"] = self._num_bins
@@ -576,6 +584,7 @@ class MMD(BaseDataDriftDetector):
         return DataDriftResult(is_drift=p_value < self._alpha, statistic=observed, p_value=p_value, distance=observed)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return {"window_size": self._window_size, "alpha": self._alpha, "sigma": self._sigma,
                 "n_permutations": self._n_permutations, "auto_fit_samples": self._auto_fit_samples}
 
@@ -650,6 +659,7 @@ class BNDM(_Thresholded):
         return DataDriftResult(is_drift=similarity < self._threshold, statistic=similarity)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return {"window_size": self._window_size, "const": self._const, "threshold": self._threshold,
                 "max_depth": self._max_depth, "correction": self._correction,
                 "auto_fit_samples": self._auto_fit_samples}
@@ -698,6 +708,7 @@ class D3(BaseDataDriftDetector):
         return DataDriftResult(is_drift=auc > self._threshold, statistic=auc, distance=auc)
 
     def get_params(self) -> dict[str, Any]:
+        """The parameters the detector was built with, as a dict."""
         return {"window_size": self._window_size, "threshold": self._threshold, "n_splits": self._n_splits,
                 "seed": self._seed, "auto_fit_samples": self._auto_fit_samples}
 

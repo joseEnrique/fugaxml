@@ -23,9 +23,11 @@ class AnomalyDetector:
         self.random_seed = random_seed
 
     def train(self, instance: Instance) -> None:
+        """Update the detector with the features of one instance (the label is not used)."""
         self.native.learn_one(instance.x)
 
     def score_instance(self, instance: Instance) -> float:
+        """Anomaly score of one instance, without learning from it (higher = more anomalous)."""
         return self.native.score_one(instance.x)
 
     def score_then_train(self, instance: Instance) -> float:
@@ -108,6 +110,7 @@ class _Native(AnomalyDetector):
         self.native.set_jobs(_jobs(state.get("number_of_jobs")))
 
     def predict(self, instance: Instance):
+        """Raises NotImplementedError: these detectors only score (use `score_instance`)."""
         # As in CapyMOA: these detectors only score.
         raise NotImplementedError(f"{type(self).__name__} does not implement predict. Use score_instance instead.")
 
@@ -148,6 +151,7 @@ class OnlineIsolationForest(_Native):
         )
 
     def predict(self, instance: Instance):
+        """Always None: this detector only scores (use `score_instance`)."""
         return None
 
     def __str__(self) -> str:
@@ -220,6 +224,7 @@ class RobustRandomCutForest(_Native):
         self._build(schema, random_state, "robust_random_cut_forest", number_of_jobs, tree_size=self.tree_size, n_trees=self.n_trees)
 
     def predict(self, instance: Instance):
+        """Always None: this detector only scores (use `score_instance`)."""
         return None
 
 
@@ -247,6 +252,7 @@ class StreamRHF(_Native):
         )
 
     def predict(self, instance: Instance) -> int:
+        """1 if the score of the instance is above 0.5, otherwise 0."""
         return int(self.score_instance(instance) > 0.5)
 
     def __str__(self) -> str:

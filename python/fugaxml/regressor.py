@@ -30,12 +30,15 @@ class Regressor:
         self.native = _core.Regressor(self._kind, schema.get_num_attributes(), cat if any(cat) else None, **params)
 
     def train(self, instance: Instance) -> None:
+        """Update the model with one instance: its features and its target `y_value`."""
         self.native.learn_one(instance.x, instance.y_value)
 
     def predict(self, instance: Instance) -> float:
+        """The predicted target of one instance, as a float."""
         return self.native.predict_one(instance.x)
 
     def save(self, path) -> None:
+        """Save the model to `path` with pickle. A file already there stays whole if the writing is interrupted."""
         import pickle
 
         from ._checkpoint import writing
@@ -743,13 +746,18 @@ class AdaptiveInterval:
         return self._conformal.half_width
 
     def predict(self, instance) -> float:
+        """The prediction of the wrapped regressor, without the interval."""
         return self.regressor.predict(instance)
 
     def predict_interval(self, instance) -> tuple[float, float]:
+        """`(low, high)`: the regressor's prediction (0.0 if it gives None) minus and plus the current half
+        width. Infinite until the first error is known."""
         prediction, half = self._point(instance), self.half_width
         return prediction - half, prediction + half
 
     def predict_with_context(self, instance):
+        """`(prediction, context)`, where the context holds the prediction and the half width of this moment;
+        pass it to `train(instance, context=...)` when the label arrives late."""
         prediction = self.regressor.predict(instance)
         return prediction, (prediction, self.half_width)
 
@@ -758,6 +766,8 @@ class AdaptiveInterval:
         return 0.0 if prediction is None else float(prediction)
 
     def train(self, instance, context=None) -> None:
+        """Score the interval against the target of `instance` (the interval of `context` if given, otherwise
+        the current one), adapt the width with the error, then train the regressor on the instance."""
         prediction, half = (self._point(instance), self.half_width) if context is None else context
         error = abs(instance.y_value - (0.0 if prediction is None else float(prediction)))
         covered = error <= half

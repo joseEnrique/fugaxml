@@ -720,12 +720,15 @@ class OnlineTransferLearner:
         return Instance(self.embedding_schema, cached)
 
     def train(self, instance: Instance) -> None:
+        """Train the estimator on the embedding of the instance, with the instance's target."""
         self.estimator.train(self._embedded(instance))
 
     def predict(self, instance: Instance):
+        """The estimator's prediction for the embedding of the instance."""
         return self.estimator.predict(self._embedded(instance))
 
     def predict_proba(self, instance: Instance):
+        """The estimator's `predict_proba` for the embedding of the instance."""
         return self.estimator.predict_proba(self._embedded(instance))
 
     def save(self, path) -> None:

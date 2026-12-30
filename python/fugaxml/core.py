@@ -20,6 +20,8 @@ class Instance:
 
     @classmethod
     def from_array(cls, schema: "Schema", x) -> "Instance":
+        """An instance of `schema` from a feature vector `x` (converted to float64). ValueError if `x` is not
+        one value per feature."""
         return cls(schema, _as_row(schema, x))
 
     def __repr__(self) -> str:
@@ -37,6 +39,8 @@ class LabeledInstance(Instance):
 
     @classmethod
     def from_array(cls, schema: "Schema", x, y_index: int) -> "LabeledInstance":
+        """A labelled instance from a feature vector `x` and its class index. ValueError if `x` is not one
+        value per feature or `y_index` is not a class of the schema."""
         y_index = int(y_index)
         if not schema.is_y_index_in_range(y_index):
             raise ValueError(f"y_index {y_index} is not a class index of the schema")
@@ -65,6 +69,8 @@ class MultiLabelInstance(Instance):
 
     @classmethod
     def from_array(cls, schema: "Schema", x, y_labels) -> "MultiLabelInstance":
+        """A multi-label instance from a feature vector `x` and its labels `y_labels`, which the schema
+        checks (`schema.check_labels`). ValueError if `x` is not one value per feature."""
         return cls(schema, _as_row(schema, x), schema.check_labels(y_labels))
 
     def __repr__(self) -> str:
@@ -82,6 +88,8 @@ class RegressionInstance(Instance):
 
     @classmethod
     def from_array(cls, schema: "Schema", x, y_value: float) -> "RegressionInstance":
+        """A regression instance from a feature vector `x` and its target `y_value` (converted to float).
+        ValueError if `x` is not one value per feature."""
         return cls(schema, _as_row(schema, x), float(y_value))
 
     def __repr__(self) -> str:

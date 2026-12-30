@@ -72,6 +72,7 @@ class EpsilonGreedy:
         return st["total_pulls"] if st else self._total_pulls
 
     def get_best_arm_idx(self, available_arms):
+        """Of `available_arms`, the arm with the highest mean reward so far (an arm never pulled has mean 0)."""
         rewards, counts = self.arm_rewards, self.arm_counts
         return max(available_arms, key=lambda arm: rewards[arm] / max(1, counts[arm]))
 
@@ -93,6 +94,7 @@ class EpsilonGreedy:
         self._total_pulls += 1
 
     def get_arm_stats(self):
+        """A dict with the lists "rewards" (sum per arm), "counts" (pulls per arm) and "means" (reward per pull)."""
         rewards, counts = self.arm_rewards, self.arm_counts
         return {
             "rewards": list(rewards),

@@ -1097,10 +1097,12 @@ impl PyMetrics {
 
 #[pymethods]
 impl PyMetrics {
+    /// The counts as bytes; `Metrics.from_bytes` rebuilds the object.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &rs::persist::encode("metrics", &self.inner).map_err(to_py_err)?))
     }
 
+    /// Rebuild the metrics from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         let inner = rs::persist::decode("metrics", data).map_err(to_py_err)?;
@@ -1142,18 +1144,23 @@ impl PyMetrics {
         self.inner.n_classes()
     }
 
+    /// Fraction of instances predicted correctly; 0 when nothing has been scored.
     fn accuracy(&self) -> f64 {
         self.inner.accuracy()
     }
 
+    /// Cohen's kappa: accuracy corrected for the agreement expected by chance. NaN when that chance
+    /// agreement is 1.
     fn kappa(&self) -> f64 {
         self.inner.kappa()
     }
 
+    /// Temporal kappa: accuracy compared with that of a classifier that always predicts the previous label.
     fn kappa_t(&self) -> f64 {
         self.inner.kappa_temporal()
     }
 
+    /// Kappa M: accuracy compared with that of a classifier that always predicts the majority class.
     fn kappa_m(&self) -> f64 {
         self.inner.kappa_m()
     }
@@ -1168,33 +1175,45 @@ impl PyMetrics {
         self.inner.macro_f1_all_classes()
     }
 
+    /// Mean of the precision of every class.
     fn macro_precision(&self) -> f64 {
         self.inner.macro_precision()
     }
 
+    /// Mean of the recall of every class.
     fn macro_recall(&self) -> f64 {
         self.inner.macro_recall()
     }
 
+    /// Of the instances predicted as `class`, the fraction that were of it; 0 when the class was never
+    /// predicted. Raises ValueError if `class` is not a class index.
     fn precision(&self, class: usize) -> PyResult<f64> {
         self.check(class)?;
         Ok(self.inner.precision(class))
     }
 
+    /// Of the instances of `class`, the fraction predicted as it; 0 when the class never occurred.
+    /// Raises ValueError if `class` is not a class index.
     fn recall(&self, class: usize) -> PyResult<f64> {
         self.check(class)?;
         Ok(self.inner.recall(class))
     }
 
+    /// Harmonic mean of the precision and the recall of `class`; 0 when both are 0. Raises ValueError
+    /// if `class` is not a class index.
     fn f1(&self, class: usize) -> PyResult<f64> {
         self.check(class)?;
         Ok(self.inner.f1(class))
     }
 
+    /// ROC AUC of the hard predictions of a binary problem (positive class = 1): the mean of the true
+    /// positive rate and the true negative rate. NaN unless there are exactly two classes and both occur.
     fn roc_auc_hard(&self) -> f64 {
         self.inner.roc_auc_hard()
     }
 
+    /// Mean negative log of the probability given to the true class (natural logarithm); 0 when nothing
+    /// has been scored.
     fn log_loss(&self) -> f64 {
         self.inner.log_loss()
     }
@@ -1216,10 +1235,12 @@ struct PySlidingMetrics {
 
 #[pymethods]
 impl PySlidingMetrics {
+    /// The window and its counts as bytes; `SlidingMetrics.from_bytes` rebuilds the object.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &rs::persist::encode("sliding_metrics", &(self.k, &self.inner)).map_err(to_py_err)?))
     }
 
+    /// Rebuild the sliding metrics from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         let (k, inner) = rs::persist::decode("sliding_metrics", data).map_err(to_py_err)?;
@@ -1241,6 +1262,8 @@ impl PySlidingMetrics {
         Ok(Self { inner: rs::SlidingMetrics::new(n_classes, window), k: n_classes })
     }
 
+    /// Score one prediction; once the window is full the oldest one leaves it. Raises ValueError if a
+    /// class index is outside `0..n_classes`.
     fn update(&mut self, y_true: usize, y_pred: usize) -> PyResult<()> {
         if y_true >= self.k || y_pred >= self.k {
             return Err(PyValueError::new_err(format!("class index outside 0..{}", self.k)));
@@ -2470,6 +2493,8 @@ impl PyRegressor {
         self.inner.get().model_bytes()
     }
 
+    /// Update the model with one sample. `x`: float64 vector of `n_features` values; `y`: the target,
+    /// which must be finite; `weight`: finite and >= 0.
     #[pyo3(signature = (x, y, weight=1.0))]
     fn learn_one(&mut self, x: PyReadonlyArray1<'_, f64>, y: f64, weight: f64) -> PyResult<()> {
         let x = x.as_slice()?;
@@ -2485,6 +2510,7 @@ impl PyRegressor {
         Ok(())
     }
 
+    /// Predicted target of one sample (float64 vector of `n_features` values).
     fn predict_one(&self, x: PyReadonlyArray1<'_, f64>) -> PyResult<f64> {
         let x = x.as_slice()?;
         let schema = self.inner.get().schema();
@@ -2495,6 +2521,8 @@ impl PyRegressor {
         Ok(self.inner.get().predict(x))
     }
 
+    /// Update the model with a block: `X` has one row per sample and `y` one finite target per row.
+    /// Every sample has weight 1.
     #[allow(non_snake_case)]
     fn learn<'py>(&mut self, py: Python<'py>, X: &Bound<'py, PyAny>, y: &Bound<'py, PyAny>) -> PyResult<()> {
         let nf = self.n_features();
@@ -2515,6 +2543,7 @@ impl PyRegressor {
         Ok(())
     }
 
+    /// Predicted targets of a block `X`, one per row (float64 array).
     #[allow(non_snake_case)]
     fn predict<'py>(&self, py: Python<'py>, X: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyArray1<f64>>> {
         let nf = self.n_features();
@@ -2563,6 +2592,7 @@ impl PyRegressor {
         Ok(d)
     }
 
+    /// Forget everything learned (the configuration is kept).
     fn reset(&mut self) {
         self.inner.get_mut().reset()
     }
@@ -2630,10 +2660,12 @@ impl PyRegressor {
         }
     }
 
+    /// The whole model (configuration and learned state) as bytes; `Regressor.from_bytes` rebuilds it.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &rs::persist::encode("py_regressor", &self.inner).map_err(to_py_err)?))
     }
 
+    /// Rebuild a regressor from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         Ok(Self { inner: rs::persist::decode("py_regressor", data).map_err(to_py_err)? })
@@ -2795,6 +2827,8 @@ impl PyClusterer {
         }
     }
 
+    /// Update the clustering with one point (float64 vector of `n_features` finite values; missing values
+    /// are not accepted).
     fn learn_one(&mut self, x: PyReadonlyArray1<'_, f64>) -> PyResult<()> {
         let x = x.as_slice()?;
         let nf = self.n_features();
@@ -2851,6 +2885,8 @@ impl PyClusterer {
         Ok(list)
     }
 
+    /// The current micro-clusters as a dict of arrays: "centers" (one row per cluster), "radii" and
+    /// "weights".
     fn micro_clusters<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         clustering_dict(py, &self.inner.get().micro_clusters(), self.n_features())
     }
@@ -2860,14 +2896,17 @@ impl PyClusterer {
         self.inner.get().macro_clusters().map(|c| clustering_dict(py, &c, self.n_features())).transpose()
     }
 
+    /// Forget everything learned (the configuration is kept).
     fn reset(&mut self) {
         self.inner.get_mut().reset()
     }
 
+    /// The whole clusterer (configuration and learned state) as bytes; `Clusterer.from_bytes` rebuilds it.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &rs::persist::encode("py_clusterer", &self.inner).map_err(to_py_err)?))
     }
 
+    /// Rebuild a clusterer from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         Ok(Self { inner: rs::persist::decode("py_clusterer", data).map_err(to_py_err)? })
@@ -2921,6 +2960,7 @@ impl PyHalfSpaceTrees {
         rs::AnomalyDetector::model_bytes(&self.inner)
     }
 
+    /// Update the detector with one row (float64 vector of `n_features` values).
     fn learn_one(&mut self, x: PyReadonlyArray1<'_, f64>) -> PyResult<()> {
         let x = x.as_slice()?;
         if x.len() != self.n_features() {
@@ -2930,6 +2970,7 @@ impl PyHalfSpaceTrees {
         Ok(())
     }
 
+    /// Anomaly score of one row, without learning from it (higher = more anomalous).
     fn score_one(&self, x: PyReadonlyArray1<'_, f64>) -> PyResult<f64> {
         let x = x.as_slice()?;
         if x.len() != self.n_features() {
@@ -2963,14 +3004,18 @@ impl PyHalfSpaceTrees {
         Ok(out.into_pyarray(py))
     }
 
+    /// Forget everything learned (the configuration is kept).
     fn reset(&mut self) {
         rs::AnomalyDetector::reset(&mut self.inner)
     }
 
+    /// The whole detector (configuration and learned state) as bytes; `HalfSpaceTrees.from_bytes`
+    /// rebuilds it.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &self.inner.to_bytes().map_err(to_py_err)?))
     }
 
+    /// Rebuild a detector from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         Ok(Self { inner: rs::HalfSpaceTrees::from_bytes(data).map_err(to_py_err)? })
@@ -3178,6 +3223,7 @@ impl PyAnomalyDetector {
         self.inner.get().model_bytes()
     }
 
+    /// Update the detector with one row (float64 vector of `n_features` finite values).
     fn learn_one(&mut self, x: PyReadonlyArray1<'_, f64>) -> PyResult<()> {
         let x = x.as_slice()?;
         if x.len() != self.n_features() {
@@ -3188,6 +3234,8 @@ impl PyAnomalyDetector {
         Ok(())
     }
 
+    /// Anomaly score of one row, without learning from it (higher = more anomalous). The values must
+    /// be finite.
     fn score_one(&self, x: PyReadonlyArray1<'_, f64>) -> PyResult<f64> {
         let x = x.as_slice()?;
         if x.len() != self.n_features() {
@@ -3250,14 +3298,18 @@ impl PyAnomalyDetector {
         Ok(out.into_pyarray(py))
     }
 
+    /// Forget everything learned (the configuration is kept).
     fn reset(&mut self) {
         self.inner.get_mut().reset()
     }
 
+    /// The whole detector (configuration and learned state) as bytes; `AnomalyDetector.from_bytes`
+    /// rebuilds it.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &rs::persist::encode("py_anomaly_detector", &self.inner).map_err(to_py_err)?))
     }
 
+    /// Rebuild a detector from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         Ok(Self { inner: rs::persist::decode("py_anomaly_detector", data).map_err(to_py_err)? })
@@ -3504,6 +3556,7 @@ impl PyDetector {
         Ok(hits.into_pyarray(py))
     }
 
+    /// Forget all state (the parameters are kept).
     fn reset(&mut self) {
         self.with(|d| d.reset())
     }
@@ -3571,10 +3624,12 @@ impl PyDetector {
         self.with(|d| d.estimation())
     }
 
+    /// The detector (parameters and state) as bytes; `Detector.from_bytes` rebuilds it.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         Ok(PyBytes::new(py, &rs::persist::encode("detector", &self.inner).map_err(to_py_err)?))
     }
 
+    /// Rebuild a detector from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         Ok(Self { inner: rs::persist::decode("detector", data).map_err(to_py_err)? })
@@ -3624,6 +3679,7 @@ impl PyAdwin {
         Ok(hits.into_pyarray(py))
     }
 
+    /// Forget all state (the parameters are kept).
     fn reset(&mut self) {
         self.inner.reset();
     }
@@ -3633,6 +3689,7 @@ impl PyAdwin {
         Ok(PyBytes::new(py, &self.inner.to_bytes().map_err(to_py_err)?))
     }
 
+    /// Rebuild a detector from the bytes of `to_bytes()`.
     #[staticmethod]
     fn from_bytes(data: &[u8]) -> PyResult<Self> {
         Ok(Self { inner: rs::Adwin::from_bytes(data).map_err(to_py_err)? })
@@ -4415,12 +4472,15 @@ impl PyBandit {
         Ok(PyClassInitializer::from(PyClassifier { inner: Inner::Bandit(m) }).add_subclass(Self))
     }
 
+    /// Copy of candidate model `i`, in the order of `models`. Raises ValueError if `i` is out of range.
     fn model(slf: PyRef<'_, Self>, py: Python<'_>, i: usize) -> PyResult<Py<PyAny>> {
         let m = automl_inner!(slf, Bandit);
         let model = m.models().get(i).ok_or_else(|| PyValueError::new_err("model index out of range"))?;
         model.duplicate()?.into_py(py)
     }
 
+    /// State of the bandit as a dict: per model the "rewards", "counts", "accuracies" and "scores",
+    /// plus "n_models", "total_pulls", "rounds", "best_arm" and "best_index".
     fn state<'py>(slf: PyRef<'_, Self>, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let m = automl_inner!(slf, Bandit);
         let d = PyDict::new(py);
@@ -4463,12 +4523,16 @@ impl PyAdaptiveSelection {
         Ok(PyClassInitializer::from(PyClassifier { inner: Inner::Ams(m) }).add_subclass(Self))
     }
 
+    /// Copy of candidate model `i`, in the order of `models`. Raises ValueError if `i` is out of range.
     fn model(slf: PyRef<'_, Self>, py: Python<'_>, i: usize) -> PyResult<Py<PyAny>> {
         let m = automl_inner!(slf, Ams);
         let model = m.models().get(i).ok_or_else(|| PyValueError::new_err("model index out of range"))?;
         model.duplicate()?.into_py(py)
     }
 
+    /// State of the selector as a dict: "n_models" and "seen", per model the "scores" and "accuracies",
+    /// the "ranking" and "best_index", the drift counters ("n_drifts", "n_resets", "drift_points") and
+    /// the window policies ("horizon", "policies", "policy_scores", "chosen_policy").
     fn state<'py>(slf: PyRef<'_, Self>, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let m = automl_inner!(slf, Ams);
         let d = PyDict::new(py);
@@ -4596,6 +4660,9 @@ impl PyAutoClass {
         member.model().duplicate()?.into_py(py)
     }
 
+    /// State as a dict: "ensemble" and "candidates" (one dict per member with its "algorithm",
+    /// "params", "performance", "window_correct" and "is_default"), "incumbent", "active_members",
+    /// "instances_seen" and "windows".
     fn state<'py>(slf: PyRef<'_, Self>, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let m = automl_inner!(slf, AutoClass);
         let members = |list: &[rs::automl::Member<Inner>]| -> PyResult<Bound<'py, PyList>> {

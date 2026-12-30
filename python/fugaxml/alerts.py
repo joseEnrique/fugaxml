@@ -357,9 +357,12 @@ class AnomalyPipeline(_Composable):
         return self._look(instance, self._value_at)
 
     def score_then_train(self, instance) -> float:
+        """`update(instance)`, returning only its value: the score after the calibrators (the raw score if
+        there is none)."""
         return self.update(instance).value
 
     def train(self, instance) -> None:
+        """`update(instance)` without returning the alert: the pipeline scores the instance and learns from it."""
         self.update(instance)
 
     def predict(self, instance) -> int:
@@ -401,16 +404,20 @@ class AnomalyEnsemble(_Composable):
         return float(self._COMBINE[self.combine](scores))
 
     def score_instance(self, instance) -> float:
+        """The scores of the members for the instance, combined (mean, maximum or median); changes nothing."""
         return self._combined([m.score_instance(instance) for m in self.members])
 
     def score_then_train(self, instance) -> float:
+        """Each member scores the instance and then learns from it; returns the scores combined."""
         return self._combined([m.score_then_train(instance) for m in self.members])
 
     def train(self, instance) -> None:
+        """Train every member on the instance."""
         for m in self.members:
             m.train(instance)
 
     def predict(self, instance) -> int:
+        """1 if the combined score of the instance is above 0.5, otherwise 0."""
         return int(self.score_instance(instance) > 0.5)
 
     def __str__(self) -> str:
@@ -448,9 +455,13 @@ class DriftAdaptiveDetector(_Composable):
         self._start = warm_up  # scores of the first detector that are not read: it is still starting
 
     def score_instance(self, instance) -> float:
+        """The score of the current detector for the instance; changes nothing."""
         return self.detector.score_instance(instance)
 
     def score_then_train(self, instance) -> float:
+        """The current detector scores the instance and learns from it; returns the score. The score is
+        also given to the drift detector (after the first `warm_up` instances, if it is finite), and a detector
+        that is waiting to replace the current one learns from the instance too."""
         score = self.detector.score_then_train(instance)
         if self._next is not None:
             self._next.train(instance)
@@ -467,9 +478,11 @@ class DriftAdaptiveDetector(_Composable):
         return score
 
     def train(self, instance) -> None:
+        """The same as `score_then_train`, without returning the score."""
         self.score_then_train(instance)
 
     def predict(self, instance) -> int:
+        """The `predict` of the current detector for the instance."""
         return self.detector.predict(instance)
 
     def __str__(self) -> str:

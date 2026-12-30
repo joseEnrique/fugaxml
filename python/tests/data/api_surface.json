@@ -12733,6 +12733,151 @@
    ]
   }
  },
+ "fugaxml.evaluation.results": {
+  "PrequentialResults": {
+   "kind": "class",
+   "methods": {
+    "cpu_time": [],
+    "ground_truth_y": [],
+    "max_instances": [],
+    "metrics_per_window": [],
+    "other_metrics": [],
+    "predictions": [],
+    "wallclock": [],
+    "write_to_file": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "'./'"
+     ],
+     [
+      "directory_name",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "learner",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "stream",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "wallclock",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "cpu_time",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "max_instances",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "cumulative_evaluator",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "windowed_evaluator",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "ground_truth_y",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "predictions",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "other_metrics",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "protocol",
+     "POSITIONAL_OR_KEYWORD",
+     "'instance'"
+    ]
+   ]
+  }
+ },
+ "fugaxml.evaluation.visualization": {
+  "plot_windowed_results": {
+   "kind": "function",
+   "parameters": [
+    [
+     "results",
+     "VAR_POSITIONAL",
+     "required"
+    ],
+    [
+     "metric",
+     "KEYWORD_ONLY",
+     "'accuracy'"
+    ],
+    [
+     "plot_title",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "xlabel",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "ylabel",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "figure_path",
+     "KEYWORD_ONLY",
+     "'./'"
+    ],
+    [
+     "figure_name",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "save_only",
+     "KEYWORD_ONLY",
+     "True"
+    ],
+    [
+     "prevent_plotting_drifts",
+     "KEYWORD_ONLY",
+     "False"
+    ],
+    [
+     "ymin",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "ymax",
+     "KEYWORD_ONLY",
+     "None"
+    ]
+   ]
+  }
+ },
  "fugaxml.foundation": {
   "DriftAwareFoundationLearner": {
    "kind": "class",
@@ -13899,6 +14044,1105 @@
      "timestamps",
      "POSITIONAL_OR_KEYWORD",
      "None"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.adapters": {
+  "LoRA": {
+   "kind": "class",
+   "methods": {},
+   "parameters": [
+    [
+     "rank",
+     "POSITIONAL_OR_KEYWORD",
+     "8"
+    ],
+    [
+     "alpha",
+     "POSITIONAL_OR_KEYWORD",
+     "16.0"
+    ],
+    [
+     "dropout",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ],
+    [
+     "target_modules",
+     "POSITIONAL_OR_KEYWORD",
+     "object"
+    ],
+    [
+     "mixing_layers",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "inject": {
+   "kind": "function",
+   "parameters": [
+    [
+     "module",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "config",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "generator",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.automl": {
+  "FoundationAutoML": {
+   "kind": "class",
+   "methods": {
+    "from_checkpoint": [
+     [
+      "directory",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "candidates",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "restore",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "predict": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_with_context": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_checkpoint": [
+     [
+      "directory",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "train": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "context",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "schema",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "candidates",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "grace_period",
+     "POSITIONAL_OR_KEYWORD",
+     "256"
+    ],
+    [
+     "warm_start",
+     "POSITIONAL_OR_KEYWORD",
+     "256"
+    ],
+    [
+     "margin",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ],
+    [
+     "max_candidates",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "time_budget",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "memory_budget",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "cycles",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "metric",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.continual": {
+  "DriftAwareFoundationLearner": {
+   "kind": "class",
+   "methods": {
+    "adapter_state": [],
+    "consolidate": [
+     [
+      "samples",
+      "POSITIONAL_OR_KEYWORD",
+      "256"
+     ]
+    ],
+    "flush": [],
+    "from_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "model",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ],
+     [
+      "device",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "load_adapter": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "load_adapter_state": [
+     [
+      "state",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "observe": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_batch": [
+     [
+      "X",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba_batch": [
+     [
+      "X",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_adapter": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "train": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "prediction",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ],
+     [
+      "observed",
+      "POSITIONAL_OR_KEYWORD",
+      "False"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "schema",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "model",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "detector",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "adaptation_policy",
+     "POSITIONAL_OR_KEYWORD",
+     "'drift_triggered'"
+    ],
+    [
+     "on_drift",
+     "POSITIONAL_OR_KEYWORD",
+     "object"
+    ],
+    [
+     "signal",
+     "POSITIONAL_OR_KEYWORD",
+     "'error'"
+    ],
+    [
+     "period",
+     "POSITIONAL_OR_KEYWORD",
+     "256"
+    ],
+    [
+     "warmup",
+     "POSITIONAL_OR_KEYWORD",
+     "256"
+    ],
+    [
+     "adaptation_window",
+     "POSITIONAL_OR_KEYWORD",
+     "256"
+    ],
+    [
+     "extra_steps",
+     "POSITIONAL_OR_KEYWORD",
+     "4"
+    ],
+    [
+     "boost",
+     "POSITIONAL_OR_KEYWORD",
+     "5.0"
+    ],
+    [
+     "max_adapters",
+     "POSITIONAL_OR_KEYWORD",
+     "4"
+    ],
+    [
+     "recent",
+     "POSITIONAL_OR_KEYWORD",
+     "64"
+    ],
+    [
+     "head_shrink",
+     "POSITIONAL_OR_KEYWORD",
+     "0.1"
+    ],
+    [
+     "kwargs",
+     "VAR_KEYWORD",
+     "required"
+    ]
+   ]
+  },
+  "OnlineAdapterLearner": {
+   "kind": "class",
+   "methods": {
+    "adapter_state": [],
+    "consolidate": [
+     [
+      "samples",
+      "POSITIONAL_OR_KEYWORD",
+      "256"
+     ]
+    ],
+    "flush": [],
+    "from_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "model",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ],
+     [
+      "device",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "load_adapter": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "load_adapter_state": [
+     [
+      "state",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_batch": [
+     [
+      "X",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba_batch": [
+     [
+      "X",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_adapter": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "train": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "schema",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "model",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "adapter",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "learning_rate",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0001"
+    ],
+    [
+     "head_learning_rate",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "update_every",
+     "POSITIONAL_OR_KEYWORD",
+     "32"
+    ],
+    [
+     "replay",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "replay_buffer_size",
+     "POSITIONAL_OR_KEYWORD",
+     "1024"
+    ],
+    [
+     "replay_ratio",
+     "POSITIONAL_OR_KEYWORD",
+     "1.0"
+    ],
+    [
+     "gradient_clip",
+     "POSITIONAL_OR_KEYWORD",
+     "1.0"
+    ],
+    [
+     "accumulate",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "ewc",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ],
+    [
+     "distill",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "missing",
+     "POSITIONAL_OR_KEYWORD",
+     "'error'"
+    ],
+    [
+     "variates",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "joint",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ],
+    [
+     "statistics",
+     "POSITIONAL_OR_KEYWORD",
+     "0"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.forecasting": {
+  "ADAPTABLE": {
+   "kind": "value"
+  },
+  "OnlineForecaster": {
+   "kind": "class",
+   "methods": {
+    "adapter_state": [],
+    "forecast": [
+     [
+      "future_covariates",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "forecast_timestamps": [],
+    "from_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "model",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ],
+     [
+      "device",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "load_adapter_state": [
+     [
+      "state",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "update": [
+     [
+      "value",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "covariates",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ],
+     [
+      "timestamp",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "model",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "prediction_length",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "context_length",
+     "POSITIONAL_OR_KEYWORD",
+     "512"
+    ],
+    [
+     "adapter",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "learning_rate",
+     "POSITIONAL_OR_KEYWORD",
+     "1e-05"
+    ],
+    [
+     "update_every",
+     "POSITIONAL_OR_KEYWORD",
+     "16"
+    ],
+    [
+     "batch_size",
+     "POSITIONAL_OR_KEYWORD",
+     "8"
+    ],
+    [
+     "replay_buffer_size",
+     "POSITIONAL_OR_KEYWORD",
+     "256"
+    ],
+    [
+     "gradient_clip",
+     "POSITIONAL_OR_KEYWORD",
+     "1.0"
+    ],
+    [
+     "quantile_levels",
+     "POSITIONAL_OR_KEYWORD",
+     "object"
+    ],
+    [
+     "min_context",
+     "POSITIONAL_OR_KEYWORD",
+     "32"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "variates",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "past_covariates",
+     "POSITIONAL_OR_KEYWORD",
+     "object"
+    ],
+    [
+     "future_covariates",
+     "POSITIONAL_OR_KEYWORD",
+     "object"
+    ],
+    [
+     "frequency",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ]
+  },
+  "rolling_origin_evaluation": {
+   "kind": "function",
+   "parameters": [
+    [
+     "forecaster",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "series",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "start",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "step",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "covariates",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "timestamps",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.loaders": {
+  "PINNED": {
+   "kind": "value"
+  },
+  "load_moment": {
+   "kind": "function",
+   "parameters": [
+    [
+     "model_id",
+     "POSITIONAL_OR_KEYWORD",
+     "'AutonLab/MOMENT-1-small'"
+    ],
+    [
+     "revision",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "device",
+     "POSITIONAL_OR_KEYWORD",
+     "'cpu'"
+    ]
+   ]
+  },
+  "load_text_encoder": {
+   "kind": "function",
+   "parameters": [
+    [
+     "model_id",
+     "POSITIONAL_OR_KEYWORD",
+     "'sentence-transformers/all-MiniLM-L6-v2'"
+    ],
+    [
+     "revision",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "device",
+     "POSITIONAL_OR_KEYWORD",
+     "'cpu'"
+    ],
+    [
+     "chunks",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "pooling",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ]
+  },
+  "load_timesfm": {
+   "kind": "function",
+   "parameters": [
+    [
+     "model_id",
+     "POSITIONAL_OR_KEYWORD",
+     "'google/timesfm-2.5-200m-transformers'"
+    ],
+    [
+     "revision",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "device",
+     "POSITIONAL_OR_KEYWORD",
+     "'cpu'"
+    ]
+   ]
+  },
+  "load_timestral": {
+   "kind": "function",
+   "parameters": [
+    [
+     "model_id",
+     "POSITIONAL_OR_KEYWORD",
+     "'mistralai/Timestral-5M'"
+    ],
+    [
+     "revision",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "device",
+     "POSITIONAL_OR_KEYWORD",
+     "'cpu'"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.replay": {
+  "ClassBalancedReplay": {
+   "kind": "class",
+   "methods": {
+    "add": [
+     [
+      "x",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "y",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "clear": [],
+    "sample": [
+     [
+      "n",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "capacity",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ]
+   ]
+  },
+  "FIFOReplay": {
+   "kind": "class",
+   "methods": {
+    "add": [
+     [
+      "x",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "y",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "clear": [],
+    "sample": [
+     [
+      "n",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "capacity",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ]
+   ]
+  },
+  "PrioritizedReplay": {
+   "kind": "class",
+   "methods": {
+    "add": [
+     [
+      "x",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "y",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "clear": [],
+    "sample": [
+     [
+      "n",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "update": [
+     [
+      "losses",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "capacity",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "alpha",
+     "POSITIONAL_OR_KEYWORD",
+     "1.0"
+    ]
+   ]
+  },
+  "ReservoirReplay": {
+   "kind": "class",
+   "methods": {
+    "add": [
+     [
+      "x",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "y",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "clear": [],
+    "sample": [
+     [
+      "n",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "capacity",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ]
+   ]
+  }
+ },
+ "fugaxml.foundation.tabular": {
+  "OnlineInContextLearner": {
+   "kind": "class",
+   "methods": {
+    "from_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "estimator",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_batch": [
+     [
+      "X",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "predict_proba_batch": [
+     [
+      "X",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "save_checkpoint": [
+     [
+      "path",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ]
+    ],
+    "train": [
+     [
+      "instance",
+      "POSITIONAL_OR_KEYWORD",
+      "required"
+     ],
+     [
+      "prediction",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ],
+     [
+      "observed",
+      "POSITIONAL_OR_KEYWORD",
+      "False"
+     ]
+    ]
+   },
+   "parameters": [
+    [
+     "schema",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "estimator",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "context_size",
+     "POSITIONAL_OR_KEYWORD",
+     "1000"
+    ],
+    [
+     "context",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "refit_every",
+     "POSITIONAL_OR_KEYWORD",
+     "32"
+    ],
+    [
+     "detector",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "keep_on_drift",
+     "POSITIONAL_OR_KEYWORD",
+     "64"
+    ],
+    [
+     "seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
     ]
    ]
   }
@@ -16664,6 +17908,700 @@
      "target_type",
      "POSITIONAL_OR_KEYWORD",
      "None"
+    ]
+   ]
+  }
+ },
+ "fugaxml.stream.drift": {
+  "AbruptDrift": {
+   "kind": "class",
+   "methods": {},
+   "parameters": [
+    [
+     "position",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ]
+   ]
+  },
+  "Concept": {
+   "kind": "class",
+   "methods": {
+    "get_schema": []
+   },
+   "parameters": [
+    [
+     "stream",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "num_instances",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ]
+   ]
+  },
+  "Drift": {
+   "kind": "class",
+   "methods": {},
+   "parameters": [
+    [
+     "position",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "width",
+     "POSITIONAL_OR_KEYWORD",
+     "0"
+    ],
+    [
+     "random_seed",
+     "KEYWORD_ONLY",
+     "1"
+    ]
+   ]
+  },
+  "DriftStream": {
+   "kind": "class",
+   "methods": {
+    "describe": [
+     [
+      "horizon",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "get_concept_counts": [
+     [
+      "horizon",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "get_drifts": [],
+    "get_moa_stream": [],
+    "get_num_drifts": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": [],
+    "to_moa_stream": []
+   },
+   "parameters": [
+    [
+     "schema",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "CLI",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "moa_stream",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "stream",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ]
+  },
+  "GradualDrift": {
+   "kind": "class",
+   "methods": {},
+   "parameters": [
+    [
+     "position",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "width",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "start",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "end",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "num_instances",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "transition_function",
+     "KEYWORD_ONLY",
+     "'sigmoid'"
+    ],
+    [
+     "random_seed",
+     "KEYWORD_ONLY",
+     "1"
+    ]
+   ]
+  },
+  "RecurrentConceptDriftStream": {
+   "kind": "class",
+   "methods": {
+    "describe": [
+     [
+      "horizon",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "get_concept_counts": [
+     [
+      "horizon",
+      "POSITIONAL_OR_KEYWORD",
+      "None"
+     ]
+    ],
+    "get_drifts": [],
+    "get_moa_stream": [],
+    "get_num_drifts": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": [],
+    "to_moa_stream": []
+   },
+   "parameters": [
+    [
+     "concept_list",
+     "POSITIONAL_OR_KEYWORD",
+     "required"
+    ],
+    [
+     "max_recurrences_per_concept",
+     "POSITIONAL_OR_KEYWORD",
+     "3"
+    ],
+    [
+     "transition_type_template",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ],
+    [
+     "concept_name_list",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ]
+  },
+  "TRANSITION_FUNCTIONS": {
+   "kind": "value"
+  }
+ },
+ "fugaxml.stream.generator": {
+  "AgrawalGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "classification_function",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "peturbation",
+     "POSITIONAL_OR_KEYWORD",
+     "0.05"
+    ],
+    [
+     "balance_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "HyperPlaneClassification": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "number_of_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "number_of_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ],
+    [
+     "number_of_drifting_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "magnitude_of_change",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ],
+    [
+     "noise_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "5"
+    ],
+    [
+     "sigma_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ]
+   ]
+  },
+  "HyperPlaneRegression": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "number_of_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "number_of_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ],
+    [
+     "number_of_drifting_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "magnitude_of_change",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ],
+    [
+     "noise_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "5"
+    ],
+    [
+     "sigma_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ]
+   ]
+  },
+  "LEDGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "noise_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ],
+    [
+     "reduce_data",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "LEDGeneratorDrift": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "noise_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ],
+    [
+     "reduce_data",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ],
+    [
+     "number_of_attributes_with_drift",
+     "POSITIONAL_OR_KEYWORD",
+     "7"
+    ]
+   ]
+  },
+  "MixedGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "function",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "balance_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "RandomRBFGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "model_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "number_of_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "number_of_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ],
+    [
+     "number_of_centroids",
+     "POSITIONAL_OR_KEYWORD",
+     "50"
+    ]
+   ]
+  },
+  "RandomRBFGeneratorDrift": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "model_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "number_of_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "number_of_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ],
+    [
+     "number_of_centroids",
+     "POSITIONAL_OR_KEYWORD",
+     "50"
+    ],
+    [
+     "number_of_drifting_centroids",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "magnitude_of_change",
+     "POSITIONAL_OR_KEYWORD",
+     "0.0"
+    ]
+   ]
+  },
+  "RandomTreeGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "tree_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "num_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "2"
+    ],
+    [
+     "num_nominals",
+     "POSITIONAL_OR_KEYWORD",
+     "5"
+    ],
+    [
+     "num_numerics",
+     "POSITIONAL_OR_KEYWORD",
+     "5"
+    ],
+    [
+     "num_vals_per_nominal",
+     "POSITIONAL_OR_KEYWORD",
+     "5"
+    ],
+    [
+     "max_tree_depth",
+     "POSITIONAL_OR_KEYWORD",
+     "5"
+    ],
+    [
+     "first_leaf_level",
+     "POSITIONAL_OR_KEYWORD",
+     "3"
+    ],
+    [
+     "leaf_fraction",
+     "POSITIONAL_OR_KEYWORD",
+     "0.15"
+    ]
+   ]
+  },
+  "SEA": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "function",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "balance_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ],
+    [
+     "noise_percentage",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
+    ]
+   ]
+  },
+  "STAGGERGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "classification_function",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "balance_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "SineGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "classification_function",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "suppress_irrelevant_attributes",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ],
+    [
+     "balance_classes",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "WaveformGenerator": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "noise",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ]
+   ]
+  },
+  "WaveformGeneratorDrift": {
+   "kind": "class",
+   "methods": {
+    "get_moa_stream": [],
+    "get_schema": [],
+    "has_more_instances": [],
+    "next_instance": [],
+    "restart": []
+   },
+   "parameters": [
+    [
+     "instance_random_seed",
+     "POSITIONAL_OR_KEYWORD",
+     "1"
+    ],
+    [
+     "noise",
+     "POSITIONAL_OR_KEYWORD",
+     "False"
+    ],
+    [
+     "number_of_attributes_with_drift",
+     "POSITIONAL_OR_KEYWORD",
+     "10"
     ]
    ]
   }

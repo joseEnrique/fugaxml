@@ -72,50 +72,65 @@ class Schema:
 
     # -- CapyMOA API ------------------------------------------------------
     def get_label_values(self) -> Sequence[str]:
+        """The class labels, in the order of their indexes (empty for regression)."""
         return list(self._labels)
 
     def get_label_indexes(self) -> Sequence[int]:
+        """The class indexes: 0 to the number of classes minus one."""
         return list(range(len(self._labels)))
 
     def get_value_for_index(self, y_index: int | None) -> str | None:
+        """The label of class index `y_index`; None for None."""
         if y_index is None:
             return None
         return self._labels[y_index]
 
     def get_index_for_label(self, y: str) -> int:
+        """The class index of label `y` (compared as a string); KeyError if the schema has no such label."""
         return self._label_index[str(y)]
 
     def get_num_attributes(self) -> int:
+        """Number of features (the target is not counted)."""
         return len(self._features)
 
     def get_num_nominal_attributes(self) -> int:
+        """Number of nominal (categorical) features."""
         return len(self._nominal)
 
     def get_num_numeric_attributes(self) -> int:
+        """Number of numeric features."""
         return len(self._features) - len(self._nominal)
 
     def get_nominal_attributes(self) -> dict[str, Sequence[str]]:
+        """The nominal features, in column order: name -> list of its values."""
         return {f: list(self._nominal[f]) for f in self._features if f in self._nominal}
 
     def get_numeric_attributes(self) -> Sequence[str]:
+        """Names of the numeric features, in column order."""
         return [f for f in self._features if f not in self._nominal]
 
     def get_num_classes(self) -> int:
+        """Number of classes (0 for regression)."""
         return len(self._labels)
 
     def is_regression(self) -> bool:
+        """True if the target is a number."""
         return self._regression
 
     def is_classification(self) -> bool:
+        """True if the target is a class."""
         return not self._regression
 
     def is_multilabel(self) -> bool:
+        """False: an instance of this schema has one target (`MultiLabelSchema` answers True)."""
         return False
 
     def is_y_index_in_range(self, y_index: int) -> bool:
+        """True if `y_index` is the index of one of the classes."""
         return 0 <= y_index < len(self._labels)
 
     def is_compatible_with(self, other: "Schema") -> bool:
+        """True if `other` has the same features, nominal values, labels and kind of target."""
         return (
             self._features == other._features
             and self._nominal == other._nominal
@@ -189,18 +204,23 @@ class MultiLabelSchema(Schema):
         return list(self._label_names)
 
     def get_num_labels(self) -> int:
+        """Number of labels of each instance."""
         return len(self._label_names)
 
     def get_num_classes(self) -> int:
+        """Raises ValueError: a multi-label schema has labels, not classes (use `get_num_labels()`)."""
         raise ValueError("a multi-label schema has labels, not classes: use get_num_labels()")
 
     def is_classification(self) -> bool:
+        """False: the target is a vector of labels, not one class."""
         return False
 
     def is_multilabel(self) -> bool:
+        """True."""
         return True
 
     def is_compatible_with(self, other: "Schema") -> bool:
+        """True if `other` is a multi-label schema with the same features and the same label names."""
         return isinstance(other, MultiLabelSchema) and self._label_names == other._label_names and super().is_compatible_with(other)
 
     def check_labels(self, y_labels, allow_unknown: bool = False) -> np.ndarray:
@@ -230,12 +250,15 @@ class Stream(Iterator[LabeledInstance]):
         raise StopIteration
 
     def has_more_instances(self) -> bool:
+        """True while `next_instance()` has an instance to give. Subclasses implement it."""
         raise NotImplementedError
 
     def next_instance(self) -> LabeledInstance:
+        """The next instance of the stream. Subclasses implement it."""
         raise NotImplementedError
 
     def get_schema(self) -> Schema:
+        """The schema of the instances. Subclasses implement it."""
         raise NotImplementedError
 
     def get_moa_stream(self):
@@ -243,6 +266,7 @@ class Stream(Iterator[LabeledInstance]):
         return None
 
     def restart(self) -> None:
+        """Go back to the first instance. Subclasses implement it."""
         raise NotImplementedError
 
 
@@ -258,9 +282,12 @@ class _ArrayStream(Stream):
         self._y.setflags(write=False)
 
     def has_more_instances(self) -> bool:
+        """True while there are rows left to read."""
         return self._pos < len(self._y)
 
     def next_instance(self) -> LabeledInstance:
+        """The next row as a `LabeledInstance`, or a `RegressionInstance` if the schema is of regression.
+        Raises StopIteration at the end."""
         i = self._pos
         if i >= len(self._y):
             raise StopIteration("the stream has no more instances")
@@ -270,9 +297,11 @@ class _ArrayStream(Stream):
         return LabeledInstance(self._schema, self._X[i], int(self._y[i]))
 
     def get_schema(self) -> Schema:
+        """The schema of the instances."""
         return self._schema
 
     def restart(self) -> None:
+        """Go back to the first row."""
         self._pos = 0
 
     @property
@@ -281,6 +310,8 @@ class _ArrayStream(Stream):
         return self._pos
 
     def seek(self, position: int) -> None:
+        """Make row `position` the next one to read (the number of rows is allowed: the end). ValueError
+        outside that range."""
         if not 0 <= position <= len(self._y):
             raise ValueError(f"position {position} is outside the stream")
         self._pos = int(position)
@@ -371,6 +402,7 @@ class MultiLabelNumpyStream(_ArrayStream):
         super().__init__(X, Y.astype(np.int64), schema)
 
     def next_instance(self) -> MultiLabelInstance:
+        """The next row as a `MultiLabelInstance`. Raises StopIteration at the end."""
         i = self._pos
         if i >= len(self._y):
             raise StopIteration("the stream has no more instances")
@@ -488,9 +520,11 @@ class IterableStream(Stream):
         return True
 
     def has_more_instances(self) -> bool:
+        """True if there is another instance; finding out may read the next piece of the source."""
         return self._fill()
 
     def next_instance(self):
+        """The next instance. Raises StopIteration when the source is exhausted."""
         if not self._fill():
             raise StopIteration("the stream has no more instances")
         self._position += 1
@@ -511,9 +545,12 @@ class IterableStream(Stream):
             self.next_instance()
 
     def get_schema(self) -> Schema:
+        """The schema given at construction."""
         return self._schema
 
     def restart(self) -> None:
+        """Read the source again from the start. Nothing to do if nothing was read yet; ValueError if the
+        source can be read only once and reading has begun."""
         if not self._read:
             return
         if self._once:
@@ -827,6 +864,8 @@ class _FrameStream(_ArrayStream):
         super().__init__(np.ascontiguousarray(X, dtype=np.float64), np.ascontiguousarray(y), schema)
 
     def next_instance(self):
+        """The next row: a `MultiLabelInstance` if the schema is multi-label, otherwise a `LabeledInstance`
+        or a `RegressionInstance`. Raises StopIteration at the end."""
         if not self._schema.is_multilabel():
             return super().next_instance()
         i = self._pos
@@ -888,6 +927,7 @@ class AsyncIterableStream:
             yield self._item
 
     def get_schema(self) -> Schema:
+        """The schema given at construction."""
         return self._schema
 
     @property

@@ -19,6 +19,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --release -p fugaxml
       - run: cargo test --release -p fugaxml-foundation
+      # The reference of the Rust core builds, and every public item has its documentation.
+      - run: cargo doc -p fugaxml --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings -D missing_docs
 
   test:
     runs-on: ubuntu-latest

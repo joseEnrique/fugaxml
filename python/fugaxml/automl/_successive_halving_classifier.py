@@ -98,6 +98,7 @@ class SuccessiveHalvingClassifier(Classifier):
         return snapshot(self._templates[i], self.native.model(i))
 
     def train(self, instance):
+        """Train on one labelled instance. With `verbose`, reports when this instance ends a rung."""
         before = self.native.state()["current_rung"] if self.verbose else None
         super().train(instance)
         if self.verbose and self.native.state()["current_rung"] != before:

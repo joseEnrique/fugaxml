@@ -76,6 +76,7 @@ class BinaryRelevance:
         return out
 
     def predict(self, instance) -> np.ndarray:
+        """The predicted labels as a 0/1 vector: 1 where `predict_proba` is at least 0.5."""
         return (self.predict_proba(instance) >= 0.5).astype(np.int64)
 
     @property
@@ -85,6 +86,8 @@ class BinaryRelevance:
         return not self._chain
 
     def train(self, instance) -> None:
+        """Train the classifier of each label on the instance. A label that is not known (below 0) is
+        skipped; in a chain that raises ValueError, as each classifier reads the labels before it."""
         x = np.asarray(instance.x, dtype=np.float64)
         unknown = np.asarray(instance.y_labels) < 0
         if unknown.any() and self._chain:
@@ -165,14 +168,18 @@ class EnsembleOfChains:
         self._bind()
 
     def predict_proba(self, instance) -> np.ndarray:
+        """For each label, the fraction of the chains that predict it."""
         if self._native is not None:
             return self._native.predict_proba(np.asarray(instance.x, dtype=np.float64))
         return np.mean([chain.predict(instance) for chain in self.chains], axis=0)
 
     def predict(self, instance) -> np.ndarray:
+        """The predicted labels as a 0/1 vector: 1 where at least half of the chains predict the label."""
         return (self.predict_proba(instance) >= 0.5).astype(np.int64)
 
     def train(self, instance) -> None:
+        """Each chain learns the instance k times, k drawn from a Poisson distribution of mean 1. ValueError
+        if a feature is infinite (use NaN for a missing value)."""
         infinite = np.flatnonzero(np.isinf(np.asarray(instance.x, dtype=np.float64)))
         if len(infinite):  # refused before the draw: a refused instance must not change the numbers that follow
             raise ValueError(f"feature {infinite[0]} at row 0 is infinite; use NaN for a missing value")
@@ -228,11 +235,14 @@ class OnlineThresholds:
         return self._native.thresholds
 
     def predict_proba(self, instance) -> np.ndarray:
+        """The wrapped learner's probability of each label; kept so that a `train` on the same instance
+        counts these probabilities."""
         proba = np.ascontiguousarray(self.learner.predict_proba(instance), dtype=np.float64)
         self._last = (instance, proba)
         return proba
 
     def predict(self, instance) -> np.ndarray:
+        """The predicted labels as a 0/1 vector: each probability compared with the threshold of its label."""
         return self._native.predict(self.predict_proba(instance))
 
     @property
@@ -245,6 +255,9 @@ class OnlineThresholds:
         return self._native.predict(proba), proba
 
     def train(self, instance, context=None) -> None:
+        """Count the probabilities given for the instance against its true labels, which moves the
+        thresholds, then train the wrapped learner. The probabilities are those of `context` if given, otherwise
+        those of the `predict` just made for this instance, otherwise what the learner says now."""
         # The probabilities given before learning this instance: the context if the caller kept it,
         # else those just computed by predict for this instance, else what the learner says now.
         if context is not None:
