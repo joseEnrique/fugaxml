@@ -74,3 +74,4 @@ Notes:
   agents; the integration checked that all tests pass, it did not repeat
   every measurement.
 | `stability/memory_all.json`, `stability/memory_csmote_200k.json` | Resident memory of every classifier, regressor and anomaly detector over 2,000,000 instances (2026-12-30); read with `docs/memory.md`. 33 of 46 change by less than 2 MB over the last million; the regression forests of 100 trees take about 2.5 GB; `CSMOTE` grows without a limit. |
+| `2026-12-30-benchmarks.md` | The formal comparison with CapyMOA 0.15.1 and River 0.27.0 run again for 1.0.0, on three synthetic and three real datasets (Electricity, Covertype, Airlines): 2.0 to 25.0 times less time than CapyMOA end to end and 5.1 to 619.3 than River, accuracy level with CapyMOA; one CapyMOA run killed for memory; the PySAD comparison not repeated. |

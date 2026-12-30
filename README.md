@@ -389,6 +389,9 @@ The comparison was repeated on 2026-12-22 on the same machine with fugaxml
 1,024 rows later, in separate tables), three repetitions of River and the
 spread of every run:
 [`benchmarks/results/2026-12-22/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-12-22/summary.md).
+It was run again on 2026-12-30 for 1.0.0, with the real datasets
+(Electricity, Covertype, Airlines) as well:
+[`docs/reports/2026-12-30-benchmarks.md`](https://github.com/joseEnrique/fugaxml/blob/main/docs/reports/2026-12-30-benchmarks.md).
 The figures and the chart below are those of 2026-11-27.
 
 Prequential evaluation, medians. CapyMOA's time includes parsing the
