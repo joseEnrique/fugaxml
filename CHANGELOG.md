@@ -7,6 +7,8 @@ entry says what a user can now do; the measurements behind it are in
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-30
+
 ### Added
 
 - A stability policy (`docs/stability.md`): what the public API of the
@@ -24,6 +26,8 @@ entry says what a user can now do; the measurements behind it are in
   has a docstring, and `docs/api/` has one page per module written from
   them; every public item of the Rust crate is documented and a missing
   one fails the build of the documentation. Tests keep both complete.
+- The comparison with CapyMOA and River measured again on three synthetic
+  and three real datasets (`docs/reports/2026-12-30-benchmarks.md`).
 - Guides for moving from River and from CapyMOA
   (`docs/examples/migrating-from-river.md`,
   `docs/examples/migrating-from-capymoa.md`), with both libraries run side

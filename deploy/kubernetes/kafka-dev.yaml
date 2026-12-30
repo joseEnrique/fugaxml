@@ -57,7 +57,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: produce
-          image: fugaxml-worker:0.9.0
+          image: fugaxml-worker:1.0.0
           command: ["sh", "-c"]
           args:
             - python kafka_delayed_labels.py topics kafka:9092 3 || true;

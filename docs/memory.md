@@ -56,7 +56,7 @@ stream; the interpreter with NumPy and the package takes about 40 MB of
 it. "Second half" is the growth over the last million instances: a
 learner with bounded memory that has reached its size shows zero.
 Machine: 16 virtual cores (QEMU), 7.7 GiB, Linux 6.1, Python 3.11.2,
-NumPy 2.4.6, FugaxML 0.9.0 plus the changes of this branch. The raw
+NumPy 2.4.6, FugaxML 0.9.0 plus the changes of the 1.0.0 branch (none of them in a learner). The raw
 numbers are in `docs/reports/stability/memory_all.json`.
 
 | Learner | MB at 10 % | at 50 % | at 100 % | Second half | Bounded by |

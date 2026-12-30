@@ -56,7 +56,7 @@ console.log("25 degrees and sun:", schema.classNames[model.predict(x)], Array.fr
 ```
 
 ```
-fugaxml 0.9.0
+fugaxml 1.0.0
 HoeffdingTree: accuracy 87.08 %, kappa 69.87 %, by window 86.4 88.3 85.9 87.7, drift detected at 23456,23616
 HoeffdingAdaptiveTree: accuracy 87.27 %, kappa 70.25 %, by window 86.5 88.2 86.1 88.3, drift detected at 22848,22880,23456
 KNN: {"k":3,"window_size":1000}
