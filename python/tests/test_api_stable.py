@@ -3,6 +3,9 @@ import copy
 import importlib
 import inspect
 import json
+import os
+
+import pytest
 
 import api_surface as A
 
@@ -52,3 +55,12 @@ def test_every_public_name_is_documented():
                     owner = next((c for c in obj.__mro__ if method in vars(c)), obj)   # named once, where it is defined
                     missing.add(f"{owner.__module__}.{owner.__qualname__}.{method}")
     assert not missing, f"{len(missing)} public names without a docstring:\n" + "\n".join(sorted(missing))
+
+
+def test_the_reference_pages_are_those_the_docstrings_give():
+    pages = A.reference()
+    if len(pages) - 1 < len(A.MODULES):      # an optional dependency is missing here: its pages cannot be made
+        pytest.skip("not every module can be imported")
+    stale = [name for name, text in pages.items()
+             if not os.path.exists(os.path.join(A.API, name)) or open(os.path.join(A.API, name), encoding="utf-8").read() != text]
+    assert not stale, f"run `python python/tests/api_surface.py reference`: {stale}"

@@ -12,6 +12,7 @@ import importlib
 import inspect
 import json
 import os
+import re
 import sys
 
 MODULES = ["fugaxml", "fugaxml.core", "fugaxml.stream", "fugaxml.classifier", "fugaxml.regressor", "fugaxml.anomaly", "fugaxml.cluster",
@@ -117,7 +118,8 @@ API = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs
 
 def signature(obj):
     try:
-        return str(inspect.signature(obj)).replace("(self, ", "(").replace("(self)", "()")
+        text = str(inspect.signature(obj)).replace("(self, ", "(").replace("(self)", "()")
+        return re.sub(r"(: |-> )'([^']*)'", r"\1\2", text)    # annotations kept as text lose their quotes
     except (TypeError, ValueError):     # a native method without a text signature
         return "(...)"
 
@@ -131,7 +133,8 @@ def reference():
         for name, entry in current[module].items():
             obj = getattr(importlib.import_module(module), name)
             if entry["kind"] == "value":
-                lines += [f"## `{name}`", "", f"A value: `{obj!r}`."[:200], ""]
+                shown = f"a dict with the keys {sorted(obj)}" if isinstance(obj, dict) else f"`{obj!r}`"[:200]   # no addresses
+                lines += [f"## `{name}`", "", f"A value: {shown}.", ""]
                 continue
             if id(obj) in written:
                 also.append(f"[`{name}`]({written[id(obj)]}.md#{name.lower()})")
