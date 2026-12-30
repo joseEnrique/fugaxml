@@ -65,6 +65,8 @@ pub(crate) fn update_ranges(ranges: &mut Vec<(f64, f64)>, xs: &[f64], nf: usize,
 }
 
 impl Knn {
+    /// An empty window of at most `window_size` instances whose `k` nearest vote; fails when
+    /// either is 0.
     pub fn new(schema: Arc<Schema>, k: usize, window_size: usize) -> Result<Self> {
         if k == 0 {
             return Err(Error::InvalidConfig("k must be >= 1".into()));
@@ -81,10 +83,12 @@ impl Knn {
         self
     }
 
+    /// Instances in the window now.
     pub fn len(&self) -> usize {
         self.ys.len()
     }
 
+    /// `true` while the window holds no instance.
     pub fn is_empty(&self) -> bool {
         self.ys.is_empty()
     }
@@ -206,6 +210,8 @@ pub struct WeightedKnn {
 }
 
 impl WeightedKnn {
+    /// An empty window of at most `limit` instances whose `k` nearest vote; fails when
+    /// either is 0.
     pub fn new(schema: Arc<Schema>, k: usize, limit: usize) -> Result<Self> {
         if k == 0 {
             return Err(Error::InvalidConfig("k must be >= 1".into()));
@@ -216,10 +222,12 @@ impl WeightedKnn {
         Ok(Self { schema, k, limit, xs: Vec::new(), ys: Vec::new(), head: 0 })
     }
 
+    /// Instances in the window now.
     pub fn len(&self) -> usize {
         self.ys.len()
     }
 
+    /// `true` while the window holds no instance.
     pub fn is_empty(&self) -> bool {
         self.ys.is_empty()
     }

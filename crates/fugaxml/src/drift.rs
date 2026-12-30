@@ -33,23 +33,38 @@ pub trait DriftDetector: Send + Sync {
 /// Serialisable form of the built-in detectors.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum DetectorSnapshot {
+    /// A saved `Adwin`.
     Adwin(Adwin),
+    /// A saved `AdwinChangeDetector`.
     AdwinChange(AdwinChangeDetector),
+    /// A saved `Ddm`.
     Ddm(crate::detectors::Ddm),
+    /// A saved `Eddm`.
     Eddm(crate::detectors::Eddm),
+    /// A saved `PageHinkley`.
     PageHinkley(crate::detectors::PageHinkley),
+    /// A saved `Cusum`.
     Cusum(crate::detectors::Cusum),
+    /// A saved `HddmA`.
     HddmA(crate::detectors::HddmA),
+    /// A saved `GeometricMovingAverage`.
     GeometricMovingAverage(crate::detectors::GeometricMovingAverage),
+    /// A saved `EwmaChart`.
     EwmaChart(crate::detectors::EwmaChart),
+    /// A saved `Stepd`.
     Stepd(crate::detectors::Stepd),
+    /// A saved `HddmW`.
     HddmW(crate::detectors::HddmW),
+    /// A saved `Rddm`.
     Rddm(crate::detectors::Rddm),
+    /// A saved `Seed`.
     Seed(crate::seed::Seed),
+    /// A saved `Optwin`.
     Optwin(crate::optwin::Optwin),
 }
 
 impl DetectorSnapshot {
+    /// Turns the snapshot back into a boxed detector that continues from the saved state.
     pub fn into_detector(self) -> Box<dyn DriftDetector> {
         match self {
             DetectorSnapshot::Adwin(d) => Box::new(d),
@@ -194,6 +209,7 @@ impl Adwin {
         })
     }
 
+    /// The confidence parameter `delta` given at construction.
     pub fn delta(&self) -> f64 {
         self.delta
     }
@@ -398,10 +414,12 @@ pub struct AdwinChangeDetector {
 }
 
 impl AdwinChangeDetector {
+    /// `delta` in `(0, 1)`, as in `Adwin::new`: smaller is more conservative.
     pub fn new(delta: f64) -> Result<Self> {
         Ok(Self { adwin: Adwin::new(delta)?, last_change: false })
     }
 
+    /// The underlying ADWIN window.
     pub fn adwin(&self) -> &Adwin {
         &self.adwin
     }

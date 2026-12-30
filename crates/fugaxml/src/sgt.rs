@@ -56,6 +56,7 @@ use crate::stats::beta_inc;
 /// Number of equal-width bins of each numeric attribute.
 pub const SGT_BINS: usize = 64;
 
+/// Parameters of the Stochastic Gradient Trees. See the module documentation.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SgtConfig {
     /// Instances a node observes between split attempts.
@@ -628,6 +629,8 @@ pub struct StochasticGradientTree {
 }
 
 impl StochasticGradientTree {
+    /// A single-leaf tree; fails when the schema has fewer than two classes or a parameter
+    /// of `cfg` is out of range.
     pub fn new(schema: Arc<Schema>, cfg: SgtConfig) -> Result<Self> {
         if schema.n_classes() < 2 {
             return Err(Error::InvalidConfig("StochasticGradientTree needs a classification schema".into()));
@@ -636,6 +639,7 @@ impl StochasticGradientTree {
         Ok(Self { core: Core::new(schema, cfg, outputs)? })
     }
 
+    /// Configuration the tree was built with.
     pub fn config(&self) -> &SgtConfig {
         &self.core.cfg
     }
@@ -710,10 +714,12 @@ pub struct SgtRegressor {
 }
 
 impl SgtRegressor {
+    /// A single-leaf tree; fails when a parameter of `cfg` is out of range.
     pub fn new(schema: Arc<Schema>, cfg: SgtConfig) -> Result<Self> {
         Ok(Self { core: Core::new(schema, cfg, 1)? })
     }
 
+    /// Configuration the tree was built with.
     pub fn config(&self) -> &SgtConfig {
         &self.core.cfg
     }

@@ -38,6 +38,7 @@ use crate::error::{Error, Result};
 use crate::regression::Regressor;
 use crate::schema::Schema;
 
+/// Parameters of [`Soknl`]. See the module documentation.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SoknlConfig {
     /// The forest (CapyMOA's defaults: those of the ARF regressor).
@@ -66,6 +67,8 @@ pub struct Soknl {
 }
 
 impl Soknl {
+    /// Builds the forest with leaf centroids; fails when `k` is 0 or the forest
+    /// configuration is not valid.
     pub fn new(schema: Arc<Schema>, cfg: SoknlConfig) -> Result<Self> {
         if cfg.k == 0 {
             return Err(Error::InvalidConfig("k must be >= 1".into()));
@@ -77,6 +80,7 @@ impl Soknl {
         Ok(Self { schema, cfg, forest, sse: vec![0.0; n], k_best })
     }
 
+    /// Configuration the model was built with.
     pub fn config(&self) -> &SoknlConfig {
         &self.cfg
     }
@@ -91,6 +95,7 @@ impl Soknl {
         &self.sse
     }
 
+    /// The underlying forest.
     pub fn forest(&self) -> &AdaptiveRandomForestRegressor {
         &self.forest
     }

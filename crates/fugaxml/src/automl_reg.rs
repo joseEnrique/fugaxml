@@ -36,12 +36,16 @@ use crate::schema::Schema;
 /// Metric used to rank regressors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum RegressionSelectionMetric {
+    /// Root mean squared error ("rmse"); lower is better.
     Rmse,
+    /// Mean absolute error ("mae"); lower is better.
     Mae,
+    /// Coefficient of determination ("r2"); higher is better.
     R2,
 }
 
 impl RegressionSelectionMetric {
+    /// The metric named "rmse", "mae" or "r2"; `None` for any other name.
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "rmse" => Self::Rmse,
@@ -175,6 +179,11 @@ pub struct SuccessiveHalvingRegressor<R> {
 }
 
 impl<R: Regressor> SuccessiveHalvingRegressor<R> {
+    /// `budget`: total model updates (default 10 000); ignored when `max_instances` is
+    /// given (then `ceil(2 * n * max_instances / eta)`). `eta` (> 1): the share `1 / eta`
+    /// of the active models survives a rung, never fewer than `min_models`. `n_jobs`:
+    /// threads used to train the active models (1 = sequential, 0 = all cores). `metric`
+    /// ranks the models.
     pub fn new(
         models: Vec<R>,
         max_instances: Option<u64>,
@@ -226,30 +235,40 @@ impl<R: Regressor> SuccessiveHalvingRegressor<R> {
         self.r = (self.budget as f64 / (self.s as f64 * rungs as f64)).floor() as i64;
     }
 
+    /// The whole pool, eliminated models included, in the order given to the constructor.
     pub fn models(&self) -> &[R] {
         &self.models
     }
+    /// Index of the model the predictions come from.
     pub fn best_index(&self) -> usize {
         self.best
     }
+    /// Models still tested and trained on each instance.
     pub fn n_active(&self) -> usize {
         self.s
     }
+    /// Rungs closed so far.
     pub fn n_rungs(&self) -> u64 {
         self.n_rungs
     }
+    /// Total budget in model updates (computed from `max_instances` when it was given).
     pub fn budget(&self) -> u64 {
         self.budget
     }
+    /// Model updates spent in the rungs closed so far.
     pub fn budget_used(&self) -> i64 {
         self.budget_used
     }
+    /// Instances seen since the last rung closed.
     pub fn iterations(&self) -> u64 {
         self.iterations
     }
+    /// Instances the current rung lasts before the active models are ranked and cut.
     pub fn instances_per_rung(&self) -> i64 {
         self.r
     }
+    /// Model indices; the first `n_active()` are the active models, in the order of the
+    /// ranking made when the last rung closed (best first).
     pub fn rankings(&self) -> &[usize] {
         &self.rankings
     }
@@ -257,9 +276,11 @@ impl<R: Regressor> SuccessiveHalvingRegressor<R> {
     pub fn scores(&self) -> Vec<f64> {
         self.scores.values()
     }
+    /// Prequential RMSE of each model over the instances it was trained on.
     pub fn rmses(&self) -> Vec<f64> {
         self.scores.rmses()
     }
+    /// Metric the models are ranked by.
     pub fn metric(&self) -> RegressionSelectionMetric {
         self.scores.metric
     }
@@ -381,6 +402,9 @@ pub struct BanditRegressor<R> {
 }
 
 impl<R: Regressor> BanditRegressor<R> {
+    /// A bandit over `models` rewarded by `metric`. `epsilon` (in `[0, 1]`): probability of
+    /// pulling a random arm; `burn_in`: first rounds in which every arm is pulled; `seed`:
+    /// seed of the policy's generator.
     pub fn new(models: Vec<R>, epsilon: f64, burn_in: u64, seed: u64, metric: RegressionSelectionMetric) -> Result<Self> {
         check_pool(&models)?;
         if !(0.0..=1.0).contains(&epsilon) {
@@ -402,9 +426,11 @@ impl<R: Regressor> BanditRegressor<R> {
         })
     }
 
+    /// The arms, in the order given to the constructor.
     pub fn models(&self) -> &[R] {
         &self.models
     }
+    /// Pulled arm with the best mean reward (used for predictions); 0 before any pull.
     pub fn best_arm(&self) -> usize {
         let mut best = 0;
         let mut best_v = f64::NEG_INFINITY;
@@ -420,24 +446,31 @@ impl<R: Regressor> BanditRegressor<R> {
         }
         best
     }
+    /// Model whose cumulative score most recently exceeded the previous best one's.
     pub fn best_model_index(&self) -> usize {
         self.best_model
     }
+    /// Sum of the rewards of each arm.
     pub fn rewards(&self) -> &[f64] {
         &self.rewards
     }
+    /// Pulls of each arm.
     pub fn counts(&self) -> &[u64] {
         &self.counts
     }
+    /// Pulls of all arms together.
     pub fn total_pulls(&self) -> u64 {
         self.total_pulls
     }
+    /// Rounds played (training calls).
     pub fn rounds(&self) -> u64 {
         self.rounds
     }
+    /// Value of the selection metric of each arm (RMSE, MAE or R²).
     pub fn scores(&self) -> Vec<f64> {
         self.scores.values()
     }
+    /// Prequential RMSE of each arm over the instances it was pulled on.
     pub fn rmses(&self) -> Vec<f64> {
         self.scores.rmses()
     }
@@ -509,11 +542,19 @@ impl<R: Regressor> Regressor for BanditRegressor<R> {
 /// [`crate::AdaptiveSelectionConfig`], with a regression metric).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AdaptiveRegressionConfig {
+    /// Longest horizons (instances) the candidates are ranked on, one per policy family.
     pub window_sizes: Vec<usize>,
+    /// Vote sizes: 1 = the best candidate; m > 1 = weighted mean of the m best.
     pub top_ms: Vec<usize>,
+    /// Metric the candidates and the policies are ranked by (default RMSE).
     pub metric: RegressionSelectionMetric,
+    /// ADWIN confidence on the selector's normalised absolute error; `None` disables drift
+    /// handling (the horizons are then plain sliding windows).
     pub drift_delta: Option<f64>,
+    /// Shortest horizon after a drift; also the number of first predictions that are the
+    /// median of the candidates.
     pub min_window: usize,
+    /// Candidates reset at each detected drift (the worst on the new horizon).
     pub reset_worst: usize,
 }
 
@@ -713,6 +754,8 @@ pub struct AdaptiveModelSelectionRegressor<R> {
 }
 
 impl<R: Regressor> AdaptiveModelSelectionRegressor<R> {
+    /// A selector over `models` with the settings `cfg`; `n_jobs`: threads used to run the
+    /// candidates over a block of rows (1 = sequential, 0 = all cores).
     pub fn new(models: Vec<R>, cfg: AdaptiveRegressionConfig, n_jobs: usize) -> Result<Self> {
         check_pool(&models)?;
         let n = models.len();
@@ -736,15 +779,19 @@ impl<R: Regressor> AdaptiveModelSelectionRegressor<R> {
         })
     }
 
+    /// The candidates, in the order given to the constructor.
     pub fn models(&self) -> &[R] {
         &self.models
     }
+    /// The settings given to the constructor.
     pub fn config(&self) -> &AdaptiveRegressionConfig {
         &self.cfg
     }
+    /// Policy the next prediction comes from once warmed up (index into `policies()`).
     pub fn chosen_policy(&self) -> usize {
         self.meta.ranking()[0]
     }
+    /// Policies as (window size, vote size).
     pub fn policies(&self) -> Vec<(usize, usize)> {
         self.policies.iter().map(|&(w, m)| (self.wins[w].cap, m)).collect()
     }
@@ -765,24 +812,31 @@ impl<R: Regressor> AdaptiveModelSelectionRegressor<R> {
         let n = self.seen.max(1) as f64;
         self.wins[0].total_sse.iter().map(|&s| (s / n).sqrt()).collect()
     }
+    /// Candidates, best first, on the chosen policy's window.
     pub fn ranking(&self) -> Vec<usize> {
         self.chosen_window().ranking()
     }
+    /// Best candidate on the chosen policy's window.
     pub fn best_index(&self) -> usize {
         self.ranking()[0]
     }
+    /// Current horizon (instances) of the chosen policy's window.
     pub fn horizon(&self) -> usize {
         self.chosen_window().len
     }
+    /// Drifts handled so far (ADWIN changes with a higher mean error).
     pub fn n_drifts(&self) -> u64 {
         self.n_drifts
     }
+    /// Candidate resets done at drifts so far.
     pub fn n_resets(&self) -> u64 {
         self.n_resets
     }
+    /// Instance counts (1-based) at which a drift was handled.
     pub fn drift_points(&self) -> &[u64] {
         &self.drift_points
     }
+    /// Instances learned so far.
     pub fn seen(&self) -> u64 {
         self.seen
     }

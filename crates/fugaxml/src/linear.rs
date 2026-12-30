@@ -16,12 +16,17 @@ use crate::error::{Error, Result};
 use crate::schema::Schema;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+/// Loss whose gradient drives the SGD update of a linear classifier, for a label
+/// `y = ±1` and a score `p`.
 pub enum Loss {
     /// `max(0, 1 - y p)`: linear SVM.
     Hinge,
     /// Logistic regression.
     LogLoss,
+    /// `max(0, 1 - y p)²` while `y p >= -1`, and `-4 y p` below: a squared hinge that
+    /// grows linearly for badly misclassified instances.
     ModifiedHuber,
+    /// `max(0, 1 - y p)²`.
     SquaredHinge,
     /// `max(0, -y p)`.
     Perceptron,
@@ -64,13 +69,18 @@ impl Loss {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+/// How the step size of each update of a linear model is chosen: a learning-rate
+/// schedule or one of the Passive-Aggressive rules.
 pub enum LearningRate {
     /// `eta = eta0`.
     Constant,
     /// `eta = 1 / (alpha (t0 + t))` with Bottou's heuristic for `t0`.
     Optimal,
     /// `eta = eta0 / t^power_t`.
-    InvScaling { power_t: f64 },
+    InvScaling {
+        /// Exponent of the instance counter `t` in the schedule.
+        power_t: f64,
+    },
     /// Passive-Aggressive I: step `min(eta0, hinge / |x|²)`.
     PassiveAggressive1,
     /// Passive-Aggressive II: step `hinge / (|x|² + 1 / (2 eta0))`.
@@ -78,15 +88,19 @@ pub enum LearningRate {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+/// Configuration of a `LinearClassifier`.
 pub struct LinearConfig {
+    /// Loss of the SGD update. The Passive-Aggressive rules ignore it and use the hinge.
     pub loss: Loss,
     /// L2 regularisation strength; 0 disables it. Also sets the `Optimal` schedule.
     pub alpha: f64,
     /// Apply the L2 penalty (`false` = scikit-learn's `penalty=None`).
     pub l2: bool,
+    /// Learning-rate schedule, or the Passive-Aggressive rule to use instead of SGD.
     pub learning_rate: LearningRate,
     /// Initial / constant learning rate, or the maximum step of the PA rules.
     pub eta0: f64,
+    /// Learn an intercept for each hyperplane; `false` keeps it at 0.
     pub fit_intercept: bool,
 }
 
@@ -133,6 +147,9 @@ pub struct LinearClassifier {
 }
 
 impl LinearClassifier {
+    /// Builds an untrained classifier. Fails if `alpha` is negative, if `eta0` is not
+    /// positive (unless the schedule is `Optimal`), or if `Optimal` is used with
+    /// `alpha = 0`.
     pub fn new(schema: Arc<Schema>, cfg: LinearConfig) -> Result<Self> {
         if !(cfg.alpha >= 0.0 && cfg.alpha.is_finite()) {
             return Err(Error::InvalidConfig(format!("alpha must be >= 0, got {}", cfg.alpha)));
@@ -156,6 +173,7 @@ impl LinearClassifier {
         Ok(Self { schema, cfg, coef: vec![0.0; planes * nf], scale: vec![1.0; planes], intercept: vec![0.0; planes], t: 1.0, optimal_init })
     }
 
+    /// The configuration given at construction.
     pub fn config(&self) -> &LinearConfig {
         &self.cfg
     }
@@ -171,10 +189,12 @@ impl LinearClassifier {
         &self.coef[i * nf..(i + 1) * nf]
     }
 
+    /// Intercept of hyperplane `i`.
     pub fn intercept(&self, i: usize) -> f64 {
         self.intercept[i]
     }
 
+    /// Number of hyperplanes: 1 for two classes, otherwise one per class.
     pub fn n_planes(&self) -> usize {
         self.intercept.len()
     }

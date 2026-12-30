@@ -23,7 +23,9 @@
 pub struct CartConfig {
     /// `None`: grow until the leaves are pure.
     pub max_depth: Option<usize>,
+    /// A node with fewer samples than this becomes a leaf (default 2, never below 2).
     pub min_samples_split: usize,
+    /// Samples a cut must leave on each side (default 1, never below 1).
     pub min_samples_leaf: usize,
 }
 
@@ -248,6 +250,7 @@ impl CartTree {
         self.nodes.len()
     }
 
+    /// Number of split nodes on the longest path from the root to a leaf (0 for a single leaf).
     pub fn depth(&self) -> usize {
         fn d(t: &CartTree, i: usize) -> usize {
             let n = &t.nodes[i];
@@ -260,6 +263,7 @@ impl CartTree {
         d(self, 0)
     }
 
+    /// Memory held by the tree (nodes and leaf values), in bytes.
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>() + self.nodes.capacity() * std::mem::size_of::<CartNode>() + self.values.capacity() * 8
     }

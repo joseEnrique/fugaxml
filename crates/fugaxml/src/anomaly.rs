@@ -9,6 +9,7 @@ use crate::schema::Schema;
 /// Unsupervised anomaly detector. Scores are in `[0, 1]`-ish ranges where
 /// **higher means more anomalous**.
 pub trait AnomalyDetector: Send {
+    /// Features of the instances the detector scores and learns from.
     fn schema(&self) -> &Schema;
     /// Updates the model with one (unlabelled) instance.
     fn learn(&mut self, x: &[f64]);
@@ -32,7 +33,9 @@ pub trait AnomalyDetector: Send {
     fn set_jobs(&mut self, _n_jobs: usize) -> Result<()> {
         Ok(())
     }
+    /// Forgets everything learned; configuration is kept.
     fn reset(&mut self);
+    /// Approximate memory held by the model, in bytes.
     fn model_bytes(&self) -> usize;
 }
 
@@ -231,6 +234,7 @@ impl HalfSpaceTrees {
         self.trees = (0..self.trees.len().max(1)).map(|t| HsTree::build(nf, depth, &mut Rng::derive(seed, t as u64))).collect();
     }
 
+    /// Number of trees in the ensemble.
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }

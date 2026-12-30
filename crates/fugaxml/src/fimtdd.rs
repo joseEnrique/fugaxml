@@ -77,6 +77,7 @@ impl JavaRandom {
     }
 }
 
+/// FIMT-DD parameters. Defaults equal CapyMOA's.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct FimtddConfig {
     /// Instances a leaf observes between split attempts.
@@ -422,6 +423,7 @@ pub struct OrtoConfig {
     pub option_decay_factor: f64,
     /// Fading factor of the squared error that ranks the options of a node.
     pub option_fading_factor: f64,
+    /// How an option node combines the predictions of its options (default: their mean).
     pub aggregation: OptionAggregation,
 }
 
@@ -1049,9 +1051,13 @@ fn process(
 /// subtrees and of every option are included.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct NodeCounts {
+    /// Leaves.
     pub leaves: usize,
+    /// Split nodes.
     pub splits: usize,
+    /// Split nodes that have an alternate subtree growing beside them.
     pub alternates: usize,
+    /// Option nodes (only an [`Orto`] tree has them).
     pub options: usize,
 }
 
@@ -1072,6 +1078,7 @@ pub struct Fimtdd {
 }
 
 impl Fimtdd {
+    /// Untrained tree; fails when `cfg` is invalid.
     pub fn new(schema: Arc<Schema>, cfg: FimtddConfig) -> Result<Self> {
         Self::build(schema, cfg, None, 0)
     }
@@ -1083,10 +1090,12 @@ impl Fimtdd {
         Ok(Self { schema, cfg, orto, subspace, trees: 1, norm, rng, root: None, centroids: false })
     }
 
+    /// The parameters the tree was built with.
     pub fn config(&self) -> &FimtddConfig {
         &self.cfg
     }
 
+    /// Number of nodes of each kind in the tree (all zero before the first instance).
     pub fn node_counts(&self) -> NodeCounts {
         let mut c = NodeCounts::default();
         if let Some(r) = &self.root {
@@ -1191,6 +1200,7 @@ impl Regressor for Fimtdd {
 pub struct Orto(Fimtdd);
 
 impl Orto {
+    /// Untrained option tree; fails when `cfg` or `orto` is invalid.
     pub fn new(schema: Arc<Schema>, cfg: FimtddConfig, orto: OrtoConfig) -> Result<Self> {
         if orto.max_trees == 0 {
             return Err(Error::InvalidConfig("max_trees must be >= 1".into()));
@@ -1208,10 +1218,12 @@ impl Orto {
         self.0.trees
     }
 
+    /// Number of nodes of each kind in the tree (all zero before the first instance).
     pub fn node_counts(&self) -> NodeCounts {
         self.0.node_counts()
     }
 
+    /// One line per node (pre-order) with its internal statistics; meant for tests.
     pub fn describe(&self) -> String {
         self.0.describe()
     }
@@ -1233,14 +1245,17 @@ impl ArfFimtdd {
         Ok(Self(Fimtdd::build(schema, FimtddConfig { regression_tree: true, ..cfg }, None, subspace_size)?))
     }
 
+    /// Number of nodes of each kind in the tree (all zero before the first instance).
     pub fn node_counts(&self) -> NodeCounts {
         self.0.node_counts()
     }
 
+    /// One line per node (pre-order) with its internal statistics; meant for tests.
     pub fn describe(&self) -> String {
         self.0.describe()
     }
 
+    /// Absolute difference between `y` and `prediction` in the tree's normalised target units.
     pub fn normalised_error(&self, y: f64, prediction: f64) -> f64 {
         self.0.normalised_error(y, prediction)
     }

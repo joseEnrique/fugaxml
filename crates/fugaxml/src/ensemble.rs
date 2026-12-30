@@ -167,6 +167,7 @@ impl<C: Classifier + Clone> OzaBag<C> {
         Self::with_jobs(schema, base, n_members, lambda, seed, 1)
     }
 
+    /// Like `new`, with `n_jobs` threads for block operations (1 = sequential, 0 = all cores).
     pub fn with_jobs(
         schema: Arc<Schema>,
         base: C,
@@ -190,10 +191,12 @@ impl<C: Classifier + Clone> OzaBag<C> {
         Ok(Self { schema, members, prototype: base, lambda, seed, exec: Executor::new(n_jobs)? })
     }
 
+    /// Number of members of the ensemble.
     pub fn n_members(&self) -> usize {
         self.members.len()
     }
 
+    /// The model of member `i`; panics when `i` is out of range.
     pub fn member(&self, i: usize) -> &C {
         &self.members[i].model
     }
@@ -291,7 +294,9 @@ pub enum MaxFeatures {
 /// confidence 0.01, memory estimate period 2 000 000).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ArfConfig {
+    /// Trees in the forest (default 100).
     pub n_trees: usize,
+    /// Features each leaf (each tree with `subspace_per_tree`) observes; default 60 % of them.
     pub max_features: MaxFeatures,
     /// Poisson parameter of the online bootstrap.
     pub lambda: f64,
@@ -309,6 +314,7 @@ pub struct ArfConfig {
     pub tree: HoeffdingTreeConfig,
     /// 1 = sequential, 0 = all cores, `n` = `n` threads.
     pub n_jobs: usize,
+    /// Seeds the bootstrap weights and the feature subspaces of every tree (default 1).
     pub seed: u64,
     /// Draw one feature subspace per tree instead of one per leaf. With the
     /// detector deltas of [`ArfConfig::streaming_random_patches`] this is
@@ -386,12 +392,17 @@ fn combinations(n: usize, k: usize, limit: usize) -> Option<Vec<Vec<u32>>> {
 /// Public per-tree counters.
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ArfTreeInfo {
+    /// Drifts detected by this member: times its tree was replaced or reset.
     pub n_drifts: u32,
+    /// Warnings raised by this member: times a background tree was started.
     pub n_warnings: u32,
     /// Ensemble instance count when the active tree was created.
     pub created_on: u64,
+    /// Ensemble instance count at the last drift (0 if none yet).
     pub last_drift_on: u64,
+    /// Ensemble instance count at the last warning (0 if none yet).
     pub last_warning_on: u64,
+    /// Whether a background tree is being trained beside the active one.
     pub has_background: bool,
     /// Instances the background tree has been trained on (0 if none).
     pub background_instances: u64,
@@ -399,6 +410,7 @@ pub struct ArfTreeInfo {
     pub tree_instances: u64,
     /// Prequential accuracy of the active tree since its creation.
     pub accuracy: f64,
+    /// Nodes (split nodes plus leaves) of the active tree.
     pub n_nodes: usize,
 }
 
@@ -622,10 +634,12 @@ impl AdaptiveRandomForest {
         })
     }
 
+    /// The parameters the forest was built with.
     pub fn config(&self) -> &ArfConfig {
         &self.cfg
     }
 
+    /// Number of trees in the forest.
     pub fn n_trees(&self) -> usize {
         self.members.len()
     }
@@ -640,14 +654,17 @@ impl AdaptiveRandomForest {
         self.exec.n_jobs
     }
 
+    /// Instances learned with positive weight since creation or the last reset.
     pub fn instances_seen(&self) -> u64 {
         self.instances_seen
     }
 
+    /// The active tree of member `i`; panics when `i` is out of range.
     pub fn tree(&self, i: usize) -> &HoeffdingTree {
         &self.members[i].tree
     }
 
+    /// Drift counters, accuracy and size of member `i`; panics when `i` is out of range.
     pub fn tree_info(&self, i: usize) -> ArfTreeInfo {
         let m = &self.members[i];
         ArfTreeInfo {

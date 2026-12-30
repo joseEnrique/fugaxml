@@ -8,7 +8,9 @@ use crate::error::{Error, Result};
 /// `0..cardinality`. `NaN` means "missing" for both kinds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum FeatureKind {
+    /// A real number.
     Numeric,
+    /// A category index in `0..n`, `n` being the number of categories held here.
     Categorical(u32),
 }
 
@@ -21,6 +23,8 @@ pub struct Schema {
 }
 
 impl Schema {
+    /// Classification schema; fails with no feature, fewer than two classes, a categorical
+    /// feature of cardinality 0 or more features or classes than fit in 31 bits.
     pub fn new(kinds: Vec<FeatureKind>, n_classes: usize) -> Result<Self> {
         if kinds.is_empty() {
             return Err(Error::InvalidConfig("schema needs at least one feature".into()));
@@ -56,26 +60,31 @@ impl Schema {
         Self::new(vec![FeatureKind::Numeric; n_features], n_classes)
     }
 
+    /// Number of input features.
     #[inline]
     pub fn n_features(&self) -> usize {
         self.kinds.len()
     }
 
+    /// Number of classes (0 for a regression schema).
     #[inline]
     pub fn n_classes(&self) -> usize {
         self.n_classes
     }
 
+    /// Kind of every feature, in order.
     #[inline]
     pub fn kinds(&self) -> &[FeatureKind] {
         &self.kinds
     }
 
+    /// Kind of feature `feature`; panics when out of range.
     #[inline]
     pub fn kind(&self, feature: usize) -> FeatureKind {
         self.kinds[feature]
     }
 
+    /// `true` when at least one feature is categorical.
     pub fn has_categorical(&self) -> bool {
         self.has_categorical
     }

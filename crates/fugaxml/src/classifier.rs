@@ -19,6 +19,7 @@ use crate::schema::Schema;
 /// [`predict_proba_into`](Self::predict_proba_into) and class `0` from
 /// [`predict`](Self::predict).
 pub trait Classifier: Send {
+    /// Features and classes the model was built for.
     fn schema(&self) -> &Schema;
 
     /// Updates the model with one weighted instance.

@@ -34,9 +34,15 @@ use crate::stats::{f_ppf, t_ppf};
 /// warning). Index = window length; entries below `w_length_min` are zero.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OptwinTables {
+    /// Optimal cut: how many of the oldest values of the window form the historical
+    /// sub-window.
     pub opt_cut: Vec<u32>,
+    /// F quantile: drift threshold for the ratio of the variances of the new and the
+    /// historical sub-window.
     pub opt_phi: Vec<f64>,
+    /// t quantile at the drift confidence: drift threshold of the t statistic.
     pub t_stats: Vec<f64>,
+    /// t quantile at the warning confidence: warning threshold of the t statistic.
     pub t_stats_warning: Vec<f64>,
 }
 
@@ -201,11 +207,20 @@ pub enum OptwinTest {
 /// on the means and an F-test on the deviations of the two parts.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Optwin {
+    /// Difference of means, in standard deviations, for which the optimal cuts are
+    /// solved (default 0.5).
     pub rigor: f64,
+    /// Confidence of the drift tests, in `(0, 1)`; each test uses its fourth root
+    /// (default 0.999).
     pub drift_confidence: f64,
+    /// Confidence of the t-test that raises a warning, in `(0, 1)` (default 0.9).
     pub warning_confidence: f64,
+    /// Largest window kept; beyond it the oldest value is dropped (default 1000).
     pub w_length_max: usize,
+    /// Values needed in the window before any test is made; at least 4 (default 30).
     pub w_length_min: usize,
+    /// Amount added to both standard deviations, so that constant sub-windows do not
+    /// divide by zero (default 1e-6).
     pub minimum_noise: f64,
     tables: Arc<OptwinTables>,
     window: VecDeque<f64>,
@@ -271,6 +286,7 @@ impl Optwin {
     }
 
 
+    /// The pre-computed cut and thresholds of every window length.
     pub fn tables(&self) -> &OptwinTables {
         &self.tables
     }

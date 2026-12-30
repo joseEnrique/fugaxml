@@ -157,6 +157,7 @@ impl IForestAsd {
         Ok(Self { schema, window_size, n_trees, sample_size, height, seed, rebuilds: 0, buffer: Vec::new(), trees: Vec::new() })
     }
 
+    /// Trees of the current forest (0 until the first window is complete).
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }
@@ -245,6 +246,7 @@ impl AdaptiveIsolationForest {
         Ok(Self { schema, window_size, n_trees, height, m_trees, weights, seed, rng: Rng::new(seed), buffer: Vec::new(), trees: Vec::new() })
     }
 
+    /// Trees of the current forest (0 until the first window is complete).
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }
@@ -512,6 +514,7 @@ impl StreamingIsolationForest {
         Ok(Self { schema, window_size, n_trees, height, seed, buffer: Vec::new(), trees: Vec::new(), jobs: Default::default() })
     }
 
+    /// Trees of the current forest (0 until the first window is complete).
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }

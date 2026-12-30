@@ -328,6 +328,7 @@ impl RobustRandomCutForest {
         Ok(Self { schema, tree_size, seed, trees, jobs: Default::default() })
     }
 
+    /// Number of trees in the forest.
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }

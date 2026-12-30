@@ -134,6 +134,8 @@ pub struct DenStream {
 }
 
 impl DenStream {
+    /// Builds an empty clusterer; fails when `n_features` or `speed` is 0, or when `epsilon`,
+    /// `beta`, `mu`, `offline` or `lambda` is not positive and finite.
     pub fn new(n_features: usize, cfg: DenStreamConfig) -> Result<Self> {
         if n_features == 0 {
             return Err(Error::InvalidConfig("n_features must be positive".into()));
@@ -151,6 +153,7 @@ impl DenStream {
         Ok(Self { cfg, n_features, p: Vec::new(), o: Vec::new(), buffer: Vec::new(), n: 0, tp, next_prune: tp })
     }
 
+    /// Configuration the clusterer was built with.
     pub fn config(&self) -> &DenStreamConfig {
         &self.cfg
     }

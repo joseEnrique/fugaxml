@@ -20,11 +20,15 @@ const INV_SQRT_2PI: f64 = 0.398_942_280_401_432_7;
 /// `GaussianEstimator`), which is numerically stable for long streams.
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GaussCell {
+    /// Total weight of the values added.
     pub weight: f64,
+    /// Weighted mean of the values added.
     pub mean: f64,
     /// Sum of weighted squared deviations from the mean.
     pub var_sum: f64,
+    /// Lowest value added (`+inf` while empty).
     pub min: f64,
+    /// Highest value added (`-inf` while empty).
     pub max: f64,
     /// Cached `1 / variance` (0 while the variance is zero or undefined).
     /// Costs 8 bytes per cell and one division per update, and removes the
@@ -40,6 +44,7 @@ impl Default for GaussCell {
 }
 
 impl GaussCell {
+    /// Adds one value with the given weight.
     #[inline]
     pub fn add(&mut self, value: f64, weight: f64) {
         if value < self.min {
@@ -71,6 +76,7 @@ impl GaussCell {
         }
     }
 
+    /// Standard deviation (0 while the total weight is at most 1).
     #[inline]
     pub fn std_dev(&self) -> f64 {
         self.variance().sqrt()
@@ -197,6 +203,7 @@ impl ObserverSet {
         }
     }
 
+    /// Number of features this set observes.
     pub fn n_observed_features(&self) -> usize {
         self.slots.len()
     }

@@ -12,6 +12,7 @@ use crate::schema::{FeatureKind, Schema};
 /// Incremental regressor. The per-sample methods do not validate their
 /// input (see [`crate::Classifier`] for the contract).
 pub trait Regressor: Send {
+    /// Schema of the features the model was built for.
     fn schema(&self) -> &Schema;
     /// Updates the model with one weighted instance.
     fn learn(&mut self, x: &[f64], y: f64, weight: f64);
@@ -19,6 +20,7 @@ pub trait Regressor: Send {
     fn predict(&self, x: &[f64]) -> f64;
     /// Forgets everything learned; configuration is kept.
     fn reset(&mut self);
+    /// Approximate bytes used by the model.
     fn model_bytes(&self) -> usize;
 
     /// Prequential pass over a block: predicts each row, writes the
@@ -43,6 +45,7 @@ pub struct TargetMean {
 }
 
 impl TargetMean {
+    /// Plain mean of all the targets (no fading).
     pub fn new(schema: Arc<Schema>) -> Self {
         Self { schema, sum: 0.0, weight: 0.0, fading: 1.0 }
     }
@@ -95,6 +98,7 @@ pub struct NoChangeRegressor {
 }
 
 impl NoChangeRegressor {
+    /// Predicts 0 until the first target arrives.
     pub fn new(schema: Arc<Schema>) -> Self {
         Self { schema, last: 0.0 }
     }
@@ -141,6 +145,8 @@ pub struct KnnRegressor {
 }
 
 impl KnnRegressor {
+    /// `k` neighbours among the last `window_size` instances; `median = true` predicts
+    /// the median of their targets instead of the mean. Both sizes must be at least 1.
     pub fn new(schema: Arc<Schema>, k: usize, window_size: usize, median: bool) -> Result<Self> {
         if k == 0 || window_size == 0 {
             return Err(Error::InvalidConfig("k and window_size must be >= 1".into()));
@@ -148,10 +154,12 @@ impl KnnRegressor {
         Ok(Self { schema, k, window_size, median, xs: Vec::new(), ys: Vec::new(), head: 0, ranges: Vec::new() })
     }
 
+    /// Number of instances currently stored in the window.
     pub fn len(&self) -> usize {
         self.ys.len()
     }
 
+    /// Whether the window holds no instance yet.
     pub fn is_empty(&self) -> bool {
         self.ys.is_empty()
     }
@@ -245,13 +253,17 @@ impl Regressor for KnnRegressor {
     }
 }
 
+/// Loss whose gradient drives the SGD update of a `LinearRegressor`, for a target `y`
+/// and a prediction `p`.
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum RegressionLoss {
+    /// `(y - p)² / 2`.
     SquaredError,
     /// Quadratic up to `epsilon`, linear beyond.
     Huber,
     /// `max(0, |y - p| - epsilon)`.
     EpsilonInsensitive,
+    /// `max(0, |y - p| - epsilon)²`.
     SquaredEpsilonInsensitive,
 }
 
@@ -293,14 +305,24 @@ impl RegressionLoss {
     }
 }
 
+/// Configuration of a `LinearRegressor`.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct LinearRegressorConfig {
+    /// Loss of the SGD update. The Passive-Aggressive rules ignore it and use the
+    /// epsilon-insensitive loss.
     pub loss: RegressionLoss,
+    /// Threshold of the Huber and epsilon-insensitive losses and of the
+    /// Passive-Aggressive rules; the squared error does not use it.
     pub epsilon: f64,
+    /// L2 regularisation strength; 0 disables it. Also sets the `Optimal` schedule.
     pub alpha: f64,
+    /// Apply the L2 penalty (`false` = scikit-learn's `penalty=None`).
     pub l2: bool,
+    /// Learning-rate schedule, or the Passive-Aggressive rule to use instead of SGD.
     pub learning_rate: crate::linear::LearningRate,
+    /// Initial / constant learning rate, or the maximum step of the PA rules.
     pub eta0: f64,
+    /// Learn an intercept; `false` keeps it at 0.
     pub fit_intercept: bool,
 }
 
@@ -350,6 +372,9 @@ pub struct LinearRegressor {
 }
 
 impl LinearRegressor {
+    /// Builds an untrained regressor. Fails if `alpha` or `epsilon` is negative, if
+    /// `eta0` is not positive (unless the schedule is `Optimal`), or if `Optimal` is
+    /// used with `alpha = 0`.
     pub fn new(schema: Arc<Schema>, cfg: LinearRegressorConfig) -> Result<Self> {
         use crate::linear::LearningRate;
         if !(cfg.alpha >= 0.0 && cfg.alpha.is_finite()) || !(cfg.epsilon >= 0.0) {
@@ -372,10 +397,12 @@ impl LinearRegressor {
         Ok(Self { schema, cfg, coef: vec![0.0; nf], scale: 1.0, intercept: 0.0, t: 1.0, optimal_init })
     }
 
+    /// Weights of the model, one per feature.
     pub fn coef(&self) -> Vec<f64> {
         self.coef.iter().map(|w| w * self.scale).collect()
     }
 
+    /// Intercept of the model (0 when `fit_intercept` is off).
     pub fn intercept(&self) -> f64 {
         self.intercept
     }
@@ -473,10 +500,12 @@ pub struct RegressionMetrics {
 }
 
 impl RegressionMetrics {
+    /// Empty metrics.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Adds one target and the prediction that was made for it.
     pub fn update(&mut self, y: f64, prediction: f64) {
         let mean = if self.n != 0.0 { self.sum_target / self.n } else { 0.0 };
         self.sq_error += (y - prediction) * (y - prediction);
@@ -487,14 +516,17 @@ impl RegressionMetrics {
         self.n += 1.0;
     }
 
+    /// Number of instances scored.
     pub fn instances(&self) -> u64 {
         self.n as u64
     }
 
+    /// Mean absolute error (0 when empty).
     pub fn mae(&self) -> f64 {
         if self.n > 0.0 { self.abs_error / self.n } else { 0.0 }
     }
 
+    /// Root mean squared error (0 when empty).
     pub fn rmse(&self) -> f64 {
         if self.n > 0.0 { (self.sq_error / self.n).sqrt() } else { 0.0 }
     }
@@ -509,6 +541,8 @@ impl RegressionMetrics {
         (self.sq_error / self.sq_target_error).sqrt()
     }
 
+    /// R²: 1 minus the squared error of the model divided by that of the prequential
+    /// mean predictor.
     pub fn r2(&self) -> f64 {
         1.0 - self.sq_error / self.sq_target_error
     }
@@ -546,11 +580,15 @@ impl RegressionEvaluator {
         self
     }
 
+    /// Keeps every prediction when `store` is true (off by default). Calling it
+    /// discards the predictions stored so far.
     pub fn store_predictions(mut self, store: bool) -> Self {
         self.predictions = store.then(Vec::new);
         self
     }
 
+    /// Scores one prediction: adds it to the cumulative metrics, to the current
+    /// window and, if they are kept, to the stored predictions.
     pub fn update(&mut self, y: f64, prediction: f64) {
         self.cumulative.update(y, prediction);
         if let Some(p) = self.predictions.as_mut() {
@@ -594,14 +632,17 @@ impl RegressionEvaluator {
         Ok(())
     }
 
+    /// Metrics over everything scored so far.
     pub fn cumulative(&self) -> &RegressionMetrics {
         &self.cumulative
     }
 
+    /// Metrics of each completed window of `window_size` instances, oldest first.
     pub fn windows(&self) -> &[RegressionMetrics] {
         &self.windows
     }
 
+    /// The predictions in the order they were made, if they are stored.
     pub fn predictions(&self) -> Option<&[f64]> {
         self.predictions.as_deref()
     }

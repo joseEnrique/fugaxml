@@ -23,16 +23,21 @@ use crate::rng::Rng;
 /// A set of spherical clusters: one center, radius and weight per cluster.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Clustering {
+    /// Center of each cluster, one coordinate per feature.
     pub centers: Vec<Vec<f64>>,
+    /// Radius of each cluster, in the same order as `centers`.
     pub radii: Vec<f64>,
+    /// Weight of each cluster (its instances, faded by the algorithms that forget), as `centers`.
     pub weights: Vec<f64>,
 }
 
 impl Clustering {
+    /// Number of clusters.
     pub fn len(&self) -> usize {
         self.centers.len()
     }
 
+    /// `true` when there is no cluster.
     pub fn is_empty(&self) -> bool {
         self.centers.is_empty()
     }
@@ -47,6 +52,7 @@ impl Clustering {
 /// Incremental clusterer of unlabelled instances. `learn` does not validate
 /// its input (finite values, `n_features` long): the bindings do.
 pub trait Clusterer: Send {
+    /// Number of values of each instance.
     fn n_features(&self) -> usize;
     /// Updates the model with one instance.
     fn learn(&mut self, x: &[f64]);
@@ -59,6 +65,7 @@ pub trait Clusterer: Send {
     fn n_seen(&self) -> u64;
     /// Forgets everything learned; configuration is kept.
     fn reset(&mut self);
+    /// Approximate memory held by the model, in bytes.
     fn model_bytes(&self) -> usize;
 }
 
@@ -297,6 +304,7 @@ pub struct CluStreamConfig {
     pub k: Option<usize>,
     /// Restarts of the offline k-means (best weighted SSQ kept).
     pub n_init: usize,
+    /// Seed of the offline k-means (default 1).
     pub seed: u64,
 }
 
@@ -328,6 +336,8 @@ pub struct CluStream {
 }
 
 impl CluStream {
+    /// Builds an empty clusterer; fails when `n_features` is 0, `max_num_kernels` is below 2,
+    /// `kernel_radi_factor` is not positive and finite or `k` is `Some(0)`.
     pub fn new(n_features: usize, cfg: CluStreamConfig) -> Result<Self> {
         if n_features == 0 {
             return Err(Error::InvalidConfig("n_features must be positive".into()));
@@ -344,6 +354,7 @@ impl CluStream {
         Ok(Self { cfg, n_features, kernels: Vec::new(), buffer: Vec::new(), t: 0 })
     }
 
+    /// Configuration the clusterer was built with.
     pub fn config(&self) -> &CluStreamConfig {
         &self.cfg
     }

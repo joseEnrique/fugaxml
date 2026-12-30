@@ -273,8 +273,12 @@ fn check_samples(x: &[f64], y: &[f64], min: usize) -> Result<()> {
 /// Alternative hypothesis of [`ks_2samp`] (SciPy's naming).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Alternative {
+    /// The two distributions differ; the statistic is the largest absolute difference of
+    /// the empirical CDFs.
     TwoSided,
+    /// The CDF of `x` lies below that of `y`; the statistic is the largest `F_y - F_x`.
     Less,
+    /// The CDF of `x` lies above that of `y`; the statistic is the largest `F_x - F_y`.
     Greater,
 }
 
@@ -283,7 +287,9 @@ pub enum Alternative {
 pub enum KsMethod {
     /// Exact up to 10 000 observations per sample, asymptotic beyond.
     Auto,
+    /// Always the exact distribution of the statistic.
     Exact,
+    /// Always the asymptotic formula (not implemented for the two-sided alternative).
     Asymptotic,
 }
 

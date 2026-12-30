@@ -36,14 +36,18 @@ pub enum StmError {
     Recalculate,
 }
 
+/// Parameters of [`SamKnn`]. See the module documentation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SamKnnConfig {
+    /// Number of nearest neighbours that vote (default 5).
     pub k: usize,
     /// Maximum number of stored instances (STM + LTM).
     pub limit: usize,
+    /// Smallest size the short-term memory may shrink to (default 50); must exceed `k`.
     pub min_stm_size: usize,
     /// Share of `limit` reserved for the LTM.
     pub relative_ltm_size: f64,
+    /// How the error of each candidate STM size is obtained (default `Incremental`).
     pub stm_error: StmError,
     /// Treat a nominal feature as the number of its category. When `false`
     /// (default) a nominal feature contributes 0/1 to the squared distance
@@ -115,6 +119,7 @@ struct Parts {
     dist_stm: Vec<f64>,
 }
 
+/// SAM-kNN classifier. See the module documentation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SamKnn {
     schema: Arc<Schema>,
@@ -141,6 +146,8 @@ pub struct SamKnn {
 }
 
 impl SamKnn {
+    /// Builds empty memories; fails when `k` is 0, `min_stm_size` is not above `k`,
+    /// `relative_ltm_size` is outside `(0, 1)` or `limit` leaves no room for a memory.
     pub fn new(schema: Arc<Schema>, cfg: SamKnnConfig) -> Result<Self> {
         if cfg.k == 0 {
             return Err(Error::InvalidConfig("k must be >= 1".into()));
@@ -184,10 +191,12 @@ impl SamKnn {
         })
     }
 
+    /// Instances in the short-term memory.
     pub fn stm_len(&self) -> usize {
         self.stm_y.len()
     }
 
+    /// Instances in the long-term memory.
     pub fn ltm_len(&self) -> usize {
         self.ltm_y.len()
     }

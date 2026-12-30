@@ -199,10 +199,12 @@ impl StreamRhf {
         Ok(s)
     }
 
+    /// Number of trees in the forest.
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }
 
+    /// Total number of nodes over all trees.
     pub fn n_nodes(&self) -> usize {
         self.trees.iter().map(count).sum()
     }

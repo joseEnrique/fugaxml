@@ -13,15 +13,22 @@ use crate::observers::{GaussCell, ObservedFeature, ObserverSet};
 use crate::rng::Rng;
 use crate::schema::Schema;
 
+/// Merit a Hoeffding tree uses to compare candidate splits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum SplitCriterion {
+    /// Information gain: the entropy before the split minus the weighted entropy after it.
     InfoGain,
+    /// Gini: one minus the weighted Gini impurity of the branches after the split.
     Gini,
 }
 
+/// How a leaf of a Hoeffding tree predicts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum LeafPrediction {
+    /// The class frequencies the leaf has observed.
     MajorityClass,
+    /// Naive Bayes over the leaf's statistics once the leaf has seen weight `nb_threshold`;
+    /// the class frequencies before that.
     NaiveBayes,
     /// Per leaf, use Naive Bayes only while it has been at least as accurate
     /// as the majority class on the instances seen by that leaf.
@@ -54,7 +61,9 @@ pub struct HoeffdingTreeConfig {
     pub split_confidence: f64,
     /// Bound below which ties are broken by splitting anyway (MOA `-t`).
     pub tie_threshold: f64,
+    /// Merit used to compare candidate splits (default: information gain).
     pub split_criterion: SplitCriterion,
+    /// How leaves predict (default: adaptive Naive Bayes).
     pub leaf_prediction: LeafPrediction,
     /// Leaf weight required before Naive Bayes is used in `NaiveBayes` mode (MOA `-q`).
     pub nb_threshold: f64,
@@ -124,6 +133,7 @@ impl Default for HoeffdingTreeConfig {
 }
 
 impl HoeffdingTreeConfig {
+    /// Checks that every parameter is in its valid range; the error names the first that is not.
     pub fn validate(&self) -> Result<()> {
         let bad = |m: String| Err(Error::InvalidConfig(m));
         if !(self.grace_period >= 0.0 && self.grace_period.is_finite()) {
@@ -267,6 +277,7 @@ pub struct HoeffdingTree {
 }
 
 impl HoeffdingTree {
+    /// Untrained tree (a single leaf); fails when `cfg` is invalid.
     pub fn new(schema: Arc<Schema>, cfg: HoeffdingTreeConfig) -> Result<Self> {
         cfg.validate()?;
         let k = schema.n_classes();
@@ -337,34 +348,43 @@ impl HoeffdingTree {
         self.tree_features.as_deref()
     }
 
+    /// The parameters the tree was built with (the seed changes with `reset_with_seed`).
     pub fn config(&self) -> &HoeffdingTreeConfig {
         &self.cfg
     }
 
+    /// Split nodes plus leaves.
     pub fn n_nodes(&self) -> usize {
         self.nodes.len()
     }
 
+    /// Split nodes.
     pub fn n_decision_nodes(&self) -> usize {
         self.decision_nodes as usize
     }
 
+    /// Leaves that keep split statistics and may still be split.
     pub fn n_active_leaves(&self) -> usize {
         self.active_leaves as usize
     }
 
+    /// Leaves deactivated to stay within the memory budget: they still count classes and
+    /// predict, but keep no split statistics.
     pub fn n_inactive_leaves(&self) -> usize {
         self.inactive_leaves as usize
     }
 
+    /// Active plus inactive leaves.
     pub fn n_leaves(&self) -> usize {
         (self.active_leaves + self.inactive_leaves) as usize
     }
 
+    /// Instances learned with positive weight since creation or the last reset.
     pub fn instances_seen(&self) -> u64 {
         self.instances_seen
     }
 
+    /// False once the memory budget was hit with `stop_mem_management`: no more splits.
     pub fn growth_allowed(&self) -> bool {
         self.growth_allowed
     }

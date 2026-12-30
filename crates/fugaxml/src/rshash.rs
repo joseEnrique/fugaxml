@@ -146,6 +146,7 @@ impl RsHash {
         Ok(Self { schema, m, s, w, p, seed, components: Vec::new(), window: VecDeque::new(), min: Vec::new(), range: Vec::new(), cells: VecDeque::new() })
     }
 
+    /// `true` once the first `s` instances have been seen and the grids exist.
     pub fn is_initialised(&self) -> bool {
         !self.components.is_empty()
     }

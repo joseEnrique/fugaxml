@@ -116,6 +116,8 @@ pub struct ClusTree {
 }
 
 impl ClusTree {
+    /// Builds a tree with an empty root leaf; fails when `n_features`, `horizon` or
+    /// `max_height` is 0.
     pub fn new(n_features: usize, cfg: ClusTreeConfig) -> Result<Self> {
         if n_features == 0 {
             return Err(Error::InvalidConfig("n_features must be positive".into()));
@@ -127,6 +129,7 @@ impl ClusTree {
         Ok(Self { cfg, n_features, nodes: vec![Node { entries: Vec::new() }], height: 1, lambda, n: 0 })
     }
 
+    /// Levels of the tree now (1 while the root is a leaf).
     pub fn height(&self) -> usize {
         self.height
     }

@@ -267,6 +267,7 @@ impl OnlineIsolationForest {
         Ok(s)
     }
 
+    /// Number of trees in the forest.
     pub fn n_trees(&self) -> usize {
         self.trees.len()
     }
