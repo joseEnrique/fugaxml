@@ -16,38 +16,69 @@ import { buildEvaluation } from "../pkg/spec.js";
 const reference = JSON.parse(readFileSync(new URL("./reference.json", import.meta.url)));
 // The parameters reference.py gives, by the names of the Rust core.
 const small = {
-    OnlineBagging: { n_members: 10 }, AdaptiveRandomForestClassifier: { n_trees: 10 }, StreamingRandomPatches: { n_trees: 10 },
-    AdaptiveRandomForestRegressor: { n_trees: 10 }, RobustRandomCutForest: { tree_size: 256, n_trees: 20 },
+    OnlineBagging: { n_members: 10 }, OnlineAdwinBagging: { n_members: 10 }, LeveragingBagging: { n_members: 10 }, OnlineSmoothBoost: { n_members: 10 },
+    AdaptiveRandomForestClassifier: { n_trees: 10 }, StreamingRandomPatches: { n_trees: 10 }, StreamingGradientBoostedTrees: { boosting_iterations: 10 },
+    AdaptiveRandomForestRegressor: { n_trees: 10 }, SOKNL: { forest: { n_trees: 10 } }, RobustRandomCutForest: { tree_size: 256, n_trees: 20 },
+    StreamRHF: { n_trees: 20 }, Denstream_with_dbscan: { epsilon: 0.5 },
 };
 const catalog = fx.catalog();
+/** What reference.py measured for `key`, here. */
+function measured(key) {
+    const [family, name, generator] = key.split("/");
+    const stream = generator && fx.Stream.generator(generator);
+    if (family === "classifier") {
+        const run = fx.Prequential.classification(stream, new fx.Classifier(name, stream.schema, small[name]), 5000);
+        assert.equal(run.run(20_000), 20_000);
+        return [run.metrics().accuracy, run.metrics().kappa];
+    }
+    if (family === "regressor") {
+        const run = fx.Prequential.regression(stream, new fx.Regressor(name, stream.schema, small[name]));
+        run.run(10_000);
+        return [run.metrics().mae, run.metrics().rmse];
+    }
+    if (family === "anomaly") {
+        const batch = stream.next(3000), width = stream.schema.nFeatures, detector = new fx.AnomalyDetector(name, stream.schema, small[name]);
+        let total = 0;
+        for (let i = 0; i < batch.n; i++) total += detector.scoreThenLearn(batch.x.subarray(i * width, (i + 1) * width));
+        stream.restart();
+        const run = fx.Prequential.anomaly(stream, new fx.AnomalyDetector(name, stream.schema, small[name]), 1000, 1);
+        run.run(3000);
+        return [total, run.metrics().auc];
+    }
+    if (family === "clusterer") {
+        const batch = stream.next(3000), width = stream.schema.nFeatures, clusterer = new fx.Clusterer(name, stream.schema, small[name]);
+        for (let i = 0; i < batch.n; i++) clusterer.learn(batch.x.subarray(i * width, (i + 1) * width));
+        const micro = clusterer.microClusters(), sum = (values) => values.reduce((a, b) => a + b, 0);
+        return [micro.centers.length, sum(micro.weights), sum(micro.centers.flat())];
+    }
+    if (family === "detector") {
+        const detector = new fx.DriftDetector(name), at = [];
+        for (let i = 0; i < 4000; i++) if (detector.update((i * 7919) % 100 < (i < 2000 ? 10 : 60) ? 1 : 0)) at.push(i);
+        return at;
+    }
+    const changed = fx.Stream.transformed(stream, name).next(2000).x;
+    return [changed.reduce((a, b) => a + b, 0)];
+}
 
 test("the same results as the Python API on the same streams", () => {
-    assert.equal(Object.keys(reference).length, catalog.classifiers.length * 2 + catalog.regressors.length + catalog.anomalyDetectors.length);
-    let identical = 0;
-    for (const [key, expected] of Object.entries(reference)) {
-        const [name, generator] = key.split("/");
-        const stream = fx.Stream.generator(generator);
-        let got;
-        if (catalog.classifiers.includes(name)) {
-            const run = fx.Prequential.classification(stream, new fx.Classifier(name, stream.schema, small[name]), 5000);
-            assert.equal(run.run(20_000), 20_000);
-            got = [run.metrics().accuracy, run.metrics().kappa];
-        } else if (catalog.regressors.includes(name)) {
-            const run = fx.Prequential.regression(stream, new fx.Regressor(name, stream.schema, small[name]));
-            run.run(10_000);
-            got = [run.metrics().mae, run.metrics().rmse];
-        } else {
-            const detector = new fx.AnomalyDetector(name, stream.schema, small[name]);
-            const batch = stream.next(3000), width = stream.schema.nFeatures;
-            let total = 0;
-            for (let i = 0; i < batch.n; i++) total += detector.scoreThenLearn(batch.x.subarray(i * width, (i + 1) * width));
-            got = [total];
-        }
-        // Sums of many floating-point terms may end in another last digit: exp and ln are not the same code on every platform.
-        got.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= 1e-9 * Math.abs(expected[i]), `${key}: ${got} instead of ${expected}`));
-        identical += got.every((value, i) => value === expected[i]);
+    const families = { classifier: "classifiers", regressor: "regressors", anomaly: "anomalyDetectors", clusterer: "clusterers", detector: "driftDetectors", transform: "transforms" };
+    for (const [family, list] of Object.entries(families)) {          // every name of the catalog is in the reference, and nothing else
+        const names = new Set(Object.keys(reference).filter((key) => key.startsWith(family + "/")).map((key) => key.split("/")[1]));
+        assert.deepEqual([...names].sort(), [...catalog[list]].sort(), family);
     }
-    if (process.env.FUGAXML_SHOW) console.log(`${identical} of ${Object.keys(reference).length} results identical to the last bit`);
+    let identical = 0;
+    const different = [];
+    for (const [key, expected] of Object.entries(reference)) {
+        const got = measured(key);
+        assert.equal(got.length, expected.length, `${key}: ${got} instead of ${expected}`);
+        // Sums of many floating-point terms may end in another last digit: exp and ln are not the same code on every platform.
+        // An area under the curve is made of ranks: two scores that differ in that last digit may change places.
+        const tolerance = (i) => (key.startsWith("anomaly/") && i === 1 ? 1e-5 : 1e-9);
+        got.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= tolerance(i) * Math.abs(expected[i]), `${key}: ${got} instead of ${expected}`));
+        if (got.every((value, i) => value === expected[i])) identical += 1;
+        else different.push(key);
+    }
+    if (process.env.FUGAXML_SHOW) console.log(`${identical} of ${Object.keys(reference).length} results identical to the last bit; not: ${different.join(", ")}`);
     assert.ok(identical >= Object.keys(reference).length - 3, `only ${identical} results are identical to the last bit`);
 });
 
@@ -73,8 +104,112 @@ test("every name of the catalog has defaults and is built from them", () => {
             const wrong = (i * 7919) % 100 < (i < 2000 ? 10 : 60);          // the error rate goes from 10 % to 60 % at 2000
             if (detector.update(wrong ? 1 : 0)) at = i;
         }
-        assert.ok(at >= 2000 && at < 2600, `${name} signalled at ${at}`);
+        // With its default parameters GeometricMovingAverage signals nothing here, in the Python API either (reference.json).
+        if (name !== "GeometricMovingAverage") assert.ok(at >= 2000 && at < 2600, `${name} signalled at ${at}`);
     }
+    const schema = fx.Stream.generator("Agrawal").schema;
+    for (const name of [...catalog.classifiers, ...catalog.anomalyDetectors, ...catalog.clusterers]) {
+        const Kind = catalog.classifiers.includes(name) ? fx.Classifier : catalog.anomalyDetectors.includes(name) ? fx.AnomalyDetector : fx.Clusterer;
+        assert.equal(new Kind(name, schema, fx.defaults(name)).name, name);
+    }
+    const regression = fx.Stream.generator("HyperPlaneRegression").schema;
+    for (const name of catalog.regressors) assert.equal(new fx.Regressor(name, regression, fx.defaults(name)).name, name);
+});
+
+test("streams through a transform, and with a rare class", () => {
+    // A scaler gives each numeric column a mean of 0 and leaves the nominal ones and the labels as they were.
+    const plain = fx.Stream.generator("Agrawal").next(3000);
+    const scaled = fx.Stream.transformed(fx.Stream.generator("Agrawal"), "StandardScaler");
+    assert.deepEqual(scaled.schema.featureNames, fx.Stream.generator("Agrawal").schema.featureNames);
+    const batch = scaled.next(3000), width = scaled.schema.nFeatures;
+    assert.deepEqual(batch.y, plain.y);
+    const column = (rows, c) => Array.from({ length: 3000 }, (_, i) => rows[i * width + c]);
+    assert.deepEqual(column(batch.x, 3), column(plain.x, 3));                    // elevel, a nominal column
+    assert.ok(column(batch.x, 0).slice(1000).every((value) => Math.abs(value) < 4) && column(plain.x, 0).every((value) => value > 1000));
+    scaled.restart();                                                            // the transform starts again too
+    assert.deepEqual(scaled.next(3000), batch);
+
+    // One column for each category, named column=category; the learner is built for the new schema.
+    const hot = fx.Stream.transformed(fx.Stream.generator("Agrawal"), "OneHotEncoder");
+    assert.equal(hot.schema.nFeatures, 40);
+    assert.ok(hot.schema.featureNames.includes("elevel=level0") && hot.schema.categoriesOf(3).length === 0, hot.schema.featureNames.join(" "));
+    const chained = fx.Stream.transformed(fx.Stream.transformed(fx.Stream.generator("Agrawal"), "OneHotEncoder"), "MinMaxScaler", { window_size: 500 });
+    const run = fx.Prequential.classification(chained, new fx.Classifier("SGDClassifier", chained.schema), 1000);
+    run.run(5000);
+    assert.deepEqual([run.metrics().instances, run.windows().length], [5000, 5]);
+    assert.throws(() => fx.Prequential.classification(fx.Stream.transformed(fx.Stream.generator("Agrawal"), "OneHotEncoder"),
+        new fx.Classifier("NaiveBayes", fx.Stream.generator("Agrawal").schema)), /another schema/);
+
+    // Missing values are filled with the mean so far (numeric) or the most frequent category (nominal).
+    const csv = "a,b,y\n1,x,0\n3,x,1\n,,0\n5,z,1\n";
+    assert.deepEqual(Array.from(fx.Stream.transformed(fx.Stream.fromCsv(csv, "y", true), "Imputer").next(10).x), [1, 0, 3, 0, 2, 0, 5, 1]);
+    assert.throws(() => fx.Stream.transformed(fx.Stream.generator("SEA"), "Scaler"), /is not a transform/);
+    assert.throws(() => fx.Stream.transformed(fx.Stream.generator("SEA"), "RobustScaler", { lower: 0.9, upper: 0.1 }), /quantiles/);
+
+    // A rare class: about `keep` of its instances stay, the rest of the stream is as it was.
+    const rare = fx.Stream.rare(fx.Stream.generator("SEA"), 1, 0.05, 3), labels = Array.from(rare.next(5000).y);
+    const share = labels.filter((label) => label === 1).length / labels.length;
+    assert.ok(share > 0.05 && share < 0.12, `share of the rare class: ${share}`);   // 64 % of SEA is class 1: 0.64 * 0.05 / (0.36 + 0.64 * 0.05) = 8 %
+    rare.restart();
+    assert.deepEqual(Array.from(rare.next(5000).y), labels);
+    assert.throws(() => fx.Stream.rare(fx.Stream.generator("SEA"), 2, 0.1), /no class 2/);
+    assert.throws(() => fx.Stream.rare(fx.Stream.generator("SEA"), 1, 0), /keep/);
+    assert.throws(() => fx.Stream.rare(fx.Stream.generator("HyperPlaneRegression"), 0, 0.1), /no class 0/);
+});
+
+test("anomaly detection and clustering are evaluated over a stream", () => {
+    // Points of one class far from the others and rare: the detector never sees a label and still ranks them first.
+    const rows = [], labels = [];
+    for (let i = 0; i < 4000; i++) {
+        const odd = i % 50 === 49, wave = (k) => Math.sin(i * k) * 0.5;
+        rows.push(odd ? 6 + wave(1.7) : wave(0.37), odd ? -6 + wave(2.3) : wave(0.91));
+        labels.push(odd ? 1 : 0);
+    }
+    const schema = fx.Schema.classification(["a", "b"], ["normal", "odd"]);
+    const points = () => fx.Stream.fromArrays(schema, rows, labels);
+    const run = fx.Prequential.anomaly(points(), new fx.AnomalyDetector("HalfSpaceTrees", schema), 1000);
+    assert.equal(run.run(10_000), 4000);
+    const { auc, anomalies, instances } = run.metrics();
+    assert.deepEqual([anomalies, instances], [80, 4000]);
+    assert.ok(auc > 0.9, `auc ${auc}`);
+    assert.equal(run.windows().length, 4);
+    assert.ok(run.windows().slice(1).every((value) => value > 0.95), `windows ${run.windows()}`);
+    assert.ok(run.modelBytes > 0 && run.drifts().length === 0);
+    // With the other class as the anomaly the curve is the mirror image.
+    const mirror = fx.Prequential.anomaly(points(), new fx.AnomalyDetector("HalfSpaceTrees", schema), 1000, 0);
+    mirror.run(10_000);
+    assert.ok(Math.abs(mirror.metrics().auc + auc - 1) < 1e-12);
+    // A window without anomalies has no curve.
+    const quiet = fx.Prequential.anomaly(points(), new fx.AnomalyDetector("Loda", schema), 40);
+    quiet.run(100);
+    assert.ok(Number.isNaN(quiet.windows()[0]) && quiet.windows()[1] >= 0);
+    assert.throws(() => fx.Prequential.anomaly(fx.Stream.generator("HyperPlaneRegression"), new fx.AnomalyDetector("Loda", schema)), /with classes/);
+    assert.throws(() => fx.Prequential.anomaly(points(), new fx.AnomalyDetector("Loda", schema), 100, 2), /no class 2/);
+    assert.throws(() => fx.Prequential.anomaly(fx.Stream.generator("SEA"), new fx.AnomalyDetector("Loda", schema)), /another schema/);
+
+    // Two groups far apart: the clusters hold one group each, so every instance is near a centre and with its own kind.
+    const groups = fx.Prequential.clustering(points(), new fx.Clusterer("Clustream_with_kmeans", schema, { k: 2, max_num_kernels: 20 }), 1000);
+    groups.run(10_000);
+    const metrics = groups.metrics();
+    assert.equal(metrics.instances, 4000);
+    assert.ok(metrics.microClusters > 1 && metrics.microClusters <= 20 && metrics.macroClusters === 2, JSON.stringify(metrics));
+    assert.ok(metrics.purity === 100 && metrics.ssq < 0.2, JSON.stringify(metrics));
+    assert.equal(groups.windows().length, 4);
+    const alone = new fx.Clusterer("Clustream_with_kmeans", schema, { k: 2, max_num_kernels: 20 });
+    for (let i = 0; i < 4000; i++) alone.learn(rows.slice(2 * i, 2 * i + 2));
+    const centres = alone.macroClusters().centers.map(([a]) => Math.round(a)).sort();
+    assert.deepEqual(centres, [0, 6]);
+    assert.equal(alone.instances, 4000);
+    assert.equal(alone.microClusters().radii.length, alone.microClusters().weights.length);
+    assert.equal(new fx.Clusterer("ClusTree", schema).macroClusters(), undefined);
+    assert.throws(() => alone.learn([1, NaN]), /finite/);
+    assert.throws(() => alone.learn([1]), /built for 2/);
+    assert.throws(() => new fx.Clusterer("KMeans", schema), /is not a clusterer/);
+    // A stream without classes has no purity.
+    const plain = fx.Stream.generator("HyperPlaneRegression");
+    const loose = fx.Prequential.clustering(plain, new fx.Clusterer("ClusTree", plain.schema), 500);
+    loose.run(1000);
+    assert.ok(loose.metrics().purity === null && loose.metrics().ssq > 0 && loose.metrics().macroClusters === null);
 });
 
 test("parameters: integers stay integers, unknown names and wrong values are errors", () => {
@@ -88,6 +223,14 @@ test("parameters: integers stay integers, unknown names and wrong values are err
     assert.throws(() => new fx.Classifier("AdaptiveRandomForestClassifier", schema, { n_jobs: 4 }), /no threads/);
     assert.throws(() => new fx.Classifier("FIMTDD", schema), /is not a classifier/);
     assert.throws(() => new fx.Regressor("FIMTDD", schema), /regression schema/);
+    assert.throws(() => new fx.Classifier("OzaBoost", schema, { base: "KNN" }), /base must be "HoeffdingTree" or "NaiveBayes"/);
+    assert.equal(new fx.Classifier("DynamicWeightedMajority", schema, { base: "HoeffdingTree", tree: { grace_period: 50 } }).name, "DynamicWeightedMajority");
+    // The parameters of the tree and of its option nodes are side by side; two names are a classifier and a regressor.
+    assert.deepEqual([fx.defaults("ORTO").max_trees, fx.defaults("ORTO").grace_period], [10, 200]);
+    const numbers = fx.Stream.generator("HyperPlaneRegression").schema;
+    assert.equal(new fx.Regressor("ORTO", numbers, { max_trees: 3, grace_period: 100 }).name, "ORTO");
+    assert.equal(new fx.Regressor("NoChange", numbers).predict(new Float64Array(10)), 0);
+    assert.equal(new fx.Regressor("StochasticGradientTree", numbers, { grace_period: 100 }).name, "StochasticGradientTree");
     assert.throws(() => fx.defaults("Nothing"), /unknown name/);
 });
 
@@ -230,6 +373,7 @@ test("the worker gives the result of running in this thread, and stops when told
     here.run(10_000);
 
     const worker = new EvaluationWorker();
+    try {
     const windows = [], reports = [];
     const result = await worker.run(spec, { limit: 10_000, chunk: 1500, onProgress: (report) => { reports.push(report.instances); windows.push(...report.windows); } });
     assert.deepEqual(reports, [1500, 3000, 4500, 6000, 7500, 9000, 10_000]);
@@ -246,7 +390,24 @@ test("the worker gives the result of running in this thread, and stops when told
     const stopped = await endless;
     assert.ok(stopped.instances >= 2000 && stopped.instances < 100_000, `stopped at ${stopped.instances}`);
     await assert.rejects(worker.run({ stream: { generator: "Nothing" }, learner: { name: "NaiveBayes" } }), /is not a generator/);
-    await worker.terminate();
+
+    // The other tasks, and streams made of streams, as plain objects.
+    const rare = { rare: { stream: { transform: { stream: { generator: "RandomRBF" }, name: "MinMaxScaler" } }, classIndex: 1, keep: 0.05 } };
+    const byWindow = [];
+    const detected = await worker.run({ stream: rare, task: "anomaly", learner: { name: "HalfSpaceTrees" }, windowSize: 20, anomalyClass: 1 },
+        { limit: 2000, chunk: 1000, onProgress: (report) => byWindow.push(...report.windows) });
+    const direct = buildEvaluation(fx, { stream: rare, task: "anomaly", learner: { name: "HalfSpaceTrees" }, windowSize: 20, anomalyClass: 1 });
+    direct.run(2000);
+    assert.deepEqual(detected.metrics, direct.metrics());
+    assert.ok(detected.metrics.auc > 0 && detected.metrics.anomalies > 20 && detected.metrics.anomalies < 200, JSON.stringify(detected.metrics));
+    assert.ok(byWindow.length === 100 && byWindow.includes(null) && byWindow.some((value) => value > 0), "a window without anomalies is null");
+    const grouped = await worker.run({ stream: { generator: "RandomRBF" }, task: "clustering", learner: { name: "Clustream", params: { max_num_kernels: 30 } } }, { limit: 3000 });
+    assert.ok(grouped.metrics.microClusters === 30 && grouped.metrics.purity > 50 && grouped.instances === 3000, JSON.stringify(grouped.metrics));
+    await assert.rejects(worker.run({ stream: { generator: "SEA" }, task: "ranking", learner: { name: "NaiveBayes" } }), /task is/);
+    await assert.rejects(worker.run({ stream: { generator: "SEA" }, learner: { name: "FIMTDD" } }), /is not a classifier/);
+    } finally {
+        await worker.terminate();       // also when an assertion fails: a thread left running keeps the test run from ending
+    }
 });
 
 test("require() loads the same library", () => {

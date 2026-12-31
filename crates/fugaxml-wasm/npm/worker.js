@@ -22,7 +22,7 @@ async function run({ id, spec, chunk = 1000, limit = Infinity }) {
     const report = (type) => {
         const allWindows = evaluation.windows(), allDrifts = evaluation.drifts();
         port.postMessage({
-            type, id, instances: evaluation.instances, metrics: evaluation.metrics(), windows: Array.from(allWindows.slice(windows)),
+            type, id, instances: evaluation.instances, metrics: evaluation.metrics(), windows: Array.from(allWindows.slice(windows), (value) => (Number.isNaN(value) ? null : value)),
             drifts: Array.from(allDrifts.slice(drifts)), modelBytes: evaluation.modelBytes, seconds: (performance.now() - started) / 1000,
         });
         windows = allWindows.length;

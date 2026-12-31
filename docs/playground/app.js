@@ -11,6 +11,25 @@ export const CHOICES = {
     split_criterion: ["InfoGain", "Gini"],
     leaf_prediction: ["MajorityClass", "NaiveBayes", "NaiveBayesAdaptive"],
     missing_split: ["Weighted", "Stop", "MostCommon"],
+    base: ["HoeffdingTree", "NaiveBayes"],
+    stm_error: ["Incremental", "Recalculate"],
+    aggregation: ["Average", "BestTree"],
+    ensemble_regularizer: ["HardL0", "L0", "L1", "None"],
+};
+// What is measured in each window, the columns of the table, and the models a task starts with.
+const TASKS = {
+    classification: { measure: "accuracy (%)", list: "classifiers", start: ["HoeffdingTree", "HoeffdingAdaptiveTree", "NaiveBayes"],
+        columns: [["Accuracy (%)", "accuracy", 2], ["Kappa (%)", "kappa", 2], ["Macro F1 (%)", "macroF1", 2]],
+        caption: "Accuracy inside each window of W instances, each instance predicted before it is learned" },
+    regression: { measure: "RMSE", list: "regressors", start: ["FIMTDD", "SGDRegressor", "TargetMean"],
+        columns: [["MAE", "mae", 2], ["RMSE", "rmse", 2], ["R²", "r2", 4]],
+        caption: "RMSE inside each window of W instances, each instance predicted before it is learned" },
+    anomaly: { measure: "AUC", list: "anomalyDetectors", start: ["HalfSpaceTrees", "OnlineIsolationForest", "Loda"],
+        columns: [["AUC", "auc", 4], ["Anomalies", "anomalies", 0]],
+        caption: "Area under the ROC curve inside each window of W instances, each instance scored before it is learned; a window without anomalies has no value" },
+    clustering: { measure: "SSQ", list: "clusterers", start: ["Clustream", "ClusTree", "Denstream_with_dbscan"],
+        columns: [["Micro-clusters", "microClusters", 0], ["Clusters", "macroClusters", 0], ["SSQ", "ssq", 4], ["Purity (%)", "purity", 2]],
+        caption: "Mean squared distance from each instance of a window of W to the nearest micro-cluster at the end of the window (lower is tighter)" },
 };
 const HIDDEN = new Set(["n_jobs"]);            // there are no threads inside one WebAssembly module
 
@@ -38,8 +57,8 @@ function fields(box, values, prefix = "") {
     for (const [key, value] of Object.entries(values)) {
         if (HIDDEN.has(key)) continue;
         const path = prefix + key;
-        const plain = value !== null && typeof value === "object" && !Array.isArray(value) && Object.values(value).every((v) => v === null || typeof v !== "object");
-        if (plain && Object.keys(value).length > 2) {                 // a group of parameters, not a tagged value like {Fraction: 0.6}
+        const group = value !== null && typeof value === "object" && !Array.isArray(value);
+        if (group && Object.keys(value).length > 2) {                 // a group of parameters, not a tagged value like {Fraction: 0.6}
             fields(box, value, path + ".");
             continue;
         }
@@ -50,7 +69,7 @@ function fields(box, values, prefix = "") {
             label.className = "check";
             label.append(input, path);
         } else {
-            if (CHOICES[key]) {
+            if (CHOICES[key] && typeof value === "string") {
                 input = document.createElement("select");
                 input.append(...CHOICES[key].map((choice) => new Option(choice, choice, false, choice === value)));
             } else if (typeof value === "number") {
@@ -61,7 +80,7 @@ function fields(box, values, prefix = "") {
             label.append(path, input);
         }
         input.dataset.path = path;
-        input.dataset.kind = CHOICES[key] ? "choice" : typeof value === "number" || typeof value === "boolean" ? typeof value : "json";
+        input.dataset.kind = input.tagName === "SELECT" ? "choice" : typeof value === "number" || typeof value === "boolean" ? typeof value : "json";
         box.append(label);
     }
 }
@@ -94,7 +113,8 @@ function read(box) {
 let csvText = null;
 let task = "classification";
 
-function streamSpec() {
+/** The source as it is, before a class is made rare and the features transformed. */
+function sourceSpec() {
     if ($("source").value === "csv") {
         if (csvText === null) throw new Error("choose a CSV file");
         return { csv: csvText, target: $("target").value || undefined, classification: $("classes").checked || undefined };
@@ -105,6 +125,20 @@ function streamSpec() {
     return { drift: { before, after, position: Number($("position").value), width: Number($("width").value) } };
 }
 
+function streamSpec() {
+    let spec = sourceSpec();
+    if (task === "anomaly") {
+        const keep = Number($("keep").value);
+        if (!(keep > 0 && keep <= 1)) throw new Error("the share kept is above 0 and at most 1");
+        if (keep < 1) spec = { rare: { stream: spec, classIndex: Number($("anomaly-class").value), keep } };
+    }
+    if ($("transform").value) spec = { transform: { stream: spec, name: $("transform").value, params: read($("transform-params")) } };
+    return spec;
+}
+
+/** The position of the drift of a stream description, through what wraps it. */
+const driftOf = (spec) => spec.drift ?? (spec.rare ?? spec.transform ? driftOf((spec.rare ?? spec.transform).stream) : null);
+
 /** After the source changes: its forms, and the models that fit its task. */
 function sourceChanged() {
     const csv = $("source").value === "csv";
@@ -113,31 +147,54 @@ function sourceChanged() {
     if (!csv) {
         const defaults = fx.defaults($("source").value);
         fields($("stream-params"), defaults);
-        // The concept after the drift starts as another one where the generator has several.
-        fields($("after-params"), "function" in defaults ? { ...defaults, function: $("source").value === "SEA" ? 3 : 2 } : { ...defaults, seed: 2 });
+        // The concept after the drift starts as another one: another function, or another seed of what the generator draws its concept from.
+        const concept = ["function", "model_seed", "tree_seed", "seed"].find((key) => key in defaults);
+        fields($("after-params"), { ...defaults, [concept]: concept === "function" && $("source").value === "SEA" ? 3 : 2 });
     }
     refreshTask();
 }
 
 function refreshTask() {
-    let now = task;
+    let now = task, classes = null;
     try {
-        const stream = buildStream(fx, streamSpec());
-        now = stream.schema.isRegression ? "regression" : "classification";
+        const stream = buildStream(fx, sourceSpec());
+        classes = stream.schema.classNames ?? null;
         stream.free();
         say("");
     } catch (error) {
         if ($("source").value !== "csv" || csvText !== null) say(error.message, true);
+        classes = task === "regression" ? null : [];                  // the source cannot be read yet: the task stays
     }
-    const names = now === "regression" ? fx.catalog().regressors : fx.catalog().classifiers;
+    $("task").options[1].disabled = classes === null;                 // an anomaly is a class of the stream
+    if (classes === null && $("task").value === "anomaly") $("task").value = "supervised";
+    now = $("task").value === "supervised" ? (classes === null ? "regression" : "classification") : $("task").value;
+    if (classes && classes.join("\n") !== [...$("anomaly-class").options].map((option) => option.text).join("\n")) {
+        $("anomaly-class").replaceChildren(...classes.map((name, i) => new Option(name, i, false, i === classes.length - 1)));
+    }
     if (now !== task || !$("model-name").options.length) {
         task = now;
-        $("model-name").replaceChildren(...names.map((name) => new Option(name)));
+        $("model-name").replaceChildren(...fx.catalog()[TASKS[task].list].map((name) => new Option(name)));
         for (const model of [...models]) removeModel(model);
-        for (const name of now === "regression" ? ["FIMTDD", "SGDRegressor", "TargetMean"] : ["HoeffdingTree", "HoeffdingAdaptiveTree", "NaiveBayes"]) addModel(name);
+        for (const name of TASKS[task].start) addModel(name);
     }
-    $("detector-box").hidden = task === "regression";
+    $("anomaly-fields").hidden = task !== "anomaly";
+    $("detector-box").hidden = task !== "classification";
     $("drift-fields").hidden = !$("drift").checked;
+}
+
+/** Groups of points are what a detector of anomalies or a clusterer can find: the first time, the source becomes one that has them. */
+function taskChosen() {
+    if ($("task").value !== "supervised" && $("source").value === "SEA") {
+        $("source").value = "RandomRBF";
+        return sourceChanged();
+    }
+    refreshTask();
+}
+
+function transformChosen() {
+    const name = $("transform").value;
+    $("transform-params").replaceChildren();
+    if (name) fields($("transform-params"), fx.defaults(name));
 }
 
 $("file").addEventListener("change", async () => {
@@ -204,11 +261,14 @@ async function run() {
         if (!(limit >= 1 && windowSize >= 1)) throw new Error("instances and window must be at least 1");
         if (!models.length) throw new Error("add a model");
         const detector = task === "classification" && $("detector").value ? { name: $("detector").value } : undefined;
-        specs = models.map((model) => ({ stream, learner: { name: model.name, params: read(model.box) }, windowSize, detector }));
+        const kind = task === "anomaly" ? { task, anomalyClass: Number($("anomaly-class").value) } : task === "clustering" ? { task } : {};
+        specs = models.map((model) => ({ stream, ...kind, learner: { name: model.name, params: read(model.box) }, windowSize, detector }));
     } catch (error) {
         return say(error.message, true);
     }
-    shown = { limit, window: windowSize, drift: stream.drift ? { position: stream.drift.position, width: stream.drift.width } : null };
+    const drift = driftOf(stream);
+    // With a class made rare the stream is shorter than its source: the position of the drift is not where it is drawn.
+    shown = { limit, window: windowSize, drift: drift && !stream.rare && !stream.transform?.stream.rare ? { position: drift.position, width: drift.width } : null };
     $("run").disabled = true;
     $("stop").disabled = false;
     say(`Running ${models.length} model${models.length > 1 ? "s" : ""}…`);
@@ -251,11 +311,12 @@ function schedule() {
 
 const number = (value, digits = 2) => (value === null || value === undefined ? "–" : value.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: digits }));
 const bytes = (value) => (value >= 1 << 20 ? `${number(value / (1 << 20), 1)} MiB` : `${number(value / 1024, 1)} KiB`);
-const measure = () => (task === "regression" ? "RMSE" : "accuracy (%)");
+const measure = () => TASKS[task].measure;
+const inWindow = (value) => number(value, task === "anomaly" || task === "clustering" ? 4 : 2);
 
 function table() {
-    const columns = task === "regression" ? [["MAE", "mae"], ["RMSE", "rmse"], ["R²", "r2"]] : [["Accuracy (%)", "accuracy"], ["Kappa (%)", "kappa"], ["Macro F1 (%)", "macroF1"]];
-    const head = ["Model", "Instances", ...columns.map(([title]) => title), ...(task === "regression" ? [] : ["Drifts detected"]), "Model size", "Instances / s"];
+    const columns = TASKS[task].columns, detects = task === "classification";
+    const head = ["Model", "Instances", ...columns.map(([title]) => title), ...(detects ? ["Drifts detected"] : []), "Model size", "Instances / s"];
     $("results").tHead.replaceChildren(row(head, "th"));
     $("results").tBodies[0].replaceChildren(...models.map((model) => {
         const name = document.createElement("span");
@@ -270,11 +331,11 @@ function table() {
         }
         const r = model.report;
         if (!r) return row([name, ...head.slice(1).map(() => "–")]);
-        return row([name, number(r.instances, 0), ...columns.map(([, key]) => number(r.metrics[key], key === "r2" ? 4 : 2)),
-            ...(task === "regression" ? [] : [number(model.drifts.length, 0)]), bytes(r.modelBytes), number(r.instances / r.seconds, 0)]);
+        return row([name, number(r.instances, 0), ...columns.map(([, key, digits]) => number(r.metrics[key], digits)),
+            ...(detects ? [number(model.drifts.length, 0)] : []), bytes(r.modelBytes), number(r.instances / r.seconds, 0)]);
     }));
-    $("chart-caption").textContent = `${task === "regression" ? "RMSE" : "Accuracy"} inside each window of ${number(shown.window, 0)} instances, each instance predicted before it is learned`
-        + (shown.drift ? `; the dashed line is the concept drift at ${number(shown.drift.position, 0)}` : "") + (task === "regression" ? "." : "; triangles are the drifts each detector signalled.");
+    $("chart-caption").textContent = TASKS[task].caption.replace("W", number(shown.window, 0))
+        + (shown.drift ? `; the dashed line is the concept drift at ${number(shown.drift.position, 0)}` : "") + (detects ? "; triangles are the drifts each detector signalled." : ".");
 }
 
 function row(cells, tag = "td") {
@@ -285,7 +346,7 @@ function row(cells, tag = "td") {
 
 function windowsTable() {
     const length = Math.max(0, ...models.map((model) => model.windows.length));
-    const body = Array.from({ length }, (_, i) => row([number((i + 1) * shown.window, 0), ...models.map((model) => number(model.windows[i]))]));
+    const body = Array.from({ length }, (_, i) => row([number((i + 1) * shown.window, 0), ...models.map((model) => inWindow(model.windows[i]))]));
     $("windows").replaceChildren(row([`Instances`, ...models.map((model) => `${model.name}, ${measure()}`)], "th"), ...body);
 }
 
@@ -305,7 +366,9 @@ function draw() {
     const values = models.flatMap((model) => model.windows).filter(Number.isFinite);
     const xMax = Math.max(shown.limit, shown.window, ...models.map((model) => model.windows.length * shown.window));
     // Accuracy keeps 100 at the top and opens downwards to the ten under the lowest value; an error starts at 0.
-    const [yMin, yMax] = task === "regression" ? [0, nice(Math.max(1e-9, ...values))] : [Math.min(90, Math.floor(Math.min(100, ...values) / 10) * 10), 100];
+    // An area under the curve has its whole scale, with 0.5 (a detector that knows nothing) in the middle.
+    const [yMin, yMax] = task === "classification" ? [Math.min(90, Math.floor(Math.min(100, ...values) / 10) * 10), 100]
+        : task === "anomaly" ? [0, 1] : [0, nice(Math.max(1e-9, ...values))];
     const plot = { left: 46, right: width - 12, top: 10, bottom: height - 50 };
     const x = (instances) => plot.left + (plot.right - plot.left) * instances / xMax;
     const y = (value) => plot.bottom - (plot.bottom - plot.top) * (value - yMin) / (yMax - yMin);
@@ -349,8 +412,12 @@ function draw() {
         c.lineWidth = 2;
         c.lineJoin = "round";
         c.beginPath();
-        model.windows.forEach((value, i) => { if (Number.isFinite(value)) c.lineTo(x((i + 1) * shown.window), y(Math.max(yMin, Math.min(yMax, value)))); });
+        const defined = model.windows.map((value, i) => [i, value]).filter(([, value]) => Number.isFinite(value));
+        defined.forEach(([i, value]) => c.lineTo(x((i + 1) * shown.window), y(Math.max(yMin, Math.min(yMax, value)))));
         c.stroke();
+        if (defined.length < model.windows.length) {                  // windows without a value break the line: a dot for each one that has it
+            for (const [i, value] of defined) { c.beginPath(); c.arc(x((i + 1) * shown.window), y(Math.max(yMin, Math.min(yMax, value))), 2, 0, 7); c.fill(); }
+        }
         if (model.windows.length === 1) { c.beginPath(); c.arc(x(shown.window), y(model.windows[0]), 4, 0, 7); c.fill(); }
         for (const at of model.drifts) {                              // triangles under the axis line
             const [px, py] = [x(at), plot.bottom + 3];
@@ -394,7 +461,7 @@ canvas.addEventListener("pointermove", (event) => {
             const line = document.createElement("div"), swatch = Object.assign(document.createElement("span"), { className: "swatch" });
             swatch.style.background = `var(--s${model.slot})`;
             const drifts = model.drifts.filter((at) => at > hover * shown.window && at <= (hover + 1) * shown.window).length;
-            line.append(swatch, `${model.name}: ${number(model.windows[hover])}${drifts ? ` — drift detected` : ""}`);
+            line.append(swatch, `${model.name}: ${inWindow(model.windows[hover])}${drifts ? ` — drift detected` : ""}`);
             lines.push(line);
         }
         tip.replaceChildren(...lines);
@@ -413,7 +480,10 @@ try {
     await fx.init();
     $("source").append(...fx.catalog().generators.map((name) => new Option(name)), new Option("A CSV file of yours", "csv"));
     $("detector").append(new Option("none", ""), ...fx.catalog().driftDetectors.map((name) => new Option(name, name, false, name === "ADWIN")));
-    for (const id of ["source"]) $(id).addEventListener("change", sourceChanged);
+    $("transform").append(new Option("none", ""), ...fx.catalog().transforms.map((name) => new Option(name)));
+    $("source").addEventListener("change", sourceChanged);
+    $("task").addEventListener("change", taskChosen);
+    $("transform").addEventListener("change", transformChosen);
     for (const id of ["drift", "target", "classes"]) $(id).addEventListener("change", refreshTask);
     $("add").addEventListener("click", () => addModel($("model-name").value));
     $("run").addEventListener("click", run);
@@ -427,4 +497,6 @@ try {
     say(`The library could not be loaded: ${error.message}`, true);
 }
 // For the tests of the page.
-window.playground = { run, models, fx, CHOICES, done: () => running === 0 && !$("run").disabled };
+window.playgroundFields = fields;
+window.playgroundRead = read;
+window.playground = { run, models, fx, CHOICES, TASKS, streamSpec, done: () => running === 0 && !$("run").disabled };
