@@ -25,6 +25,18 @@ is sent anywhere.
   it is the slowest line to advance. `n_trees` set to 10 is ten times faster.
 - **Regression.** Choose `HyperPlaneRegression` as the source: the models
   offered change to regressors, and the chart to the error (RMSE) by window.
+- **Anomalies.** Choose the task *Detect anomalies*: the source becomes
+  `RandomRBF`, one of its classes is made rare (5 % of its instances are
+  kept) and the models change to anomaly detectors, which never see the
+  class. The chart is the area under the ROC curve by window: 0.5 is a
+  detector that knows nothing, 1 one that ranks every anomaly first.
+- **Clusters.** Choose the task *Cluster*: the models change to clusterers,
+  the chart to the mean squared distance from each instance to the nearest
+  micro-cluster, and the table adds the number of clusters and their purity
+  (how much each cluster holds one class).
+- **A transform.** *Transform the features first* puts a scaler, an imputer
+  or a one-hot encoder before every model; it learns from the stream as the
+  models do.
 - **Your own data.** Choose *A CSV file of yours*: the file is read in the
   page, the target is the column you choose, columns that are not numbers
   become categories, and empty cells are missing values.
@@ -33,11 +45,13 @@ is sent anywhere.
 
 Each instance is predicted first and learned afterwards (test, then train),
 so every number is on data the model had not seen. The chart shows the
-accuracy (or the RMSE) inside each window; the table shows it over the whole
+accuracy (or the RMSE, the area under the curve, or the distance to the
+clusters) inside each window; the table shows it over the whole
 stream, with the size of the model and the instances it processed per
 second in your browser. The numbers are the ones the Python API gives for
 the same stream and parameters.
 
-Limits: up to six models at a time; one drift in a stream; the generators,
-models and detectors are those of the JavaScript package, a part of what
-the Python API has ([what is included](javascript.md#what-is-in-the-package)).
+Limits: up to six models at a time; one drift in a stream, and its dashed
+line is not drawn when a class is made rare (the stream is then shorter than
+its source); the generators, models, detectors and transforms are those of
+the JavaScript package, a part of what the Python API has ([what is included](javascript.md#what-is-in-the-package)).

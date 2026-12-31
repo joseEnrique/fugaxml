@@ -8,21 +8,59 @@ pub enum Error {
     /// A configuration value is out of its valid range.
     InvalidConfig(String),
     /// A buffer does not have the length implied by the schema.
-    Shape { what: &'static str, expected: usize, got: usize },
+    Shape {
+        /// Name of the buffer or argument with the wrong length.
+        what: &'static str,
+        /// Length the schema or the other buffers imply.
+        expected: usize,
+        /// Length that was received.
+        got: usize,
+    },
     /// A class label is not in `0..n_classes`.
-    InvalidLabel { index: usize, label: u64, n_classes: usize },
+    InvalidLabel {
+        /// Position of the label in the label buffer.
+        index: usize,
+        /// The label that was found.
+        label: u64,
+        /// Number of classes of the schema.
+        n_classes: usize,
+    },
     /// A categorical value is not an integer in `0..cardinality` (NaN = missing is allowed).
-    InvalidCategory { row: usize, feature: usize, value: f64, cardinality: u32 },
+    InvalidCategory {
+        /// Row of the instance in the block.
+        row: usize,
+        /// Index of the categorical feature.
+        feature: usize,
+        /// The value that was found.
+        value: f64,
+        /// Number of categories the schema declares for the feature.
+        cardinality: u32,
+    },
     /// A feature value is infinite (NaN = missing is allowed).
-    InfiniteValue { row: usize, feature: usize },
+    InfiniteValue {
+        /// Row of the instance in the block.
+        row: usize,
+        /// Index of the feature.
+        feature: usize,
+    },
     /// A sample weight is negative or not finite.
-    InvalidWeight { index: usize, weight: f64 },
+    InvalidWeight {
+        /// Position of the value in its buffer.
+        index: usize,
+        /// The value that was found.
+        weight: f64,
+    },
     /// I/O failure while reading or writing a dataset.
     Io(String),
     /// A saved model cannot be read (wrong type, version, or corrupted).
     Format(String),
     /// Malformed dataset file.
-    Parse { line: usize, message: String },
+    Parse {
+        /// Line of the file where the problem was found.
+        line: usize,
+        /// What is wrong with that line.
+        message: String,
+    },
 }
 
 impl fmt::Display for Error {
@@ -62,4 +100,5 @@ impl From<std::io::Error> for Error {
     }
 }
 
+/// Result type of the crate: the error is always [`Error`].
 pub type Result<T> = std::result::Result<T, Error>;

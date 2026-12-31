@@ -38,24 +38,37 @@ use crate::sgt::{SgtConfig, SgtRegressor};
 /// Base regressor of each boosting iteration.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum SgbtBase {
+    /// One FIMT-DD tree; the seed in the configuration is replaced by one per learner.
     Fimtdd(FimtddConfig),
     /// Online bagging (Poisson(1) weights) of `n` FIMT-DD trees.
-    BaggedFimtdd { n: usize, tree: FimtddConfig },
+    BaggedFimtdd {
+        /// Trees in the bag (at least 1).
+        n: usize,
+        /// Configuration of every tree; the seed is replaced by one per tree.
+        tree: FimtddConfig,
+    },
+    /// One stochastic gradient tree regressor (`SgtRegressor`).
     Sgt(SgtConfig),
 }
 
+/// Parameters of SGBT and SGBR; `classification` and `regression` give the defaults.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SgbtConfig {
+    /// Regressor trained at each boosting iteration.
     pub base: SgbtBase,
+    /// Learners in each chain (at least 1).
     pub boosting_iterations: usize,
     /// Percentage of the attributes given to each learner.
     pub percentage_of_features: u32,
+    /// `lr`: factor applied to the output of every learner in the score; finite and > 0.
     pub learning_rate: f64,
+    /// Give nominal attributes to the learners as they are instead of one-hot encoded.
     pub disable_one_hot: bool,
     /// `M`: each learner is trained `ceil(h · M)` times per instance.
     pub multiply_hessian_by: u32,
     /// `S`: skip each instance with probability `1/S` (`S = 1`: never).
     pub skip_training: u32,
+    /// Seeds the attribute subsets, the skipping of instances and the base learners.
     pub seed: u64,
 }
 
@@ -410,6 +423,7 @@ pub struct StreamingGradientBoostedTrees {
 }
 
 impl StreamingGradientBoostedTrees {
+    /// Untrained model; fails when `cfg` is invalid or the schema has fewer than two classes.
     pub fn new(schema: Arc<Schema>, cfg: SgbtConfig) -> Result<Self> {
         let k = schema.n_classes();
         if k < 2 {
@@ -418,6 +432,7 @@ impl StreamingGradientBoostedTrees {
         Ok(Self { core: Core::new(schema, cfg, if k == 2 { 1 } else { k })?, trained: false })
     }
 
+    /// The parameters the model was built with.
     pub fn config(&self) -> &SgbtConfig {
         &self.core.cfg
     }
@@ -474,10 +489,12 @@ pub struct StreamingGradientBoostedRegression {
 }
 
 impl StreamingGradientBoostedRegression {
+    /// Untrained model; fails when `cfg` is invalid.
     pub fn new(schema: Arc<Schema>, cfg: SgbtConfig) -> Result<Self> {
         Ok(Self { core: Core::new(schema, cfg, 1)? })
     }
 
+    /// The parameters the model was built with.
     pub fn config(&self) -> &SgbtConfig {
         &self.core.cfg
     }

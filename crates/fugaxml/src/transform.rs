@@ -81,6 +81,7 @@ pub struct Scaler {
 }
 
 impl Scaler {
+    /// `cats[c]` is the number of categories of column `c`, 0 for a numeric one.
     pub fn new(cats: Vec<u32>) -> Self {
         Self { n: vec![0.0; cats.len()], mean: vec![0.0; cats.len()], m2: vec![0.0; cats.len()], cats }
     }
@@ -118,6 +119,7 @@ pub struct OneHot {
 }
 
 impl OneHot {
+    /// `cats[c]` is the number of categories of column `c`, 0 for a numeric one.
     pub fn new(cats: Vec<u32>) -> Self {
         Self { cats }
     }
@@ -196,6 +198,8 @@ pub struct EntityFeatures {
 }
 
 impl EntityFeatures {
+    /// `dim` is the number of columns of an instance. Fails when `cfg` names a column outside
+    /// it, asks for no feature, or has a value out of range.
     pub fn new(dim: usize, cfg: EntityConfig) -> Result<Self> {
         let bad = |m: &str| Err(Error::InvalidConfig(m.to_string()));
         if cfg.entity.into_iter().chain(cfg.time).chain(cfg.values.iter().copied()).any(|c| c >= dim) {
@@ -417,6 +421,8 @@ pub struct Robust {
 }
 
 impl Robust {
+    /// `cats[c]` is the number of categories of column `c` (0 for a numeric one), `size` the
+    /// length of the window (at least 1), `lo < hi` the two quantiles in [0, 1].
     pub fn new(cats: Vec<u32>, size: usize, lo: f64, hi: f64) -> Result<Self> {
         if size == 0 || !(0.0..=1.0).contains(&lo) || !(0.0..=1.0).contains(&hi) || lo >= hi {
             return Err(Error::InvalidConfig("window_size must be at least 1 and the quantiles ordered inside [0, 1]".into()));
@@ -460,6 +466,8 @@ pub struct MinMax {
 }
 
 impl MinMax {
+    /// `cats[c]` is the number of categories of column `c` (0 for a numeric one); `size` the
+    /// length of the window (at least 1), `None` for the range of all the values seen.
     pub fn new(cats: Vec<u32>, size: Option<usize>) -> Result<Self> {
         if size == Some(0) {
             return Err(Error::InvalidConfig("window_size must be at least 1".into()));
@@ -512,6 +520,9 @@ pub struct Rolling {
 }
 
 impl Rolling {
+    /// `dim` is the number of columns of an instance, `values` the columns to summarise,
+    /// `size` the length of the window (at least 1), `quantiles` are in [0, 1]. At least the
+    /// variance or one quantile must be asked for.
     pub fn new(dim: usize, values: Vec<usize>, size: usize, variance: bool, quantiles: Vec<f64>) -> Result<Self> {
         if size == 0 || values.iter().any(|&v| v >= dim) || quantiles.iter().any(|q| !(0.0..=1.0).contains(q)) {
             return Err(Error::InvalidConfig("window_size must be at least 1, columns inside the instance and quantiles in [0, 1]".into()));
@@ -619,7 +630,12 @@ pub enum Selection {
     /// Keeps the `k` columns with the highest score against the target: the
     /// ANOVA F statistic over `classes` classes, or the squared Pearson
     /// correlation with a numeric target when `classes` is 0.
-    KBest { k: usize, classes: usize },
+    KBest {
+        /// Columns kept (at least 1).
+        k: usize,
+        /// Classes of the target (at least 2), or 0 for a numeric target.
+        classes: usize,
+    },
 }
 
 /// Incremental feature selection. The width of an instance does not change:
@@ -641,6 +657,8 @@ pub struct Selector {
 }
 
 impl Selector {
+    /// `cats[c]` is the number of categories of column `c`, 0 for a numeric one. Fails for a
+    /// negative threshold, `k = 0` or `classes = 1`.
     pub fn new(cats: Vec<u32>, selection: Selection) -> Result<Self> {
         let groups = match selection {
             Selection::Variance(t) if t >= 0.0 => 1,
@@ -782,14 +800,23 @@ impl Selector {
 /// Any of the transforms, behind the two operations they share.
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Transform {
+    /// Replaces missing values.
     Imputer(Imputer),
+    /// Standardises numeric columns with the running mean and standard deviation.
     Scaler(Scaler),
+    /// Expands nominal columns into one 0/1 column per category.
     OneHot(OneHot),
+    /// Adds features from the earlier readings of the same entity.
     Entity(EntityFeatures),
+    /// Scales numeric columns with the median and two quantiles of a window.
     Robust(Robust),
+    /// Puts numeric columns between 0 and 1.
     MinMax(MinMax),
+    /// Adds the variance and quantiles of a window of the chosen columns.
     Rolling(Rolling),
+    /// The hashing trick: a fixed number of output columns.
     Hasher(Hasher),
+    /// Incremental feature selection.
     Selector(Selector),
 }
 

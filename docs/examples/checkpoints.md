@@ -56,7 +56,7 @@ print("previous checkpoint usable:", "error" not in info["previous"])
 
 <!-- output -->
 ```text
-DelayedLabels format 2 written by 0.9.0 - 3 files, manifest: True
+DelayedLabels format 2 written by 1.0.0 - 3 files, manifest: True
 previous checkpoint usable: True
 ```
 
@@ -65,7 +65,7 @@ used):
 
 ```bash
 $ python -m fugaxml.checkpoints state/partition-0
-state/partition-0: ok - DelayedLabels format 2, written by fugaxml 0.9.0, 3 files, 24845 bytes, owner 2, checked against its manifest; previous: ok
+state/partition-0: ok - DelayedLabels format 2, written by fugaxml 1.0.0, 3 files, 24845 bytes, owner 2, checked against its manifest; previous: ok
 ```
 
 ## A damaged checkpoint: the previous one is used
@@ -168,7 +168,7 @@ its position.
   version saves has one.
 - An earlier version refuses a checkpoint of a newer one by its number,
   before restoring anything: 0.8.0 says `checkpoint format 2 (written by
-  fugaxml 0.9.0) is newer than this version reads (1)`. To go back to an
+  fugaxml 1.0.0) is newer than this version reads (1)`. To go back to an
   earlier version, keep its last checkpoint.
 - Model files (`model.save(path)`) are also written to a temporary file
   and renamed: a crash while saving leaves the previous file.

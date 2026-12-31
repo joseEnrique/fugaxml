@@ -23,8 +23,10 @@ use crate::regression::Regressor;
 use crate::rng::Rng;
 use crate::schema::Schema;
 
+/// Parameters of [`AdaptiveRandomForestRegressor`].
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ArfRegConfig {
+    /// Number of trees in the forest (default 100); must be at least 1.
     pub n_trees: usize,
     /// Attributes observed by each leaf.
     pub max_features: MaxFeatures,
@@ -41,6 +43,7 @@ pub struct ArfRegConfig {
     /// Parameters of the trees; `seed` is set by the forest and
     /// `regression_tree` is always on.
     pub tree: FimtddConfig,
+    /// Seed from which the random generator of every tree is derived (default 1).
     pub seed: u64,
 }
 
@@ -83,6 +86,8 @@ pub struct AdaptiveRandomForestRegressor {
 }
 
 impl AdaptiveRandomForestRegressor {
+    /// Builds the forest for `schema`; fails when `n_trees` is 0, `lambda` is not
+    /// positive and finite or the `max_features` fraction is outside `(0, 1]`.
     pub fn new(schema: Arc<Schema>, cfg: ArfRegConfig) -> Result<Self> {
         if cfg.n_trees == 0 {
             return Err(Error::InvalidConfig("n_trees must be >= 1".into()));
@@ -123,6 +128,7 @@ impl AdaptiveRandomForestRegressor {
         Ok(Self { schema, cfg, subspace_size, members })
     }
 
+    /// Configuration the forest was built with.
     pub fn config(&self) -> &ArfRegConfig {
         &self.cfg
     }

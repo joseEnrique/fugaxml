@@ -13,6 +13,7 @@ pub struct MajorityClass {
 }
 
 impl MajorityClass {
+    /// A model with no instance seen: all class counts are zero.
     pub fn new(schema: Arc<Schema>) -> Self {
         let k = schema.n_classes();
         Self { schema, counts: vec![0.0; k] }
@@ -54,6 +55,7 @@ pub struct NoChange {
 }
 
 impl NoChange {
+    /// A model with no label seen yet.
     pub fn new(schema: Arc<Schema>) -> Self {
         Self { schema, last: None }
     }

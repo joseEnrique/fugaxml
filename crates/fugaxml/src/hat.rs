@@ -337,6 +337,7 @@ impl HoeffdingAdaptiveTree {
         acc
     }
 
+    /// Counts of alternate subtrees started, switched in and pruned so far.
     pub fn counters(&self) -> HatCounters {
         self.counters
     }

@@ -27,10 +27,13 @@ pub struct NaiveBayes {
 }
 
 impl NaiveBayes {
+    /// An untrained model with additive smoothing 1 (Laplace).
     pub fn new(schema: Arc<Schema>) -> Self {
         Self::with_smoothing(schema, 1.0).expect("1.0 is a valid smoothing")
     }
 
+    /// An untrained model with the given additive smoothing; fails when it is negative
+    /// or not finite.
     pub fn with_smoothing(schema: Arc<Schema>, smoothing: f64) -> Result<Self> {
         if !(smoothing.is_finite() && smoothing >= 0.0) {
             return Err(Error::InvalidConfig(format!("smoothing must be finite and >= 0, got {smoothing}")));
@@ -43,10 +46,12 @@ impl NaiveBayes {
         })
     }
 
+    /// Total weight of the instances learned of each class.
     pub fn class_weights(&self) -> &[f64] {
         &self.class_weights
     }
 
+    /// Per-class statistics of every feature.
     pub fn observers(&self) -> &ObserverSet {
         &self.observers
     }

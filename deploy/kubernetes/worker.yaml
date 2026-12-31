@@ -49,7 +49,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
       containers:
         - name: worker
-          image: fugaxml-worker:0.9.0
+          image: fugaxml-worker:1.0.0
           args: ["$(KAFKA_BOOTSTRAP)", "/state", "8000"]
           envFrom:
             - configMapRef: {name: fugaxml-worker}

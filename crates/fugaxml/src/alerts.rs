@@ -482,22 +482,60 @@ pub enum Stage {
     Conformal(Ranked),
     /// The share of the last scores below the score, ties counted by half.
     RollingQuantile(Ranked),
+    /// How far a short average of the scores is above the mean of the last scores, as a normal CDF.
     GaussianTail(GaussianTail),
+    /// The anomaly likelihood of NuPIC: one minus the two-sided Gaussian tail of a short
+    /// average of the scores; 0.5 until the Gaussian is first estimated.
     Likelihood(Likelihood),
+    /// One minus the probability of a score that high under the tail fitted by SPOT (DSPOT
+    /// with a depth above 0); 0 for a score not above the start of the tail.
     Spot(Spot),
     /// An alert when the score is at least `threshold`.
-    Static { threshold: f64 },
+    Static {
+        /// Lowest score that gives an alert.
+        threshold: f64,
+    },
     /// An alert when the score is above the quantile `q` of the last scores.
-    Quantile { q: f64, window: Ranked },
+    Quantile {
+        /// Quantile of the last scores a score must be above, between 0 and 1.
+        q: f64,
+        /// The last scores, from which the quantile is taken.
+        window: Ranked,
+    },
     /// An alert when the score is above `mean + k std` of the last scores, after `grace` of them.
-    Adaptive { k: f64, grace: u64, moments: Moments },
+    Adaptive {
+        /// Standard deviations above the mean a score must be to alert (0 or more).
+        k: f64,
+        /// Scores the window must hold before an alert can come.
+        grace: u64,
+        /// Mean and variance of the last scores.
+        moments: Moments,
+    },
+    /// An alert when the smoothed score is above the dynamic threshold of Hundman et al. (2018).
     Dynamic(Dynamic),
     /// An alert from a score of at least `high` until one below `low`.
-    Hysteresis { high: f64, low: f64, on: bool },
+    Hysteresis {
+        /// Score that starts an alert.
+        high: f64,
+        /// Score below which a running alert ends; not above `high`.
+        low: f64,
+        /// Whether an alert is running.
+        on: bool,
+    },
     /// An alert once `count` alerts in a row have come in.
-    Consecutive { count: u64, run: u64 },
+    Consecutive {
+        /// Alerts in a row needed before this stage alerts.
+        count: u64,
+        /// Length of the current run of incoming alerts.
+        run: u64,
+    },
     /// After an alert, none for the next `period` instances.
-    Cooldown { period: u64, left: u64 },
+    Cooldown {
+        /// Instances kept silent after an alert.
+        period: u64,
+        /// Instances of silence still to go.
+        left: u64,
+    },
 }
 
 fn invalid(message: &str) -> Error {
@@ -717,6 +755,7 @@ pub struct IncidentReport {
     pub false_alarm_episodes: usize,
     /// Instances with an alert outside every incident (with its margins).
     pub false_alarm_instances: usize,
+    /// Instances in the stream.
     pub instances: usize,
 }
 

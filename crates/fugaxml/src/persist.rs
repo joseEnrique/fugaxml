@@ -116,19 +116,24 @@ pub trait Persist: Serialize + DeserializeOwned {
     /// Name of the concrete type, stored in the file header.
     fn kind() -> String;
 
+    /// The value serialised with a header that names its kind and carries a checksum.
     fn to_bytes(&self) -> Result<Vec<u8>> {
         encode(&Self::kind(), self)
     }
 
+    /// Reads a value written by `to_bytes`; fails when the header, the version, the
+    /// checksum or the kind does not match.
     fn from_bytes(bytes: &[u8]) -> Result<Self> {
         decode(&Self::kind(), bytes)
     }
 
+    /// Writes the value to `path` atomically (a sibling file renamed over it).
     fn save(&self, path: impl AsRef<Path>) -> Result<()> {
         write_atomic(path.as_ref(), &self.to_bytes()?)?;
         Ok(())
     }
 
+    /// Reads a value saved with `save`.
     fn load(path: impl AsRef<Path>) -> Result<Self> {
         Self::from_bytes(&std::fs::read(path)?)
     }

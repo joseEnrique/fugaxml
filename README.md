@@ -260,6 +260,12 @@ More guides, each with a complete example that was run as written:
 | Consume readings and labels from two Kafka topics and publish predictions, with recovery after a crash, a rebalance, a broker failure or a damaged checkpoint, on several machines; Kubernetes manifests and a Grafana dashboard | [Readings and labels from Kafka](https://github.com/joseEnrique/fugaxml/blob/main/docs/streaming-kafka.md) |
 | Save state that survives a crash while saving, check a checkpoint, fall back to the previous one, and keep an old worker from overwriting a new one | [Checkpoints that survive failures](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/checkpoints.md) |
 | Evaluate in blocks, or with labels that arrive late, out of order or never | [Evaluation protocols](https://github.com/joseEnrique/fugaxml/blob/main/docs/evaluation-protocols.md) |
+| Come from River or CapyMOA: the same program in both, and which name is which | [Moving from River](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/migrating-from-river.md), [Moving from CapyMOA](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/migrating-from-capymoa.md) |
+| Choose a synthetic stream, put a change of concept where you want it, or find the real datasets the reports use | [Datasets: synthetic and real](https://github.com/joseEnrique/fugaxml/blob/main/docs/examples/datasets.md) |
+| Look up a class, a function or a parameter | [Python API reference](https://github.com/joseEnrique/fugaxml/blob/main/docs/api/README.md); the Rust crate on [docs.rs](https://docs.rs/fugaxml) |
+| Know what a 1.x release may change, how something is retired and which saved models are read | [Stability and deprecation policy](https://github.com/joseEnrique/fugaxml/blob/main/docs/stability.md) |
+| Repeat an experiment and get the same numbers, on one thread or several | [Reproducibility](https://github.com/joseEnrique/fugaxml/blob/main/docs/reproducibility.md) |
+| Know how much memory a learner can take and which parameter bounds it | [Memory guarantees](https://github.com/joseEnrique/fugaxml/blob/main/docs/memory.md) |
 | Predict several labels per instance (binary relevance, classifier chains and ensembles, foundation models) | [Multi-label classification](https://github.com/joseEnrique/fugaxml/blob/main/docs/multi-label.md) |
 
 ## Usage with NumPy arrays
@@ -383,6 +389,9 @@ The comparison was repeated on 2026-12-22 on the same machine with fugaxml
 1,024 rows later, in separate tables), three repetitions of River and the
 spread of every run:
 [`benchmarks/results/2026-12-22/`](https://github.com/joseEnrique/fugaxml/blob/main/benchmarks/results/2026-12-22/summary.md).
+It was run again on 2026-12-30 for 1.0.0, with the real datasets
+(Electricity, Covertype, Airlines) as well:
+[`docs/reports/2026-12-30-benchmarks.md`](https://github.com/joseEnrique/fugaxml/blob/main/docs/reports/2026-12-30-benchmarks.md).
 The figures and the chart below are those of 2026-11-27.
 
 Prequential evaluation, medians. CapyMOA's time includes parsing the

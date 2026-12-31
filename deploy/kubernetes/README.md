@@ -16,7 +16,7 @@ The guide to the worker is [`docs/streaming-kafka.md`](../../docs/streaming-kafk
 From the root of the repository:
 
 ```bash
-docker build -f deploy/kubernetes/Dockerfile -t fugaxml-worker:0.9.0 .
+docker build -f deploy/kubernetes/Dockerfile -t fugaxml-worker:1.0.0 .
 ```
 
 The image installs FugaxML from PyPI. To use a build of your own, put its
@@ -25,7 +25,7 @@ deploy/kubernetes/wheels`); a wheel there is preferred.
 
 Make the image reachable by the cluster: push it to your registry and
 change `image:` in `worker.yaml`, or load it into a local cluster
-(`kind load docker-image fugaxml-worker:0.9.0`).
+(`kind load docker-image fugaxml-worker:1.0.0`).
 
 ## 2. Storage
 

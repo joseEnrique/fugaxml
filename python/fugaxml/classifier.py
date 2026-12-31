@@ -63,6 +63,7 @@ class Classifier:
 
     # -- CapyMOA API ------------------------------------------------------
     def train(self, instance: Instance) -> None:
+        """Update the model with one labelled instance (its features and its class index)."""
         self.native.learn_one(instance.x, instance.y_index)
 
     def predict(self, instance: Instance) -> int | None:

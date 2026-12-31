@@ -15,21 +15,27 @@ use crate::schema::{FeatureKind, Schema};
 /// A dense, fully materialised stream: row-major features and labels.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Dataset {
+    /// Kinds of the features and number of classes.
     pub schema: Schema,
     /// Row-major, `n_rows * n_features`. `NaN` = missing.
     pub x: Vec<f64>,
+    /// Class index of each row.
     pub y: Vec<u32>,
+    /// Name of each feature.
     pub feature_names: Vec<String>,
     /// Category names of each categorical feature (empty for numeric ones).
     pub categories: Vec<Vec<String>>,
+    /// Name of each class, by class index.
     pub class_names: Vec<String>,
 }
 
 impl Dataset {
+    /// Number of rows (instances).
     pub fn n_rows(&self) -> usize {
         self.y.len()
     }
 
+    /// Feature values of row `i`.
     pub fn row(&self, i: usize) -> &[f64] {
         let nf = self.schema.n_features();
         &self.x[i * nf..(i + 1) * nf]
@@ -252,8 +258,13 @@ pub fn read_csv_table(path: impl AsRef<Path>) -> Result<(Vec<String>, Vec<f64>)>
 /// (multi-label files): names, the values of each nominal column (empty for
 /// a numeric one) and the values by rows.
 pub struct ArffTable {
+    /// Name of each column.
     pub names: Vec<String>,
+    /// Values of each nominal column, in the order the file declares them (empty for a
+    /// numeric column).
     pub nominal: Vec<Vec<String>>,
+    /// Row-major values, one per column: a nominal value is its position in `nominal`,
+    /// a missing one is NaN.
     pub values: Vec<f64>,
 }
 
@@ -342,6 +353,7 @@ pub struct CsvOptions {
     /// Columns (by position in the file) to treat as nominal even if every
     /// value parses as a number.
     pub nominal: Vec<usize>,
+    /// Character that separates the fields (default `,`).
     pub delimiter: char,
 }
 

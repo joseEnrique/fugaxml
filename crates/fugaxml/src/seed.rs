@@ -43,10 +43,15 @@ impl Block {
 /// homogeneous blocks. It has no warning level.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Seed {
+    /// Confidence of the ADWIN-style bound of the cut test, in `(0, 1)`.
     pub delta: f64,
+    /// Values per block; cuts are tested every `block_size` values.
     pub block_size: u32,
+    /// With `alpha`, sets how close the means of two neighbouring blocks must be to merge them.
     pub epsilon_prime: f64,
+    /// Factor of `epsilon_prime` in the merge threshold `epsilon_prime * alpha * k`.
     pub alpha: f64,
+    /// Blocks that must be opened after a compression before the next one runs.
     pub compress_term: u32,
     /// Oldest block first.
     blocks: Vec<Block>,

@@ -2,6 +2,8 @@
 
     python docs/reports/stability/memory.py                    # every case, 2,000,000 instances each, writes memory.json
     python docs/reports/stability/memory.py --n 50000 session  # one case, shorter
+    python docs/reports/stability/memory.py --all --n 1000000  # every classifier, regressor and anomaly detector with its
+                                                               # defaults, three at a time; writes memory_all.json
 
 Each case runs in a process of its own and makes its data as it goes (nothing is kept but what the
 component keeps), with a change of concept every 250,000 instances. The figure to read is the growth
@@ -23,7 +25,7 @@ def rss() -> int:
         return next(int(line.split()[1]) * 1024 for line in f if line.startswith("VmRSS"))
 
 
-def cases():
+def cases(every=False):
     from fugaxml import anomaly, classifier, regressor
     from fugaxml.core import Instance, LabeledInstance, RegressionInstance
     from fugaxml.evaluation import DelayedLabels
@@ -80,6 +82,13 @@ def cases():
 
     pipeline = lambda schema: Pipeline(schema, lambda s: EntityFeatures(s, values=["a", "b"], entity="machine", time="t", differences=[1], windows=[6, 36],  # noqa: E731
                                                                         ewma=[0.05], max_entities=1000), classifier.HoeffdingTree)
+    if every:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "capabilities"))
+        import probe as P
+        out = {f"classifier {n}": learner(lambda s, n=n: P.make_for("classifier", n, s)) for n in P.public(classifier, "Classifier")}
+        out.update({f"regressor {n}": learner(lambda s, n=n: P.make_for("regressor", n, s), r, RegressionInstance) for n in P.public(regressor, "Regressor")})
+        out.update({f"anomaly {n}": detector(lambda s, n=n: P.make_for("anomaly", n, s)) for n in P.public(anomaly, "AnomalyDetector")})
+        return out
     return {
         "NaiveBayes": learner(classifier.NaiveBayes),
         "HoeffdingTree": learner(classifier.HoeffdingTree),
@@ -97,8 +106,8 @@ def cases():
     }
 
 
-def one(name: str, n: int) -> dict:
-    step, size = cases()[name]()
+def one(name: str, n: int, every: bool = False) -> dict:
+    step, size = cases(every)[name]()
     rng = np.random.default_rng(0)
     points, block = [], 1000
     for start in range(0, n, block):
@@ -118,19 +127,31 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--n", type=int, default=2_000_000)
     parser.add_argument("--one")
+    parser.add_argument("--all", action="store_true")
     parser.add_argument("match", nargs="?", default="")
     arguments = parser.parse_args()
     if arguments.one:
-        print(json.dumps(one(arguments.one, arguments.n)))
+        print(json.dumps(one(arguments.one, arguments.n, arguments.all)))
         sys.exit()
-    results = []
-    for name in cases():
-        if arguments.match in name:
-            out = subprocess.run([sys.executable, os.path.abspath(__file__), "--n", str(arguments.n), "--one", name], capture_output=True, text=True, check=True)
+
+    def measured(name):
+        command = [sys.executable, os.path.abspath(__file__), "--n", str(arguments.n), "--one", name] + ["--all"] * arguments.all
+        out = subprocess.run(command, capture_output=True, text=True)
+        if out.returncode:
+            # A process the system kills (out of memory) leaves no message, only its exit code.
+            result = {"case": name, "instances": arguments.n, "error": (out.stderr.strip().splitlines() or [f"exit code {out.returncode}"])[-1]}
+        else:
             result = json.loads(out.stdout.strip().splitlines()[-1])
-            results.append(result)
-            p = result["rss_bytes"]
-            print(f"{name[:60]:60s} MB at 10 %: {p[0] / 1e6:7.1f}  50 %: {p[4] / 1e6:7.1f}  100 %: {p[9] / 1e6:7.1f}  growth of the second half: {(p[9] - p[4]) / 1e6:+.1f}", flush=True)
-    if not arguments.match and arguments.n == 2_000_000:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "memory.json"), "w") as f:
+        print(json.dumps(result), file=sys.stderr, flush=True)  # kept even if a later case stops the run
+        return result
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(3 if arguments.all else 1) as pool:
+        results = list(pool.map(measured, [name for name in cases(arguments.all) if arguments.match in name]))
+    for result in results:
+        p = result.get("rss_bytes")
+        print(f"{result['case'][:60]:60s} " + (f"MB at 10 %: {p[0] / 1e6:7.1f}  50 %: {p[4] / 1e6:7.1f}  100 %: {p[9] / 1e6:7.1f}  "
+                                               f"growth of the second half: {(p[9] - p[4]) / 1e6:+.1f}" if p else result["error"]), flush=True)
+    if not arguments.match and (arguments.all or arguments.n == 2_000_000):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "memory_all.json" if arguments.all else "memory.json"), "w") as f:
             json.dump(results, f, indent=1)

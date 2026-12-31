@@ -1994,3 +1994,55 @@ sessions from it raced with the loop, and asking the Kafka consumer for
 watermarks from it blocked forever (found with a stack dump of a worker
 that stopped answering scrapes). The loop now measures lag and levels
 itself, every two seconds, and the collector serves the last values.
+
+## 17. Stable release (1.0.0)
+
+**The public API is data, not a list kept by hand.**
+`python/tests/api_surface.py` reads every public name, method and
+parameter of the installed package and compares it with the record in
+`python/tests/data/api_surface.json`. Additions pass; a removal, a rename,
+a changed default or a new required parameter fails the test. A list in a
+document would be out of date at the first release; the record is
+rewritten only by a command that someone has to run on purpose. The same
+file writes the reference pages (`docs/api/`) from the docstrings, so the
+reference cannot name something that does not exist.
+
+**Results are recorded too.** `python/tests/data/reproducible.txt` holds a
+digest of every answer of the 51 learners on one small stream. The policy
+promises the same results in every `1.y` release; without the record a
+change of results would be noticed only by a user.
+
+**No dataset downloads in the library.** River and CapyMOA ship functions
+that fetch Electricity, Covertype and others. FugaxML does not: the file
+servers are not ours (OpenML answered 502 on the day this was written),
+a download cannot be made reproducible by the library, and reading a file
+that the user has is one line. The guide says where each dataset of the
+reports comes from.
+
+**Memory: say the bound, and say where there is none.** The
+classification trees have a byte limit; the regression trees (FIMTDD,
+ORTO, the regression forests, the gradient-boosted trees) and CSMOTE do
+not, as in the libraries they follow. A limit for them was not added in
+this release: it changes their results and was not asked for. The
+defaults of the regression forests reach 2.5 GB on a stream of six
+features, which the page states with the measurement.
+
+**Tests on macOS and Windows run after the merge, not on every pull
+request.** GitHub's macOS arm64 machines were short during this work (a
+job that waits 15 minutes for one is cancelled, which stopped the 0.9.0
+release three times), and a pull request should not wait for them. The
+first run found a real defect that Linux had hidden: two concurrent
+`claim` calls could return the same owner number.
+
+**Bit-identical results across platforms are reported, not promised.**
+All 51 digests are the same on Linux x86-64 and macOS arm64, and 50 on
+Windows. The difference comes from the system's mathematical functions,
+which the library does not control; promising identity would need its own
+implementation of them.
+
+**Saved models are promised from 1.0.0 on, not before.** The first draft
+of 1.0.0 checked in CI that models pickled by 0.6.0, 0.7.0, 0.8.0 and 0.9.0
+gave the same answers. It was removed (2026-12-31): the library had no
+users on those releases, and installing four of them on every change made
+the CI slow for a promise nobody needed. `compat.py` stays, to be run by
+hand against 1.0.0 before a later release.

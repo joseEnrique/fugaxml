@@ -55,6 +55,7 @@ pub struct AdaptiveSelectionConfig {
     pub window_sizes: Vec<usize>,
     /// Vote sizes: 1 = the best candidate; m > 1 = weighted vote of the m best.
     pub top_ms: Vec<usize>,
+    /// Metric the candidates and the policies are ranked by (default accuracy).
     pub metric: SelectionMetric,
     /// ADWIN confidence on the selector's error; `None` disables drift handling
     /// (the horizons are then plain sliding windows).
@@ -353,6 +354,8 @@ struct Plan {
 }
 
 impl<C: Classifier> AdaptiveModelSelection<C> {
+    /// A selector over `models` with the settings `cfg`; `n_jobs`: threads used to run the
+    /// candidates over a block of rows (1 = sequential, 0 = all cores).
     pub fn new(models: Vec<C>, cfg: AdaptiveSelectionConfig, n_jobs: usize) -> Result<Self> {
         check_pool(models.iter().map(|m| m.schema()))?;
         cfg.check(models.len())?;
@@ -375,9 +378,11 @@ impl<C: Classifier> AdaptiveModelSelection<C> {
         })
     }
 
+    /// The candidates, in the order given to the constructor.
     pub fn models(&self) -> &[C] {
         &self.models
     }
+    /// The settings given to the constructor.
     pub fn config(&self) -> &AdaptiveSelectionConfig {
         &self.cfg
     }
@@ -421,9 +426,11 @@ impl<C: Classifier> AdaptiveModelSelection<C> {
     pub fn horizon(&self) -> usize {
         self.wins[self.policies[self.chosen_policy()].0].len
     }
+    /// Drifts handled so far (ADWIN changes with a higher mean error).
     pub fn n_drifts(&self) -> u64 {
         self.n_drifts
     }
+    /// Candidate resets done at drifts so far.
     pub fn n_resets(&self) -> u64 {
         self.n_resets
     }
@@ -431,6 +438,7 @@ impl<C: Classifier> AdaptiveModelSelection<C> {
     pub fn drift_points(&self) -> &[u64] {
         &self.drift_points
     }
+    /// Instances learned so far.
     pub fn seen(&self) -> u64 {
         self.seen
     }

@@ -53,6 +53,9 @@ pub struct AdwinBagging<C> {
 }
 
 impl<C: Classifier + Clone> AdwinBagging<C> {
+    /// `n_members` copies of `base`, each trained with weight `Poisson(lambda)` and watched
+    /// by an ADWIN with confidence `delta`; fails when `n_members` is 0, the schema of `base`
+    /// differs, `lambda` is not positive and finite or `delta` is outside `(0, 1)`.
     pub fn new(schema: Arc<Schema>, base: C, n_members: usize, lambda: f64, delta: f64, seed: u64) -> Result<Self> {
         check_ensemble(&schema, &base, n_members)?;
         if !(lambda > 0.0 && lambda.is_finite()) {
@@ -75,6 +78,7 @@ impl<C: Classifier + Clone> AdwinBagging<C> {
         Self::new(schema, base, n_members, 6.0, 0.002, seed)
     }
 
+    /// Number of members of the ensemble.
     pub fn n_members(&self) -> usize {
         self.members.len()
     }
@@ -178,6 +182,8 @@ pub struct OzaBoost<C> {
 }
 
 impl<C: Classifier + Clone> OzaBoost<C> {
+    /// `n_members` copies of `base`; fails when `n_members` is 0 or the schema of `base`
+    /// differs from `schema`.
     pub fn new(schema: Arc<Schema>, base: C, n_members: usize, seed: u64) -> Result<Self> {
         check_ensemble(&schema, &base, n_members)?;
         Ok(Self {
@@ -193,11 +199,14 @@ impl<C: Classifier + Clone> OzaBoost<C> {
         })
     }
 
+    /// When `true`, each member trains with weight `lambda` itself instead of
+    /// `Poisson(lambda)` (default `false`).
     pub fn pure_boost(mut self, pure: bool) -> Self {
         self.pure_boost = pure;
         self
     }
 
+    /// Number of members of the ensemble.
     pub fn n_members(&self) -> usize {
         self.members.len()
     }
@@ -315,10 +324,12 @@ impl<C: Classifier + Clone> DynamicWeightedMajority<C> {
         Ok(Self { schema, experts: vec![base.clone()], weights: vec![1.0], prototype: base, period, beta, theta, max_experts, epochs: 0 })
     }
 
+    /// Number of experts alive now.
     pub fn n_experts(&self) -> usize {
         self.experts.len()
     }
 
+    /// Weight of each expert, in the order of the experts.
     pub fn weights(&self) -> &[f64] {
         &self.weights
     }
@@ -429,6 +440,7 @@ impl<C: Classifier + Clone> OnlineSmoothBoost<C> {
         Ok(Self { schema, members: vec![base.clone(); n_members], prototype: base, gamma })
     }
 
+    /// Number of members of the ensemble.
     pub fn n_members(&self) -> usize {
         self.members.len()
     }

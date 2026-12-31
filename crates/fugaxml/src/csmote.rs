@@ -35,6 +35,7 @@ use crate::error::{Error, Result};
 use crate::rng::Rng;
 use crate::schema::{FeatureKind, Schema};
 
+/// Parameters of [`Csmote`]. See the module documentation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CsmoteConfig {
     /// Neighbours considered by SMOTE (CapyMOA's wrapper uses 10).
@@ -45,6 +46,7 @@ pub struct CsmoteConfig {
     pub min_size_allowed: usize,
     /// Reset the base learner when ADWIN detects that its error grew.
     pub drift_detection: bool,
+    /// Seed of the generator that draws the synthetic instances (default 1).
     pub seed: u64,
 }
 
@@ -54,6 +56,7 @@ impl Default for CsmoteConfig {
     }
 }
 
+/// C-SMOTE around the base classifier `C`. See the module documentation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Csmote<C> {
     schema: Arc<Schema>,
@@ -72,6 +75,8 @@ pub struct Csmote<C> {
 }
 
 impl<C: Classifier> Csmote<C> {
+    /// Wraps `base`; fails when its schema differs from `schema`, the schema does not have
+    /// two classes or a parameter is out of range.
     pub fn new(schema: Arc<Schema>, base: C, cfg: CsmoteConfig) -> Result<Self> {
         if base.schema() != &*schema {
             return Err(Error::InvalidConfig("base learner schema differs from the C-SMOTE schema".into()));
@@ -104,6 +109,7 @@ impl<C: Classifier> Csmote<C> {
         })
     }
 
+    /// The base classifier, trained on the real and the synthetic instances.
     pub fn base(&self) -> &C {
         &self.base
     }

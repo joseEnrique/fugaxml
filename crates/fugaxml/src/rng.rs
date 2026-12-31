@@ -3,6 +3,7 @@
 //! Every stochastic component owns its own `Rng`, so results depend only on
 //! the configuration and never on thread scheduling.
 
+/// Pseudo-random generator (xoshiro256++). The same seed gives the same sequence.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Rng {
     s: [u64; 4],
@@ -18,6 +19,7 @@ fn splitmix64(state: &mut u64) -> u64 {
 }
 
 impl Rng {
+    /// A generator whose state is expanded from `seed` with SplitMix64.
     pub fn new(seed: u64) -> Self {
         let mut st = seed;
         let s = [splitmix64(&mut st), splitmix64(&mut st), splitmix64(&mut st), splitmix64(&mut st)];
@@ -31,6 +33,7 @@ impl Rng {
         Self::new(mixed)
     }
 
+    /// Next 64 uniformly random bits.
     #[inline]
     pub fn next_u64(&mut self) -> u64 {
         let s = &mut self.s;

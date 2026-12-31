@@ -183,9 +183,11 @@ class OnlineInContextLearner:
             self._predicted.update(zip((x.tobytes() for x in X), predictions.tolist()))
 
     def predict_proba(self, instance):
+        """The class probabilities for one instance (`predict_proba_batch` on one row)."""
         return self.predict_proba_batch(np.asarray(instance.x)[None, :])[0]
 
     def predict(self, instance):
+        """The predicted class index, or the value for a regression schema, for one instance."""
         if self._regression:
             return float(self.predict_batch(np.asarray(instance.x)[None, :])[0])
         return int(np.argmax(self.predict_proba(instance)))

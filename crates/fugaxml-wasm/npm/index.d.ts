@@ -1,6 +1,7 @@
 export {
-    AnomalyDetector, Classifier, DriftDetector, Prequential, Regressor, Schema, Stream, catalog, defaults, version,
-    AnomalyDetectorName, Batch, Catalog, ClassificationMetrics, ClassifierName, DriftDetectorName, Feature, GeneratorName, Params, RegressionMetrics, RegressorName,
+    AnomalyDetector, Classifier, Clusterer, DriftDetector, Prequential, Regressor, Schema, Stream, catalog, defaults, version,
+    AnomalyDetectorName, AnomalyMetrics, Batch, Catalog, ClassificationMetrics, ClassifierName, ClustererName, ClusteringMetrics, Clusters, DriftDetectorName,
+    Feature, GeneratorName, Params, RegressionMetrics, RegressorName, TransformName,
 } from "./web/fugaxml_wasm.js";
 
 /**

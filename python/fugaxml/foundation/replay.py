@@ -24,6 +24,7 @@ class _Replay:
         return len(self._items())
 
     def sample(self, n: int) -> list:
+        """`n` stored `(x, y)` pairs drawn at random without repetition; all of them if fewer are stored."""
         items = self._items()
         return self._rng.sample(items, min(n, len(items)))
 
@@ -39,9 +40,11 @@ class FIFOReplay(_Replay):
         return list(self._data)
 
     def add(self, x, y) -> None:
+        """Store an instance; when full, the oldest one leaves."""
         self._data.append((x, y))
 
     def clear(self) -> None:
+        """Empty the buffer."""
         self._data.clear()
 
 
@@ -56,6 +59,7 @@ class ReservoirReplay(_Replay):
         return self._data
 
     def add(self, x, y) -> None:
+        """Store an instance; when full, it replaces a random stored one with probability capacity / instances seen."""
         self._seen += 1
         if len(self._data) < self.capacity:
             self._data.append((x, y))
@@ -63,6 +67,7 @@ class ReservoirReplay(_Replay):
             self._data[slot] = (x, y)
 
     def clear(self) -> None:
+        """Empty the buffer and forget how many instances were seen."""
         self._data, self._seen = [], 0
 
 
@@ -79,6 +84,7 @@ class ClassBalancedReplay(_Replay):
         return [item for items in self._by_class.values() for item in items]
 
     def add(self, x, y) -> None:
+        """Store an instance of class `y`; when full, it may take the place of one of the largest class."""
         own = self._by_class.setdefault(y, [])
         self._seen[y] = self._seen.get(y, 0) + 1
         if len(self) < self.capacity:
@@ -92,6 +98,7 @@ class ClassBalancedReplay(_Replay):
             own[slot] = (x, y)
 
     def clear(self) -> None:
+        """Empty the buffer and forget the counts of every class."""
         self._by_class, self._seen = {}, {}
 
 
@@ -113,6 +120,7 @@ class PrioritizedReplay(ReservoirReplay):
         self.alpha, self._priority, self._last = alpha, [], []
 
     def add(self, x, y) -> None:
+        """Store an instance as a reservoir does, with the highest priority now in the buffer."""
         self._seen += 1
         top = max(self._priority, default=1.0)
         if len(self._data) < self.capacity:
@@ -122,6 +130,7 @@ class PrioritizedReplay(ReservoirReplay):
             self._data[slot], self._priority[slot] = (x, y), top
 
     def sample(self, n: int) -> list:
+        """Up to `n` stored `(x, y)` pairs without repetition, those of higher priority more likely."""
         # Weighted sampling without replacement (Efraimidis and Spirakis, 2006).
         keys = [self._rng.random() ** (1.0 / max(p**self.alpha, 1e-12)) for p in self._priority]
         self._last = sorted(range(len(keys)), key=keys.__getitem__, reverse=True)[:n]
@@ -134,5 +143,6 @@ class PrioritizedReplay(ReservoirReplay):
         self._last = []
 
     def clear(self) -> None:
+        """Empty the buffer and its priorities."""
         super().clear()
         self._priority, self._last = [], []

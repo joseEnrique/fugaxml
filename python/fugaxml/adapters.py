@@ -71,6 +71,7 @@ class RiverClassifier(_River):
         self._dict(schema)
 
     def predict(self, instance):
+        """The class index River's `predict_one` gives for the instance, or None while the model has no answer."""
         answer = self.model.predict_one(self._record(instance.x))
         return None if answer is None else int(answer)
 
@@ -83,6 +84,7 @@ class RiverClassifier(_River):
         return out
 
     def train(self, instance) -> None:
+        """Call the model's `learn_one` with the instance as a dict and its class index as the target."""
         self.model.learn_one(self._record(instance.x), int(instance.y_index))
 
 
@@ -97,10 +99,12 @@ class RiverRegressor(_River):
         self._dict(schema)
 
     def predict(self, instance):
+        """The value River's `predict_one` gives for the instance, as a float, or None while it has no answer."""
         answer = self.model.predict_one(self._record(instance.x))
         return None if answer is None else float(answer)
 
     def train(self, instance) -> None:
+        """Call the model's `learn_one` with the instance as a dict and its target value."""
         self.model.learn_one(self._record(instance.x), float(instance.y_value))
 
 
@@ -109,6 +113,7 @@ class _Detector(_Wrapped, AnomalyDetector):
     Scores are the model's, on its own scale (a calibrator of `fugaxml.alerts` puts them between 0 and 1)."""
 
     def score_then_train(self, instance) -> float:
+        """Score the instance, then learn from it; returns the score."""
         score = self.score_instance(instance)
         self.train(instance)
         return score
@@ -124,9 +129,11 @@ class RiverAnomalyDetector(_Detector, _River):
         self._dict(schema)
 
     def score_instance(self, instance) -> float:
+        """The model's `score_one` for the instance (as a dict), on the model's own scale."""
         return float(self.model.score_one(self._record(instance.x)))
 
     def train(self, instance) -> None:
+        """Call the model's `learn_one` with the instance as a dict."""
         self.model.learn_one(self._record(instance.x))
 
 
@@ -159,6 +166,8 @@ class _SKLearn(_Wrapped):
         return self.model.predict(X)
 
     def predict(self, instance):
+        """The estimator's prediction for the instance; None before the first `partial_fit` (the first
+        `batch_size` instances, unless `flush` was called)."""
         if not self._fitted:
             return None
         return self._answer(self.model.predict(np.asarray(instance.x, dtype=np.float64)[None, :])[0])
@@ -224,9 +233,11 @@ class PySADDetector(_Detector):
         self.model = model
 
     def score_instance(self, instance) -> float:
+        """The model's `score_partial` for the features of the instance, on the model's own scale."""
         return float(self.model.score_partial(np.asarray(instance.x, dtype=np.float64)))
 
     def train(self, instance) -> None:
+        """Call the model's `fit_partial` with the features of the instance."""
         self.model.fit_partial(np.asarray(instance.x, dtype=np.float64))
 
 
@@ -249,11 +260,13 @@ class PyODDetector(_Detector):
         self._window, self._seen, self._fitted = deque(maxlen=int(window_size)), 0, False
 
     def score_instance(self, instance) -> float:
+        """The `decision_function` of the last fit for the instance; 0.0 before the first fit."""
         if not self._fitted:
             return 0.0
         return float(self.model.decision_function(np.asarray(instance.x, dtype=np.float64)[None, :])[0])
 
     def train(self, instance) -> None:
+        """Add the instance to the window; every `refit_every` instances, fit the model again on the window."""
         self._window.append(np.array(instance.x, dtype=np.float64))
         self._seen += 1
         if self._seen % self.refit_every == 0:

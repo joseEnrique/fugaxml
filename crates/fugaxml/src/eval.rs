@@ -53,6 +53,7 @@ pub struct Metrics {
 }
 
 impl Metrics {
+    /// Empty metrics for a problem with `n_classes` classes.
     pub fn new(n_classes: usize) -> Self {
         Self {
             k: n_classes,
@@ -75,6 +76,8 @@ impl Metrics {
         Self { k, counts, n, log_loss_sum: 0.0, truth_counts, majority: 0, last_seen: 0, no_change_correct, majority_correct }
     }
 
+    /// Adds one instance: its true class, the predicted class and the probability the model
+    /// gave to the true class (used by the log loss).
     #[inline]
     pub fn update(&mut self, truth: usize, predicted: usize, proba_truth: f64) {
         self.counts[truth * self.k + predicted] += 1;
@@ -94,14 +97,17 @@ impl Metrics {
         self.last_seen = truth as u32;
     }
 
+    /// Forgets every instance; the number of classes is kept.
     pub fn clear(&mut self) {
         *self = Self::new(self.k);
     }
 
+    /// Number of instances added.
     pub fn n(&self) -> u64 {
         self.n
     }
 
+    /// Number of classes the metrics were created for.
     pub fn n_classes(&self) -> usize {
         self.k
     }
@@ -251,11 +257,13 @@ pub struct SlidingMetrics {
 }
 
 impl SlidingMetrics {
+    /// Empty window of `window` instances (at least 1) for `n_classes` classes.
     pub fn new(n_classes: usize, window: usize) -> Self {
         let window = window.max(1);
         Self { k: n_classes, ring: Vec::with_capacity(window), window, pos: 0, truth_counts: vec![0; n_classes], last_seen: 0, seen: 0 }
     }
 
+    /// Adds one instance (true and predicted class); the oldest one leaves a full window.
     #[inline]
     pub fn update(&mut self, truth: usize, predicted: usize) {
         if self.ring.len() == self.window {
@@ -305,9 +313,13 @@ impl SlidingMetrics {
 pub struct WindowResult {
     /// Number of instances processed when the window closed.
     pub end: u64,
+    /// Instances in the window.
     pub n: u64,
+    /// Fraction of the window's instances predicted correctly.
     pub accuracy: f64,
+    /// Macro-averaged F1 over the window.
     pub macro_f1: f64,
+    /// Mean negative log-likelihood (nats) over the window.
     pub log_loss: f64,
 }
 
@@ -365,6 +377,8 @@ impl PrequentialEvaluator {
         self
     }
 
+    /// Every `every` instances, records a copy of the cumulative metrics and the metrics of
+    /// the last `every` instances (a sliding window). `every = 0` turns it off.
     pub fn with_snapshots(mut self, every: u64) -> Self {
         self.snapshot_every = every;
         self.sliding = (every > 0).then(|| SlidingMetrics::new(self.cumulative.k, every as usize));
@@ -466,6 +480,7 @@ impl PrequentialEvaluator {
         Ok(())
     }
 
+    /// Metrics over every instance processed so far.
     pub fn cumulative(&self) -> &Metrics {
         &self.cumulative
     }
@@ -480,6 +495,8 @@ impl PrequentialEvaluator {
         &self.window
     }
 
+    /// Predicted class of every instance processed, in order; `None` unless
+    /// `store_predictions` was turned on.
     pub fn predictions(&self) -> Option<&[u32]> {
         self.predictions.as_deref()
     }
@@ -489,6 +506,7 @@ impl PrequentialEvaluator {
         self.elapsed
     }
 
+    /// Instances processed per second of wall-clock time spent in `process`; 0 before any.
     pub fn instances_per_second(&self) -> f64 {
         let s = self.elapsed.as_secs_f64();
         if s > 0.0 {
@@ -687,6 +705,9 @@ impl ProbabilityTotals {
 }
 
 impl ProbabilityMetrics {
+    /// `bins` (at least 2) is the grid of [0, 1] the two areas are computed on when there is
+    /// no window; `calibration_bins` (at least 1) the number of calibration intervals;
+    /// `window` the number of most recent pairs to keep (`None`: the whole stream).
     pub fn new(bins: usize, calibration_bins: usize, window: Option<usize>) -> Result<Self> {
         if bins < 2 || calibration_bins < 1 || window == Some(0) {
             return Err(Error::InvalidConfig("bins must be at least 2, calibration_bins and the window at least 1".into()));

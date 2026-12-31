@@ -63,16 +63,25 @@ fn acc_pct(c: u64, n: u64) -> f64 {
 /// accuracy to imbalanced or temporally dependent streams.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum SelectionMetric {
+    /// Share of correct predictions ("accuracy").
     Accuracy,
+    /// Cohen's kappa: accuracy corrected for chance agreement ("kappa").
     Kappa,
+    /// Kappa against the no-change classifier, which predicts the previous label ("kappa_t").
     KappaTemporal,
+    /// Kappa against the majority-class classifier ("kappa_m").
     KappaM,
+    /// Macro F1 over all classes ("f1_score").
     F1,
+    /// Macro-averaged precision ("precision").
     Precision,
+    /// Macro-averaged recall ("recall").
     Recall,
 }
 
 impl SelectionMetric {
+    /// The metric of a CapyMOA evaluator name ("accuracy", "kappa", "kappa_t", "kappa_m",
+    /// "f1_score" or "f1", "precision", "recall"); `None` for any other name.
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "accuracy" => Self::Accuracy,
@@ -310,33 +319,44 @@ impl<C: Classifier> SuccessiveHalving<C> {
         self.r = (self.budget as f64 / (self.s as f64 * rungs as f64)).floor() as i64;
     }
 
+    /// The whole pool, eliminated models included, in the order given to the constructor.
     pub fn models(&self) -> &[C] {
         &self.models
     }
+    /// Index of the model the predictions come from.
     pub fn best_index(&self) -> usize {
         self.best
     }
+    /// Models still tested and trained on each instance.
     pub fn n_active(&self) -> usize {
         self.s
     }
+    /// Rungs closed so far.
     pub fn n_rungs(&self) -> u64 {
         self.n_rungs
     }
+    /// Total budget in model updates (computed from `max_instances` when it was given).
     pub fn budget(&self) -> u64 {
         self.budget
     }
+    /// Model updates spent in the rungs closed so far.
     pub fn budget_used(&self) -> i64 {
         self.budget_used
     }
+    /// Instances seen since the last rung closed.
     pub fn iterations(&self) -> u64 {
         self.iterations
     }
+    /// Instances the current rung lasts before the active models are ranked and cut.
     pub fn instances_per_rung(&self) -> i64 {
         self.r
     }
+    /// The `max_instances` given to the constructor.
     pub fn max_instances(&self) -> Option<u64> {
         self.max_instances
     }
+    /// Model indices; the first `n_active()` are the active models, in the order of the
+    /// ranking made when the last rung closed (best first).
     pub fn rankings(&self) -> &[usize] {
         &self.rankings
     }
@@ -350,6 +370,7 @@ impl<C: Classifier> SuccessiveHalving<C> {
         self.scores.all()
     }
 
+    /// Metric the models are ranked by.
     pub fn metric(&self) -> SelectionMetric {
         self.scores.metric
     }
@@ -490,6 +511,9 @@ pub struct BanditClassifier<C> {
 }
 
 impl<C: Classifier> BanditClassifier<C> {
+    /// A bandit over `models` rewarded by accuracy. `epsilon` (in `[0, 1]`): probability of
+    /// pulling a random arm; `burn_in`: first rounds in which every arm is pulled; `seed`:
+    /// seed of the policy's generator.
     pub fn new(models: Vec<C>, epsilon: f64, burn_in: u64, seed: u64) -> Result<Self> {
         Self::with_metric(models, epsilon, burn_in, seed, SelectionMetric::Accuracy)
     }
@@ -518,6 +542,7 @@ impl<C: Classifier> BanditClassifier<C> {
         })
     }
 
+    /// The arms, in the order given to the constructor.
     pub fn models(&self) -> &[C] {
         &self.models
     }
@@ -538,18 +563,23 @@ impl<C: Classifier> BanditClassifier<C> {
     pub fn best_model_index(&self) -> usize {
         self.best_model
     }
+    /// Sum of the rewards of each arm.
     pub fn rewards(&self) -> &[f64] {
         &self.rewards
     }
+    /// Pulls of each arm.
     pub fn counts(&self) -> &[u64] {
         &self.counts
     }
+    /// Pulls of all arms together.
     pub fn total_pulls(&self) -> u64 {
         self.total_pulls
     }
+    /// Rounds played (training calls).
     pub fn rounds(&self) -> u64 {
         self.rounds
     }
+    /// Cumulative accuracy (percent) of each arm over the instances it was pulled on.
     pub fn accuracies(&self) -> Vec<f64> {
         self.scores.accuracies()
     }
@@ -559,6 +589,7 @@ impl<C: Classifier> BanditClassifier<C> {
         self.scores.all()
     }
 
+    /// Metric used as reward and to choose the best model.
     pub fn metric(&self) -> SelectionMetric {
         self.scores.metric
     }
@@ -671,17 +702,23 @@ pub enum ParamKind {
     Fixed,
 }
 
+/// Kind, default value and range of one hyperparameter of a candidate algorithm.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ParamSpec {
+    /// How the hyperparameter is explored.
     pub kind: ParamKind,
+    /// Value in the default configuration of the algorithm; the only value used when `Fixed`.
     pub default: f64,
+    /// Lowest value that can be sampled (inclusive).
     pub lo: f64,
+    /// Highest value that can be sampled (inclusive).
     pub hi: f64,
 }
 
 /// A candidate algorithm: the hyperparameters passed to the model factory, in order.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AlgorithmSpec {
+    /// The hyperparameters, in the order the model factory receives their values.
     pub params: Vec<ParamSpec>,
 }
 
@@ -689,27 +726,39 @@ pub struct AlgorithmSpec {
 /// `AutoClass` (`windowSize`, `ensembleSize`, ...).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AutoClassConfig {
+    /// Instances between two window ends, and the length of the record of correct
+    /// predictions kept for each member (default 1000).
     pub window_size: usize,
+    /// Members the ensemble grows to before a new configuration must replace one (default 10).
     pub ensemble_size: usize,
+    /// Configurations created at each window end (default 10).
     pub new_configurations: usize,
     /// Warm-start new configurations on the instances of the last window.
     pub keep_current_model: bool,
     /// Fading of the sampling standard deviation: `sigma <- sigma * 2^-lambda` per generation.
     pub lambda: f64,
+    /// Never replace the last ensemble member of an algorithm.
     pub prevent_algorithm_death: bool,
+    /// Never replace the member with the best accuracy on the last window.
     pub keep_global_incumbent: bool,
+    /// Never replace the best member of each algorithm.
     pub keep_algorithm_incumbents: bool,
+    /// Never replace the default configurations the ensemble started with.
     pub keep_initial_configurations: bool,
     /// New configurations run for one window in a test ensemble and enter
     /// the ensemble with their measured accuracy; otherwise they enter at
     /// once with the accuracy predicted by a per-algorithm ARF regressor.
     pub use_test_ensemble: bool,
+    /// Probability, per tunable hyperparameter of a new configuration, that its sampling
+    /// standard deviation goes back to `(hi - lo) / 2`; in `[0, 1]` (default 0.01).
     pub reset_probability: f64,
     /// Number of members whose votes form the prediction.
     pub active_classifiers: usize,
     /// Weight the votes of the active members by their window accuracy.
     pub weight_classifiers: bool,
+    /// Seed of the generator that draws parents, hyperparameter values and replaced members.
     pub seed: u64,
+    /// Threads used to run the members over a block of rows (1 = sequential, 0 = all cores).
     pub n_jobs: usize,
 }
 
@@ -740,6 +789,7 @@ impl Default for AutoClassConfig {
 /// list, `params` follows its [`AlgorithmSpec`]. `None` = cannot be built
 /// (the configuration is skipped).
 pub trait ModelFactory<C>: Send + Sync {
+    /// The model of algorithm `algorithm` with the hyperparameter values `params`, or `None`.
     fn build(&mut self, algorithm: usize, params: &[f64]) -> Option<C>;
 }
 
@@ -785,15 +835,19 @@ pub struct Member<C> {
 }
 
 impl<C> Member<C> {
+    /// The model trained with this configuration.
     pub fn model(&self) -> &C {
         &self.model
     }
+    /// Index of its algorithm in the algorithm list.
     pub fn algorithm(&self) -> usize {
         self.algorithm
     }
+    /// Hyperparameter values, in the order of the algorithm's `AlgorithmSpec`.
     pub fn params(&self) -> &[f64] {
         &self.params
     }
+    /// Whether this is the default configuration of its algorithm (an initial member).
     pub fn is_default(&self) -> bool {
         self.is_default
     }
@@ -877,6 +931,10 @@ fn truncated_normal(rng: &mut Rng, mu: f64, sigma: f64, lo: f64, hi: f64) -> f64
 }
 
 impl<C: Classifier, F: ModelFactory<C>> AutoClass<C, F> {
+    /// An AutoClass over `algorithms` that starts with the default configuration of each
+    /// one, built by `factory`. Fails on an empty list, a setting out of range, a default
+    /// outside its range, a default configuration the factory cannot build, or models
+    /// with different schemas.
     pub fn new(algorithms: Vec<AlgorithmSpec>, cfg: AutoClassConfig, factory: F) -> Result<Self> {
         if algorithms.is_empty() {
             return Err(Error::InvalidConfig("at least one algorithm is required".into()));
@@ -947,27 +1005,36 @@ impl<C: Classifier, F: ModelFactory<C>> AutoClass<C, F> {
         Ok(())
     }
 
+    /// The settings given to the constructor.
     pub fn config(&self) -> &AutoClassConfig {
         &self.cfg
     }
+    /// The candidate algorithms and their hyperparameters.
     pub fn algorithms(&self) -> &[AlgorithmSpec] {
         &self.algorithms
     }
+    /// The ensemble: the configurations the prediction is chosen among.
     pub fn ensemble(&self) -> &[Member<C>] {
         &self.ensemble
     }
+    /// The test ensemble: configurations created at the last window end, evaluated until
+    /// the next one (empty without `use_test_ensemble`).
     pub fn candidates(&self) -> &[Member<C>] {
         &self.candidates
     }
+    /// Instances learned so far.
     pub fn instances_seen(&self) -> u64 {
         self.seen
     }
+    /// Window ends processed so far.
     pub fn windows(&self) -> u64 {
         self.windows
     }
+    /// The model factory.
     pub fn factory(&self) -> &F {
         &self.factory
     }
+    /// The model factory, mutable.
     pub fn factory_mut(&mut self) -> &mut F {
         &mut self.factory
     }

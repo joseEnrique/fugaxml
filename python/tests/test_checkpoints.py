@@ -142,7 +142,19 @@ def test_claims_made_at_once_get_different_numbers(tmp_path):
     code = f"import sys; from fugaxml.checkpoints import claim; print(*[claim({directory!r}) for _ in range(200)])"
     workers = [subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True) for _ in range(4)]
     numbers = [int(n) for w in workers for n in w.communicate()[0].split()]
-    assert len(numbers) == 800 == len(set(numbers)) and max(numbers) == 800
+    assert len(numbers) == 800 == len(set(numbers)) and max(numbers) >= 800
+
+
+def test_a_claim_that_read_an_old_list_does_not_take_a_number_again(tmp_path, monkeypatch):
+    # Owners 5 and 6 are in the folder (4 and the ones before were removed); a worker that listed the folder
+    # when 3 was the last one must not get 4, a number that another worker had (seen on macOS in 0.9.0).
+    directory = str(tmp_path / "p")
+    os.makedirs(directory + ".owner")
+    for number in (5, 6):
+        open(os.path.join(directory + ".owner", str(number)), "w").close()
+    real, calls = _checkpoint._owners, []
+    monkeypatch.setattr(_checkpoint, "_owners", lambda d: [3] if not calls.append(1) and len(calls) == 1 else real(d))
+    assert claim(directory) == 7 and "4" not in os.listdir(directory + ".owner")
 
 
 WRITER = textwrap.dedent("""

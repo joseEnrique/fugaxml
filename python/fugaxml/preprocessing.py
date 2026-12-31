@@ -62,9 +62,11 @@ class _Native(_Composable):
     """A transform whose state lives in the Rust core."""
 
     def update(self, x) -> np.ndarray:
+        """Learn from the feature vector `x` and return it transformed, as a new array."""
         return self._native.update(_row(x))
 
     def transform(self, x) -> np.ndarray:
+        """The feature vector `x` transformed with what has been learned so far; the state does not change."""
         return self._native.transform(_row(x))
 
     def __str__(self) -> str:
@@ -143,6 +145,9 @@ class FeatureHasher(_Native):
         self.schema = _like(schema, [f"hash_{i}" for i in range(self.n_features)])
 
     def transform_record(self, record) -> np.ndarray:
+        """Hash a dict from names to values into a vector of `n_features` values. A string value is hashed
+        as the token `name=value` with value 1; a number as the token `name` with its value; None and NaN are
+        left out."""
         tokens, values = [], []
         for name, value in record.items():
             if isinstance(value, str):
@@ -297,6 +302,8 @@ class SelectKBest(_Selector):
         self._native = _core.Transform.selector("kbest", _cats(schema), float(k), 0 if schema.is_regression() else schema.get_num_classes())
 
     def learn_target(self, x, y) -> None:
+        """Give the selector the target `y` (a class index or a number) of the instance whose values, as the
+        selector received them, are `x`."""
         self._native.learn_target(_row(x), float(y))
 
 
@@ -312,6 +319,8 @@ class Select(_Composable):
         self.schema = _like(schema, list(columns), {name: nominal[name] for name in columns if name in nominal})
 
     def update(self, x) -> np.ndarray:
+        """The kept columns of `x`, in the order given at construction. `Select` has no state, so `update`
+        and `transform` are the same function."""
         return _row(x)[self._index]
 
     transform = update
@@ -337,6 +346,8 @@ class Chain(_Composable):
         self.inputs = []
 
     def update(self, x) -> np.ndarray:
+        """Update every transform with `x`, each one with the output of the one before, and return the last
+        output. `inputs` keeps what the transforms that learn from the target received."""
         self.inputs = []
         for transform in self.transforms:
             if hasattr(transform, "learn_target"):
@@ -350,6 +361,7 @@ class Chain(_Composable):
             transform.learn_target(received, y)
 
     def transform(self, x) -> np.ndarray:
+        """`x` through every transform in order, without changing their state."""
         for transform in self.transforms:
             x = transform.transform(x)
         return _row(x)
@@ -369,9 +381,11 @@ class Union(_Composable):
         self.schema = _like(schema, [name for t in self.transforms for name in t.schema.feature_names], nominal)
 
     def update(self, x) -> np.ndarray:
+        """Update every transform with `x` and return their outputs joined in one vector."""
         return np.concatenate([t.update(x) for t in self.transforms])
 
     def transform(self, x) -> np.ndarray:
+        """The outputs of every transform for `x`, joined in one vector, without changing their state."""
         return np.concatenate([t.transform(x) for t in self.transforms])
 
     def __str__(self) -> str:
@@ -442,12 +456,19 @@ class Pipeline:
         return prediction, (z, inner, self._chain.inputs)
 
     def predict(self, instance):
+        """The learner's prediction for the instance as the transforms represent it. The transforms are
+        updated with the instance the first time it is seen."""
         return self.learner.predict(Instance(self.output_schema, self._seen(instance)))
 
     def predict_proba(self, instance):
+        """The learner's `predict_proba` for the instance as the transforms represent it. The transforms are
+        updated with the instance the first time it is seen."""
         return self.learner.predict_proba(Instance(self.output_schema, self._seen(instance)))
 
     def train(self, instance, prediction=None, context=None) -> None:
+        """Train the learner on the representation of the instance: that of `context` (from
+        `predict_with_context`) if given, otherwise the one computed when the instance was first seen. The
+        transforms that learn from the target receive it here. `prediction` is passed on to a learner that takes it."""
         if context is None:
             z, inner, inputs = self._seen(instance), None, self._last[2]
         else:

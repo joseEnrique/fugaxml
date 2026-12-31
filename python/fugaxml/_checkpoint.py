@@ -188,6 +188,15 @@ def claim(directory) -> int:
             os.close(os.open(os.path.join(directory + ".owner", str(number)), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
         except FileExistsError:
             continue
+        # The list read above can be old: other workers may have claimed since and removed the file with
+        # this number, and the name was then free again. The highest number is never removed, so a higher
+        # one in the folder says that this one was taken late; it is given back and the claim starts again.
+        if _owners(directory)[-1] != number:
+            try:
+                os.remove(os.path.join(directory + ".owner", str(number)))
+            except OSError:
+                pass
+            continue
         _sync(directory + ".owner")
         for older in owners[:-1]:  # the last two are enough to tell who owns it
             try:

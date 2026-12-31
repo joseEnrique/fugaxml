@@ -64,22 +64,33 @@ pub enum EnsembleRegularizer {
     L0,
     /// Soft threshold by `l step`.
     L1,
+    /// No proximal step: the weights stay as gradient descent left them.
     None,
 }
 
+/// Shrubs parameters. Defaults equal CapyMOA's; the module documentation describes each step.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ShrubsConfig {
     /// `None`: adaptive, `1 / (number of trees + 1)`.
     pub step_size: Option<f64>,
+    /// Regulariser the proximal step applies to the tree weights (default hard-L0).
     pub ensemble_regularizer: EnsembleRegularizer,
+    /// Strength of the ensemble regulariser: the number of trees kept with hard-L0 (default
+    /// 32), the `l` of the threshold with L0 and L1; unused with `None`.
     pub l_ensemble_reg: f64,
+    /// Strength of the L2 penalty on the tree weights (default 0: none).
     pub l_l2_reg: f64,
+    /// Penalty on the weight of a tree per node it has (default 0: none; must be >= 0).
     pub l_tree_reg: f64,
+    /// Project the non-zero weights onto the probability simplex after every instance.
     pub normalize_weights: bool,
+    /// Extra gradient-descent steps per instance: `burnin_steps + 1` are run (default 5).
     pub burnin_steps: usize,
+    /// Also move the leaf values of the trees along the gradient at every step.
     pub update_leaves: bool,
     /// Length of the sliding window.
     pub batch_size: usize,
+    /// Parameters of the CART trees fitted on the window.
     pub tree: CartConfig,
     /// Seeds the random order in which every tree visits the attributes
     /// (it decides between equally good cuts).
@@ -144,6 +155,7 @@ fn to_prob_simplex(x: &mut [f64]) {
 }
 
 impl ShrubsRegressor {
+    /// Untrained ensemble; fails when `cfg` is invalid.
     pub fn new(schema: Arc<Schema>, cfg: ShrubsConfig) -> Result<Self> {
         if cfg.batch_size == 0 {
             return Err(Error::InvalidConfig("batch_size must be >= 1".into()));
@@ -174,6 +186,7 @@ impl ShrubsRegressor {
         })
     }
 
+    /// The parameters the ensemble was built with.
     pub fn config(&self) -> &ShrubsConfig {
         &self.cfg
     }
@@ -183,6 +196,7 @@ impl ShrubsRegressor {
         &self.weights
     }
 
+    /// Trees currently in the ensemble, in the order of `weights`.
     pub fn trees(&self) -> &[CartTree] {
         &self.trees
     }

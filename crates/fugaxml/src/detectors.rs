@@ -52,8 +52,11 @@ macro_rules! detector_boilerplate {
 /// `p_min + drift_level * s_min`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Ddm {
+    /// Values seen before any warning or drift can be signalled (default 30).
     pub min_instances: u32,
+    /// Standard deviations above the minimum of `p + s` that raise a warning (default 2).
     pub warning_level: f64,
+    /// Standard deviations above the minimum of `p + s` that signal a drift (default 3).
     pub drift_level: f64,
     n: u32,
     p: f64,
@@ -98,6 +101,7 @@ impl Ddm {
         self.s_min = f64::MAX;
     }
 
+    /// Whether the last update left the detector in the warning zone.
     pub fn warning_detected(&self) -> bool {
         self.warning
     }
@@ -146,9 +150,14 @@ impl DriftDetector for Ddm {
 /// below 0.90 a drift.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Eddm {
+    /// Values seen before any warning or drift can be signalled (default 30).
     pub min_instances: u32,
+    /// Errors seen before any warning or drift can be signalled (default 30).
     pub min_errors: u32,
+    /// Warning when mean + 2 deviations of the distance between errors, divided by its
+    /// maximum, falls below this ratio (default 0.95).
     pub warning_ratio: f64,
+    /// Drift when the same ratio falls below this value (default 0.90).
     pub drift_ratio: f64,
     n: u64,
     errors: u64,
@@ -163,6 +172,8 @@ pub struct Eddm {
 }
 
 impl Eddm {
+    /// MOA defaults: 30 instances and 30 errors before testing, warning ratio 0.95,
+    /// drift ratio 0.90.
     pub fn new() -> Self {
         let mut d = Self {
             min_instances: 30,
@@ -194,6 +205,7 @@ impl Eddm {
         self.m2s_max = 0.0;
     }
 
+    /// Whether the detector is in the warning zone; it is re-evaluated at each error.
     pub fn warning_detected(&self) -> bool {
         self.warning
     }
@@ -249,9 +261,15 @@ impl DriftDetector for Eddm {
 /// the sum exceeds `lambda`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PageHinkley {
+    /// Values seen before a drift can be signalled (default 30).
     pub min_instances: u32,
+    /// Tolerated deviation, subtracted from every `x - mean` before it is accumulated
+    /// (default 0.005).
     pub delta: f64,
+    /// Drift threshold of the accumulated sum (default 50).
     pub lambda: f64,
+    /// Forgetting factor that multiplies the accumulated sum at each value, in `(0, 1]`
+    /// (default 0.9999; 1 = no forgetting).
     pub alpha: f64,
     n: u32,
     mean: f64,
@@ -306,8 +324,12 @@ impl DriftDetector for PageHinkley {
 /// `max(0, sum + x - mean - delta)`; drift when it exceeds `lambda`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Cusum {
+    /// Values seen before a drift can be signalled (default 30).
     pub min_instances: u32,
+    /// Tolerated deviation, subtracted from every `x - mean` before it is accumulated
+    /// (default 0.005).
     pub delta: f64,
+    /// Drift threshold of the accumulated sum (default 50).
     pub lambda: f64,
     n: u32,
     mean: f64,
@@ -362,8 +384,13 @@ impl DriftDetector for Cusum {
 /// without signalling a drift).
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct HddmA {
+    /// Significance level of the drift test, in `(0, 1)`: smaller is more conservative
+    /// (default 0.001).
     pub drift_confidence: f64,
+    /// Significance level of the warning test, in `(0, 1)` (default 0.005).
     pub warning_confidence: f64,
+    /// Also test for a decrease of the mean, which restarts the statistics without
+    /// signalling a drift (default `true`).
     pub two_sided: bool,
     n_min: f64,
     c_min: f64,
@@ -409,6 +436,7 @@ impl HddmA {
         self.c_max = 0.0;
     }
 
+    /// Whether the last update left the detector in the warning zone.
     pub fn warning_detected(&self) -> bool {
         self.warning
     }
@@ -489,8 +517,12 @@ impl DriftDetector for HddmA {
 /// `lambda`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GeometricMovingAverage {
+    /// Values seen before a drift can be signalled (default 30).
     pub min_instances: u32,
+    /// Drift threshold of the weighted average (default 1.0).
     pub lambda: f64,
+    /// Weight kept by the previous average at each value, in `(0, 1]`; the new deviation
+    /// gets `1 - alpha` (default 0.99).
     pub alpha: f64,
     n: u32,
     mean: f64,
@@ -544,7 +576,9 @@ impl DriftDetector for GeometricMovingAverage {
 /// `L` is the paper's polynomial for an average run length of 400.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EwmaChart {
+    /// Values seen before any warning or drift can be signalled (default 30).
     pub min_instances: u32,
+    /// Weight of the newest value in the moving average `z`, in `(0, 1]` (default 0.2).
     pub lambda: f64,
     n: f64,
     sum: f64,
@@ -569,6 +603,8 @@ impl EwmaChart {
         self.z = 0.0;
     }
 
+    /// Whether the last update left the detector in the warning zone (`z` above half
+    /// the drift limit).
     pub fn warning_detected(&self) -> bool {
         self.warning
     }
@@ -614,8 +650,12 @@ impl DriftDetector for EwmaChart {
 /// all the older ones (since the last drift).
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Stepd {
+    /// Instances in the recent window; the test starts once as many older ones have
+    /// been seen (default 30).
     pub window_size: usize,
+    /// Significance level of the test below which a drift is signalled (default 0.003).
     pub alpha_drift: f64,
+    /// Significance level of the test below which a warning is raised (default 0.05).
     pub alpha_warning: f64,
     /// Errors in the recent window (ring buffer).
     stored: Vec<u8>,
@@ -670,6 +710,7 @@ impl Stepd {
         self.n_recent = 0.0;
     }
 
+    /// Whether the detector is in the warning zone after the last update.
     pub fn warning_detected(&self) -> bool {
         self.warning
     }
@@ -747,9 +788,15 @@ impl WeightedSample {
 /// which reacts faster to gradual changes.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct HddmW {
+    /// Significance level of the drift test, in `(0, 1)`: smaller is more conservative
+    /// (default 0.001).
     pub drift_confidence: f64,
+    /// Significance level of the warning test, in `(0, 1)` (default 0.005).
     pub warning_confidence: f64,
+    /// Weight of the newest value in the moving averages, in `(0, 1)` (default 0.05).
     pub lambda: f64,
+    /// Also test for a decrease of the mean, which restarts the statistics without
+    /// signalling a drift (default `true`).
     pub two_sided: bool,
     total: WeightedSample,
     incr: [WeightedSample; 2],
@@ -793,6 +840,7 @@ impl HddmW {
         self.decr_cut = f64::MIN;
     }
 
+    /// Whether the last update left the detector in the warning zone.
     pub fn warning_detected(&self) -> bool {
         self.warning
     }
@@ -860,11 +908,22 @@ impl DriftDetector for HddmW {
 /// warning that lasts `warning_limit` instances is turned into a drift.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Rddm {
+    /// Values the statistics must cover before any warning or drift can be signalled
+    /// (default 129).
     pub min_instances: u32,
+    /// Standard deviations above the minimum of `p + s` that raise a warning
+    /// (default 1.773).
     pub warning_level: f64,
+    /// Standard deviations above the minimum of `p + s` that signal a drift
+    /// (default 2.258).
     pub drift_level: f64,
+    /// Instances after which a concept is too long and the statistics are rebuilt
+    /// (default 40 000).
     pub max_size_concept: u32,
+    /// Number of most recent predictions stored, from which the statistics are rebuilt
+    /// (default 7000).
     pub min_size_concept: usize,
+    /// Instances a warning may last before it is turned into a drift (default 1400).
     pub warning_limit: i64,
     stored: Vec<u8>,
     n_stored: usize,
@@ -950,6 +1009,7 @@ impl Rddm {
         self.ps_min = f64::MAX;
     }
 
+    /// Whether the last update left the detector in the warning zone.
     pub fn warning_detected(&self) -> bool {
         self.warning
     }

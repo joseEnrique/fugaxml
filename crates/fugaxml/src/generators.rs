@@ -35,11 +35,13 @@ use crate::rng::Rng;
 pub struct Header {
     /// Name of the stream (MOA's relation name).
     pub relation: String,
+    /// Name of each feature, in column order.
     pub feature_names: Vec<String>,
     /// Values of each nominal feature (empty for numeric ones).
     pub categories: Vec<Vec<String>>,
     /// Class labels; `None` for a regression stream.
     pub class_names: Option<Vec<String>>,
+    /// Name of the target column.
     pub target_name: String,
 }
 
@@ -72,8 +74,10 @@ fn check_percentage(name: &str, p: f64) -> Result<f64> {
 
 /// A synthetic stream.
 pub trait Generator: Send + Sync {
+    /// Names and types of the features and of the target.
     fn header(&self) -> Header;
 
+    /// Number of features of an instance.
     fn n_features(&self) -> usize;
 
     /// Writes the next instance into `x` (`n_features` values; nominal values
@@ -144,6 +148,8 @@ pub struct Sea {
 }
 
 impl Sea {
+    /// `function` is 1..4 (the threshold); `balance` makes the two classes alternate;
+    /// `noise_percentage` in [0, 100] is the chance that a label is flipped.
     pub fn new(seed: u64, function: u32, balance: bool, noise_percentage: f64) -> Result<Self> {
         let threshold = match function {
             1 => 8.0,
@@ -217,6 +223,8 @@ pub struct Agrawal {
 }
 
 impl Agrawal {
+    /// `function` is 1..10; `perturbation` in [0, 1] is the perturbation factor; `balance`
+    /// makes the two classes alternate.
     pub fn new(seed: u64, function: u32, perturbation: f64, balance: bool) -> Result<Self> {
         if !(1..=10).contains(&function) {
             return Err(invalid(format!("Agrawal classification_function must be 1..10, got {function}")));
@@ -383,6 +391,9 @@ pub struct Hyperplane {
 }
 
 impl Hyperplane {
+    /// `regression` chooses the numeric target instead of the class. The weights of the first
+    /// `n_drifting` attributes move by `magnitude` per instance. `noise_percentage` and
+    /// `sigma_percentage` are in [0, 100].
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         seed: u64,
@@ -513,6 +524,9 @@ pub struct Led {
 }
 
 impl Led {
+    /// `noise_percentage` in [0, 100] is the chance that a segment is inverted; `reduce_data`
+    /// leaves out the 17 irrelevant attributes; `n_drift` (at most 7, `None` for the
+    /// generator without drift) is the number of segments swapped with irrelevant attributes.
     pub fn new(seed: u64, noise_percentage: f64, reduce_data: bool, n_drift: Option<usize>) -> Result<Self> {
         let noise = check_percentage("noise_percentage", noise_percentage)?;
         let n_attributes = if reduce_data { 7 } else { 24 };
@@ -588,6 +602,8 @@ const WAVE_PEAKS: [f64; 3] = [6.0, 10.0, 14.0];
 const WAVE_CLASSES: [(usize, usize); 3] = [(0, 2), (0, 1), (1, 2)];
 
 impl Waveform {
+    /// `noise` adds the 19 irrelevant attributes (40 in total instead of 21); `n_drift` is
+    /// the number of attribute transpositions (`None` for the generator without drift).
     pub fn new(seed: u64, noise: bool, n_drift: Option<usize>) -> Result<Self> {
         let n_attributes = if noise { 40 } else { 21 };
         if let Some(d) = n_drift {
@@ -678,6 +694,8 @@ pub struct RandomRbf {
 }
 
 impl RandomRbf {
+    /// `model_seed` draws the centroids and `instance_seed` the instances; `drift` is
+    /// `(number of drifting centroids, speed per instance)`, `None` for no drift.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         model_seed: u64,
@@ -832,6 +850,8 @@ pub struct RandomTree {
 }
 
 impl RandomTree {
+    /// `tree_seed` builds the tree and `instance_seed` draws the instances; `n_values` is the
+    /// number of values of each nominal attribute; `leaf_fraction` is in [0, 1].
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         instance_seed: u64,
@@ -978,6 +998,7 @@ pub struct Stagger {
 }
 
 impl Stagger {
+    /// `function` is 1..3; `balance` makes the two classes alternate.
     pub fn new(seed: u64, function: u32, balance: bool) -> Result<Self> {
         if !(1..=3).contains(&function) {
             return Err(invalid(format!("STAGGER classification_function must be 1..3, got {function}")));
@@ -1039,6 +1060,8 @@ pub struct Sine {
 }
 
 impl Sine {
+    /// `function` is 1..4; `suppress_irrelevant` leaves out the two irrelevant attributes;
+    /// `balance` makes the two classes alternate.
     pub fn new(seed: u64, function: u32, suppress_irrelevant: bool, balance: bool) -> Result<Self> {
         if !(1..=4).contains(&function) {
             return Err(invalid(format!("Sine classification_function must be 1..4, got {function}")));
@@ -1093,6 +1116,7 @@ pub struct Mixed {
 }
 
 impl Mixed {
+    /// `function` is 1 or 2; `balance` makes the two classes alternate.
     pub fn new(seed: u64, function: u32, balance: bool) -> Result<Self> {
         if !(1..=2).contains(&function) {
             return Err(invalid(format!("Mixed function must be 1 or 2, got {function}")));

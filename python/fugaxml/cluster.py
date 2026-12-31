@@ -34,15 +34,19 @@ class ClusteringResult:
         self._ids = ids
 
     def get_centers(self):
+        """The cluster centers: a list with one list of coordinates per cluster."""
         return self._centers
 
     def get_weights(self):
+        """The weight of each cluster, as a list."""
         return self._weights
 
     def get_radii(self):
+        """The radius of each cluster, as a list."""
         return self._radii
 
     def get_ids(self):
+        """The cluster ids: an empty list for the results of this package, which has none."""
         return self._ids
 
     def __str__(self) -> str:
@@ -71,12 +75,15 @@ class Clusterer:
         self.native = _core.Clusterer(self._kind, schema.get_num_attributes(), **params)
 
     def train(self, instance: Instance) -> None:
+        """Update the clustering with the features of one instance."""
         self.native.learn_one(instance.x)
 
     def implements_micro_clusters(self) -> bool:
+        """True: every clusterer of this module gives micro-clusters."""
         return True
 
     def implements_macro_clusters(self) -> bool:
+        """True if this clusterer has an offline step that gives macro-clusters."""
         return self._macro
 
     def _get_micro_clusters_centers(self):
@@ -98,9 +105,11 @@ class Clusterer:
         return self.get_clustering_result().get_weights()
 
     def get_clustering_result(self) -> ClusteringResult:
+        """The macro-clusters as a `ClusteringResult`; an empty one if the clusterer has no macro-clusters."""
         return _result(self.native.macro_clusters() if self._macro else None)
 
     def get_micro_clustering_result(self) -> ClusteringResult:
+        """The current micro-clusters as a `ClusteringResult`."""
         return _result(self.native.micro_clusters())
 
     def __str__(self) -> str:

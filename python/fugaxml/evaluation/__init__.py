@@ -89,6 +89,9 @@ class ClassificationEvaluator:
         return int(y_target_index), 0 if y_pred_index is None else int(y_pred_index)
 
     def update(self, y_target_index: int, y_pred_index: int | None):
+        """Score one prediction: the index of the true class and the index predicted. None, and with
+        `allow_abstaining` an index that is not a class, is an abstention, scored as a prediction of class 0.
+        TypeError if an index is not an integer; ValueError for an invalid prediction when abstaining is not allowed."""
         y, p = self._check(y_target_index, y_pred_index)
         self._metrics.update(y, p)
         self.instances_seen += 1
@@ -97,18 +100,24 @@ class ClassificationEvaluator:
 
     # -- reading ------------------------------------------------------------
     def get_instances_seen(self):
+        """Number of predictions scored so far."""
         return self.instances_seen
 
     def metrics_header(self):
+        """Names of the values of `metrics()`, in order; the per-class columns end in the class index."""
         return _header(self._k)
 
     def metrics(self):
+        """The current metrics as a list in the order of `metrics_header()`. All but `instances` and `roc_auc`
+        are percentages."""
         return _values(self._metrics, self.instances_seen, self._metrics.roc_auc_hard())
 
     def metrics_dict(self):
+        """The current metrics as a dict: name of `metrics_header()` -> value of `metrics()`."""
         return dict(zip(self.metrics_header(), self.metrics()))
 
     def metrics_per_window(self):
+        """The rows of `result_windows` as a pandas DataFrame, one column per metric (needs pandas)."""
         return _data_frame(self.result_windows, self.metrics_header())
 
     def confusion_matrix(self) -> np.ndarray:
@@ -133,27 +142,41 @@ class ClassificationEvaluator:
         raise AttributeError(metric)
 
     def accuracy(self):
+        """Percentage of instances predicted correctly."""
         return self.metrics()[1]
 
     def kappa(self):
+        """Cohen's kappa as a percentage: accuracy corrected for the agreement expected by chance."""
         return self.metrics()[2]
 
     def kappa_t(self):
+        """Temporal kappa as a percentage: accuracy compared with always predicting the previous label."""
         return self.metrics()[3]
 
     def kappa_m(self):
+        """Kappa M as a percentage: accuracy compared with always predicting the majority class."""
         return self.metrics()[4]
 
     def f1_score(self):
+        """The `f1_score` column: the micro-averaged F1 as a percentage, which with one class per instance
+        is the accuracy. The mean over the classes is the column `F1 Score macro (percent)`, and `f1_score_<i>`
+        is that of class i."""
         return self.metrics()[5]
 
     def precision(self):
+        """The `precision` column: the micro-averaged precision as a percentage, which with one class per
+        instance is the accuracy. The mean over the classes is `Precision macro (percent)`, and `precision_<i>`
+        is that of class i."""
         return self.metrics()[_header(self._k).index("precision")]
 
     def recall(self):
+        """The `recall` column: the micro-averaged recall as a percentage, which with one class per instance
+        is the accuracy. The mean over the classes is `Recall macro (percent)`, and `recall_<i>` is that of class i."""
         return self.metrics()[_header(self._k).index("recall")]
 
     def roc_auc(self):
+        """ROC AUC of the classes predicted, for a binary problem: (sensitivity + specificity) / 2, between
+        0 and 1. NaN unless there are exactly two classes and both have occurred."""
         return self.metrics()[-1]
 
     def __repr__(self):
@@ -178,6 +201,8 @@ class ClassificationWindowedEvaluator(ClassificationEvaluator):
         self._frozen = None  # window metrics handed over by the native evaluator
 
     def update(self, y_target_index: int, y_pred_index: int | None):
+        """Score one prediction (see `ClassificationEvaluator.update`); every `window_size` instances the
+        metrics of the window are recorded. RuntimeError if this evaluator is the result of a finished evaluation."""
         if self._frozen is not None:
             raise RuntimeError("this evaluator was produced by a finished evaluation and cannot be updated")
         y, p = self._check(y_target_index, y_pred_index)
@@ -188,6 +213,8 @@ class ClassificationWindowedEvaluator(ClassificationEvaluator):
             self.result_windows.append(self.metrics())
 
     def metrics(self):
+        """The metrics of the current window, in the order of `metrics_header()`; `instances` counts all the
+        instances seen and `roc_auc` is that of the whole stream."""
         # MOA's windowed evaluator keeps a cumulative AUC estimator.
         window = self._frozen if self._frozen is not None else self._sliding.snapshot()
         return _values(window, self.instances_seen, self._metrics.roc_auc_hard())
@@ -204,27 +231,35 @@ class ClassificationWindowedEvaluator(ClassificationEvaluator):
         return [row[i] for row in self.result_windows]
 
     def accuracy(self):
+        """Accuracy (percentage) of each recorded window, as a list."""
         return self._column("accuracy")
 
     def kappa(self):
+        """Cohen's kappa (percentage) of each recorded window, as a list."""
         return self._column("kappa")
 
     def kappa_t(self):
+        """Temporal kappa (percentage) of each recorded window, as a list."""
         return self._column("kappa_t")
 
     def kappa_m(self):
+        """Kappa M (percentage) of each recorded window, as a list."""
         return self._column("kappa_m")
 
     def f1_score(self):
+        """The `f1_score` column of each recorded window, as a list (see `ClassificationEvaluator.f1_score`)."""
         return self._column("f1_score")
 
     def precision(self):
+        """The `precision` column of each recorded window, as a list (see `ClassificationEvaluator.precision`)."""
         return self._column("precision")
 
     def recall(self):
+        """The `recall` column of each recorded window, as a list (see `ClassificationEvaluator.recall`)."""
         return self._column("recall")
 
     def roc_auc(self):
+        """The `roc_auc` recorded with each window, as a list: that of the stream up to the end of the window."""
         return self._column("roc_auc")
 
 
@@ -279,24 +314,31 @@ class PrequentialResults:
             raise AttributeError(f"Attribute {attribute} not found") from None
 
     def wallclock(self):
+        """Elapsed time of the evaluation, in seconds."""
         return self._wallclock
 
     def cpu_time(self):
+        """CPU time of the process during the evaluation, in seconds."""
         return self._cpu_time
 
     def max_instances(self):
+        """The `max_instances` the evaluation was asked for (None: the whole stream)."""
         return self._max_instances
 
     def ground_truth_y(self) -> np.ndarray | None:
+        """The targets of the instances evaluated, in order, or None if they were not stored."""
         return self._ground_truth_y
 
     def predictions(self) -> np.ndarray | None:
+        """The predictions (the scores, for anomaly detection) in order, or None if they were not stored."""
         return self._predictions
 
     def other_metrics(self):
+        """The `other_metrics` given at construction (None unless the caller passed some)."""
         return self._other_metrics
 
     def metrics_per_window(self):
+        """The `metrics_per_window()` of the windowed evaluator: one row per window, as a pandas DataFrame."""
         return self.windowed.metrics_per_window()
 
     def write_to_file(self, path: str = "./", directory_name: str | None = None):
@@ -308,6 +350,11 @@ class PrequentialResults:
 
 
 def write_results_to_files(path: str | None = None, results=None, file_name: str | None = None, directory_name: str | None = None):
+    """Write evaluation results as CSV under `path` (default "./"). A `ClassificationEvaluator` gives
+    `cumulative_results.csv` and a `ClassificationWindowedEvaluator` `windowed_results.csv` (`file_name`
+    changes the name); a `PrequentialResults` gives a new directory `directory_name` (default
+    "prequential_results") with both and, when stored, `ground_truth_y_and_predictions.csv`. ValueError if
+    `results` is None or the directory exists; TypeError for any other kind of results."""
     if results is None:
         raise ValueError("The results object is None")
     path = "./" if path is None else path
@@ -391,6 +438,8 @@ class AnomalyDetectionEvaluator:
         return array("d"), array("b")
 
     def update(self, y_target_index: int, score: float) -> None:
+        """Add the true class index of one instance (1 = anomaly) and the score the detector gave it.
+        ValueError if the index is not a class of the schema. With `window_size`, a row of metrics is added to `result_windows` every that many instances."""
         if not isinstance(y_target_index, (int, np.integer)) or not self.schema.is_y_index_in_range(int(y_target_index)):
             raise ValueError(f"Invalid ground-truth y_target_index = {y_target_index}")
         self._labels.append(int(y_target_index))
@@ -400,15 +449,19 @@ class AnomalyDetectionEvaluator:
             self.result_windows.append(self.metrics())
 
     def get_instances_seen(self) -> int:
+        """Number of scores added so far."""
         return self.instances_seen
 
     def metrics_header(self) -> list[str]:
+        """Names of the values of `metrics()`: "instances" and "auc"."""
         return ["instances", "auc"]
 
     def _window(self):
         return self._scores, self._labels
 
     def metrics(self) -> list[float]:
+        """`[instances, auc]`: the instances seen and the area under the ROC curve of the scores kept (NaN
+        before the first one, or while one of the two classes is absent)."""
         scores, labels = self._window()
         if not len(scores):
             return [float(self.instances_seen), float("nan")]
@@ -416,12 +469,15 @@ class AnomalyDetectionEvaluator:
         return [float(self.instances_seen), a]
 
     def metrics_dict(self) -> dict:
+        """The current metrics as a dict: name of `metrics_header()` -> value of `metrics()`."""
         return dict(zip(self.metrics_header(), self.metrics()))
 
     def metrics_per_window(self):
+        """The rows of `result_windows` as a pandas DataFrame, one column per metric (needs pandas)."""
         return _data_frame(self.result_windows, self.metrics_header())
 
     def auc(self):
+        """Area under the ROC curve of the scores against the labels, between 0 and 1 (ties count as half)."""
         return self.metrics()[1]
 
     def __str__(self) -> str:
@@ -444,6 +500,7 @@ class AnomalyDetectionWindowedEvaluator(AnomalyDetectionEvaluator):
         return deque(maxlen=self.window_size), deque(maxlen=self.window_size)
 
     def auc(self):
+        """The AUC of each recorded window, as a list."""
         return [row[1] for row in self.result_windows]
 
 
@@ -513,6 +570,8 @@ class RegressionEvaluator:
     _abs, _sq, _abs_t, _sq_t, _sum, instances_seen = (property(lambda self, i=i: self._sums.state[i]) for i in range(6))
 
     def update(self, y: float, y_pred: float | None) -> None:
+        """Add one target and its prediction (None counts as a prediction of 0.0). ValueError if the target
+        is not finite. With `window_size`, a row of metrics is added to `result_windows` every that many instances."""
         y = float(y)
         if not np.isfinite(y):
             raise ValueError(f"Invalid ground-truth y = {y}")
@@ -534,12 +593,15 @@ class RegressionEvaluator:
             start = end
 
     def get_instances_seen(self) -> int:
+        """Number of predictions added so far."""
         return self._total
 
     def metrics_header(self) -> list[str]:
+        """Names of the values of `metrics()`, in order."""
         return list(_REGRESSION_HEADER)
 
     def metrics(self) -> list[float]:
+        """The current metrics as a list: `[instances, mae, rmse, rmae, rrmse, r2, adjusted_r2]`."""
         n = float(self.instances_seen)  # in the windowed evaluator, the instances in the window
         with np.errstate(divide="ignore", invalid="ignore"):
             mae = float(np.float64(self._abs) / n) if n else 0.0
@@ -553,30 +615,41 @@ class RegressionEvaluator:
         return [float(self._total), mae, rmse, rmae, rrmse, r2, adj]
 
     def metrics_dict(self) -> dict:
+        """The current metrics as a dict: name of `metrics_header()` -> value of `metrics()`."""
         return dict(zip(self.metrics_header(), self.metrics()))
 
     def metrics_per_window(self):
+        """The rows of `result_windows` as a pandas DataFrame, one column per metric (needs pandas)."""
         return _data_frame(self.result_windows, self.metrics_header())
 
     def __getitem__(self, key):
         return self.metrics_dict()[key]
 
     def mae(self):
+        """Mean absolute error, in the units of the target."""
         return self.metrics()[1]
 
     def rmse(self):
+        """Root of the mean squared error, in the units of the target."""
         return self.metrics()[2]
 
     def rmae(self):
+        """Relative MAE: the sum of absolute errors divided by that of predicting the mean of the targets
+        seen before each instance. Below 1 the model is better than that mean."""
         return self.metrics()[3]
 
     def rrmse(self):
+        """Relative RMSE: the root of the sum of squared errors divided by that of predicting the mean of the
+        targets seen before each instance."""
         return self.metrics()[4]
 
     def r2(self):
+        """Coefficient of determination: 1 minus the sum of squared errors divided by that of predicting the
+        mean of the targets seen before each instance."""
         return self.metrics()[5]
 
     def adjusted_r2(self):
+        """`r2` adjusted for the number of attributes, the target counted among them (1 if there is no schema)."""
         return self.metrics()[6]
 
     def __str__(self) -> str:
@@ -598,21 +671,27 @@ class RegressionWindowedEvaluator(RegressionEvaluator):
         return [row[i] for row in self.result_windows]
 
     def mae(self):
+        """The `mae` of each recorded window, as a list."""
         return self._column("mae")
 
     def rmse(self):
+        """The `rmse` of each recorded window, as a list."""
         return self._column("rmse")
 
     def rmae(self):
+        """The `rmae` of each recorded window, as a list."""
         return self._column("rmae")
 
     def rrmse(self):
+        """The `rrmse` of each recorded window, as a list."""
         return self._column("rrmse")
 
     def r2(self):
+        """The `r2` of each recorded window, as a list."""
         return self._column("r2")
 
     def adjusted_r2(self):
+        """The `adjusted_r2` of each recorded window, as a list."""
         return self._column("adjusted_r2")
 
 
@@ -665,24 +744,32 @@ class MultiLabelEvaluator:
         self._counts.add(y, p, sign)
 
     def update(self, y, y_pred) -> None:
+        """Add the 0/1 vector of true labels of one instance and the 0/1 vector predicted (None counts as all
+        zeros). ValueError if they are not vectors of whole numbers. With `window_size`, a row of metrics is added to `result_windows` every that many instances."""
         self._add(*self._vectors(y, y_pred))
         self.instances_seen += 1
         if self.window_size is not None and self.instances_seen % self.window_size == 0:
             self.result_windows.append(self.metrics())
 
     def get_instances_seen(self) -> int:
+        """Number of instances added so far."""
         return self.instances_seen
 
     def per_label_f1(self) -> np.ndarray:
+        """The F1 of each label as a percentage (NaN for a label with no positive, true or predicted); an
+        empty array before the first instance."""
         if self._tp is None:
             return np.array([])
         with np.errstate(divide="ignore", invalid="ignore"):
             return 100.0 * 2 * self._tp / (2 * self._tp + self._fp + self._fn)
 
     def metrics_header(self) -> list[str]:
+        """Names of the values of `metrics()`, in order."""
         return list(self.HEADER)
 
     def metrics(self) -> list[float]:
+        """The current metrics as a list: `[instances, macro_f1, micro_f1, hamming_loss, exact_match]`, the
+        last four as percentages (NaN before the first instance)."""
         nan = float("nan")
         if not self._n:
             return [float(self.instances_seen), nan, nan, nan, nan]
@@ -693,24 +780,30 @@ class MultiLabelEvaluator:
                 float(100.0 * 2 * self._tp.sum() / total) if total else nan, 100.0 * self._wrong / self._n, 100.0 * self._exact / self._n]
 
     def metrics_dict(self) -> dict:
+        """The current metrics as a dict: name of `metrics_header()` -> value of `metrics()`."""
         return dict(zip(self.metrics_header(), self.metrics()))
 
     def metrics_per_window(self):
+        """The rows of `result_windows` as a pandas DataFrame, one column per metric (needs pandas)."""
         return _data_frame(self.result_windows, self.metrics_header())
 
     def __getitem__(self, key):
         return self.metrics_dict()[key]
 
     def macro_f1(self):
+        """Mean of the F1 of the labels that have one, as a percentage."""
         return self.metrics()[1]
 
     def micro_f1(self):
+        """One F1 over every (instance, label) decision, as a percentage."""
         return self.metrics()[2]
 
     def hamming_loss(self):
+        """Percentage of (instance, label) decisions that are wrong."""
         return self.metrics()[3]
 
     def exact_match(self):
+        """Percentage of instances with every label right."""
         return self.metrics()[4]
 
     def __str__(self) -> str:
@@ -726,6 +819,8 @@ class MultiLabelWindowedEvaluator(MultiLabelEvaluator):
         self._buffer: list = []
 
     def update(self, y, y_pred) -> None:
+        """Add the true and the predicted 0/1 vectors of one instance (None counts as all zeros); the
+        instance that leaves the window stops counting. Every `window_size` instances a row is recorded."""
         pair = self._vectors(y, y_pred)
         if len(self._buffer) == self.window_size:
             self._add(*self._buffer.pop(0), sign=-1)
@@ -739,15 +834,19 @@ class MultiLabelWindowedEvaluator(MultiLabelEvaluator):
         return [row[i] for row in self.result_windows]
 
     def macro_f1(self):
+        """The `macro_f1` of each recorded window, as a list."""
         return self._column(1)
 
     def micro_f1(self):
+        """The `micro_f1` of each recorded window, as a list."""
         return self._column(2)
 
     def hamming_loss(self):
+        """The `hamming_loss` of each recorded window, as a list."""
         return self._column(3)
 
     def exact_match(self):
+        """The `exact_match` of each recorded window, as a list."""
         return self._column(4)
 
 
@@ -1502,15 +1601,20 @@ class ClusteringEvaluator:
         return str(self.measurements)
 
     def get_instances_seen(self):
+        """Number of calls to `update` so far."""
         return self.instances_seen
 
     def get_update_interval(self):
+        """The `update_interval` given at construction."""
         return self.update_interval
 
     def get_clusterer_name(self):
+        """`str()` of the clusterer of the first `update`; None before it."""
         return self.clusterer_name
 
     def update(self, clusterer):
+        """Count one instance; every `update_interval` calls, store the macro- and micro-clustering results
+        that `clusterer` implements and that are not empty."""
         if self.clusterer_name is None:
             self.clusterer_name = str(clusterer)
         self.instances_seen += 1
@@ -1528,12 +1632,15 @@ class ClusteringEvaluator:
                 self.measurements["micro"].append(micro)
 
     def metrics_header(self):
+        """The keys of the measurements: "macro" and "micro"."""
         return ["macro", "micro"]
 
     def metrics(self):
+        """The stored clustering results as two lists, in the order of `metrics_header()`."""
         return [self.measurements[key] for key in self.metrics_header()]
 
     def get_measurements(self):
+        """The stored clustering results: a dict with the lists "macro" and "micro"."""
         return self.measurements
 
 
@@ -1591,24 +1698,31 @@ class ProbabilisticEvaluator:
         return float(proba[self.positive]) / total
 
     def update(self, y, proba) -> None:
+        """Add the true class of one instance and the probability given: that of the positive class, or
+        the vector of class probabilities (None or all zeros: no answer, counted as 0.5). With `window_size`, a row of metrics is added to `result_windows` every that many instances."""
         self._metrics.update(self._probability(proba), int(y) == self.positive)
         self.instances_seen += 1
         if self.window_size is not None and self.instances_seen % self.window_size == 0:
             self.result_windows.append(self.metrics())
 
     def get_instances_seen(self) -> int:
+        """Number of instances added so far."""
         return self.instances_seen
 
     def metrics_header(self) -> list[str]:
+        """Names of the values of `metrics()`, in order."""
         return list(self.HEADER)
 
     def metrics(self) -> list[float]:
+        """The current metrics as a list: `[instances, roc_auc, pr_auc, brier, log_loss, ece]`."""
         return [float(self.instances_seen), *self._metrics.values[1:]]
 
     def metrics_dict(self) -> dict:
+        """The current metrics as a dict: name of `metrics_header()` -> value of `metrics()`."""
         return dict(zip(self.metrics_header(), self.metrics()))
 
     def metrics_per_window(self):
+        """The rows of `result_windows` as a pandas DataFrame, one column per metric (needs pandas)."""
         return _data_frame(self.result_windows, self.metrics_header())
 
     def calibration(self):
@@ -1620,18 +1734,25 @@ class ProbabilisticEvaluator:
         return self.metrics_dict()[key]
 
     def roc_auc(self):
+        """Area under the ROC curve of the probabilities: how often a positive instance gets a higher
+        probability than a negative one."""
         return self.metrics()[1]
 
     def pr_auc(self):
+        """Area under the precision-recall curve (average precision)."""
         return self.metrics()[2]
 
     def brier(self):
+        """Brier score: the mean squared difference between the probability and the outcome (lower is better)."""
         return self.metrics()[3]
 
     def log_loss(self):
+        """Mean negative log-likelihood of the outcomes (lower is better)."""
         return self.metrics()[4]
 
     def ece(self):
+        """Expected calibration error: the mean distance between the probability given and the frequency
+        observed, over `calibration_bins` intervals."""
         return self.metrics()[5]
 
     def __str__(self) -> str:
@@ -1671,6 +1792,9 @@ class MultiLabelProbabilisticEvaluator:
         self._options, self._labels = (bins, calibration_bins), []
 
     def update(self, y, proba) -> None:
+        """Add the 0/1 vector of true labels of one instance and the vector of probabilities, one per label
+        (None counts as 0.5 for every label). A label below 0 in `y` is unknown and is left out. ValueError if
+        the two do not have the same shape or the number of labels changes."""
         y = np.asarray(y)
         proba = np.full(len(y), 0.5) if proba is None else np.asarray(proba, dtype=np.float64)
         if y.ndim != 1 or proba.shape != y.shape:
@@ -1685,6 +1809,7 @@ class MultiLabelProbabilisticEvaluator:
         self.instances_seen += 1
 
     def get_instances_seen(self) -> int:
+        """Number of instances added so far."""
         return self.instances_seen
 
     def per_label(self):
@@ -1692,9 +1817,12 @@ class MultiLabelProbabilisticEvaluator:
         return _data_frame([e.metrics() for e in self._labels], ProbabilisticEvaluator.HEADER)
 
     def metrics_header(self) -> list[str]:
+        """Names of the values of `metrics()`, in order."""
         return list(self.HEADER)
 
     def metrics(self) -> list[float]:
+        """`[instances, macro_roc_auc, macro_pr_auc, macro_brier, macro_log_loss, macro_ece]`: each metric is
+        the mean over the labels where it is defined (NaN if there is none)."""
         rows = np.array([e.metrics()[1:] for e in self._labels], dtype=np.float64).reshape(len(self._labels), 5)
         defined = ~np.isnan(rows)
         with np.errstate(invalid="ignore"):
@@ -1702,6 +1830,7 @@ class MultiLabelProbabilisticEvaluator:
         return [float(self.instances_seen), *means.tolist()]
 
     def metrics_dict(self) -> dict:
+        """The current metrics as a dict: name of `metrics_header()` -> value of `metrics()`."""
         return dict(zip(self.metrics_header(), self.metrics()))
 
     def __getitem__(self, key):

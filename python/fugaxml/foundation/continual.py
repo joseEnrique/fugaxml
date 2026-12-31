@@ -453,6 +453,8 @@ class OnlineAdapterLearner:
         return state
 
     def load_adapter_state(self, state: dict) -> None:
+        """Copy into the model the weights of an `adapter_state()` dict. ValueError if its entries or their
+        shapes are not those of this learner (another model, schema or adapter configuration)."""
         own = self.adapter_state()
         if state.keys() != own.keys() or any(state[k].shape != own[k].shape for k in own):
             raise ValueError("the checkpoint was made with another model, schema or adapter configuration")
@@ -475,6 +477,7 @@ class OnlineAdapterLearner:
             self._torch.save(self.adapter_state(), f)
 
     def load_adapter(self, path) -> None:
+        """Load the weights saved with `save_adapter(path)` (see `load_adapter_state`)."""
         self.load_adapter_state(self._torch.load(path, weights_only=True))
 
     def _checkpoint(self) -> dict:
@@ -646,11 +649,15 @@ class DriftAwareFoundationLearner(OnlineAdapterLearner):
         self.telemetry.update(drifts=0, skipped_updates=0, switches=0)
 
     def predict_proba(self, instance):
+        """The class (or label) probabilities for the instance; they are kept for the drift signal of the
+        next `train`."""
         proba = super().predict_proba(instance)
         self._last_x, self._last_output, self._last_pooled = instance.x, proba, self._pooled[0]
         return proba
 
     def predict(self, instance):
+        """The predicted class index, the 0/1 vector of labels for a multi-label schema (probabilities
+        against `thresholds`), or the value for regression; kept for the drift signal of the next `train`."""
         if self._multilabel:
             return (self.predict_proba(instance) >= self.thresholds).astype(np.int64)
         if not self._regression:

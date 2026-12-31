@@ -20,6 +20,8 @@ class ADWIN:
         self.reset()
 
     def reset(self, clean_history: bool = False) -> None:
+        """Forget the detector's state. The history (`data`, `detection_index`, `warning_index` and the count
+        `idx`) is kept unless `clean_history` is True."""
         self._adwin.reset()
         self.in_concept_change = False
         self.in_warning_zone = False
@@ -30,6 +32,8 @@ class ADWIN:
             self.idx = 0
 
     def add_element(self, element: float) -> None:
+        """Add one value (for example 0/1 for a right/wrong prediction). A change is reported when the
+        window shrinks and its mean went up, as in MOA; its position is then added to `detection_index`."""
         self.data.append(element)
         self.idx += 1
         # MOA's ADWINChangeDetector (what CapyMOA wraps) only reports a change
@@ -41,6 +45,7 @@ class ADWIN:
             self.detection_index.append(self.idx)
 
     def detected_change(self) -> bool:
+        """True if the last element added signalled a change."""
         return self.in_concept_change
 
     def detected_warning(self) -> bool:
@@ -58,6 +63,7 @@ class ADWIN:
         return self._adwin.width
 
     def get_params(self) -> dict:
+        """The parameter of the detector: `{"delta": ...}`."""
         return {"delta": self.delta}
 
     def __str__(self) -> str:
@@ -75,6 +81,8 @@ class _NativeDetector:
         self.reset(clean_history=True)
 
     def reset(self, clean_history: bool = False) -> None:
+        """Forget the detector's state. The history (`data`, `detection_index`, `warning_index` and the count
+        `idx`) is kept unless `clean_history` is True."""
         self._det.reset()
         self.in_concept_change = False
         self.in_warning_zone = False
@@ -85,6 +93,8 @@ class _NativeDetector:
             self.idx = 0
 
     def add_element(self, element: float) -> None:
+        """Add one value (for example 0/1 for a right/wrong prediction) and update the change and warning
+        flags; the position of a change goes to `detection_index` and that of a warning to `warning_index`."""
         self.data.append(element)
         self.idx += 1
         self.in_concept_change = self._det.update(float(element))
@@ -95,9 +105,11 @@ class _NativeDetector:
             self.warning_index.append(self.idx)
 
     def detected_change(self) -> bool:
+        """True if the last element added signalled a change."""
         return self.in_concept_change
 
     def detected_warning(self) -> bool:
+        """True if the detector is in its warning zone after the last element added."""
         return self.in_warning_zone
 
     @property
@@ -105,6 +117,7 @@ class _NativeDetector:
         return self._det.estimation
 
     def get_params(self) -> dict:
+        """The parameters given at construction, as a dict."""
         return dict(self._params)
 
     def __str__(self) -> str:
@@ -275,10 +288,14 @@ class OPTWIN(_NativeDetector):
                          w_length_max=w_length_max, w_length_min=w_length_min, minimum_noise=minimum_noise)
 
     def reset(self, clean_history: bool = False) -> None:
+        """Forget the detector's state. The history (`data`, `detection_index`, `warning_index` and the count
+        `idx`) is kept unless `clean_history` is True. `drift_type` is emptied."""
         super().reset(clean_history)
         self.drift_type = []
 
     def add_element(self, element: float) -> None:
+        """Add one value and update the change and warning flags. Each warning and each change recorded adds
+        to `drift_type` the test that raised it (a warning is always from the t-test, "t")."""
         self.data.append(element)
         self.idx += 1
         self.in_concept_change = self._det.update(float(element))
@@ -293,6 +310,7 @@ class OPTWIN(_NativeDetector):
             self.drift_type.append(self._det.drift_test)
 
     def get_params(self) -> dict:
+        """The parameters of the detector: rigor, drift and warning confidence, and the window length limits."""
         return {"rigor": self.rigor, "drift_confidence": self.drift_confidence,
                 "warning_confidence": self.confidence_warning, "w_length_max": self.w_length_max,
                 "w_length_min": self.w_length_min}
@@ -355,9 +373,11 @@ class STUDD:
         self.student.train(instance)
 
     def detected_change(self) -> bool:
+        """True if the inner detector signalled a change at the last element monitored."""
         return self.in_concept_change
 
     def detected_warning(self) -> bool:
+        """True if the inner detector is in its warning zone."""
         return self.in_warning_zone
 
     def reset(self, clean_history: bool = False) -> None:
@@ -372,6 +392,7 @@ class STUDD:
             self.idx = 0
 
     def get_params(self) -> dict:
+        """`str()` of the student and of the inner detector, and `min_n_instances`."""
         return {"student": str(self.student), "min_n_instances": self.min_n_instances, "detector": str(self.detector)}
 
 

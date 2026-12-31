@@ -120,6 +120,9 @@ class SuccessiveHalvingRegressor(_AutoMLRegressor):
         return self._state()["budget"]
 
     def get_model_info(self) -> dict[str, Any]:
+        """The state of the selection as a dict: models still active and in total, the current rung, the
+        budget (total, used and left), the best model's index and score, the score of every model under
+        `metric`, and the best active models (at most five)."""
         st = self._state()
         rank, s, score = st["rankings"], st["active_models"], st["scores"]
         return {
@@ -183,6 +186,8 @@ class BanditRegressor(_AutoMLRegressor):
         return self._state()["best_arm"]
 
     def get_model_info(self) -> dict[str, Any]:
+        """The state of the bandit as a dict: number of models, index of the best arm, `metric`, the score
+        and the number of pulls of every model, and the total of pulls."""
         st = self._state()
         score = st["scores"]
         return {
@@ -231,6 +236,9 @@ class AdaptiveModelSelectionRegressor(_AutoMLRegressor):
         )
 
     def get_model_info(self) -> dict[str, Any]:
+        """The state of the selector as a dict: the best model (index and name), the score under `metric`
+        and the RMSE of every model, the best five, the drifts found and the resets made, the instances seen,
+        and the window policies with their scores and the one chosen."""
         st = self._state()
         rank = st["ranking"]
         return {
