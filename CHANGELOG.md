@@ -19,9 +19,9 @@ entry says what a user can now do; the measurements behind it are in
   `python/tests/data/api_surface.json` (31 modules), and a test fails when
   a name, a method or a parameter is removed, renamed or changes its
   default.
-- Models saved by 0.6.0, 0.7.0, 0.8.0 and 0.9.0 are read and give the same
-  predictions; the CI checks it against those releases installed from
-  PyPI.
+- Saved models: a model or checkpoint saved by 1.0.0 is read by every
+  later `1.y` release. Files of releases before 1.0.0 are not covered by
+  the promise.
 - Complete reference documentation. Every public Python name and method
   has a docstring, and `docs/api/` has one page per module written from
   them; every public item of the Rust crate is documented and a missing

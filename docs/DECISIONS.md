@@ -2039,3 +2039,10 @@ All 51 digests are the same on Linux x86-64 and macOS arm64, and 50 on
 Windows. The difference comes from the system's mathematical functions,
 which the library does not control; promising identity would need its own
 implementation of them.
+
+**Saved models are promised from 1.0.0 on, not before.** The first draft
+of 1.0.0 checked in CI that models pickled by 0.6.0, 0.7.0, 0.8.0 and 0.9.0
+gave the same answers. It was removed (2026-12-31): the library had no
+users on those releases, and installing four of them on every change made
+the CI slow for a promise nobody needed. `compat.py` stays, to be run by
+hand against 1.0.0 before a later release.

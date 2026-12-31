@@ -58,14 +58,6 @@ jobs:
             uv pip list --python /tmp/clean/bin/python
             (cd /tmp && /tmp/clean/bin/python "$root/python/tests/smoke_wheel.py" "$root")
           done
-      # Models saved by the releases whose format this version still reads give the same answers.
-      - run: |
-          for version in 0.6.0 0.7.0 0.8.0 0.9.0; do
-            rm -rf /tmp/old && python -m venv /tmp/old
-            /tmp/old/bin/pip install -q "fugaxml==$version"
-            (cd /tmp && /tmp/old/bin/python "$GITHUB_WORKSPACE/docs/reports/stability/compat.py" write /tmp/models-$version)
-            .venv/bin/python docs/reports/stability/compat.py check /tmp/models-$version
-          done
   # The JavaScript package: built for WebAssembly, tested in Node.js, and the playground in a browser.
   wasm:
     runs-on: ubuntu-latest

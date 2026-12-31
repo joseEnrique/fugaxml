@@ -68,26 +68,30 @@ the new default in the next.
 
 | Saved with | How | Read by later versions |
 |---|---|---|
-| `pickle`, `learner.save(path)` | classifiers, regressors, multi-label wrappers, anomaly detectors | every later release of the same major version, and 1.x reads the files of 0.6.0 and later |
-| `DelayedLabels.save_checkpoint` | a session: the learner, the waiting observations, the metrics | the same; 1.x reads the checkpoints of 0.8.0 and later |
-| `TorchLearner.save_checkpoint` | the module, the optimiser and the scaling | the same; 1.x reads the checkpoints of 0.8.0 and later |
+| `pickle`, `learner.save(path)` | classifiers, regressors, multi-label wrappers, anomaly detectors | every later release of the same major version, from 1.0.0 on |
+| `DelayedLabels.save_checkpoint` | a session: the learner, the waiting observations, the metrics | the same |
+| `TorchLearner.save_checkpoint` | the module, the optimiser and the scaling | the same |
 
 A restored model answers as the saved one would have: the same
 predictions for the same instances, and it keeps learning.
 
+The promise starts with 1.0.0. Files written by a release before it
+(0.6.0 to 0.9.0) are not covered: nobody depended on them, and checking
+four old releases on every change cost more than it protected.
+
 How this is tested:
 
 - `docs/reports/stability/compat.py` trains every classifier, regressor,
-  multi-label wrapper and anomaly detector with an old release from PyPI,
-  pickles it and records 100 answers; the current code loads each pickle
-  and must give the same answers to the last bit. Run on 2026-12-29:
-  0.6.0, 50 of 50 the same; 0.7.0, 51 of 51; 0.8.0, 51 of 51. CI repeats
-  it on every change.
-- `python/tests/test_checkpoints.py` restores a session saved by 0.8.0
-  (`python/tests/data/session_0.8`) and compares its predictions with the
-  ones 0.8.0 gave.
-- `python/tests/test_deep.py` does the same for a `TorchLearner`
-  checkpoint of 0.8.0.
+  multi-label wrapper and anomaly detector with a release installed from
+  PyPI, pickles it and records 100 answers; the current code loads each
+  pickle and must give the same answers to the last bit. It is run by
+  hand against 1.0.0 before each later release
+  (`compat.py write DIR` with the old release, `compat.py check DIR` with
+  the new one); it is not part of CI.
+- `python/tests/test_checkpoints.py` and `python/tests/test_deep.py` save
+  and restore a session and a `TorchLearner` checkpoint with the current
+  code and compare the predictions. They also restore a fixture written
+  by 0.8.0, kept as a regression test and not as a promise.
 
 What is not promised:
 
